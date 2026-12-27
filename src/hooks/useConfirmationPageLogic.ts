@@ -28,6 +28,7 @@ interface ItemExtra {
 
 interface SessionData {
   code: string;
+  created_at: string;
   is_ordered: boolean;
   is_paid_by_company: boolean;
   owner_name: string;

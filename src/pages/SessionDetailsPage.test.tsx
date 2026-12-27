@@ -126,4 +126,22 @@ describe("SessionDetailsPage", () => {
     expect(screen.queryByRole("region", { name: "N'ont pas payé" })).not.toBeInTheDocument();
     expect(screen.queryByText(/frais de service/i)).not.toBeInTheDocument();
   });
+
+  test("a session from before pay-first counts every order, paid or not", async () => {
+    const { session } = sessionWith([
+      orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+      orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+      orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+    ]);
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...session, created_at: "2026-12-18T11:00:00+00:00", is_ordered: true },
+    });
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByText("3 commandes")).toBeInTheDocument();
+    expect(screen.getByText("9.00€")).toBeInTheDocument();
+    expect(screen.getByText("+ 0.20€ de frais de service Fritzy collectés")).toBeInTheDocument();
+    expect(withinStatusSection("N'ont pas payé").getByText("bob")).toBeInTheDocument();
+  });
 });

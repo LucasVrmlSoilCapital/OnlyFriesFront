@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { LoadingSpinner, Card } from "../components/ui";
 import { useConfirmationPageLogic } from "../hooks";
 import { useAuth } from "../contexts/AuthContext";
+import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
 
 export const ConfirmationPage = (userId: any) => {
   const {
@@ -56,7 +57,12 @@ export const ConfirmationPage = (userId: any) => {
 
   const isPayingParticipant = !isMainUser && !sessionData?.is_paid_by_company;
   // Le lien Fritzy omet les commandes non payées, sauf celle du propriétaire et celles d'une session payée par la société
-  const isOrderLeftOut = isPayingParticipant && isOrdered && userItems.length > 0 && !hasRefunded;
+  const isOrderLeftOut =
+    isPayingParticipant &&
+    isOrdered &&
+    userItems.length > 0 &&
+    !hasRefunded &&
+    !isSessionFromBeforePayFirst(sessionData?.created_at);
 
   const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasRefunded;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasRefunded;

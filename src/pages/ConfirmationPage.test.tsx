@@ -40,6 +40,7 @@ const friesAt3Euros = {
 
 const sessionNotOrderedYet = {
   code: "OPEN01",
+  created_at: "2027-01-08T11:00:00+00:00",
   is_ordered: false,
   owner_iban: "BE68539007547034",
   owner_email: "owner@example.com",
@@ -239,5 +240,18 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
     expect(screen.getByText("En attente de confirmation")).toBeInTheDocument();
+  });
+
+  test("an unpaid order from before pay-first can still be paid once the session is ordered", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, created_at: "2026-12-18T11:00:00+00:00", is_ordered: true },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
   });
 });

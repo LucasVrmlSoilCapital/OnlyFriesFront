@@ -4,6 +4,7 @@ import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { MenuItemT } from "../types/menu";
 import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
 import { getServiceFee } from "../config/serviceFee";
+import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
 
 interface Item {
   id: number;
@@ -54,6 +55,7 @@ interface User {
 
 interface SessionData {
   code: string;
+  created_at: string;
   is_ordered: boolean;
   is_paid_by_company: boolean;
   owner_name: string;
@@ -251,9 +253,10 @@ export const useSessionDetails = (userId: string) => {
 
   const paidUsers = allUsers.filter((user) => user.has_refund);
   const paidUserIds = new Set(paidUsers.map((user) => user.id));
+  const includesUnpaidOrders = isPaidByCompany || isSessionFromBeforePayFirst(sessionData?.created_at);
   // Le propriétaire passe la commande : il n'a rien à se payer
   const ordersToPlace = usersWithItems.filter(
-    ({ user }) => isPaidByCompany || user.id === userId || paidUserIds.has(user.id)
+    ({ user }) => includesUnpaidOrders || user.id === userId || paidUserIds.has(user.id)
   );
 
   const grandTotal = ordersToPlace.reduce((total, userWithItems) => {
