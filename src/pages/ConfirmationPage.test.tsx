@@ -22,7 +22,8 @@ jest.mock(
   { virtual: true }
 );
 
-// Position du texte libre dans le contenu d'un QR code SEPA
+// Positions dans le contenu d'un QR code SEPA
+const BENEFICIARY_NAME_LINE = 5;
 const REMITTANCE_LINE = 10;
 
 const friesAt3Euros = {
@@ -89,6 +90,18 @@ describe("ConfirmationPage", () => {
     await screen.findByAltText("QR Code SEPA");
     const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
     expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 ada@example.com");
+  });
+
+  test("the QR code carries the beneficiary name of the session", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, beneficiary_name: "Grace Hopper" },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByAltText("QR Code SEPA");
+    const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
+    expect(qrPayload.split("\n")[BENEFICIARY_NAME_LINE]).toBe("GRACE HOPPER");
   });
 
   test("a session the company pays for shows no payment step and no service fee", async () => {

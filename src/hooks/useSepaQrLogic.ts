@@ -9,6 +9,8 @@ interface SepaQrLogicProps {
   remittance?: string;
 }
 
+export const SEPA_BENEFICIARY_NAME_MAX_LENGTH = 70;
+
 export const useSepaQrLogic = ({ iban, amount, name, bic = '', remittance = '' }: SepaQrLogicProps) => {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
 
@@ -22,7 +24,7 @@ export const useSepaQrLogic = ({ iban, amount, name, bic = '', remittance = '' }
           '1',
           'SCT',
           bic,
-          name.toUpperCase().slice(0, 70),
+          name.toUpperCase().slice(0, SEPA_BENEFICIARY_NAME_MAX_LENGTH),
           iban.replace(/\s+/g, ''),
           `EUR${amount.toFixed(2)}`,
           '',        // Purpose

@@ -33,6 +33,7 @@ interface SessionData {
   owner_name: string;
   owner_iban: string;
   owner_email: string;
+  beneficiary_name: string | null;
   user_command: {
     user_id: string;
     user_email: string;

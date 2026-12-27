@@ -15,12 +15,18 @@ export const getSession = async (sessionCode: string) => {
   return data;
 };
 
+interface NewSession {
+  iban: string;
+  beneficiaryName: string;
+  isPaidByCompany: boolean;
+}
+
 /**
  * Crée une nouvelle session
  */
-export const createSession = async (iban: string, isPaidByCompany: boolean) => {
+export const createSession = async ({ iban, beneficiaryName, isPaidByCompany }: NewSession) => {
   const { data, error } = await supabase.functions.invoke("create_session", {
-    body: { iban: iban, is_paid_by_company: isPaidByCompany },
+    body: { iban: iban, beneficiary_name: beneficiaryName, is_paid_by_company: isPaidByCompany },
   });
 
   if (error) {

@@ -1,6 +1,7 @@
 import React from "react";
 import { Button, Input, Card, StyledOnlyFries, FriterieClosedBanner } from "../components/ui";
 import { useStartPageLogic } from "../hooks";
+import { SEPA_BENEFICIARY_NAME_MAX_LENGTH } from "../hooks/useSepaQrLogic";
 
 export const StartPage = (userId: any) => {
   const {
@@ -9,6 +10,8 @@ export const StartPage = (userId: any) => {
     iban,
     setIban,
     ibanError,
+    beneficiaryName,
+    setBeneficiaryName,
     isPaidByCompany,
     setIsPaidByCompany,
     isCreatingSession,
@@ -62,6 +65,15 @@ export const StartPage = (userId: any) => {
                 error={ibanError}
               />
 
+              <Input
+                label="Nom du bénéficiaire"
+                placeholder="Le nom du titulaire du compte"
+                value={beneficiaryName}
+                onChange={(e) => setBeneficiaryName(e.target.value)}
+                inputSize="lg"
+                maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
+              />
+
               <label className="flex items-center gap-3 text-neutral-700">
                 <input
                   type="checkbox"
@@ -78,7 +90,7 @@ export const StartPage = (userId: any) => {
                 size="xl"
                 className="w-full"
                 variant="primary"
-                disabled={!!ibanError || !iban.trim()}
+                disabled={!!ibanError || !iban.trim() || !beneficiaryName.trim()}
               >
                 {isCreatingSession ? "Création en cours..." : "Créer la session"}
               </Button>

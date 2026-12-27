@@ -53,11 +53,15 @@ const validateIban = (iban: string): { isValid: boolean; error?: string } => {
 };
 
 const IBAN_STORAGE_KEY = "onlyfries.iban";
+const BENEFICIARY_NAME_STORAGE_KEY = "onlyfries.beneficiary_name";
 
 export const useStartPageLogic = (userId: any) => {
   const [sessionCode, setSessionCode] = React.useState<string>("");
   const [iban, setIban] = React.useState<string>(() => localStorage.getItem(IBAN_STORAGE_KEY) ?? "");
   const [ibanError, setIbanError] = React.useState<string>("");
+  const [beneficiaryName, setBeneficiaryName] = React.useState<string>(
+    () => localStorage.getItem(BENEFICIARY_NAME_STORAGE_KEY) ?? ""
+  );
   const [isPaidByCompany, setIsPaidByCompany] = React.useState<boolean>(false);
   const [isCreatingSession, setIsCreatingSession] = React.useState<boolean>(false);
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
@@ -99,8 +103,9 @@ export const useStartPageLogic = (userId: any) => {
       if (!user.data.user?.id) {
         throw new Error("User ID is undefined");
       }
-      const session = await createSession(iban, isPaidByCompany);
+      const session = await createSession({ iban, beneficiaryName, isPaidByCompany });
       localStorage.setItem(IBAN_STORAGE_KEY, iban);
+      localStorage.setItem(BENEFICIARY_NAME_STORAGE_KEY, beneficiaryName);
 
       if (session.data.code) {
         navigate(`/session/${session.data.code}`);
@@ -142,6 +147,8 @@ export const useStartPageLogic = (userId: any) => {
     iban,
     setIban: handleIbanChange,
     ibanError,
+    beneficiaryName,
+    setBeneficiaryName,
     isPaidByCompany,
     setIsPaidByCompany,
     isCreatingSession,

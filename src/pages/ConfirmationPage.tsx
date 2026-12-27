@@ -51,6 +51,9 @@ export const ConfirmationPage = (userId: any) => {
     return sessionData?.user_command?.user_email || user?.email || "Utilisateur";
   };
 
+  // Une session créée avant l'ajout du champ « Nom du bénéficiaire » n'a pas ce nom : l'email du propriétaire le remplace
+  const beneficiaryName = sessionData?.beneficiary_name || email;
+
   const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
 
   return (
@@ -278,7 +281,7 @@ export const ConfirmationPage = (userId: any) => {
                             <p className="text-brand-700 text-base">
                               Scannez ce QR Code avec votre application bancaire pour payer{' '}
                               <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
-                              <span className="font-semibold text-brand-800">{email}</span> sur le compte suivant :{' '}
+                              <span className="font-semibold text-brand-800">{beneficiaryName}</span> sur le compte suivant :{' '}
                               <span className="font-semibold text-brand-800">{iban}</span>
                             </p>
                             {!isOrdered && (
@@ -287,7 +290,7 @@ export const ConfirmationPage = (userId: any) => {
                             <div className="flex justify-center">
                               <SepaQr
                                 iban={iban}
-                                name={email}
+                                name={beneficiaryName}
                                 amount={amount}
                                 remittance={paymentReference}
                                 className="mx-auto"
