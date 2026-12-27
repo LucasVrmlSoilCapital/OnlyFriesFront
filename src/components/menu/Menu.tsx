@@ -22,7 +22,7 @@ export const Menu = ({
   const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
 
   return (
-    <div className="p-4 max-w-[calc(100%*2/3)] w-full bg-cream-300">
+    <div className="p-4 pb-24 lg:pb-4 lg:max-w-[calc(100%*2/3)] w-full bg-cream-300">
       {isLoading ? (
         <div className="flex flex-col justify-center items-center h-[85vh] gap-3">
           <LoadingSpinner size="lg" />
@@ -65,16 +65,16 @@ export const Menu = ({
                   rounded="lg"
                   className="bg-white border border-neutral-100 shadow-soft"
                 >
-                  <div className="py-4 pr-4 pl-4 grid grid-cols-3 items-center gap-4">
+                  <div className="py-4 pr-4 pl-4 flex justify-between items-center gap-4">
                     {/* Partie 1: Titre et prix à gauche */}
-                    <div className="flex flex-row gap-8 items-center justify-start">
+                    <div className="min-w-0 flex flex-row gap-4 sm:gap-8 items-center justify-start">
                       <img
                           src={`${BASE_IMAGE_URL}${item.image}${IMAGE_QUERY}`}
                           alt={item.name?.["fr"] || "Item du menu"}
-                          className="w-20 h-20 rounded-lg object-cover"
+                          className="shrink-0 w-20 h-20 rounded-lg object-cover"
                         />
-                        <div className="flex flex-col justify-center items-start">
-                      <h3 className="text-xl font-bold text-neutral-800 mb-1 whitespace-nowrap truncate">
+                        <div className="min-w-0 flex flex-col justify-center items-start">
+                      <h3 className="text-xl font-bold text-neutral-800 mb-1 text-left break-words">
                         {item.name?.["fr"] || item.name?.["en"] || 'Item'}
                       </h3>
                       <div className="text-xl font-bold text-primary-600">
@@ -83,10 +83,7 @@ export const Menu = ({
                     </div>
                     </div>
                     
-                    {/* Partie 2: Espace vide */}
-                    <div></div>
-                    
-                    {/* Partie 3: Image et bouton à droite */}
+                    {/* Partie 2: Bouton à droite */}
                     <div className="flex items-center gap-4 justify-end">
                       <Button
                         onClick={() => onAddToCart(item)}

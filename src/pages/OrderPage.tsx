@@ -24,7 +24,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
   return (
     <div className="pt-20">
       {isFriterieClosed && (
-        <div className="max-w-[calc(100%*2/3)] px-4 pt-4 bg-cream-300">
+        <div className="lg:max-w-[calc(100%*2/3)] px-4 pt-4 bg-cream-300">
           <FriterieClosedBanner friterieStatus={friterieStatus} />
         </div>
       )}
