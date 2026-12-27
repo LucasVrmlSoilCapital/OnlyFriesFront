@@ -21,7 +21,7 @@ const safeJson = async (req)=>{
     return null;
   }
 };
-const dbClient = (req)=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_ANON_KEY"), {
+const callerClient = (req)=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_ANON_KEY"), {
     global: {
       headers: {
         Authorization: req.headers.get("Authorization") ?? ""
@@ -35,32 +35,36 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get(
     headers: cors(req)
   });
   /* 1) Lecture & validation du body -------------------------------- */ const body = await safeJson(req);
-  if (!body?.code || !body?.user_id) {
+  if (!body?.code) {
     return json(req, {
-      message: "'code' and 'user_id' are required"
+      message: "'code' is required"
     }, 400);
   }
-  const db = dbClient(req);
+  /* Utilisateur issu du JWT */ const { data: auth, error: authErr } = await callerClient(req).auth.getUser();
+  if (authErr || !auth.user) return json(req, {
+    message: "Unauthorized"
+  }, 401);
+  const requesterId = auth.user.id;
   const admin = adminClient();
-  /* 2) Récupération de la session ---------------------------------- */ const { data: session, error: sErr } = await db.from("session").select("id, code, is_ordered, iban, user_id, slack_user_id").eq("code", body.code).single();
+  /* 2) Récupération de la session ---------------------------------- */ const { data: session, error: sErr } = await admin.from("session").select("id, code, is_ordered, iban, user_id, slack_user_id").eq("code", body.code).single();
   if (sErr || !session) return json(req, {
     message: "Session not found"
   }, 404);
-  const isOwner = session.user_id === body.user_id;
-  /* 3) Chargement commandes ---------------------------------------- */ let { data: commands, error: cErr } = await db.from("command").select("id, user_id, has_refund").eq("session_id", session.id);
+  const isOwner = session.user_id === requesterId;
+  /* 3) Chargement commandes ---------------------------------------- */ let { data: commands, error: cErr } = await admin.from("command").select("id, user_id, has_refund").eq("session_id", session.id);
   if (cErr) return json(req, {
     message: cErr.message
   }, 500);
-  if (!isOwner) commands = commands?.filter((c)=>c.user_id === body.user_id);
+  if (!isOwner) commands = commands?.filter((c)=>c.user_id === requesterId);
   /* 4) Items -------------------------------------------------------- */ const cmdIds = (commands ?? []).map((c)=>c.id);
-  const { data: items, error: iErr } = await db.from("item").select("id, command_id, uuid_fritzy, name, price, number, comment, price_total").in("command_id", cmdIds.length ? cmdIds : [
+  const { data: items, error: iErr } = await admin.from("item").select("id, command_id, uuid_fritzy, name, price, number, comment, price_total").in("command_id", cmdIds.length ? cmdIds : [
     -1
   ]);
   if (iErr) return json(req, {
     message: iErr.message
   }, 500);
   /* 5) Extras ------------------------------------------------------- */ const itemIds = (items ?? []).map((it)=>it.id);
-  const { data: extras, error: eErr } = await db.from("item_extra").select("item_id, group_uuid, group_name, option_uuid, selection_id, choice_name, qty, price_unit, price_total").in("item_id", itemIds.length ? itemIds : [
+  const { data: extras, error: eErr } = await admin.from("item_extra").select("item_id, group_uuid, group_name, option_uuid, selection_id, choice_name, qty, price_unit, price_total").in("item_id", itemIds.length ? itemIds : [
     -1
   ]);
   if (eErr) return json(req, {
@@ -107,7 +111,8 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get(
       has_refund: cmd.has_refund,
       items: itemsByCmd[cmd.id] ?? []
     });
-  const userCommand = commands?.find((c)=>c.user_id === body.user_id) ? buildCmdObj(commands.find((c)=>c.user_id === body.user_id)) : null;
+  const requesterCommand = commands?.find((c)=>c.user_id === requesterId);
+  const userCommand = requesterCommand ? buildCmdObj(requesterCommand) : null;
   const usersCommand = isOwner ? commands.map(buildCmdObj) : [];
   /* 9) Infos owner -------------------------------------------------- */ const ownerProfile = profileById[session.user_id] ?? {
     email: null,
