@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getSession } from '../../api/sessions';
+import { getSession, joinSession } from '../../api/sessions';
 import { LoadingSpinner } from '../ui';
 import { OrderPage } from '../../pages/OrderPage';
 
@@ -27,6 +27,11 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
 
         // Si la commande n'est pas encore passée, afficher la page de commande
         if (!session.is_ordered) {
+          // Une personne arrivée par le lien de la session n'a pas encore de commande
+          if (!session.user_command) {
+            await joinSession(sessionCode);
+          }
+
           setShouldShowOrderPage(true);
           return;
         }

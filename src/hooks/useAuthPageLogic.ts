@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 
 export const useAuthPageLogic = () => {
@@ -13,13 +13,15 @@ export const useAuthPageLogic = () => {
 
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const pathAfterLogin: string = location.state?.pathAfterLogin ?? "/";
 
   // Rediriger si l'utilisateur est déjà connecté
   useEffect(() => {
     if (user) {
-      navigate("/", { replace: true });
+      navigate(pathAfterLogin, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, pathAfterLogin]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +50,7 @@ export const useAuthPageLogic = () => {
           "Inscription réussie ! Vérifiez votre email pour confirmer votre compte."
         );
       } else {
-        navigate("/");
+        navigate(pathAfterLogin);
       }
     } else {
       const { error } = await signIn(email, password);
@@ -57,7 +59,7 @@ export const useAuthPageLogic = () => {
       if (error) {
         setError(error.message);
       } else {
-        navigate("/");
+        navigate(pathAfterLogin);
       }
     }
   };

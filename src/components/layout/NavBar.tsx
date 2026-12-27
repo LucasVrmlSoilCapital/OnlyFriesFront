@@ -38,7 +38,7 @@ export const NavBar = () => {
             size="sm"
             onClick={copyToClipboard}
             className="text-neutral-500 hover:text-neutral-700 hover:bg-cream-200/60 p-1.5 rounded-lg transition-all duration-200"
-            title="Copier le code"
+            title="Copier le lien de la session"
           >
             {!copied ? (
               <svg

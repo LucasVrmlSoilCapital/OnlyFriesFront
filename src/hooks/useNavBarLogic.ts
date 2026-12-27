@@ -14,7 +14,8 @@ export const useNavBarLogic = () => {
     if (!sessionCode) return;
     
     try {
-      await navigator.clipboard.writeText(sessionCode);
+      const sessionLink = `${window.location.origin}/session/${sessionCode}`;
+      await navigator.clipboard.writeText(sessionLink);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {

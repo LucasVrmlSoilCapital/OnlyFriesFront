@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { SessionRouter } from "./SessionRouter";
-import { getSession } from "../../api/sessions";
+import { getSession, joinSession } from "../../api/sessions";
 
 jest.mock("../../api/sessions");
 jest.mock("../../pages/OrderPage", () => ({
@@ -36,10 +36,20 @@ describe("SessionRouter", () => {
   });
 
   test("a session that is not ordered yet shows the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: false } });
+    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: false, user_command: { items: [] } } });
 
     renderSessionPage("OPEN01");
 
     expect(await screen.findByText("Menu")).toBeInTheDocument();
+  });
+
+  test("a person who opens the link of a session they have not joined joins it", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: false, user_command: null } });
+    (joinSession as jest.Mock).mockResolvedValue({ data: {} });
+
+    renderSessionPage("OPEN01");
+
+    expect(await screen.findByText("Menu")).toBeInTheDocument();
+    expect(joinSession).toHaveBeenCalledWith("OPEN01");
   });
 });
