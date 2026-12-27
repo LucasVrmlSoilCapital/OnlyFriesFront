@@ -21,10 +21,10 @@ export const CartItem: React.FC<CartItemProps> = ({
       className="bg-gradient-to-br from-white to-cream-50 hover:shadow-medium transition-all duration-200"
     >
       <div className="space-y-2">
-        <div className="grid grid-cols-2 items-center gap-4">
+        <div className="flex justify-between xl:grid xl:grid-cols-2 items-center gap-4">
           {/* Colonne 1: Nom de l'item */}
-          <div className="flex flex-start">
-            <h3 className="font-semibold text-neutral-800 whitespace-nowrap truncate">
+          <div className="min-w-0 flex flex-start">
+            <h3 className="font-semibold text-neutral-800 text-left break-words xl:whitespace-nowrap xl:truncate">
               {cartItem.item.name?.["fr"]}
             </h3>
           </div>
