@@ -20,7 +20,7 @@ export const MenuItemModalFooter: React.FC<MenuItemModalFooterProps> = ({
 }) => {
   return (
     <div className="bg-white rounded-b-2xl border-t border-cream-200 py-3 px-4 flex-shrink-0">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-center sm:justify-between gap-3 mb-6">
         <div className="flex items-center space-x-4">
           <span className="font-bold text-neutral-800">Quantité:</span>
           <div className="flex items-center space-x-3">
