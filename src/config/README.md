@@ -20,7 +20,6 @@ REACT_APP_SUPABASE_ANON_KEY=your_supabase_anon_key
 - ✅ Inscription utilisateur
 - ✅ Connexion utilisateur
 - ✅ Déconnexion
-- ✅ Réinitialisation de mot de passe
 - ✅ Protection des routes
 - ✅ Gestion de l'état d'authentification
 - ✅ Interface utilisateur responsive 
