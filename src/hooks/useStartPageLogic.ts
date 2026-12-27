@@ -2,6 +2,8 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
+import { useFriterieStatus } from "./useFriterieStatus";
+import { formatFriterieClosedMessage } from "../utils/friterieStatus";
 
 // Fonction pour valider un IBAN belge ou français
 const validateIban = (iban: string): { isValid: boolean; error?: string } => {
@@ -58,6 +60,7 @@ export const useStartPageLogic = (userId: any) => {
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
 
   const navigate = useNavigate();
+  const friterieStatus = useFriterieStatus();
 
   // Valider l'IBAN en temps réel
   const handleIbanChange = (value: string) => {
@@ -77,6 +80,14 @@ export const useStartPageLogic = (userId: any) => {
     if (!validation.isValid) {
       setIbanError(validation.error || "IBAN invalide");
       return;
+    }
+
+    if (friterieStatus !== null && !friterieStatus.isOrderableToday) {
+      const closedMessage = formatFriterieClosedMessage(friterieStatus.reopensAt);
+      const isCreationConfirmed = window.confirm(`${closedMessage} Créer la session quand même ?`);
+      if (!isCreationConfirmed) {
+        return;
+      }
     }
 
     setIsCreatingSession(true);
@@ -129,6 +140,7 @@ export const useStartPageLogic = (userId: any) => {
     ibanError,
     isCreatingSession,
     isJoiningSession,
+    friterieStatus,
     
     // Actions
     handleCreateSession,

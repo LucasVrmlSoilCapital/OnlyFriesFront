@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Input, Card, StyledOnlyFries } from "../components/ui";
+import { Button, Input, Card, StyledOnlyFries, FriterieClosedBanner } from "../components/ui";
 import { useStartPageLogic } from "../hooks";
 
 export const StartPage = (userId: any) => {
@@ -11,6 +11,7 @@ export const StartPage = (userId: any) => {
     ibanError,
     isCreatingSession,
     isJoiningSession,
+    friterieStatus,
     handleCreateSession,
     handleJoinSession,
   } = useStartPageLogic(userId);
@@ -27,6 +28,8 @@ export const StartPage = (userId: any) => {
             Créez ou rejoignez une session pour commander ensemble
           </p>
         </div>
+
+        <FriterieClosedBanner friterieStatus={friterieStatus} />
 
         {/* Cards Container */}
         <div className="flex flex-col lg:flex-row gap-8 items-stretch">

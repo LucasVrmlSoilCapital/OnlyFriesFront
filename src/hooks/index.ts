@@ -4,6 +4,7 @@ export { useSession } from './useSession';
 export { useOrder } from './useOrder';
 export { useSessionDetails } from './useSessionDetails';
 export { useMenuItemModal } from './useMenuItemModal';
+export { useFriterieStatus } from './useFriterieStatus';
 
 // Hooks pour pages
 export { useStartPageLogic } from './useStartPageLogic';
