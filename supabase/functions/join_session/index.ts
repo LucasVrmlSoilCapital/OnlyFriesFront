@@ -11,12 +11,17 @@ Deno.serve(async (req)=>{
     headers: corsHeaders
   });
   /* 1) Lecture & validation du body ---------------------------- */ const body = await safeJson(req);
-  if (!body?.user_id || !body?.code) {
+  if (!body?.code) {
     return json({
-      message: "'user_id' and 'code' are both required"
+      message: "'code' is required"
     }, 400);
   }
-  /* 2) Client Supabase ---------------------------------------- */ const supabase = createSupabase(req);
+  /* Utilisateur issu du JWT */ const { data: auth, error: authErr } = await createCallerClient(req).auth.getUser();
+  if (authErr || !auth.user) return json({
+    message: "Unauthorized"
+  }, 401);
+  const requesterId = auth.user.id;
+  /* 2) Client Supabase ---------------------------------------- */ const supabase = createAdminClient();
   /* 3) Récupération de la session via le code ----------------- */ const { data: session, error: sErr } = await supabase.from("session").select("id, user_id").eq("code", body.code).single();
   if (sErr) return json({
     message: sErr.message
@@ -28,7 +33,7 @@ Deno.serve(async (req)=>{
   // }
   /* 4) Vérifier s'il existe déjà une commande ----------------- */ const { data: existing } = await supabase.from("command") // ou "orders"
   .select("*") // on récupère toute la ligne
-  .eq("session_id", session.id).eq("user_id", body.user_id).maybeSingle(); // null si aucune ligne
+  .eq("session_id", session.id).eq("user_id", requesterId).maybeSingle(); // null si aucune ligne
   if (existing) {
     // Pas de création : on renvoie la commande existante
     return json({
@@ -36,7 +41,7 @@ Deno.serve(async (req)=>{
     }, 200);
   }
   /* 5) Création de la commande -------------------------------- */ const { data: order, error: oErr } = await supabase.from("command").insert({
-    user_id: body.user_id,
+    user_id: requesterId,
     session_id: session.id,
     is_done: false
   }).select().single();
@@ -54,7 +59,7 @@ Deno.serve(async (req)=>{
     return null;
   }
 }
-function createSupabase(req) {
+function createCallerClient(req) {
   return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: {
       headers: {
@@ -62,6 +67,9 @@ function createSupabase(req) {
       }
     }
   });
+}
+function createAdminClient() {
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 }
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {

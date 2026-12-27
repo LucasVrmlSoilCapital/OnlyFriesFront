@@ -25,7 +25,7 @@ function respond(req, payload, status = 200) {
     }
   });
 }
-function createSupabase(req) {
+function createCallerClient(req) {
   return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: {
       headers: {
@@ -33,6 +33,9 @@ function createSupabase(req) {
       }
     }
   });
+}
+function createAdminClient() {
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 }
 /* ---------- Handler ---------- */ Deno.serve(async (req)=>{
   /* Pré-vol CORS --------------------------------------------------------- */ if (req.method === "OPTIONS") {
@@ -43,17 +46,22 @@ function createSupabase(req) {
   }
   try {
     /* 1) Body validation ------------------------------------------------- */ const body = await safeJson(req);
-    if (!body?.user_id || !body?.code || !Array.isArray(body.items) || body.items.length === 0) {
+    if (!body?.code || !Array.isArray(body.items) || body.items.length === 0) {
       return respond(req, {
-        message: "'user_id', 'code' and non-empty 'items' are required"
+        message: "'code' and non-empty 'items' are required"
       }, 400);
     }
-    /* 2) Supabase -------------------------------------------------------- */ const supabase = createSupabase(req);
+    /* Utilisateur issu du JWT */ const { data: auth, error: authErr } = await createCallerClient(req).auth.getUser();
+    if (authErr || !auth.user) return respond(req, {
+      message: "Unauthorized"
+    }, 401);
+    const requesterId = auth.user.id;
+    /* 2) Supabase -------------------------------------------------------- */ const supabase = createAdminClient();
     /* 3) Session --------------------------------------------------------- */ const { data: session, error: sErr } = await supabase.from("session").select("id").eq("code", body.code).single();
     if (sErr || !session) return respond(req, {
       message: "Invalid code"
     }, 404);
-    /* 4) Commande -------------------------------------------------------- */ const { data: command, error: cErr } = await supabase.from("command").select("id").eq("session_id", session.id).eq("user_id", body.user_id).single();
+    /* 4) Commande -------------------------------------------------------- */ const { data: command, error: cErr } = await supabase.from("command").select("id").eq("session_id", session.id).eq("user_id", requesterId).single();
     if (cErr || !command) {
       return respond(req, {
         message: "Command not found"

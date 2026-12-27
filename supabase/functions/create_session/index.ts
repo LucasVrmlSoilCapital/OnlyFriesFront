@@ -23,24 +23,31 @@ Deno.serve(async (req)=>{
       message: "Invalid JSON body"
     }, 400);
   }
-  if (!body?.user_id || !body?.iban) {
+  if (!body?.iban) {
     return json({
-      message: "'user_id' and 'iban' are required"
+      message: "'iban' is required"
     }, 400);
   }
-  // 3) Création du client Supabase (propagation du JWT pour les RLS)
-  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
+  // 3) Utilisateur issu du JWT
+  const callerClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: {
       headers: {
         Authorization: req.headers.get("Authorization") ?? ""
       }
     }
   });
+  const { data: auth, error: authErr } = await callerClient.auth.getUser();
+  if (authErr || !auth.user) {
+    return json({
+      message: "Unauthorized"
+    }, 401);
+  }
+  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   // 4) Génération du code + insertion dans la table `session`
   const code = generateCode(6);
   const { data, error } = await supabase.from("session") // ou "sessions" selon votre table
   .insert({
-    user_id: body.user_id,
+    user_id: auth.user.id,
     iban: body.iban,
     code
   }).select().single(); // pour récupérer la ligne insérée
@@ -56,10 +63,10 @@ Deno.serve(async (req)=>{
       message: "Session not created"
     }, 500);
   }
-  await supabase.functions.invoke("join_session", {
+  // join_session lit l'utilisateur dans le JWT : l'appel part avec celui de l'appelant
+  await callerClient.functions.invoke("join_session", {
     body: {
       name: "Functions",
-      user_id: body?.user_id,
       code: data.code
     }
   });

@@ -13,7 +13,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
     return null;
   }
 }
-function createSupabase(req) {
+function createCallerClient(req) {
   return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: {
       headers: {
@@ -21,6 +21,9 @@ function createSupabase(req) {
       }
     }
   });
+}
+function createAdminClient() {
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 }
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -39,12 +42,12 @@ function json(payload, status = 200) {
   if (!body?.code) return json({
     message: "'code' is required"
   }, 400);
-  /* 2) Client Supabase + utilisateur issu du JWT */ const supabase = createSupabase(req);
-  const { data: auth, error: authErr } = await supabase.auth.getUser();
+  /* 2) Utilisateur issu du JWT */ const { data: auth, error: authErr } = await createCallerClient(req).auth.getUser();
   if (authErr || !auth.user) return json({
     message: "Unauthorized"
   }, 401);
   const requesterId = auth.user.id;
+  const supabase = createAdminClient();
   /* 3) Session via le code */ const { data: session, error: sErr } = await supabase.from("session").select("id, user_id").eq("code", body.code).single();
   if (sErr || !session) return json({
     message: "Invalid code"

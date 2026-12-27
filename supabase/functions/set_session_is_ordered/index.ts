@@ -11,17 +11,22 @@ Deno.serve(async (req)=>{
     headers: corsHeaders
   });
   /* 1) Lecture & validation du body ---------------------------- */ const body = await safeJson(req);
-  if (!body?.user_id || !body?.code) {
+  if (!body?.code) {
     return json({
-      message: "'user_id' and 'code' are required"
+      message: "'code' is required"
     }, 400);
   }
-  /* 2) Client Supabase ---------------------------------------- */ const supabase = createSupabase(req);
+  /* Utilisateur issu du JWT */ const { data: auth, error: authErr } = await createCallerClient(req).auth.getUser();
+  if (authErr || !auth.user) return json({
+    message: "Unauthorized"
+  }, 401);
+  const requesterId = auth.user.id;
+  /* 2) Client Supabase ---------------------------------------- */ const supabase = createAdminClient();
   /* 3) Récupération de la session via le code ----------------- */ const { data: session, error: sErr } = await supabase.from("session").select("id, user_id").eq("code", body.code).single();
   if (sErr || !session) return json({
     message: "Invalid code"
   }, 404);
-  /* 4) Vérification de propriété ------------------------------ */ if (session.user_id !== body.user_id) return json({
+  /* 4) Vérification de propriété ------------------------------ */ if (session.user_id !== requesterId) return json({
     message: "Code not valid for this user"
   }, 403);
   /* 5) Mise à jour de la commande (is_done = true) ------------ */ const { data: sessionResponse, error: cErr } = await supabase.from("session") // ou "orders"
@@ -45,7 +50,7 @@ Deno.serve(async (req)=>{
     return null;
   }
 }
-function createSupabase(req) {
+function createCallerClient(req) {
   return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: {
       headers: {
@@ -53,6 +58,9 @@ function createSupabase(req) {
       }
     }
   });
+}
+function createAdminClient() {
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 }
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
