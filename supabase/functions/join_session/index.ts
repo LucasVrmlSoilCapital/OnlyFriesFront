@@ -31,26 +31,25 @@ Deno.serve(async (req)=>{
   //     message: "Code not valid for this user"
   //   }, 403);
   // }
-  /* 4) Vérifier s'il existe déjà une commande ----------------- */ const { data: existing } = await supabase.from("command") // ou "orders"
-  .select("*") // on récupère toute la ligne
-  .eq("session_id", session.id).eq("user_id", requesterId).maybeSingle(); // null si aucune ligne
-  if (existing) {
-    // Pas de création : on renvoie la commande existante
-    return json({
-      data: existing
-    }, 200);
-  }
-  /* 5) Création de la commande -------------------------------- */ const { data: order, error: oErr } = await supabase.from("command").insert({
+  /* 4) Création de la commande si elle n'existe pas ----------- */ // Deux appels simultanés de la même personne ne doivent pas échouer : la base ignore le doublon.
+  const { error: upsertErr } = await supabase.from("command").upsert({
     user_id: requesterId,
     session_id: session.id,
     is_done: false
-  }).select().single();
+  }, {
+    onConflict: "session_id,user_id",
+    ignoreDuplicates: true
+  });
+  if (upsertErr) return json({
+    message: upsertErr.message
+  }, 500);
+  /* 5) Lecture de la commande ---------------------------------- */ const { data: order, error: oErr } = await supabase.from("command").select("*").eq("session_id", session.id).eq("user_id", requesterId).single();
   if (oErr) return json({
     message: oErr.message
   }, 500);
   /* 6) Succès -------------------------------------------------- */ return json({
     data: order
-  }, 201); // 201 Created
+  }, 200);
 });
 /* ----------------- Helpers ----------------------------------- */ async function safeJson(req) {
   try {
