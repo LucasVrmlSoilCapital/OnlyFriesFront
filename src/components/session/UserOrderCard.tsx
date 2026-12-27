@@ -141,7 +141,7 @@ export const UserOrderCard: React.FC<UserOrderCardProps> = ({
 
         {serviceFee > 0 && (
           <div className="flex justify-between items-center px-3 text-sm text-neutral-600">
-            <span>Frais de service</span>
+            <span>Frais de service Fritzy</span>
             <span>{serviceFee.toFixed(2)}€</span>
           </div>
         )}

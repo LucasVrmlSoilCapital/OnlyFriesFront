@@ -49,7 +49,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         </div>
         {collectedServiceFees > 0 && (
           <div className="text-sm text-neutral-700 mt-1">
-            + {collectedServiceFees.toFixed(2)}€ de frais de service collectés
+            + {collectedServiceFees.toFixed(2)}€ de frais de service Fritzy collectés
           </div>
         )}
       </div>

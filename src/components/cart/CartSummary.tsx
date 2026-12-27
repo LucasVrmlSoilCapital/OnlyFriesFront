@@ -25,7 +25,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       >
         {serviceFee > 0 && (
           <div className="flex justify-between items-center mb-2 text-sm text-neutral-600">
-            <span>Frais de service</span>
+            <span>Frais de service Fritzy</span>
             <span>{serviceFee.toFixed(2)}€</span>
           </div>
         )}

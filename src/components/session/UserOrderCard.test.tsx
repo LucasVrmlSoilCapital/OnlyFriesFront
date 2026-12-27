@@ -18,7 +18,7 @@ describe("UserOrderCard", () => {
       <UserOrderCard userEmail="ada@example.com" userName="Ada" userId="ada" items={[friesAt3Euros]} serviceFee={0.1} />
     );
 
-    expect(screen.getByText("Frais de service")).toBeInTheDocument();
+    expect(screen.getByText("Frais de service Fritzy")).toBeInTheDocument();
     expect(screen.getByText("0.10€")).toBeInTheDocument();
     expect(screen.getByText("3.10€")).toBeInTheDocument();
   });
@@ -28,6 +28,6 @@ describe("UserOrderCard", () => {
       <UserOrderCard userEmail="ada@example.com" userName="Ada" userId="ada" items={[friesAt3Euros]} serviceFee={0} />
     );
 
-    expect(screen.queryByText("Frais de service")).not.toBeInTheDocument();
+    expect(screen.queryByText("Frais de service Fritzy")).not.toBeInTheDocument();
   });
 });
