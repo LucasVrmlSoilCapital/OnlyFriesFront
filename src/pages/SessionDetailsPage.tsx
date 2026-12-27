@@ -4,7 +4,7 @@ import { SessionSummary } from "../components/session/SessionSummary";
 import { UserStatusList } from "../components/session/UserStatusList";
 import { UserOrderCard } from "../components/session/UserOrderCard";
 import { LoadingSpinner } from "../components/ui";
-import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
+import { getServiceFee } from "../config/serviceFee";
 
 interface SessionDetailsPageProps {
   userId: string;
@@ -27,6 +27,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     orderCount,
     sessionCode,
     isMainUser,
+    isPaidByCompany,
     orderingInProgress,
     orderConfirmed,
     markAsOrdered,
@@ -80,7 +81,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
                   userName={userWithItems.user.name}
                   userId={userWithItems.user.id}
                   items={userWithItems.items}
-                  serviceFee={userWithItems.user.id === userId ? 0 : SERVICE_FEE_PER_PERSON}
+                  serviceFee={getServiceFee({ isOwner: userWithItems.user.id === userId, isPaidByCompany })}
                 />
               ))
             )}

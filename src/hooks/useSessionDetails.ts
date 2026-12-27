@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { MenuItemT } from "../types/menu";
 import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
-import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
+import { getServiceFee } from "../config/serviceFee";
 
 interface Item {
   id: number;
@@ -55,6 +55,7 @@ interface User {
 interface SessionData {
   code: string;
   is_ordered: boolean;
+  is_paid_by_company: boolean;
   owner_name: string;
   owner_iban: string;
   owner_email: string;
@@ -70,6 +71,7 @@ export const useSessionDetails = (userId: string) => {
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
+  const [isPaidByCompany, setIsPaidByCompany] = useState<boolean>(false);
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
@@ -104,6 +106,7 @@ export const useSessionDetails = (userId: string) => {
         // Si users_command contient des données, alors l'utilisateur est le owner
         const isUserMainUser = session.users_command && session.users_command.length > 0;
         setIsMainUser(isUserMainUser);
+        setIsPaidByCompany(session.is_paid_by_company);
         setOrderConfirmed(session.is_ordered);
 
         // Récupérer les données du menu
@@ -250,7 +253,7 @@ export const useSessionDetails = (userId: string) => {
   const paidUserIds = new Set(paidUsers.map((user) => user.id));
   // Le propriétaire passe la commande : il n'a rien à se payer
   const ordersToPlace = usersWithItems.filter(
-    ({ user }) => user.id === userId || paidUserIds.has(user.id)
+    ({ user }) => isPaidByCompany || user.id === userId || paidUserIds.has(user.id)
   );
 
   const grandTotal = ordersToPlace.reduce((total, userWithItems) => {
@@ -263,14 +266,15 @@ export const useSessionDetails = (userId: string) => {
   }, 0);
 
   const otherOrdersToPlace = ordersToPlace.filter((userWithItems) => userWithItems.user.id !== userId);
-  const collectedServiceFees = otherOrdersToPlace.length * SERVICE_FEE_PER_PERSON;
+  const collectedServiceFees = otherOrdersToPlace.length * getServiceFee({ isOwner: false, isPaidByCompany });
 
   const fritzyLink = menuData ? generateFritzyLink(ordersToPlace, menuData) ?? undefined : undefined;
 
   const orderedUsers = allUsers.filter((user) => user.has_ordered);
   const pendingUsers = allUsers.filter((user) => !user.has_ordered);
-  const refundedUsers = allUsers.filter((user) => user.has_refund);
-  const notRefundedUsers = allUsers.filter((user) => !user.has_refund && user.id !== userId && user.has_ordered);
+  const usersWithPaymentStatus = isPaidByCompany ? [] : allUsers;
+  const refundedUsers = usersWithPaymentStatus.filter((user) => user.has_refund);
+  const notRefundedUsers = usersWithPaymentStatus.filter((user) => !user.has_refund && user.id !== userId && user.has_ordered);
 
   return {
     usersWithItems,
@@ -289,6 +293,7 @@ export const useSessionDetails = (userId: string) => {
     sessionCode,
     sessionData,
     isMainUser,
+    isPaidByCompany,
     orderingInProgress,
     orderConfirmed,
     markAsOrdered,

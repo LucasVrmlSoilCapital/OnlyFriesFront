@@ -109,4 +109,21 @@ describe("SessionDetailsPage", () => {
     expect(withinStatusSection("Ont payé").getByText("ada")).toBeInTheDocument();
     expect(withinStatusSection("N'ont pas payé").getByText("bob")).toBeInTheDocument();
   });
+
+  test("when the company pays, the Fritzy link contains every order and the owner sees no payment status or fee", async () => {
+    const { session } = sessionWith([
+      orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+      orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+      orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+    ]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...session, is_paid_by_company: true } });
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("link", { name: /Commander sur Fritzy/ });
+    expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries", "bob-fries"]);
+    expect(screen.queryByRole("region", { name: "Ont payé" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "N'ont pas payé" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/frais de service/i)).not.toBeInTheDocument();
+  });
 });
