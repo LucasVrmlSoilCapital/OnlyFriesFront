@@ -89,7 +89,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
                       <span>Confirmation en cours...</span>
                     </div>
                   ) : (
-                    <span className="whitespace-nowrap">Confirmer que la commande est passée</span>
+                    <span className="xl:whitespace-nowrap">Confirmer que la commande est passée</span>
                   )}
                 </button>
               </motion.div>

@@ -80,9 +80,9 @@ export const UserOrderCard: React.FC<UserOrderCardProps> = ({
     <div className="bg-white rounded-lg shadow-md border border-cream-400 overflow-hidden">
       {/* En-tête utilisateur */}
       <div className="bg-warm-500 text-white p-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg font-semibold">{getUserDisplayName()}</h3>
-          <span className="bg-white text-warm-700 px-3 py-1 rounded-full font-bold">
+        <div className="flex justify-between items-center gap-2">
+          <h3 className="min-w-0 break-words text-lg font-semibold">{getUserDisplayName()}</h3>
+          <span className="shrink-0 bg-white text-warm-700 px-3 py-1 rounded-full font-bold">
             {userTotal.toFixed(2)}€
           </span>
         </div>

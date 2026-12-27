@@ -26,7 +26,7 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md border border-cream-400">
+    <div className="break-words xl:break-normal bg-white p-6 rounded-lg shadow-md border border-cream-400">
       <h3 className="text-xl font-bold text-warm-800 mb-4">Statut des participants</h3>
       
       {/* Utilisateurs qui ont commandé */}
