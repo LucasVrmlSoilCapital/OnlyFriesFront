@@ -25,6 +25,12 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
         const response = await getSession(sessionCode);
         const session = response.session;
 
+        // Une commande payée est verrouillée : pas de retour au menu
+        if (session.user_command?.has_refund) {
+          navigate(`/session/${sessionCode}/confirmation`, { replace: true });
+          return;
+        }
+
         // Si la commande n'est pas encore passée, afficher la page de commande
         if (!session.is_ordered) {
           // Une personne arrivée par le lien de la session n'a pas encore de commande

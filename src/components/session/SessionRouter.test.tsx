@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { SessionRouter } from "./SessionRouter";
 import { getSession, joinSession } from "../../api/sessions";
 
@@ -9,11 +9,12 @@ jest.mock("../../pages/OrderPage", () => ({
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
 let mockSessionCode = "";
+const mockNavigate = jest.fn();
 jest.mock(
   "react-router-dom",
   () => ({
     useParams: () => ({ sessionCode: mockSessionCode }),
-    useNavigate: () => () => {},
+    useNavigate: () => mockNavigate,
   }),
   { virtual: true }
 );
@@ -50,5 +51,18 @@ describe("SessionRouter", () => {
 
     expect(await screen.findByText("Menu")).toBeInTheDocument();
     expect(joinSession).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("a person whose order is paid gets the confirmation page instead of the menu", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { is_ordered: false, user_command: { has_refund: true, items: [{}] } },
+    });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
+    );
+    expect(screen.queryByText("Menu")).not.toBeInTheDocument();
   });
 });
