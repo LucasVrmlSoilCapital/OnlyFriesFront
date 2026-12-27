@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LoadingSpinner, Button } from "../ui";
+import { LoadingSpinner } from "../ui";
 
 interface SessionSummaryProps {
   grandTotal: number;

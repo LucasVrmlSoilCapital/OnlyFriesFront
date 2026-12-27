@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { setRefund } from "../api/orders";
-import { useAuth } from "../contexts/AuthContext";
 
 interface Item {
   id: number;
@@ -63,7 +62,6 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
 
   const { sessionCode } = useParams();
-  const { user } = useAuth();
 
   const markAsRefunded = useCallback(async () => {
     if (!sessionCode || !userId?.userId || isSubmittingRefund) return;

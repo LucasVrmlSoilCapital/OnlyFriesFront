@@ -14,7 +14,6 @@ const AuthPage: React.FC = () => {
     error,
     handleSubmit,
     toggleMode,
-    handleSlackLogin,
   } = useAuthPageLogic();
 
   return (

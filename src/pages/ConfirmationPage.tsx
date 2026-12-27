@@ -12,7 +12,6 @@ export const ConfirmationPage = (userId: any) => {
     isMainUser,
     iban,
     email,
-    amount,
     isLoading,
     sessionCode,
     isOrdered,

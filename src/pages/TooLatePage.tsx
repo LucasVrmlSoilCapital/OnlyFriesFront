@@ -1,10 +1,8 @@
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card } from "../components/ui";
 
 export const TooLatePage = () => {
-  const { sessionCode } = useParams();
-
   return (
     <div className="bg-cream-300 min-h-screen relative">
       {/* Bouton retour */}
