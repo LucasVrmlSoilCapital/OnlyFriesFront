@@ -13,7 +13,7 @@ export const NavBar = () => {
     handleMouseLeave,
   } = useNavBarLogic();
   return (
-    <header className="bg-warm-500 text-cream-10 h-[8vh] p-4 flex gap-4 items-center fixed w-full z-50 shadow-soft border-b border-warm-600">
+    <header className="bg-warm-500 text-cream-10 h-[8vh] px-2 py-4 sm:px-4 flex gap-2 sm:gap-4 items-center fixed w-full z-50 shadow-soft border-b border-warm-600">
       <img
         src="/logo.png"
         className="w-12 h-12 rounded-2xl cursor-pointer transition-transform hover:scale-105 shadow-soft"
@@ -22,7 +22,7 @@ export const NavBar = () => {
       />
       
       {sessionCode ? (
-        <div className="flex items-center gap-3 bg-cream-100/90 px-3 py-2 rounded-xl border border-cream-200/50">
+        <div className="flex items-center gap-2 sm:gap-3 bg-cream-100/90 px-2 sm:px-3 py-2 rounded-xl border border-cream-200/50">
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
             <span className="text-neutral-600 font-medium text-xs">Actif</span>

@@ -23,7 +23,7 @@ const UserProfile: React.FC = () => {
       variant="elevated" 
       padding="lg" 
       rounded="lg"
-      className="max-w-sm absolute top-full right-0 z-50 bg-gradient-to-br from-white to-cream-100 shadow-strong border border-cream-400"
+      className="max-w-[min(24rem,calc(100vw-2rem))] absolute top-full right-0 z-50 bg-gradient-to-br from-white to-cream-100 shadow-strong border border-cream-400"
     >
       <div className="space-y-4">
         {/* Header */}
