@@ -58,6 +58,7 @@ export const useStartPageLogic = (userId: any) => {
   const [sessionCode, setSessionCode] = React.useState<string>("");
   const [iban, setIban] = React.useState<string>(() => localStorage.getItem(IBAN_STORAGE_KEY) ?? "");
   const [ibanError, setIbanError] = React.useState<string>("");
+  const [isPaidByCompany, setIsPaidByCompany] = React.useState<boolean>(false);
   const [isCreatingSession, setIsCreatingSession] = React.useState<boolean>(false);
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
 
@@ -98,7 +99,7 @@ export const useStartPageLogic = (userId: any) => {
       if (!user.data.user?.id) {
         throw new Error("User ID is undefined");
       }
-      const session = await createSession(iban);
+      const session = await createSession(iban, isPaidByCompany);
       localStorage.setItem(IBAN_STORAGE_KEY, iban);
 
       if (session.data.code) {
@@ -141,6 +142,8 @@ export const useStartPageLogic = (userId: any) => {
     iban,
     setIban: handleIbanChange,
     ibanError,
+    isPaidByCompany,
+    setIsPaidByCompany,
     isCreatingSession,
     isJoiningSession,
     friterieStatus,

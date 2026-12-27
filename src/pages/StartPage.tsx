@@ -9,6 +9,8 @@ export const StartPage = (userId: any) => {
     iban,
     setIban,
     ibanError,
+    isPaidByCompany,
+    setIsPaidByCompany,
     isCreatingSession,
     isJoiningSession,
     friterieStatus,
@@ -59,6 +61,16 @@ export const StartPage = (userId: any) => {
                 inputSize="lg"
                 error={ibanError}
               />
+
+              <label className="flex items-center gap-3 text-neutral-700">
+                <input
+                  type="checkbox"
+                  checked={isPaidByCompany}
+                  onChange={(e) => setIsPaidByCompany(e.target.checked)}
+                  className="h-5 w-5 accent-primary-500"
+                />
+                La société paie
+              </label>
               
               <Button 
                 onClick={handleCreateSession}
