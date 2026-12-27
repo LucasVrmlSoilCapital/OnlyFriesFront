@@ -55,3 +55,9 @@ npx supabase db dump --remote=hpgkbynnponcwemtvtpz --schema public -f supabase/s
 ```
 
 A function deploy changes the live backend at once. There is no preview for the backend.
+
+Docker creates the downloaded function files as `root`, and git then cannot switch branch. After a download, give them back to your user:
+
+```sh
+sudo chown -R $USER supabase/functions
+```
