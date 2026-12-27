@@ -153,7 +153,8 @@ CREATE TABLE IF NOT EXISTS "public"."session" (
     "iban" "text" NOT NULL,
     "slack_user_id" "text",
     "is_ordered" boolean DEFAULT false NOT NULL,
-    "is_paid_by_company" boolean DEFAULT false NOT NULL
+    "is_paid_by_company" boolean DEFAULT false NOT NULL,
+    "beneficiary_name" "text"
 );
 
 
