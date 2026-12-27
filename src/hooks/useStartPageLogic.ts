@@ -52,9 +52,11 @@ const validateIban = (iban: string): { isValid: boolean; error?: string } => {
   return { isValid: true };
 };
 
+const IBAN_STORAGE_KEY = "onlyfries.iban";
+
 export const useStartPageLogic = (userId: any) => {
   const [sessionCode, setSessionCode] = React.useState<string>("");
-  const [iban, setIban] = React.useState<string>("");
+  const [iban, setIban] = React.useState<string>(() => localStorage.getItem(IBAN_STORAGE_KEY) ?? "");
   const [ibanError, setIbanError] = React.useState<string>("");
   const [isCreatingSession, setIsCreatingSession] = React.useState<boolean>(false);
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
@@ -97,6 +99,7 @@ export const useStartPageLogic = (userId: any) => {
         throw new Error("User ID is undefined");
       }
       const session = await createSession(iban);
+      localStorage.setItem(IBAN_STORAGE_KEY, iban);
 
       if (session.data.code) {
         navigate(`/session/${session.data.code}`);
