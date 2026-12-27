@@ -55,6 +55,7 @@ const sessionNotOrderedYet = {
 
 describe("ConfirmationPage", () => {
   beforeEach(() => {
+    jest.spyOn(window, "confirm").mockReturnValue(true);
     (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
   });
 
@@ -65,6 +66,7 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "J'ai payé" }));
+    expect(window.confirm).toHaveBeenCalledWith("Après ce clic, votre commande n'est plus modifiable.");
 
     expect(await screen.findByText("Vous avez confirmé avoir payé 3.10€")).toBeInTheDocument();
     expect(setRefund).toHaveBeenCalledWith("OPEN01");
@@ -164,5 +166,28 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
+  });
+
+  test("an order stays unpaid and editable when the person does not confirm", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (window.confirm as jest.Mock).mockReturnValue(false);
+    render(<ConfirmationPage userId="ada" />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+
+    expect(setRefund).not.toHaveBeenCalled();
+    expect(screen.getByText("Retour au menu")).toBeInTheDocument();
+  });
+
+  test("a paid order offers no edit and says to contact the administrator", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: paidCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByText(/contactez l'administrateur de la session/)).toBeInTheDocument();
+    expect(screen.queryByText("Retour au menu")).not.toBeInTheDocument();
   });
 });

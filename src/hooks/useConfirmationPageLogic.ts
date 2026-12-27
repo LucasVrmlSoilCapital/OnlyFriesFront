@@ -69,6 +69,8 @@ export const useConfirmationPageLogic = (userId: any) => {
 
   const markAsRefunded = useCallback(async () => {
     if (!sessionCode || !userId?.userId || isSubmittingRefund) return;
+
+    if (!window.confirm("Après ce clic, votre commande n'est plus modifiable.")) return;
     
     try {
       setIsSubmittingRefund(true);

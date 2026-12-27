@@ -62,8 +62,8 @@ export const ConfirmationPage = (userId: any) => {
 
   return (
     <div className="bg-cream-300 min-h-screen relative">
-      {/* Bouton retour - caché si la commande est passée */}
-      {!isOrdered && (
+      {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
+      {!isOrdered && !hasRefunded && (
         <Link
           to={`/session/${sessionCode}`}
           className="absolute top-[10vh] left-8 z-10 inline-flex items-center gap-2 px-4 py-2 text-brand-700 hover:text-brand-800 hover:bg-cream-400/60 rounded-xl transition-all duration-200 backdrop-blur-sm"
@@ -283,6 +283,9 @@ export const ConfirmationPage = (userId: any) => {
                                 <p className="text-success-700">Vous avez confirmé avoir payé {amount.toFixed(2)}€</p>
                               </div>
                             </div>
+                            <p className="text-brand-700 text-sm">
+                              Votre commande n'est plus modifiable. Pour un changement, contactez l'administrateur de la session.
+                            </p>
                             <p className="text-brand-700 text-sm">
                               Merci d'avoir utilisé OnlyFries ! 🍟
                             </p>
