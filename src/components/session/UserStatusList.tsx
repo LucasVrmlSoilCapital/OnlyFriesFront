@@ -44,12 +44,12 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
         </div>
       </div>
 
-      {/* Utilisateurs remboursés */}
+      {/* Utilisateurs qui ont payé */}
       {refundedUsers.length > 0 && (
-        <div className="mb-4">
+        <section aria-label="Ont payé" className="mb-4">
           <h4 className="font-semibold text-blue-700 mb-2 flex items-center">
             <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
-            Remboursés ({refundedUsers.length})
+            Ont payé ({refundedUsers.length})
           </h4>
           <div className="space-y-1">
             {refundedUsers.map(user => (
@@ -58,15 +58,15 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Utilisateurs non remboursés */}
+      {/* Utilisateurs qui n'ont pas payé */}
       {notRefundedUsers.length > 0 && (
-        <div className="mb-4">
+        <section aria-label="N'ont pas payé" className="mb-4">
           <h4 className="font-semibold text-red-700 mb-2 flex items-center">
             <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
-            N'a pas remboursé ({notRefundedUsers.length})
+            N'ont pas payé ({notRefundedUsers.length})
           </h4>
           <div className="space-y-1">
             {notRefundedUsers.map(user => (
@@ -75,7 +75,7 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Utilisateurs en attente */}

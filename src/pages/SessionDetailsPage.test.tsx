@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { getSession } from "../api/sessions";
 
@@ -42,6 +42,9 @@ const itemIdsInFritzyLink = () => {
 
   return cart.value[0].items.map((item: { id: string }) => item.id);
 };
+
+const withinStatusSection = (sectionLabel: string) =>
+  within(screen.getByRole("region", { name: sectionLabel }));
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
@@ -89,5 +92,21 @@ describe("SessionDetailsPage", () => {
 
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "bob-fries"]);
     jest.useRealTimers();
+  });
+
+  test("the owner sees who has paid and who has not before ordering", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+      ])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("heading", { name: "Ont payé (1)" });
+    expect(withinStatusSection("Ont payé").getByText("ada")).toBeInTheDocument();
+    expect(withinStatusSection("N'ont pas payé").getByText("bob")).toBeInTheDocument();
   });
 });
