@@ -67,7 +67,6 @@ export const useSessionDetails = (userId: string) => {
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [fritzyLink, setFritzyLink] = useState<string>("");
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
@@ -160,34 +159,6 @@ export const useSessionDetails = (userId: string) => {
           setAllUsers([]);
         }
 
-        // Générer le lien Fritzy
-        const usersForLink = isUserMainUser && session.users_command 
-          ? session.users_command
-              .filter(userCmd => userCmd.items && userCmd.items.length > 0)
-              .map(userCmd => ({
-                user: { 
-                  id: userCmd.user_id, 
-                  email: userCmd.user_email,
-                  name: userCmd.user_name 
-                },
-                items: userCmd.items
-              }))
-          : (session.user_command && session.user_command.items && session.user_command.items.length > 0 
-              ? [{
-                  user: { 
-                    id: session.user_command.user_id, 
-                    email: session.user_command.user_email,
-                    name: session.user_command.user_name 
-                  },
-                  items: session.user_command.items
-                }]
-              : []);
-
-        const link = generateFritzyLink(usersForLink, currentMenuData);
-        if (link) {
-          setFritzyLink(link);
-        }
-
       } catch (error) {
         const errorMessage =
           error instanceof Error
@@ -275,7 +246,14 @@ export const useSessionDetails = (userId: string) => {
     };
   }, [isMainUser, sessionCode, userId, refreshSessionData]);
 
-  const grandTotal = usersWithItems.reduce((total, userWithItems) => {
+  const paidUsers = allUsers.filter((user) => user.has_refund);
+  const paidUserIds = new Set(paidUsers.map((user) => user.id));
+  // Le propriétaire passe la commande : il n'a rien à se payer
+  const ordersToPlace = usersWithItems.filter(
+    ({ user }) => user.id === userId || paidUserIds.has(user.id)
+  );
+
+  const grandTotal = ordersToPlace.reduce((total, userWithItems) => {
     return (
       total +
       userWithItems.items.reduce((userTotal, item) => {
@@ -284,8 +262,10 @@ export const useSessionDetails = (userId: string) => {
     );
   }, 0);
 
-  const otherUsersWithItems = usersWithItems.filter((userWithItems) => userWithItems.user.id !== userId);
-  const collectedServiceFees = otherUsersWithItems.length * SERVICE_FEE_PER_PERSON;
+  const otherOrdersToPlace = ordersToPlace.filter((userWithItems) => userWithItems.user.id !== userId);
+  const collectedServiceFees = otherOrdersToPlace.length * SERVICE_FEE_PER_PERSON;
+
+  const fritzyLink = menuData ? generateFritzyLink(ordersToPlace, menuData) ?? undefined : undefined;
 
   const orderedUsers = allUsers.filter((user) => user.has_ordered);
   const pendingUsers = allUsers.filter((user) => !user.has_ordered);
@@ -304,6 +284,7 @@ export const useSessionDetails = (userId: string) => {
     fritzyLink,
     grandTotal,
     collectedServiceFees,
+    orderCount: ordersToPlace.length,
     menuData,
     sessionCode,
     sessionData,

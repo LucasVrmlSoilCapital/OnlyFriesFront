@@ -1,0 +1,93 @@
+import { act, render, screen } from "@testing-library/react";
+import { SessionDetailsPage } from "./SessionDetailsPage";
+import { getSession } from "../api/sessions";
+
+jest.mock("../api/sessions");
+
+// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
+jest.mock(
+  "react-router-dom",
+  () => ({
+    useParams: () => ({ sessionCode: "OPEN01" }),
+  }),
+  { virtual: true }
+);
+
+interface TestOrder {
+  userId: string;
+  hasPaid: boolean;
+  fritzyItemId: string;
+}
+
+const POLLING_INTERVAL_MS = 5000;
+
+const orderOf = ({ userId, hasPaid, fritzyItemId }: TestOrder) => ({
+  user_id: userId,
+  user_email: `${userId}@example.com`,
+  user_name: userId,
+  has_refund: hasPaid,
+  items: [
+    { id: 1, uuid_fritzy: fritzyItemId, name: fritzyItemId, price: 3, number: 1, comment: "", price_total: 3, extras: [] },
+  ],
+});
+
+const sessionWith = (orders: ReturnType<typeof orderOf>[]) => ({
+  session: { code: "OPEN01", is_ordered: false, users_command: orders },
+});
+
+const itemIdsInFritzyLink = () => {
+  const link = screen.getByRole("link", { name: /Commander sur Fritzy/ }) as HTMLAnchorElement;
+  const prefill = new URL(link.href).searchParams.get("prefill") as string;
+  const cart = JSON.parse(atob(prefill));
+
+  return cart.value[0].items.map((item: { id: string }) => item.id);
+};
+
+describe("SessionDetailsPage", () => {
+  beforeEach(() => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+  });
+
+  test("the Fritzy link and the total cover the paid orders and the owner's own order", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+      ])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("link", { name: /Commander sur Fritzy/ });
+    expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
+    expect(screen.getByText("6.00€")).toBeInTheDocument();
+    expect(screen.getByText("2 commandes")).toBeInTheDocument();
+    expect(screen.getByText("+ 0.10€ de frais de service Fritzy collectés")).toBeInTheDocument();
+  });
+
+  test("an order paid while the owner watches is added to the Fritzy link", async () => {
+    jest.useFakeTimers();
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+      ])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+    await screen.findByRole("link", { name: /Commander sur Fritzy/ });
+
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "bob", hasPaid: true, fritzyItemId: "bob-fries" }),
+      ])
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+    });
+
+    expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "bob-fries"]);
+    jest.useRealTimers();
+  });
+});

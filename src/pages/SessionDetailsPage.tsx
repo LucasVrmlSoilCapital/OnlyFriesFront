@@ -24,6 +24,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     fritzyLink,
     grandTotal,
     collectedServiceFees,
+    orderCount,
     sessionCode,
     isMainUser,
     orderingInProgress,
@@ -90,7 +91,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
             <SessionSummary
               grandTotal={grandTotal}
               collectedServiceFees={collectedServiceFees}
-              orderCount={usersWithItems.length}
+              orderCount={orderCount}
               fritzyLink={fritzyLink}
               sessionCode={sessionCode}
               isMainUser={isMainUser}
