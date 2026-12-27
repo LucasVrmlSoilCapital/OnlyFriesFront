@@ -54,11 +54,31 @@ export const ConfirmationPage = (userId: any) => {
   // Une session créée avant l'ajout du champ « Nom du bénéficiaire » n'a pas ce nom : l'email du propriétaire le remplace
   const beneficiaryName = sessionData?.beneficiary_name || email;
 
+  const isPayingParticipant = !isMainUser && !sessionData?.is_paid_by_company;
   // Le lien Fritzy omet les commandes non payées, sauf celle du propriétaire et celles d'une session payée par la société
-  const isOrderLeftOut =
-    !isMainUser && isOrdered && userItems.length > 0 && !hasRefunded && !sessionData?.is_paid_by_company;
+  const isOrderLeftOut = isPayingParticipant && isOrdered && userItems.length > 0 && !hasRefunded;
 
   const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
+
+  // Récapitulatif de commande pour les non-main users
+  const orderSummary = !isMainUser && userItems.length > 0 && (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.3 }}
+    >
+      <h2 className="text-2xl font-bold text-brand-800 mb-4 text-center">
+        Récapitulatif de votre commande
+      </h2>
+      <UserOrderCard
+        userEmail={getUserEmail()}
+        userName={getUserName()}
+        userId={userId.userId}
+        items={userItems}
+        serviceFee={serviceFee}
+      />
+    </motion.div>
+  );
 
   return (
     <div className="bg-cream-300 min-h-screen relative">
@@ -157,25 +177,7 @@ export const ConfirmationPage = (userId: any) => {
             </motion.div>
           </div>
 
-          {/* Récapitulatif de commande pour les non-main users */}
-          {!isMainUser && userItems.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.3 }}
-            >
-              <h2 className="text-2xl font-bold text-brand-800 mb-4 text-center">
-                Récapitulatif de votre commande
-              </h2>
-              <UserOrderCard
-                userEmail={getUserEmail()}
-                userName={getUserName()}
-                userId={userId.userId}
-                items={userItems}
-                serviceFee={serviceFee}
-              />
-            </motion.div>
-          )}
+          {orderSummary}
 
           {/* Section d'information pour les main users */}
           {isMainUser ? (
