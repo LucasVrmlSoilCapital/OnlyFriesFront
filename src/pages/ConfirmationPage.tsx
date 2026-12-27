@@ -264,7 +264,7 @@ export const ConfirmationPage = (userId: any) => {
                             <div className="flex items-center justify-center gap-3">
                               <div>
                                 <h4 className="text-lg font-semibold text-success-700">Parfait !</h4>
-                                <p className="text-success-700">Vous avez confirmé avoir remboursé {amount.toFixed(2)}€</p>
+                                <p className="text-success-700">Vous avez confirmé avoir payé {amount.toFixed(2)}€</p>
                               </div>
                             </div>
                             <p className="text-brand-700 text-sm">
@@ -274,57 +274,46 @@ export const ConfirmationPage = (userId: any) => {
                         ) : (
                           <div className="text-center space-y-4">
                             <p className="text-brand-700 text-base">
-                              {isOrdered ? (
-                                <>
-                                  Scannez ce QR Code avec votre application bancaire pour payer{' '}
-                                  <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
-                                  <span className="font-semibold text-brand-800">{email}</span> sur le compte suivant :{' '}
-                                  <span className="font-semibold text-brand-800">{iban}</span>
-                                </>
-                              ) : (
-                                <>
-                                  Vous devrez payer{' '}
-                                  <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
-                                  <span className="font-semibold text-brand-800">{email}</span> une fois la commande confirmée.
-                                </>
-                              )}
+                              Scannez ce QR Code avec votre application bancaire pour payer{' '}
+                              <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
+                              <span className="font-semibold text-brand-800">{email}</span> sur le compte suivant :{' '}
+                              <span className="font-semibold text-brand-800">{iban}</span>
                             </p>
-                            {isOrdered && (
-                              <>
-                                <div className="flex justify-center">
-                                  <SepaQr
-                                    iban={iban}
-                                    name={email}
-                                    amount={amount}
-                                    className="mx-auto"
-                                  />
-                                </div>
-                                <div className="pt-2 border-t border-cream-200">
-                                  <button
-                                    onClick={markAsRefunded}
-                                    disabled={isSubmittingRefund}
-                                    className="inline-flex items-center gap-2 px-6 py-3 bg-success-600 hover:bg-success-700 disabled:bg-success-300 text-white font-medium rounded-lg transition-colors duration-200"
-                                  >
-                                    {isSubmittingRefund ? (
-                                      <>
-                                        <LoadingSpinner size="sm" />
-                                        Confirmation en cours...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/>
-                                        </svg>
-                                        J'ai remboursé
-                                      </>
-                                    )}
-                                  </button>
-                                  <p className="text-xs text-neutral-500 mt-2">
-                                    Cliquez uniquement après avoir effectué le paiement
-                                  </p>
-                                </div>
-                              </>
+                            {!isOrdered && (
+                              <p className="text-warning-700 text-sm">Votre commande ne sera envoyée à la friterie que si vous la payez, puis cliquez sur « J'ai payé ».</p>
                             )}
+                            <div className="flex justify-center">
+                              <SepaQr
+                                iban={iban}
+                                name={email}
+                                amount={amount}
+                                className="mx-auto"
+                              />
+                            </div>
+                            <div className="pt-2 border-t border-cream-200">
+                              <button
+                                onClick={markAsRefunded}
+                                disabled={isSubmittingRefund}
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-success-600 hover:bg-success-700 disabled:bg-success-300 text-white font-medium rounded-lg transition-colors duration-200"
+                              >
+                                {isSubmittingRefund ? (
+                                  <>
+                                    <LoadingSpinner size="sm" />
+                                    Confirmation en cours...
+                                  </>
+                                ) : (
+                                  <>
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    J'ai payé
+                                  </>
+                                )}
+                              </button>
+                              <p className="text-xs text-neutral-500 mt-2">
+                                Cliquez uniquement après avoir effectué le paiement
+                              </p>
+                            </div>
                           </div>
                         )}
                       </div>
