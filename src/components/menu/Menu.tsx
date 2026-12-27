@@ -18,8 +18,8 @@ export const Menu = ({
     handleCategorySelect,
   } = useMenuLogic(menuData);
 
-  const BASE_IMAGE_URL =
-    "https://wmdadhuhhzahjdtmjqne.supabase.co/storage/v1/render/image/public/library/";
+  const BASE_IMAGE_URL = "https://assets.fritzy.be/";
+  const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
 
   return (
     <div className="p-4 max-w-[calc(100%*2/3)] w-full bg-cream-300">
@@ -69,7 +69,7 @@ export const Menu = ({
                     {/* Partie 1: Titre et prix à gauche */}
                     <div className="flex flex-row gap-8 items-center justify-start">
                       <img
-                          src={`${BASE_IMAGE_URL}${item.image}`}
+                          src={`${BASE_IMAGE_URL}${item.image}${IMAGE_QUERY}`}
                           alt={item.name?.["fr"] || "Item du menu"}
                           className="w-20 h-20 rounded-lg object-cover"
                         />
