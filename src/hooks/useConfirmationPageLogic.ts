@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { setRefund } from "../api/orders";
-import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
+import { getServiceFee } from "../config/serviceFee";
 
 interface Item {
   id: number;
@@ -29,6 +29,7 @@ interface ItemExtra {
 interface SessionData {
   code: string;
   is_ordered: boolean;
+  is_paid_by_company: boolean;
   owner_name: string;
   owner_iban: string;
   owner_email: string;
@@ -108,7 +109,10 @@ export const useConfirmationPageLogic = (userId: any) => {
           
           // Calculer le total à partir des items
           const total = items.reduce((sum: number, item: Item) => sum + item.price_total, 0);
-          const fee = isUserMainUser || items.length === 0 ? 0 : SERVICE_FEE_PER_PERSON;
+          const fee =
+            items.length === 0
+              ? 0
+              : getServiceFee({ isOwner: isUserMainUser, isPaidByCompany: session.is_paid_by_company });
           setUserTotal(total);
           setServiceFee(fee);
           setAmount(total + fee);

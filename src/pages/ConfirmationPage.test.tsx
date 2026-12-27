@@ -90,4 +90,17 @@ describe("ConfirmationPage", () => {
     const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
     expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 ada@example.com");
   });
+
+  test("a session the company pays for shows no payment step and no service fee", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_paid_by_company: true },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByText("Récapitulatif de votre commande");
+    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Scannez ce QR Code/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Frais de service Fritzy")).not.toBeInTheDocument();
+  });
 });

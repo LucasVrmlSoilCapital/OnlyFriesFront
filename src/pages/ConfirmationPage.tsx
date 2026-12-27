@@ -241,7 +241,7 @@ export const ConfirmationPage = (userId: any) => {
                   </div>
 
                   {/* Section paiement */}
-                  {userTotal > 0 && (
+                  {userTotal > 0 && !sessionData?.is_paid_by_company && (
                     <div className=" border-cream-300">
                       {/* <div className="flex items-center gap-3 mb-4">
                         <div className="w-8 h-8 rounded-lg flex items-center justify-center">
