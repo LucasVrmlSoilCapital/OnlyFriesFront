@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { MenuItemT } from "../types/menu";
 import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
+import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
 
 interface Item {
   id: number;
@@ -283,6 +284,9 @@ export const useSessionDetails = (userId: string) => {
     );
   }, 0);
 
+  const otherUsersWithItems = usersWithItems.filter((userWithItems) => userWithItems.user.id !== userId);
+  const collectedServiceFees = otherUsersWithItems.length * SERVICE_FEE_PER_PERSON;
+
   const orderedUsers = allUsers.filter((user) => user.has_ordered);
   const pendingUsers = allUsers.filter((user) => !user.has_ordered);
   const refundedUsers = allUsers.filter((user) => user.has_refund);
@@ -299,6 +303,7 @@ export const useSessionDetails = (userId: string) => {
     error,
     fritzyLink,
     grandTotal,
+    collectedServiceFees,
     menuData,
     sessionCode,
     sessionData,

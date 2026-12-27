@@ -12,6 +12,8 @@ export const ConfirmationPage = (userId: any) => {
     isMainUser,
     iban,
     email,
+    amount,
+    serviceFee,
     isLoading,
     sessionCode,
     isOrdered,
@@ -154,6 +156,7 @@ export const ConfirmationPage = (userId: any) => {
                 userName={getUserName()}
                 userId={userId.userId}
                 items={userItems}
+                serviceFee={serviceFee}
               />
             </motion.div>
           )}
@@ -261,7 +264,7 @@ export const ConfirmationPage = (userId: any) => {
                             <div className="flex items-center justify-center gap-3">
                               <div>
                                 <h4 className="text-lg font-semibold text-success-700">Parfait !</h4>
-                                <p className="text-success-700">Vous avez confirmé avoir remboursé {userTotal.toFixed(2)}€</p>
+                                <p className="text-success-700">Vous avez confirmé avoir remboursé {amount.toFixed(2)}€</p>
                               </div>
                             </div>
                             <p className="text-brand-700 text-sm">
@@ -274,14 +277,14 @@ export const ConfirmationPage = (userId: any) => {
                               {isOrdered ? (
                                 <>
                                   Scannez ce QR Code avec votre application bancaire pour payer{' '}
-                                  <span className="font-bold text-brand-800 text-lg">{userTotal.toFixed(2)}€</span> à{' '}
+                                  <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
                                   <span className="font-semibold text-brand-800">{email}</span> sur le compte suivant :{' '}
                                   <span className="font-semibold text-brand-800">{iban}</span>
                                 </>
                               ) : (
                                 <>
                                   Vous devrez payer{' '}
-                                  <span className="font-bold text-brand-800 text-lg">{userTotal.toFixed(2)}€</span> à{' '}
+                                  <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
                                   <span className="font-semibold text-brand-800">{email}</span> une fois la commande confirmée.
                                 </>
                               )}
@@ -292,7 +295,7 @@ export const ConfirmationPage = (userId: any) => {
                                   <SepaQr
                                     iban={iban}
                                     name={email}
-                                    amount={userTotal}
+                                    amount={amount}
                                     className="mx-auto"
                                   />
                                 </div>

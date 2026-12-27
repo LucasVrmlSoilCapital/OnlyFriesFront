@@ -34,13 +34,15 @@ interface UserOrderCardProps {
   userName: string;
   userId: string;
   items: Item[];
+  serviceFee: number;
 }
 
 export const UserOrderCard: React.FC<UserOrderCardProps> = ({
   userEmail,
   userName,
   userId,
-  items
+  items,
+  serviceFee
 }) => {
   const getUserDisplayName = () => {
     return userName || userEmail;
@@ -72,7 +74,7 @@ export const UserOrderCard: React.FC<UserOrderCardProps> = ({
   };
 
   const groupedItems = groupUserItems(items);
-  const userTotal = getUserTotal(items);
+  const userTotal = getUserTotal(items) + serviceFee;
 
   return (
     <div className="bg-white rounded-lg shadow-md border border-cream-400 overflow-hidden">
@@ -136,6 +138,13 @@ export const UserOrderCard: React.FC<UserOrderCardProps> = ({
             </div>
           </div>
         ))}
+
+        {serviceFee > 0 && (
+          <div className="flex justify-between items-center px-3 text-sm text-neutral-600">
+            <span>Frais de service</span>
+            <span>{serviceFee.toFixed(2)}€</span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { SessionSummary } from "../components/session/SessionSummary";
 import { UserStatusList } from "../components/session/UserStatusList";
 import { UserOrderCard } from "../components/session/UserOrderCard";
 import { LoadingSpinner } from "../components/ui";
+import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
 
 interface SessionDetailsPageProps {
   userId: string;
@@ -22,6 +23,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     error,
     fritzyLink,
     grandTotal,
+    collectedServiceFees,
     sessionCode,
     isMainUser,
     orderingInProgress,
@@ -77,6 +79,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
                   userName={userWithItems.user.name}
                   userId={userWithItems.user.id}
                   items={userWithItems.items}
+                  serviceFee={userWithItems.user.id === userId ? 0 : SERVICE_FEE_PER_PERSON}
                 />
               ))
             )}
@@ -86,6 +89,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
           <div className="space-y-6">
             <SessionSummary
               grandTotal={grandTotal}
+              collectedServiceFees={collectedServiceFees}
               orderCount={usersWithItems.length}
               fritzyLink={fritzyLink}
               sessionCode={sessionCode}

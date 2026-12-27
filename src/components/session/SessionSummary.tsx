@@ -4,6 +4,7 @@ import { LoadingSpinner } from "../ui";
 
 interface SessionSummaryProps {
   grandTotal: number;
+  collectedServiceFees: number;
   orderCount: number;
   fritzyLink?: string;
   sessionCode?: string;
@@ -16,6 +17,7 @@ interface SessionSummaryProps {
 
 export const SessionSummary: React.FC<SessionSummaryProps> = ({
   grandTotal,
+  collectedServiceFees,
   orderCount,
   fritzyLink,
   sessionCode,
@@ -44,6 +46,11 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         <div className="text-sm text-neutral-700">
           {orderCount} commande{orderCount > 1 ? "s" : ""}
         </div>
+        {collectedServiceFees > 0 && (
+          <div className="text-sm text-neutral-700 mt-1">
+            + {collectedServiceFees.toFixed(2)}€ de frais de service collectés
+          </div>
+        )}
       </div>
 
       {/* Lien Fritzy - seulement si la commande n'est pas encore confirmée */}

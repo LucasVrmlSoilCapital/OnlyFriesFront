@@ -11,6 +11,7 @@ interface CartProps {
   cart: CartItemType[];
   onRemove: (uniqueId: string) => void;
   isLoading: boolean;
+  serviceFee: number;
 }
 
 export const Cart: React.FC<CartProps> = ({
@@ -18,12 +19,13 @@ export const Cart: React.FC<CartProps> = ({
   cart,
   onRemove,
   isLoading,
+  serviceFee,
 }) => {
   const { sessionCode } = useParams();
   const { calculateItemPrice } = useCart();
   const { submitOrder, isLoading: isLoadingOrder } = useOrder();
 
-  const total = cart.reduce(
+  const itemsTotal = cart.reduce(
     (sum, item) => sum + item.quantity * calculateItemPrice(item),
     0
   );
@@ -75,7 +77,8 @@ export const Cart: React.FC<CartProps> = ({
           </div>
 
           <CartSummary
-            total={total}
+            itemsTotal={itemsTotal}
+            serviceFee={serviceFee}
             onOrder={handleOrder}
             isLoadingOrder={isLoadingOrder}
           />

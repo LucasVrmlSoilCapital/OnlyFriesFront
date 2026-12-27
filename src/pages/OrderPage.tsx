@@ -12,6 +12,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     menuData,
     isMenuLoading,
     cart,
+    serviceFee,
     handleAddToCart,
     handleAddToCartWithOptions,
     closeModal,
@@ -38,6 +39,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
           onRemove={removeFromCart}
           user={user}
           isLoading={isLoading}
+          serviceFee={serviceFee}
         />
       
         {modalItem && (

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { setRefund } from "../api/orders";
+import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
 
 interface Item {
   id: number;
@@ -52,6 +53,7 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [iban, setIban] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [amount, setAmount] = useState<number>(0);
+  const [serviceFee, setServiceFee] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isOrdered, setIsOrdered] = useState<boolean>(false);
   const [initialLoadDone, setInitialLoadDone] = useState<boolean>(false);
@@ -106,11 +108,14 @@ export const useConfirmationPageLogic = (userId: any) => {
           
           // Calculer le total à partir des items
           const total = items.reduce((sum: number, item: Item) => sum + item.price_total, 0);
+          const fee = isUserMainUser || items.length === 0 ? 0 : SERVICE_FEE_PER_PERSON;
           setUserTotal(total);
-          setAmount(total); // Utiliser le total calculé comme montant à payer
+          setServiceFee(fee);
+          setAmount(total + fee);
         } else {
           setUserItems([]);
           setUserTotal(0);
+          setServiceFee(0);
           setAmount(0);
           setHasRefunded(false);
         }
@@ -168,6 +173,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     iban,
     email,
     amount,
+    serviceFee,
     isLoading,
     sessionCode,
     isOrdered,

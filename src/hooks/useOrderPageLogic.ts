@@ -3,6 +3,7 @@ import { MenuItemT, SelectedOption } from "../types/menu";
 import { getSession } from "../api/sessions";
 import { useParams } from "react-router-dom";
 import { useCart, useMenu, CartItem } from "../hooks";
+import { SERVICE_FEE_PER_PERSON } from "../config/serviceFee";
 
 interface FetchedItem {
   id: number;
@@ -31,6 +32,7 @@ export const useOrderPageLogic = (user: any) => {
   const [modalItem, setModalItem] = useState<MenuItemT | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMainUser, setIsMainUser] = useState(false);
 
   const { menuData, isLoading: isMenuLoading } = useMenu();
   const { cart, setCart, addToCart, removeFromCart } = useCart();
@@ -43,7 +45,10 @@ export const useOrderPageLogic = (user: any) => {
         setIsLoading(true);
         const response = await getSession(sessionCode, user.id);
         const session = response.session;
-        
+
+        // Seul le créateur de la session reçoit users_command
+        setIsMainUser(session.users_command?.length > 0);
+
         // Récupérer les items de l'utilisateur actuel depuis user_command
         const items: FetchedItem[] = session.user_command?.items || [];
 
@@ -129,6 +134,7 @@ export const useOrderPageLogic = (user: any) => {
     menuData,
     isMenuLoading,
     cart,
+    serviceFee: isMainUser ? 0 : SERVICE_FEE_PER_PERSON,
     
     // Actions
     handleAddToCart,
