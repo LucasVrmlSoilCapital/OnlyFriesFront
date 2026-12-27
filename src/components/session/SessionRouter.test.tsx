@@ -1,0 +1,45 @@
+import { render, screen } from "@testing-library/react";
+import { SessionRouter } from "./SessionRouter";
+import { getSession } from "../../api/sessions";
+
+jest.mock("../../api/sessions");
+jest.mock("../../pages/OrderPage", () => ({
+  OrderPage: () => <div>Menu</div>,
+}));
+
+// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
+let mockSessionCode = "";
+jest.mock(
+  "react-router-dom",
+  () => ({
+    useParams: () => ({ sessionCode: mockSessionCode }),
+    useNavigate: () => () => {},
+    Link: ({ children }: { children: React.ReactNode }) => <a href="/">{children}</a>,
+  }),
+  { virtual: true }
+);
+
+const renderSessionPage = (sessionCode: string) => {
+  mockSessionCode = sessionCode;
+
+  return render(<SessionRouter user={{ id: "ada" }} />);
+};
+
+describe("SessionRouter", () => {
+  test("a session code the backend does not know shows an error, not the menu", async () => {
+    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+
+    renderSessionPage("WRONG1");
+
+    expect(await screen.findByText("Impossible d'ouvrir la session WRONG1")).toBeInTheDocument();
+    expect(screen.queryByText("Menu")).not.toBeInTheDocument();
+  });
+
+  test("a session that is not ordered yet shows the menu", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: false } });
+
+    renderSessionPage("OPEN01");
+
+    expect(await screen.findByText("Menu")).toBeInTheDocument();
+  });
+});
