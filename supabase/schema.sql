@@ -253,6 +253,18 @@ ALTER TABLE ONLY "public"."session"
 
 
 
+ALTER TABLE "public"."command" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."item" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."item_extra" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."session" ENABLE ROW LEVEL SECURITY;
+
+
 GRANT USAGE ON SCHEMA "public" TO "postgres";
 GRANT USAGE ON SCHEMA "public" TO "anon";
 GRANT USAGE ON SCHEMA "public" TO "authenticated";
