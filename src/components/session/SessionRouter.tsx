@@ -21,7 +21,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
 
       try {
         setIsLoading(true);
-        
+        setHasSessionLoadFailed(false);
         const response = await getSession(sessionCode);
         const session = response.session;
 
