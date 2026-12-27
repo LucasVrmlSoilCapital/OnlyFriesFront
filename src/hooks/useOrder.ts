@@ -40,7 +40,7 @@ export const useOrder = () => {
         };
       });
 
-      await setItems(sessionCode, user, items);
+      await setItems(sessionCode, items);
       navigate(`/session/${sessionCode}/confirmation`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur lors de la validation de la commande');

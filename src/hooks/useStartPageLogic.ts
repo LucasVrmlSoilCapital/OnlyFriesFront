@@ -96,7 +96,7 @@ export const useStartPageLogic = (userId: any) => {
       if (!user.data.user?.id) {
         throw new Error("User ID is undefined");
       }
-      const session = await createSession(user.data.user.id, iban);
+      const session = await createSession(iban);
 
       if (session.data.code) {
         navigate(`/session/${session.data.code}`);
@@ -118,7 +118,7 @@ export const useStartPageLogic = (userId: any) => {
 
     setIsJoiningSession(true);
     try {
-      const { data } = await joinSession(sessionCode, userId.userId);
+      const { data } = await joinSession(sessionCode);
       if (data) {
         navigate(`/session/${sessionCode}`);
       } else {

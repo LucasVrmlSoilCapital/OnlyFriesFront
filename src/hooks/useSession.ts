@@ -41,7 +41,7 @@ export const useSession = (sessionCode?: string, userId?: string) => {
       setIsLoading(true);
       setError(null);
       
-      const response = await getSession(sessionCode, userId);
+      const response = await getSession(sessionCode);
       const session = response.session;
       
       // Si l'utilisateur est owner, on peut voir tous les utilisateurs via users_command

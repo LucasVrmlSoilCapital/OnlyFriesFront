@@ -43,7 +43,7 @@ export const useOrderPageLogic = (user: any) => {
 
       try {
         setIsLoading(true);
-        const response = await getSession(sessionCode, user.id);
+        const response = await getSession(sessionCode);
         const session = response.session;
 
         // Seul le créateur de la session reçoit users_command

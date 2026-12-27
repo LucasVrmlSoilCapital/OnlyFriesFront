@@ -70,7 +70,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     
     try {
       setIsSubmittingRefund(true);
-      await setRefund(sessionCode, userId.userId);
+      await setRefund(sessionCode);
       setHasRefunded(true);
     } catch (error) {
       console.error("❌ Erreur lors du marquage du remboursement:", error);
@@ -85,7 +85,7 @@ export const useConfirmationPageLogic = (userId: any) => {
         setIsLoading(true);
         
         // Récupérer toutes les données de session en une seule fois
-        const response = await getSession(sessionCode as string, userId.userId);
+        const response = await getSession(sessionCode as string);
         const session: SessionData = response.session;
         setSessionData(session);
 
@@ -138,7 +138,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     if (!sessionCode || !userId?.userId) return false;
     
     try {
-      const response = await getSession(sessionCode, userId.userId);
+      const response = await getSession(sessionCode);
       const session: SessionData = response.session;
       const ordered = session.is_ordered || false;
       setIsOrdered(ordered);

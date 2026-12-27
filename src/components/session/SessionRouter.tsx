@@ -21,7 +21,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
       try {
         setIsLoading(true);
         
-        const response = await getSession(sessionCode, user.id);
+        const response = await getSession(sessionCode);
         const session = response.session;
 
         // Si la commande n'est pas encore passée, afficher la page de commande

@@ -80,7 +80,7 @@ export const useSessionDetails = (userId: string) => {
     
     try {
       setOrderingInProgress(true);
-      await setSessionIsOrdered(sessionCode, userId);
+      await setSessionIsOrdered(sessionCode);
       setOrderConfirmed(true);
     } catch (error) {
       console.error("❌ Erreur lors de la confirmation de commande:", error);
@@ -97,7 +97,7 @@ export const useSessionDetails = (userId: string) => {
         setError(null);
 
         // Récupérer toutes les données de session en une seule fois
-        const response = await getSession(sessionCode as string, userId);
+        const response = await getSession(sessionCode as string);
         const session: SessionData = response.session;
         setSessionData(session);
 
@@ -210,7 +210,7 @@ export const useSessionDetails = (userId: string) => {
     if (!sessionCode || !userId) return;
     
     try {
-      const response = await getSession(sessionCode, userId);
+      const response = await getSession(sessionCode);
       const session: SessionData = response.session;
       setSessionData(session);
       setOrderConfirmed(session.is_ordered);
