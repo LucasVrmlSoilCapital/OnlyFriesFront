@@ -1,0 +1,86 @@
+// ➜ deno-fn/users/get.ts
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+// 0) En-têtes CORS partagés
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
+};
+Deno.serve(async (req)=>{
+  // 1) Pré-vol CORS
+  if (req.method === "OPTIONS") {
+    return new Response("OK", {
+      headers: corsHeaders
+    });
+  }
+  // 2) Lecture et validation minimale du body
+  let body;
+  try {
+    body = await req.json();
+  } catch  {
+    return json({
+      message: "Invalid JSON body"
+    }, 400);
+  }
+  if (!body?.user_id || !body?.iban) {
+    return json({
+      message: "'user_id' and 'iban' are required"
+    }, 400);
+  }
+  // 3) Création du client Supabase (propagation du JWT pour les RLS)
+  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
+    global: {
+      headers: {
+        Authorization: req.headers.get("Authorization") ?? ""
+      }
+    }
+  });
+  // 4) Génération du code + insertion dans la table `session`
+  const code = generateCode(6);
+  const { data, error } = await supabase.from("session") // ou "sessions" selon votre table
+  .insert({
+    user_id: body.user_id,
+    iban: body.iban,
+    code
+  }).select().single(); // pour récupérer la ligne insérée
+  // 5) Gestion des erreurs
+  if (error) {
+    // Exemple : collision sur un code UNIQUE
+    return json({
+      message: error.message
+    }, 500);
+  }
+  if (!data) {
+    return json({
+      message: "Session not created"
+    }, 500);
+  }
+  await supabase.functions.invoke("join_session", {
+    body: {
+      name: "Functions",
+      user_id: body?.user_id,
+      code: data.code
+    }
+  });
+  // 6) Réponse OK
+  return json({
+    data
+  }, 200);
+});
+// ---- Utils ----
+// Génère un code alphanumérique de `n` caractères (A-Z + 0-9)
+function generateCode(n) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(n))).map((v)=>chars[v % chars.length]).join("");
+}
+// Réponse JSON + CORS
+function json(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...corsHeaders
+    }
+  });
+}

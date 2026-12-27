@@ -1,1 +1,57 @@
-COUCOU
+# OnlyFries
+
+A web app to order fries as a group. One person creates a session, the others add their order, and the creator places one order on [Fritzy](https://app.fritzy.be) and gets paid back by bank transfer.
+
+## What runs where
+
+| Part | Where | Code |
+|------|-------|------|
+| Front (React, TypeScript, Tailwind, Create React App) | Vercel, `onlyfries-ashy.vercel.app` | `src/` |
+| Logins, database, Edge Functions | Supabase, project `OnlyFries` (ref `hpgkbynnponcwemtvtpz`) | `supabase/` |
+| Menu, images and opening hours | Fritzy's public API | `src/api/menu.ts`, `src/api/restaurant.ts` |
+
+## Run the front
+
+```sh
+npm install
+npm start
+```
+
+The front reads `REACT_APP_SUPABASE_URL` and `REACT_APP_SUPABASE_ANON_KEY` from `.env`.
+
+## Check before a merge
+
+```sh
+rm -rf node_modules/.cache
+CI=true npm run build
+CI=true npm test -- --watchAll=false
+```
+
+Vercel fails the build on any lint warning, such as an unused variable. `CI=true` gives the same result locally. Delete the cache first: a stale cache hides or invents warnings.
+
+## Deploy the front
+
+- A push to `main` deploys the live site.
+- A push to any other branch builds a preview. GitHub shows its result on the commit.
+- Work on a branch, never on `main`.
+
+## Backend
+
+- `supabase/functions/<name>/index.ts`: the Edge Functions the front calls.
+- `supabase/schema.sql`: a copy of the database schema, for reference. Changing this file does not change the database.
+
+The Supabase command line tool is a dev dependency. It needs Docker to download functions and to copy the schema.
+
+```sh
+# once per machine
+npx supabase login
+
+# deploy one function after changing it
+npx supabase functions deploy <name> --remote=hpgkbynnponcwemtvtpz
+
+# refresh the local copies from Supabase
+npx supabase functions download --remote=hpgkbynnponcwemtvtpz
+npx supabase db dump --remote=hpgkbynnponcwemtvtpz --schema public -f supabase/schema.sql
+```
+
+A function deploy changes the live backend at once. There is no preview for the backend.
