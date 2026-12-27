@@ -49,6 +49,7 @@ Deno.serve(async (req)=>{
   .insert({
     user_id: auth.user.id,
     iban: body.iban,
+    is_paid_by_company: body.is_paid_by_company === true,
     code
   }).select().single(); // pour récupérer la ligne insérée
   // 5) Gestion des erreurs

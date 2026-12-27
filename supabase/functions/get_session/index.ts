@@ -46,7 +46,7 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get(
   }, 401);
   const requesterId = auth.user.id;
   const admin = adminClient();
-  /* 2) Récupération de la session ---------------------------------- */ const { data: session, error: sErr } = await admin.from("session").select("id, code, is_ordered, iban, user_id, slack_user_id").eq("code", body.code).single();
+  /* 2) Récupération de la session ---------------------------------- */ const { data: session, error: sErr } = await admin.from("session").select("id, code, is_ordered, is_paid_by_company, iban, user_id, slack_user_id").eq("code", body.code).single();
   if (sErr || !session) return json(req, {
     message: "Session not found"
   }, 404);
@@ -122,6 +122,7 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get(
     session: {
       code: session.code,
       is_ordered: session.is_ordered,
+      is_paid_by_company: session.is_paid_by_company,
       owner_name: ownerProfile.name,
       owner_iban: session.iban,
       owner_email: ownerProfile.email,

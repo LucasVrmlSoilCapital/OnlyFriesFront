@@ -39,12 +39,16 @@ Vercel fails the build on any lint warning, such as an unused variable. `CI=true
 
 - `supabase/functions/<name>/index.ts`: the Edge Functions the front calls.
 - `supabase/schema.sql`: a copy of the database schema, for reference. Changing this file does not change the database.
+- `supabase/migrations/`: the SQL files that change the database schema. Run a new one by hand, before you deploy the functions that need it.
 
 The Supabase command line tool is a dev dependency. It needs Docker to download functions and to copy the schema.
 
 ```sh
 # once per machine
 npx supabase login
+
+# run one schema change on the live database
+npx supabase db query --remote=hpgkbynnponcwemtvtpz --file supabase/migrations/<file>.sql
 
 # deploy one function after changing it
 npx supabase functions deploy <name> --remote=hpgkbynnponcwemtvtpz
