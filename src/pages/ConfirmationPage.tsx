@@ -51,6 +51,8 @@ export const ConfirmationPage = (userId: any) => {
     return sessionData?.user_command?.user_email || user?.email || "Utilisateur";
   };
 
+  const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
+
   return (
     <div className="bg-cream-300 min-h-screen relative">
       {/* Bouton retour - caché si la commande est passée */}
@@ -287,6 +289,7 @@ export const ConfirmationPage = (userId: any) => {
                                 iban={iban}
                                 name={email}
                                 amount={amount}
+                                remittance={paymentReference}
                                 className="mx-auto"
                               />
                             </div>

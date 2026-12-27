@@ -2,12 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
 import { getSession } from "../api/sessions";
 import { setRefund } from "../api/orders";
+import { toDataURL } from "qrcode";
 
 jest.mock("../api/sessions");
 jest.mock("../api/orders");
-jest.mock("qrcode", () => ({ toDataURL: async () => "data:image/png;base64,qr" }));
+jest.mock("qrcode");
 jest.mock("../contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { id: "ada" } }),
+  useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),
 }));
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
@@ -20,6 +21,9 @@ jest.mock(
   }),
   { virtual: true }
 );
+
+// Position du texte libre dans le contenu d'un QR code SEPA
+const REMITTANCE_LINE = 10;
 
 const friesAt3Euros = {
   id: 1,
@@ -48,6 +52,10 @@ const sessionNotOrderedYet = {
 };
 
 describe("ConfirmationPage", () => {
+  beforeEach(() => {
+    (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
+  });
+
   test("a person can pay by QR code and mark their order as paid before the session is ordered", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setRefund as jest.Mock).mockResolvedValue({});
@@ -58,5 +66,28 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByText("Vous avez confirmé avoir payé 3.10€")).toBeInTheDocument();
     expect(setRefund).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("the QR code carries the session code and the person as payment reference", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByAltText("QR Code SEPA");
+    const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
+    expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 Ada Lovelace");
+  });
+
+  test("the payment reference shows the account email when the person has no name", async () => {
+    const { user_name, ...commandWithoutUserName } = sessionNotOrderedYet.user_command;
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: commandWithoutUserName },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByAltText("QR Code SEPA");
+    const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
+    expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 ada@example.com");
   });
 });
