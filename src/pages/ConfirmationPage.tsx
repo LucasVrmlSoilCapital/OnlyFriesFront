@@ -58,6 +58,15 @@ export const ConfirmationPage = (userId: any) => {
   // Le lien Fritzy omet les commandes non payées, sauf celle du propriétaire et celles d'une session payée par la société
   const isOrderLeftOut = isPayingParticipant && isOrdered && userItems.length > 0 && !hasRefunded;
 
+  const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasRefunded;
+  const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasRefunded;
+
+  const getRegisteredOrderTitle = () => {
+    if (isOrdered) return "Commande confirmée !";
+    if (isPaidOrderAwaitingGroupOrder) return "Commande payée !";
+    return "Commande ajoutée !";
+  };
+
   const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
 
   // Récapitulatif de commande pour les non-main users
@@ -154,6 +163,13 @@ export const ConfirmationPage = (userId: any) => {
                     Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée.
                   </p>
                 </>
+              ) : mustPayToBeIncluded ? (
+                <>
+                  <h1 className="text-3xl font-bold text-warning-700">Plus qu'une étape : payez votre commande</h1>
+                  <p className="text-lg text-brand-700 max-w-2xl mx-auto">
+                    Votre commande ne sera envoyée à la friterie qu'une fois payée.
+                  </p>
+                </>
               ) : (
                 <>
                   <div className="flex items-center justify-center gap-3">
@@ -163,7 +179,7 @@ export const ConfirmationPage = (userId: any) => {
                       </svg>
                     </div>
                     <h1 className="text-3xl font-bold text-brand-800">
-                      {isOrdered ? "Commande confirmée !" : "Commande ajoutée !"}
+                      {getRegisteredOrderTitle()}
                     </h1>
                   </div>
                   <p className="text-lg text-brand-700 max-w-2xl mx-auto">
@@ -177,7 +193,7 @@ export const ConfirmationPage = (userId: any) => {
             </motion.div>
           </div>
 
-          {orderSummary}
+          {!mustPayToBeIncluded && orderSummary}
 
           {/* Section d'information pour les main users */}
           {isMainUser ? (
@@ -223,38 +239,40 @@ export const ConfirmationPage = (userId: any) => {
               >
                 <div className="space-y-6">
                   {/* Section statut */}
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-8 h-8 bg-cream-200 rounded-lg flex items-center justify-center">
+                  {!mustPayToBeIncluded && (
+                    <div>
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-8 h-8 bg-cream-200 rounded-lg flex items-center justify-center">
+                          {isPolling ? (
+                            <LoadingSpinner size="sm" />
+                          ) : (
+                            <svg className="w-5 h-5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                          )}
+                        </div>
+                        <h3 className="text-lg font-semibold text-brand-800">
+                          {isOrdered ? "Commande finalisée" : "En attente de confirmation"}
+                        </h3>
+                      </div>
+                      <div className="bg-cream-200 rounded-lg p-4 mb-4">
                         {isPolling ? (
-                          <LoadingSpinner size="sm" />
+                          <div className="text-center space-y-3">
+                            <p className="text-warning-700">
+                              L'administrateur de la session doit confirmer que la commande groupée a été passée.
+                            </p>
+                            <div className="flex items-center justify-center gap-2 text-sm text-neutral-600">
+                              <span>Vérification automatique toutes les 5 secondes...</span>
+                            </div>
+                          </div>
                         ) : (
-                          <svg className="w-5 h-5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/>
-                          </svg>
+                          <p className="text-success-700">
+                            Votre commande a été envoyée avec succès ! Vous devriez recevoir votre délicieuse commande bientôt. 🍟
+                          </p>
                         )}
                       </div>
-                      <h3 className="text-lg font-semibold text-brand-800">
-                        {isOrdered ? "Commande finalisée" : "En attente de confirmation"}
-                      </h3>
                     </div>
-                    <div className="bg-cream-200 rounded-lg p-4 mb-4">
-                      {isPolling ? (
-                        <div className="text-center space-y-3">
-                          <p className="text-warning-700">
-                            L'administrateur de la session doit confirmer que la commande groupée a été passée.
-                          </p>
-                          <div className="flex items-center justify-center gap-2 text-sm text-neutral-600">
-                            <span>Vérification automatique toutes les 5 secondes...</span>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-success-700">
-                          Votre commande a été envoyée avec succès ! Vous devriez recevoir votre délicieuse commande bientôt. 🍟
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  )}
 
                   {/* Section paiement */}
                   {userTotal > 0 && !sessionData?.is_paid_by_company && (
@@ -300,9 +318,6 @@ export const ConfirmationPage = (userId: any) => {
                               <span className="font-semibold text-brand-800">{beneficiaryName}</span> sur le compte suivant :{' '}
                               <span className="font-semibold text-brand-800">{iban}</span>
                             </p>
-                            {!isOrdered && (
-                              <p className="text-warning-700 text-sm">Votre commande ne sera envoyée à la friterie que si vous la payez, puis cliquez sur « J'ai payé ».</p>
-                            )}
                             <div className="flex justify-center">
                               <SepaQr
                                 iban={iban}
@@ -345,6 +360,9 @@ export const ConfirmationPage = (userId: any) => {
               </Card>
             </motion.div>
           )}
+
+          {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
+          {mustPayToBeIncluded && orderSummary}
 
           {isMainUser && (
             <motion.div

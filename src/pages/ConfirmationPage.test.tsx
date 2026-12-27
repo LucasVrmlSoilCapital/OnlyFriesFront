@@ -190,4 +190,54 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByText(/contactez l'administrateur de la session/)).toBeInTheDocument();
     expect(screen.queryByText("Retour au menu")).not.toBeInTheDocument();
   });
+
+  test("an unpaid order asks for the payment instead of reading as done", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Plus qu'une étape : payez votre commande" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Votre commande ne sera envoyée à la friterie qu'une fois payée.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Commande ajoutée !" })).not.toBeInTheDocument();
+    expect(screen.queryByText("En attente de confirmation")).not.toBeInTheDocument();
+    expect(screen.queryByText(/que si vous la payez/)).not.toBeInTheDocument();
+  });
+
+  test("the payment of an unpaid order comes before the order summary", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const payButton = await screen.findByRole("button", { name: "J'ai payé" });
+    const summaryHeading = screen.getByText("Récapitulatif de votre commande");
+    expect(payButton.compareDocumentPosition(summaryHeading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("a paid order reads as paid and waiting for the group order", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: paidCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
+    expect(screen.getByText("En attente de confirmation")).toBeInTheDocument();
+    expect(screen.getByText(/n'est plus modifiable/)).toBeInTheDocument();
+  });
+
+  test("an order the company pays for reads as added while the session is open", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_paid_by_company: true },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
+    expect(screen.getByText("En attente de confirmation")).toBeInTheDocument();
+  });
 });
