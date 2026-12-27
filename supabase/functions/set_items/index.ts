@@ -61,11 +61,17 @@ function createAdminClient() {
     if (sErr || !session) return respond(req, {
       message: "Invalid code"
     }, 404);
-    /* 4) Commande -------------------------------------------------------- */ const { data: command, error: cErr } = await supabase.from("command").select("id").eq("session_id", session.id).eq("user_id", requesterId).single();
+    /* 4) Commande -------------------------------------------------------- */ const { data: command, error: cErr } = await supabase.from("command").select("id, has_refund").eq("session_id", session.id).eq("user_id", requesterId).single();
     if (cErr || !command) {
       return respond(req, {
         message: "Command not found"
       }, 404);
+    }
+    // Le front reconnaît ce refus à son statut 409
+    if (command.has_refund) {
+      return respond(req, {
+        message: "A paid order cannot change"
+      }, 409);
     }
     /* 5) Reset items & extras ------------------------------------------- */ const { data: oldIds } = await supabase.from("item").select("id").eq("command_id", command.id);
     if (oldIds && oldIds.length) {
