@@ -2,10 +2,12 @@ import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CartItem } from './useCart';
 import { setItems } from '../api/orders';
+import { PaidOrderLockedError } from '../api/paidOrderLockedError';
 
 export const useOrder = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isOrderLocked, setIsOrderLocked] = useState(false);
   const navigate = useNavigate();
 
   const submitOrder = useCallback(async (
@@ -43,6 +45,7 @@ export const useOrder = () => {
       await setItems(sessionCode, items);
       navigate(`/session/${sessionCode}/confirmation`);
     } catch (err) {
+      setIsOrderLocked(err instanceof PaidOrderLockedError);
       setError(err instanceof Error ? err.message : 'Erreur lors de la validation de la commande');
       console.error('Erreur lors de la soumission de la commande:', err);
     } finally {
@@ -54,6 +57,7 @@ export const useOrder = () => {
     submitOrder,
     isLoading,
     error,
+    isOrderLocked,
     clearError: () => setError(null)
   };
 }; 

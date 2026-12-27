@@ -23,7 +23,7 @@ export const Cart: React.FC<CartProps> = ({
 }) => {
   const { sessionCode } = useParams();
   const { calculateItemPrice } = useCart();
-  const { submitOrder, isLoading: isLoadingOrder } = useOrder();
+  const { submitOrder, isLoading: isLoadingOrder, isOrderLocked } = useOrder();
 
   const itemsTotal = cart.reduce(
     (sum, item) => sum + item.quantity * calculateItemPrice(item),
@@ -82,6 +82,13 @@ export const Cart: React.FC<CartProps> = ({
             onOrder={handleOrder}
             isLoadingOrder={isLoadingOrder}
           />
+
+          {isOrderLocked && (
+            <p role="alert" className="mt-3 text-center text-sm text-error-700">
+              Votre commande est déjà payée, elle n'est plus modifiable. Pour un changement, contactez
+              l'administrateur de la session.
+            </p>
+          )}
         </>
       )}
     </div>

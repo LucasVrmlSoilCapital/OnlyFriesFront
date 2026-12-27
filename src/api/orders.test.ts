@@ -1,0 +1,24 @@
+import { setItems } from "./orders";
+import { PaidOrderLockedError } from "./paidOrderLockedError";
+import { supabase } from "./supabase";
+
+jest.mock("./supabase", () => ({ supabase: { functions: { invoke: jest.fn() } } }));
+
+const refusedWithStatus = (status: number) => ({
+  data: null,
+  error: { message: "Edge Function returned a non-2xx status code", context: { status } },
+});
+
+describe("setItems", () => {
+  test("a cart refused because the order is paid is told apart from other failures", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(409));
+
+    await expect(setItems("OPEN01", [])).rejects.toThrow(PaidOrderLockedError);
+  });
+
+  test("a failed save for another reason is not reported as a paid order", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(500));
+
+    await expect(setItems("OPEN01", [])).rejects.not.toThrow(PaidOrderLockedError);
+  });
+});

@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { PaidOrderLockedError } from './paidOrderLockedError';
 
 /**
  * Définit les articles d'un utilisateur dans une session
@@ -11,6 +12,11 @@ export const setItems = async (
   const { data, error } = await supabase.functions.invoke("set_items", {
     body: { code: code, items: items },
   });
+
+  // set_items ne répond 409 que pour une commande déjà payée
+  if (error?.context?.status === 409) {
+    throw new PaidOrderLockedError();
+  }
 
   if (error) {
     throw new Error(`Error setting items: ${error.message}`);
