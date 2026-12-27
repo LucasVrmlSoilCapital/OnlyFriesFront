@@ -54,6 +54,10 @@ export const ConfirmationPage = (userId: any) => {
   // Une session créée avant l'ajout du champ « Nom du bénéficiaire » n'a pas ce nom : l'email du propriétaire le remplace
   const beneficiaryName = sessionData?.beneficiary_name || email;
 
+  // Le lien Fritzy omet les commandes non payées, sauf celle du propriétaire et celles d'une session payée par la société
+  const isOrderLeftOut =
+    !isMainUser && isOrdered && userItems.length > 0 && !hasRefunded && !sessionData?.is_paid_by_company;
+
   const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
 
   return (
@@ -121,6 +125,13 @@ export const ConfirmationPage = (userId: any) => {
                   </div>
                   <p className="text-lg text-brand-700 max-w-2xl mx-auto">
                     Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès.
+                  </p>
+                </>
+              ) : isOrderLeftOut ? (
+                <>
+                  <h1 className="text-3xl font-bold text-warning-700">Commande non incluse</h1>
+                  <p className="text-lg text-brand-700 max-w-2xl mx-auto">
+                    Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée.
                   </p>
                 </>
               ) : (
@@ -196,7 +207,7 @@ export const ConfirmationPage = (userId: any) => {
                 </div>
               </Card>
             </motion.div>
-          ) : (
+          ) : !isOrderLeftOut && (
             /* Bloc unifié pour les non-main users : statut + paiement */
             <motion.div
               initial={{ opacity: 0, y: 10 }}

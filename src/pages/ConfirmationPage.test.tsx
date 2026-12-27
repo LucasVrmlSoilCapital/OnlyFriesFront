@@ -7,6 +7,7 @@ import { toDataURL } from "qrcode";
 jest.mock("../api/sessions");
 jest.mock("../api/orders");
 jest.mock("qrcode");
+jest.mock("./SessionDetailsPage", () => ({ SessionDetailsPage: () => null }));
 jest.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),
 }));
@@ -115,5 +116,53 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
     expect(screen.queryByText(/Scannez ce QR Code/)).not.toBeInTheDocument();
     expect(screen.queryByText("Frais de service Fritzy")).not.toBeInTheDocument();
+  });
+
+  test("an unpaid order is shown as left out once the session is ordered", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande non incluse" })).toBeInTheDocument();
+    expect(screen.getByText(/n'a pas été incluse dans la commande groupée/)).toBeInTheDocument();
+    expect(screen.queryByText("Commande confirmée !")).not.toBeInTheDocument();
+    expect(screen.queryByText(/envoyée avec succès/)).not.toBeInTheDocument();
+    expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+  });
+
+  test("a paid order is confirmed once the session is ordered", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+  });
+
+  test("an order the company pays for is confirmed once the session is ordered", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_ordered: true, is_paid_by_company: true },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+  });
+
+  test("the owner's own order is never shown as left out", async () => {
+    const ownerSession = {
+      ...sessionNotOrderedYet,
+      is_ordered: true,
+      users_command: [sessionNotOrderedYet.user_command],
+    };
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
   });
 });
