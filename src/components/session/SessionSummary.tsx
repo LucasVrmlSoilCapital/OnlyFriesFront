@@ -26,13 +26,14 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   orderConfirmed = false,
   markAsOrdered,
 }) => {
-  const handleFinalize = async () => {
-    await fetch("https://soilcap.app.n8n.cloud/webhook/finalize-session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId: sessionCode }),
-    });
-  };
+  // Désactivé : le workflow n8n qui annonce la commande dans Slack n'a jamais été terminé.
+  // const handleFinalize = async () => {
+  //   await fetch("https://soilcap.app.n8n.cloud/webhook/finalize-session", {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({ sessionId: sessionCode }),
+  //   });
+  // };
 
   return (
     <div className="bg-gradient-to-br from-cream-100 to-secondary-100 p-6 rounded-lg shadow-md border border-cream-300">
@@ -60,7 +61,6 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full text-center bg-primary-500 hover:bg-primary-600 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200"
-          onClick={handleFinalize}
         >
           🍟 Commander sur Fritzy
         </a>
