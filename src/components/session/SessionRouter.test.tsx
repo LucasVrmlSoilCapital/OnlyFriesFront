@@ -14,7 +14,6 @@ jest.mock(
   () => ({
     useParams: () => ({ sessionCode: mockSessionCode }),
     useNavigate: () => () => {},
-    Link: ({ children }: { children: React.ReactNode }) => <a href="/">{children}</a>,
   }),
   { virtual: true }
 );
