@@ -459,4 +459,10 @@ describe("DesignPage", () => {
       expect(componentZone).not.toHaveClass("justify-center");
     }
   });
+
+  test("the yellow of the page goes under the awning trim of the top bar", () => {
+    render(<DesignPage />);
+
+    expect(screen.getByRole("main")).toHaveClass("-mt-6", "pt-6", "bg-page");
+  });
 });

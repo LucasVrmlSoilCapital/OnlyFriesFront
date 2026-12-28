@@ -181,8 +181,9 @@ const STATE_LIST_LAYOUT_CLASSES = {
 };
 
 export const DesignPage: React.FC = () => {
+  // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
-    <main className="flex-1 bg-page px-edge pb-section text-left font-body text-body text-ink">
+    <main className="-mt-6 flex-1 bg-page px-edge pt-6 pb-section text-left font-body text-body text-ink">
       <div className="mx-auto max-w-4xl space-y-section pt-section">
         <h1 className="font-display text-title uppercase">Les styles d'OnlyFries</h1>
         <ColorSection />
