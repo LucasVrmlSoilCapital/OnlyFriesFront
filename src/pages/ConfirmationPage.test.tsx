@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
 import { getSession } from "../api/sessions";
 import { setRefund } from "../api/orders";
@@ -26,6 +26,8 @@ jest.mock(
 // Positions dans le contenu d'un QR code SEPA
 const BENEFICIARY_NAME_LINE = 5;
 const REMITTANCE_LINE = 10;
+
+const POLLING_INTERVAL_MS = 5000;
 
 const friesAt3Euros = {
   id: 1,
@@ -240,6 +242,27 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
     expect(screen.getByText("En attente de confirmation")).toBeInTheDocument();
+  });
+
+  test("a participant waiting on the page sees the group order being placed", async () => {
+    jest.useFakeTimers();
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: paidCommand },
+    });
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByRole("heading", { name: "Commande payée !" });
+
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+    });
+
+    expect(screen.getByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+    jest.useRealTimers();
   });
 
   test("an unpaid order from before pay-first can still be paid once the session is ordered", async () => {

@@ -127,6 +127,46 @@ describe("SessionDetailsPage", () => {
     expect(screen.queryByText(/frais de service/i)).not.toBeInTheDocument();
   });
 
+  test("a participant sees only their own order", async () => {
+    const ownOrder = orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" });
+
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { code: "OPEN01", is_ordered: false, user_command: ownOrder, users_command: [] },
+    });
+
+    render(<SessionDetailsPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "ada" })).toBeInTheDocument();
+    expect(screen.getByText("1 commande")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ont commandé (0)" })).toBeInTheDocument();
+  });
+
+  test("a participant with an empty cart sees no order", async () => {
+    const emptyOrder = { ...orderOf({ userId: "ada", hasPaid: false, fritzyItemId: "ada-fries" }), items: [] };
+
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { code: "OPEN01", is_ordered: false, user_command: emptyOrder, users_command: [] },
+    });
+
+    render(<SessionDetailsPage userId="ada" />);
+
+    expect(await screen.findByText("Aucune commande pour le moment")).toBeInTheDocument();
+  });
+
+  test("a participant who joined without ordering is shown to the owner as waiting", async () => {
+    const emptyOrder = { ...orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }), items: [] };
+
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), emptyOrder])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByRole("heading", { name: "En attente (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ont commandé (1)" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "bob" })).not.toBeInTheDocument();
+  });
+
   test("a session from before pay-first counts every order, paid or not", async () => {
     const { session } = sessionWith([
       orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),

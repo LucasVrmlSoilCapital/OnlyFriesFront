@@ -53,6 +53,26 @@ describe("SessionRouter", () => {
     expect(joinSession).toHaveBeenCalledWith("OPEN01");
   });
 
+  test("a person with items in an ordered session gets the confirmation page", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: true, user_command: { items: [{}] } } });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
+    );
+  });
+
+  test("a person without items in an ordered session is told it is too late", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: true, user_command: { items: [] } } });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/too-late", { replace: true })
+    );
+  });
+
   test("a person whose order is paid gets the confirmation page instead of the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({
       session: { is_ordered: false, user_command: { has_refund: true, items: [{}] } },
