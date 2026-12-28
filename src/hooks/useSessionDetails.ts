@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import { closeSession, getSession, setSessionIsOrdered } from "../api/sessions";
+import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
 import { MenuItemT } from "../types/menu";
 import { Item, Session, SessionUser, UserCommand } from "../types/session";
@@ -63,6 +63,13 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
 
     await closeSession(sessionCode);
     setIsClosed(true);
+  }, [sessionCode]);
+
+  const reopenOrders = useCallback(async () => {
+    if (!sessionCode) return;
+
+    await reopenSession(sessionCode);
+    setIsClosed(false);
   }, [sessionCode]);
 
   useEffect(() => {
@@ -204,6 +211,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     hasConfirmationFailed,
     markAsOrdered,
     closeOrders,
+    reopenOrders,
   };
 };
 

@@ -16,6 +16,7 @@ interface SessionSummaryProps {
   hasConfirmationFailed: boolean;
   markAsOrdered: () => void;
   closeOrders: () => void;
+  reopenOrders: () => void;
 }
 
 export const SessionSummary: React.FC<SessionSummaryProps> = ({
@@ -30,6 +31,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   hasConfirmationFailed,
   markAsOrdered,
   closeOrders,
+  reopenOrders,
 }) => {
   // Désactivé : le workflow n8n qui annonce la commande dans Slack n'a jamais été terminé.
   // const handleFinalize = async () => {
@@ -54,7 +56,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         <Button variant="secondary" onClick={markAsOrdered} busy={orderingInProgress} disabled={orderCount === 0}>
           {orderingInProgress ? "Confirmation en cours..." : "Confirmer que la commande est passée"}
         </Button>
-        <Button variant="secondary">Rouvrir les commandes</Button>
+        <Button variant="secondary" onClick={reopenOrders}>Rouvrir les commandes</Button>
       </>
     );
   };

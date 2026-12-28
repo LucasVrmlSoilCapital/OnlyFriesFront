@@ -31,6 +31,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     hasConfirmationFailed,
     markAsOrdered,
     closeOrders,
+    reopenOrders,
   } = useSessionDetails(userId, onOrderConfirmed);
 
   if (isLoading) {
@@ -69,6 +70,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
             hasConfirmationFailed={hasConfirmationFailed}
             markAsOrdered={markAsOrdered}
             closeOrders={closeOrders}
+            reopenOrders={reopenOrders}
           />
 
           <ParticipantList participants={participants} />

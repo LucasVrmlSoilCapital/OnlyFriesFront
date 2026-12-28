@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
-import { closeSession, getSession, setSessionIsOrdered } from "../api/sessions";
+import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { UserCommand } from "../types/session";
 
 jest.mock("../api/sessions");
@@ -63,6 +63,9 @@ const confirmationFailureMessage = "La confirmation n'a pas pu être enregistré
 const clickCloseButton = async () =>
   fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
 
+const clickReopenButton = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: "Rouvrir les commandes" }));
+
 const findConfirmButton = () => screen.findByRole("button", { name: confirmButtonName });
 
 const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre commande|Commande)$/ });
@@ -103,6 +106,22 @@ describe("SessionDetailsPage", () => {
     expect(screen.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Clôturer les commandes" })).not.toBeInTheDocument();
     expect(closeSession).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("reopening hides the Fritzy link and the confirmation, and offers the closing again", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (reopenSession as jest.Mock).mockResolvedValue({});
+    render(<SessionDetailsPage userId="owner" />);
+
+    await clickReopenButton();
+
+    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
+    expect(screen.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: confirmButtonName })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Rouvrir les commandes" })).not.toBeInTheDocument();
+    expect(reopenSession).toHaveBeenCalledWith("OPEN01");
   });
 
   test("the Fritzy link and the total cover the paid orders and the owner's own order", async () => {
