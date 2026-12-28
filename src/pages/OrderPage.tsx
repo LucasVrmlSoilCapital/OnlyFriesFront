@@ -21,10 +21,11 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
   const friterieStatus = useFriterieStatus();
   const isFriterieClosed = friterieStatus !== null && !friterieStatus.isOrderableToday;
 
+  // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
-    <div>
+    <div data-testid="order-page" className="-mt-6 flex-1 bg-page pt-6">
       {isFriterieClosed && (
-        <div className="lg:max-w-[calc(100%*2/3)] px-4 pt-4 bg-cream-300">
+        <div className="px-edge pt-inside text-left lg:max-w-[calc(100%*2/3)]">
           <FriterieClosedBanner friterieStatus={friterieStatus} />
         </div>
       )}

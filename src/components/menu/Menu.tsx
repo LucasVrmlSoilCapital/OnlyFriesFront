@@ -1,6 +1,14 @@
+import React from "react";
 import { MenuItemT } from "../../types/menu";
-import { Button, LoadingSpinner, Card } from "../ui";
+import { CategoryChips, LoadingSpinner, Tile } from "../design";
+import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useMenuLogic } from "../../hooks";
+
+const BASE_IMAGE_URL = "https://assets.fritzy.be/";
+const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
+
+// Une colonne de rangées sur téléphone, autant de colonnes de tuiles que la largeur en contient à partir de 640px.
+const ITEM_GRID_CLASSES = "grid gap-inside sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-between";
 
 export const Menu = ({
   onAddToCart,
@@ -11,110 +19,53 @@ export const Menu = ({
   menuData: MenuItemT[] | null;
   isLoading: boolean;
 }) => {
-  const {
-    selectedCategory,
-    categories,
-    filteredItems,
-    handleCategorySelect,
-  } = useMenuLogic(menuData);
-
-  const BASE_IMAGE_URL = "https://assets.fritzy.be/";
-  const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
+  const { selectedCategoryId, categoryGroups, shownCategoryGroups, handleCategorySelect } = useMenuLogic(menuData);
 
   return (
-    <div className="p-4 pb-24 lg:pb-4 lg:max-w-[calc(100%*2/3)] w-full bg-cream-300">
+    <div className="w-full px-edge pb-24 pt-inside text-left font-body text-body text-ink lg:max-w-[calc(100%*2/3)] lg:pb-section">
       {isLoading ? (
-        <div className="flex flex-col justify-center items-center h-[85vh] gap-3">
-          <LoadingSpinner size="lg" />
-          <p className="text-neutral-600 text-sm">Chargement du menu...</p>
+        <div className="flex h-[85vh] flex-col items-center justify-center gap-tight">
+          <LoadingSpinner />
+          <p className="text-note">Chargement du menu...</p>
         </div>
       ) : menuData ? (
         <>
-          {/* Category Filters */}
-          <div className="flex gap-3 mb-8 flex-wrap">
-            <Button
-              onClick={() => handleCategorySelect(null)}
-              variant={selectedCategory === null ? "primary" : "secondary"}
-              size="md"
-              className="rounded-full"
-            >
-              Tous
-            </Button>
-            {categories.map((category) => (
-              <Button
-                key={category.id}
-                onClick={() => handleCategorySelect(category.id)}
-                variant={selectedCategory === category.id ? "primary" : "secondary"}
-                size="md"
-                className="rounded-full"
-              >
-                {category.name?.fr || category.name?.en || 'Catégorie'}
-              </Button>
-            ))}
-          </div>
-          
-          {/* Menu Items */}
-          <div className="grid gap-4">
-            {filteredItems
-              .filter((item) => item.active && !item.hidden)
-              .map((item) => (
-                <Card 
-                  key={item.id} 
-                  variant="elevated"
-                  padding="none" 
-                  rounded="lg"
-                  className="bg-white border border-neutral-100 shadow-soft"
-                >
-                  <div className="py-4 pr-4 pl-4 flex justify-between items-center gap-4">
-                    {/* Partie 1: Titre et prix à gauche */}
-                    <div className="min-w-0 flex flex-row gap-4 sm:gap-8 items-center justify-start">
-                      <img
-                          src={`${BASE_IMAGE_URL}${item.image}${IMAGE_QUERY}`}
-                          alt={item.name?.["fr"] || "Item du menu"}
-                          className="shrink-0 w-20 h-20 rounded-lg object-cover"
-                        />
-                        <div className="min-w-0 flex flex-col justify-center items-start">
-                      <h3 className="text-xl font-bold text-neutral-800 mb-1 text-left break-words">
-                        {item.name?.["fr"] || item.name?.["en"] || 'Item'}
-                      </h3>
-                      <div className="text-xl font-bold text-primary-600">
-                        {item.price?.regular?.toFixed(2)}€
-                      </div>
-                    </div>
-                    </div>
-                    
-                    {/* Partie 2: Bouton à droite */}
-                    <div className="flex items-center gap-4 justify-end">
-                      <Button
-                        onClick={() => onAddToCart(item)}
-                        variant="primary"
-                        size="md"
-                        disabled={isLoading}
-                        className="w-12 h-12 rounded-lg p-0 flex items-center justify-center"
-                      >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                        </svg>
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-          </div>
+          <CategoryChips
+            categories={categoryGroups}
+            selectedCategoryId={selectedCategoryId}
+            onSelect={handleCategorySelect}
+          />
+          {shownCategoryGroups.map(({ id, name, items }) => (
+            <section key={id} aria-label={name} className="pt-between">
+              <h2 className="mb-inside font-display text-heading uppercase">{name}</h2>
+              <ItemGrid items={items} onAddToCart={onAddToCart} />
+            </section>
+          ))}
         </>
       ) : (
-        <Card variant="outlined" padding="lg" className="text-center">
-          <div className="flex flex-col items-center gap-3">
-            <svg className="w-12 h-12 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-              <h3 className="text-base font-semibold text-neutral-700 mb-1">Menu indisponible</h3>
-              <p className="text-sm text-neutral-600">Le menu n'a pas pu être chargé.</p>
-            </div>
-          </div>
-        </Card>
+        <div data-testid="menu-unavailable" className={`p-between text-center ${BLOCK_CLASSES}`}>
+          <h2 className="font-display text-heading">Menu indisponible</h2>
+          <p>Le menu n'a pas pu être chargé.</p>
+        </div>
       )}
     </div>
   );
-}; 
+};
+
+const ItemGrid: React.FC<{ items: MenuItemT[]; onAddToCart: (item: MenuItemT) => void }> = ({ items, onAddToCart }) => (
+  <div className={ITEM_GRID_CLASSES}>
+    {items.map((item) => (
+      <Tile
+        key={item.id}
+        name={item.name?.["fr"] || item.name?.["en"] || "Item"}
+        price={item.price.regular}
+        imageUrl={getPictureUrl(item.image)}
+        onAdd={() => onAddToCart(item)}
+      />
+    ))}
+  </div>
+);
+
+const getPictureUrl = (image: string) => {
+  return image ? `${BASE_IMAGE_URL}${image}${IMAGE_QUERY}` : undefined;
+};
