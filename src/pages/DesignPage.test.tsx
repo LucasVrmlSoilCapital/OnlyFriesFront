@@ -371,4 +371,22 @@ describe("DesignPage", () => {
 
     expect(within(uncheckedItem).getByRole("checkbox")).toBeChecked();
   });
+
+  test("a paid receipt is shown with its Payé sticker and no × button", () => {
+    render(<DesignPage />);
+
+    const paidItem = screen.getByRole("listitem", { name: "receipt-paid" });
+    expect(paidItem).toHaveTextContent("Payé : sans bouton pour retirer une ligne");
+    expect(within(paidItem).getByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
+    expect(within(paidItem).queryByRole("button", { name: /Retirer/ })).not.toBeInTheDocument();
+  });
+
+  test("a button under the paid receipt replays the pop of its Payé sticker", () => {
+    render(<DesignPage />);
+    const paidItem = screen.getByRole("listitem", { name: "receipt-paid" });
+
+    fireEvent.click(within(paidItem).getByRole("button", { name: "Rejouer l'animation" }));
+
+    expect(within(paidItem).getByText("Payé")).toHaveClass("motion-safe:animate-sticker-pop");
+  });
 });

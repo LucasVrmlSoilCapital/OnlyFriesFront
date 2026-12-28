@@ -11,6 +11,7 @@ import {
   Field,
   LoadingSpinner,
   MessageModal,
+  PaidSticker,
   Receipt,
   Tile,
   TopBar,
@@ -352,6 +353,7 @@ const ComponentSection: React.FC = () => (
       <CategoryChipsStates />
       <TileStates />
       <ReceiptStates />
+      <PaidReceiptStates />
       <ModalStates />
       <ComponentStateList title="Indicateur de chargement">
         <ComponentState name="loading-spinner" state="Seul">
@@ -570,6 +572,32 @@ const ReceiptBounceExample: React.FC = () => {
       <Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={13.4} onRemoveLine={() => {}} />
       <Button variant="secondary" onClick={() => setAddRank((rank) => rank + 1)}>
         Rejouer le rebond
+      </Button>
+    </div>
+  );
+};
+
+const PaidReceiptStates: React.FC = () => (
+  <ComponentStateList title="Ticket payé">
+    <ComponentState name="receipt-paid" state="Payé : sans bouton pour retirer une ligne">
+      <PaidReceiptExample />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const PaidReceiptExample: React.FC = () => {
+  // Reste à 0 tant que rien n'est rejoué : la pastille montrée d'emblée ne bouge pas.
+  const [replayCount, setReplayCount] = useState(0);
+
+  return (
+    <div className="space-y-between">
+      <div className="relative">
+        <Receipt title="Ma commande" holderName="Camille Dupont" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} />
+        {/* La clé recrée la pastille à chaque clic : son animation repart du début. */}
+        <PaidSticker key={replayCount} animation={replayCount > 0 ? "played" : "none"} />
+      </div>
+      <Button variant="secondary" onClick={() => setReplayCount((count) => count + 1)}>
+        Rejouer l'animation
       </Button>
     </div>
   );
