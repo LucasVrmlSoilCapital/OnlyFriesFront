@@ -423,6 +423,7 @@ describe("OrderPage", () => {
     expect(within(banner).getByText("FERMÉ")).toHaveClass("bg-alert");
     expect(banner).toHaveTextContent("La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30.");
   });
+
   test("an added dish makes its line of the receipt bounce", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     (getMenu as jest.Mock).mockResolvedValue([cornet]);
@@ -494,5 +495,4 @@ describe("OrderPage", () => {
     );
     expect(animationsWithReducedMotion).toEqual([]);
   });
-
 });

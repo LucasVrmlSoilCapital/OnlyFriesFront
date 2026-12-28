@@ -4,8 +4,7 @@ import { CartBar } from "./CartBar";
 import { CartPanel } from "./CartPanel";
 import { Button, Receipt } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
-import { useCart, useOrder, type CartItem } from "../../hooks";
-import { useAddBounce } from "../../hooks/useAddBounce";
+import { useAddBounce, useCart, useOrder, type CartItem } from "../../hooks";
 
 interface CartProps {
   user: any;

@@ -516,7 +516,7 @@ const ReceiptStates: React.FC = () => (
   </ComponentStateList>
 );
 
-// Le bouton refait l'ajout de la seconde ligne : le rebond rejoué est celui d'un vrai ajout. « × » ne retire rien.
+// Le bouton refait l'ajout de la seconde ligne : le rebond rejoué est celui d'un vrai ajout.
 const ReceiptBounceExample: React.FC = () => {
   const [addRank, setAddRank] = useState(0);
   const [firstLine, secondLine] = RECEIPT_SAMPLE_LINES;

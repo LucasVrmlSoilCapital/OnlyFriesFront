@@ -188,6 +188,7 @@ describe("Cart", () => {
       "Votre commande est déjà payée, elle n'est plus modifiable."
     );
   });
+
   test("after an add, the count and the total of the cart bar bounce", () => {
     const addedFries = { ...friesAt3Euros, addRank: 1 };
 
@@ -198,7 +199,7 @@ describe("Cart", () => {
     expect(summary).toHaveClass("motion-safe:animate-cart-bounce");
   });
 
-  test("the bounce ends after 400 ms, so showing the cart again does not replay it", () => {
+  test("the bounce of the receipt line and of the cart bar ends after 400 ms", () => {
     jest.useFakeTimers();
     const addedFries = { ...friesAt3Euros, addRank: 1 };
     render(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
@@ -226,9 +227,9 @@ describe("Cart", () => {
   test("removing a line makes nothing bounce", () => {
     jest.useFakeTimers();
     const addedFries = { ...friesAt3Euros, addRank: 1 };
-    const addedMayonnaise = { ...friesAt3Euros, uniqueId: "mayonnaise-1", addRank: 2 };
+    const secondAddedFries = { ...friesAt3Euros, uniqueId: "fries-2", addRank: 2 };
     const { rerender } = render(
-      <Cart user={{ id: "ada" }} cart={[addedFries, addedMayonnaise]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />
+      <Cart user={{ id: "ada" }} cart={[addedFries, secondAddedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />
     );
     act(() => {
       jest.advanceTimersByTime(400);
@@ -240,5 +241,4 @@ describe("Cart", () => {
     expect(receiptLine).not.toHaveClass("motion-safe:animate-cart-bounce");
     expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });
-
 });
