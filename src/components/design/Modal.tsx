@@ -57,11 +57,14 @@ interface ModalWindowProps {
   summary?: React.ReactNode;
   actions: React.ReactNode;
   children: React.ReactNode;
+  width?: keyof typeof WIDTH_CLASSES;
   onCancel: () => void;
 }
 
+const WIDTH_CLASSES = { narrow: "max-w-sm", wide: "max-w-2xl" };
+
 /** Le cadre d'une fenêtre : la page est assombrie, le focus reste dedans, Échap et un clic sur le fond annulent. */
-export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, actions, children, onCancel }) => {
+export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, actions, children, width = "narrow", onCancel }) => {
   const titleId = useId();
   const windowRef = useRef<HTMLDivElement>(null);
 
@@ -116,7 +119,7 @@ export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, action
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className={`m-auto flex max-h-full w-full max-w-sm flex-col p-inside text-left font-body text-body text-ink ${BLOCK_CLASSES}`}
+        className={`m-auto flex max-h-full w-full ${WIDTH_CLASSES[width]} flex-col p-inside text-left font-body text-body text-ink ${BLOCK_CLASSES}`}
       >
         <h2 id={titleId} className="mb-between font-display text-heading">
           {title}

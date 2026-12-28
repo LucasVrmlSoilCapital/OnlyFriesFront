@@ -41,7 +41,7 @@ export const TopBar: React.FC<TopBarProps> = ({ person, session, onGoToStartPage
 
 // Sur téléphone, le code de la session prend la place du nom, qui reste lu par un lecteur d'écran.
 const Brand: React.FC<{ hasSession: boolean; onClick: () => void }> = ({ hasSession, onClick }) => (
-  <button type="button" onClick={onClick} className={`flex items-center gap-tight px-tight ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}>
+  <button type="button" onClick={onClick} className={`flex items-center gap-tight self-stretch px-tight ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}>
     <img src="/mascot/rest.svg" alt="" data-testid="top-bar-mascot" className="h-11 w-11" />
     <span className={brandNameVariants({ onPhone: hasSession ? "hidden" : "shown" })}>OnlyFries</span>
   </button>

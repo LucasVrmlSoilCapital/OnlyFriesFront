@@ -37,6 +37,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({ item, onClose, onAdd
   return (
     <ModalWindow
       title={item.name?.fr || item.name?.en || "Item"}
+      width="wide"
       onCancel={onClose}
       summary={<QuantityAndTotal quantity={quantity} onQuantityChange={setQuantity} totalPrice={calculateTotalPrice()} />}
       actions={
@@ -115,25 +116,28 @@ const OptionGroup: React.FC<OptionGroupProps> = ({ option, chosenChoiceIds, isFu
       </legend>
       {description && <p className="text-note">{description}</p>}
       {option.max !== null && option.max > 1 && <p className="text-note">Maximum {option.max} choix</p>}
-      {activeChoices.map((choice) => {
-        const isChosen = chosenChoiceIds.includes(choice.id);
-        // Un choix déjà pris reste actif : la personne peut le retirer.
-        const isUnavailable = isFull && !isChosen;
+      {/* À partir de 640px, les choix se lisent sur deux colonnes. */}
+      <div className="sm:grid sm:grid-cols-2 sm:gap-x-between">
+        {activeChoices.map((choice) => {
+          const isChosen = chosenChoiceIds.includes(choice.id);
+          // Un choix déjà pris reste actif : la personne peut le retirer.
+          const isUnavailable = isFull && !isChosen;
 
-        return (
-          <label key={choice.id} className={`flex items-center gap-tight py-tight ${isUnavailable ? "opacity-50" : ""}`}>
-            <input
-              type="checkbox"
-              checked={isChosen}
-              disabled={isUnavailable}
-              onChange={(event) => onChoiceChange(choice.id, event.target.checked)}
-              className={`h-between w-between shrink-0 accent-ink ${FOCUS_CLASSES}`}
-            />
-            <span className="flex-1">{choice.name?.fr || choice.name?.en || "Choix"}</span>{" "}
-            {choice.price.regular && <span className="font-medium">+{formatPrice(parseFloat(choice.price.regular))}</span>}
-          </label>
-        );
-      })}
+          return (
+            <label key={choice.id} className={`flex items-center gap-tight py-tight ${isUnavailable ? "opacity-50" : ""}`}>
+              <input
+                type="checkbox"
+                checked={isChosen}
+                disabled={isUnavailable}
+                onChange={(event) => onChoiceChange(choice.id, event.target.checked)}
+                className={`h-between w-between shrink-0 accent-ink ${FOCUS_CLASSES}`}
+              />
+              <span className="flex-1">{choice.name?.fr || choice.name?.en || "Choix"}</span>{" "}
+              {choice.price.regular && <span className="font-medium">+{formatPrice(parseFloat(choice.price.regular))}</span>}
+            </label>
+          );
+        })}
+      </div>
     </fieldset>
   );
 };

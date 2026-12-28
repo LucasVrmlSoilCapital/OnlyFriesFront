@@ -55,7 +55,7 @@ const FilledReceipt: React.FC<Omit<ReceiptProps, "title">> = ({ lines, serviceFe
             type="button"
             aria-label={`Retirer ${name}`}
             onClick={() => onRemoveLine(id)}
-            className={`px-tight font-medium ${FOCUS_CLASSES}`}
+            className={`flex h-7 w-7 items-center justify-center self-start rounded-full border-line border-ink bg-block font-body text-body font-bold leading-none ${FOCUS_CLASSES}`}
           >
             ×
           </button>
