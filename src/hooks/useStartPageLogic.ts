@@ -78,7 +78,7 @@ export const useStartPageLogic = (userId: any) => {
   const [hasJoinFailed, setHasJoinFailed] = React.useState<boolean>(false);
 
   const navigate = useNavigate();
-  const friterieStatus = useFriterieStatus();
+  const { friterieStatus, isFriterieStatusLoading } = useFriterieStatus();
 
   // Valider l'IBAN en temps réel
   const handleIbanChange = (value: string) => {
@@ -171,6 +171,7 @@ export const useStartPageLogic = (userId: any) => {
     isCreatingSession,
     isJoiningSession,
     friterieStatus,
+    isFriterieStatusLoading,
     createWhileClosedQuestion,
     hasCreationFailed,
     hasJoinFailed,

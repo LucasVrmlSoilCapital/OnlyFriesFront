@@ -41,7 +41,7 @@ const typeSessionCode = (code: string) => {
 
 describe("StartPage", () => {
   beforeEach(() => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(null);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
   });
 
   afterEach(() => {
@@ -100,7 +100,7 @@ describe("StartPage", () => {
   });
 
   test("the welcome mascot greets beside the title, with no closed banner, when the friterie is open", () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue({ isOrderableToday: true });
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: { isOrderableToday: true }, isFriterieStatusLoading: false });
 
     render(<StartPage userId="owner" />);
 
@@ -110,8 +110,26 @@ describe("StartPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  test("while the friterie status loads, no mascot shows yet", () => {
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: true });
+
+    render(<StartPage userId="owner" />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bienvenue sur OnlyFries !");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  test("when Fritzy gives no status, the welcome mascot greets and no closed banner shows", () => {
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
+
+    render(<StartPage userId="owner" />);
+
+    expect(screen.getByRole("img", { name: "La mascotte salue de la main" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   test("when the friterie is closed, the asleep mascot takes the welcome one's place and a banner says when it reopens", () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(closedUntilWednesday);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
 
     render(<StartPage userId="owner" />);
 
@@ -124,7 +142,7 @@ describe("StartPage", () => {
   });
 
   test("when the friterie is closed, asking for a session opens a confirmation and creates nothing yet", () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(closedUntilWednesday);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -138,7 +156,7 @@ describe("StartPage", () => {
   });
 
   test("the confirmation only asks the question when the reopening date is unknown", () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(closedWithUnknownReopening);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: closedWithUnknownReopening, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -149,7 +167,7 @@ describe("StartPage", () => {
   });
 
   test("Annuler closes the confirmation and creates nothing", () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(closedUntilWednesday);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -162,7 +180,7 @@ describe("StartPage", () => {
   });
 
   test("Escape closes the confirmation and creates nothing", () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(closedUntilWednesday);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -175,7 +193,7 @@ describe("StartPage", () => {
   });
 
   test("confirming in the window creates the session", async () => {
-    (useFriterieStatus as jest.Mock).mockReturnValue(closedUntilWednesday);
+    (useFriterieStatus as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
     (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);

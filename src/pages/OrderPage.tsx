@@ -18,7 +18,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     closeModal,
     removeFromCart,
   } = useOrderPageLogic(user);
-  const friterieStatus = useFriterieStatus();
+  const { friterieStatus } = useFriterieStatus();
 
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (

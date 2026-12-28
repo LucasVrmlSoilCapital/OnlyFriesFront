@@ -3,11 +3,17 @@ import { getRestaurant } from '../api/restaurant';
 import { FriterieStatus } from '../types/restaurant';
 import { getFriterieStatus } from '../utils/friterieStatus';
 
+interface FriterieStatusResult {
+  friterieStatus: FriterieStatus | null;
+  isFriterieStatusLoading: boolean;
+}
+
 /**
- * Renvoie null tant que le statut est inconnu : chargement en cours ou API Fritzy indisponible.
+ * Le statut est null tant qu'il est inconnu : chargement en cours ou API Fritzy indisponible.
  */
-export const useFriterieStatus = (): FriterieStatus | null => {
+export const useFriterieStatus = (): FriterieStatusResult => {
   const [friterieStatus, setFriterieStatus] = useState<FriterieStatus | null>(null);
+  const [isFriterieStatusLoading, setIsFriterieStatusLoading] = useState(true);
 
   useEffect(() => {
     const fetchFriterieStatus = async () => {
@@ -17,11 +23,13 @@ export const useFriterieStatus = (): FriterieStatus | null => {
       } catch (err) {
         // Un statut inconnu ne doit jamais empêcher de commander
         console.error('Erreur lors de la récupération du statut de la friterie:', err);
+      } finally {
+        setIsFriterieStatusLoading(false);
       }
     };
 
     fetchFriterieStatus();
   }, []);
 
-  return friterieStatus;
+  return { friterieStatus, isFriterieStatusLoading };
 };

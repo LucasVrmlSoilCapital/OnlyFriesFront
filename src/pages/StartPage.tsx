@@ -34,7 +34,10 @@ export const StartPage = (userId: any) => {
   return (
     <div className="-mt-6 flex-1 bg-page pt-6 text-left font-body text-body text-ink">
       <div className="mx-auto max-w-4xl space-y-between px-edge pb-section pt-between">
-        <StartPageHeader friterieStatus={startPageLogic.friterieStatus} />
+        <StartPageHeader
+          friterieStatus={startPageLogic.friterieStatus}
+          isFriterieStatusLoading={startPageLogic.isFriterieStatusLoading}
+        />
         <div className="grid items-start gap-between lg:grid-cols-2">
           <CreateSessionBlock
             iban={startPageLogic.iban}
@@ -71,14 +74,22 @@ export const StartPage = (userId: any) => {
   );
 };
 
-const StartPageHeader: React.FC<{ friterieStatus: FriterieStatus | null }> = ({ friterieStatus }) => {
+interface StartPageHeaderProps {
+  friterieStatus: FriterieStatus | null;
+  isFriterieStatusLoading: boolean;
+}
+
+const MASCOT_SIZE_CLASSES = "aspect-[320/300] h-28 shrink-0 sm:h-40";
+
+const StartPageHeader: React.FC<StartPageHeaderProps> = ({ friterieStatus, isFriterieStatusLoading }) => {
   const closedStatus = friterieStatus?.isOrderableToday === false ? friterieStatus : null;
   const Mascot = closedStatus ? AsleepMascot : WelcomeMascot;
 
   return (
     <header className="space-y-between">
       <div className="flex items-center justify-center gap-between">
-        <Mascot className="h-28 shrink-0 sm:h-40" />
+        {/* Tant que le statut charge, la place de la mascotte reste vide : l'accueil ne s'affiche pas avant l'endormie. */}
+        {isFriterieStatusLoading ? <div className={MASCOT_SIZE_CLASSES} /> : <Mascot className={MASCOT_SIZE_CLASSES} />}
         <div className="space-y-tight">
           <h1 className="font-display text-title">Bienvenue sur OnlyFries !</h1>
           <p>Créez ou rejoignez une session pour commander ensemble</p>
