@@ -52,7 +52,7 @@ const validateIban = (iban: string): { isValid: boolean; error?: string } => {
   return { isValid: true };
 };
 
-const formatClosedConfirmation = (reopensAt: Date | null): string => {
+const formatCreateWhileClosedQuestion = (reopensAt: Date | null): string => {
   const question = "Créer la session quand même ?";
 
   return reopensAt === null ? question : `${formatReopening(reopensAt)} ${question}`;
@@ -71,8 +71,8 @@ export const useStartPageLogic = (userId: any) => {
   const [isPaidByCompany, setIsPaidByCompany] = React.useState<boolean>(false);
   const [isCreatingSession, setIsCreatingSession] = React.useState<boolean>(false);
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
-  // Le texte de la confirmation demandée quand la friterie est fermée, null quand rien n'est demandé.
-  const [closedConfirmationText, setClosedConfirmationText] = React.useState<string | null>(null);
+  // null quand rien n'est demandé.
+  const [createWhileClosedQuestion, setCreateWhileClosedQuestion] = React.useState<string | null>(null);
 
   const [hasCreationFailed, setHasCreationFailed] = React.useState<boolean>(false);
   const [hasJoinFailed, setHasJoinFailed] = React.useState<boolean>(false);
@@ -103,21 +103,21 @@ export const useStartPageLogic = (userId: any) => {
     }
 
     if (friterieStatus !== null && !friterieStatus.isOrderableToday) {
-      setClosedConfirmationText(formatClosedConfirmation(friterieStatus.reopensAt));
+      setCreateWhileClosedQuestion(formatCreateWhileClosedQuestion(friterieStatus.reopensAt));
       return;
     }
 
-    await createNewSession();
+    await sendSessionCreation();
   };
 
-  const confirmClosedCreation = async () => {
-    setClosedConfirmationText(null);
-    await createNewSession();
+  const confirmCreateWhileClosed = async () => {
+    setCreateWhileClosedQuestion(null);
+    await sendSessionCreation();
   };
 
-  const cancelClosedCreation = () => setClosedConfirmationText(null);
+  const cancelCreateWhileClosed = () => setCreateWhileClosedQuestion(null);
 
-  const createNewSession = async () => {
+  const sendSessionCreation = async () => {
     setIsCreatingSession(true);
     try {
       const user = await getUser();
@@ -171,14 +171,14 @@ export const useStartPageLogic = (userId: any) => {
     isCreatingSession,
     isJoiningSession,
     friterieStatus,
-    closedConfirmationText,
+    createWhileClosedQuestion,
     hasCreationFailed,
     hasJoinFailed,
     
     // Actions
     handleCreateSession,
-    confirmClosedCreation,
-    cancelClosedCreation,
+    confirmCreateWhileClosed,
+    cancelCreateWhileClosed,
     handleJoinSession,
   };
 }; 

@@ -1,7 +1,7 @@
 import React from "react";
 import { FOCUS_CLASSES } from "./focusClasses";
 
-interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "className"> {
+interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "className" | "disabled"> {
   label: string;
 }
 

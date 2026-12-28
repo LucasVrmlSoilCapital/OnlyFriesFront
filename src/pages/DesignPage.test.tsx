@@ -352,17 +352,23 @@ describe("DesignPage", () => {
     expect(within(welcomeItem).getByTestId("arm-right")).not.toBe(armBeforeReplay);
   });
 
-  test("the checkbox is shown unchecked and checked, and a click changes it", () => {
+  test("the checkbox is shown unchecked and checked", () => {
     render(<DesignPage />);
+
     const uncheckedItem = screen.getByRole("listitem", { name: "checkbox" });
     const checkedItem = screen.getByRole("listitem", { name: "checkbox-checked" });
     expect(uncheckedItem).toHaveTextContent("Non cochée");
     expect(checkedItem).toHaveTextContent("Cochée");
-
-    fireEvent.click(within(uncheckedItem).getByRole("checkbox", { name: "La société paie" }));
-
-    expect(within(uncheckedItem).getByRole("checkbox")).toBeChecked();
-    expect(within(checkedItem).getByRole("checkbox")).toBeChecked();
+    expect(within(uncheckedItem).getByRole("checkbox", { name: "La société paie" })).not.toBeChecked();
+    expect(within(checkedItem).getByRole("checkbox", { name: "La société paie" })).toBeChecked();
   });
 
+  test("a click checks the unchecked example of the checkbox", () => {
+    render(<DesignPage />);
+    const uncheckedItem = screen.getByRole("listitem", { name: "checkbox" });
+
+    fireEvent.click(within(uncheckedItem).getByRole("checkbox"));
+
+    expect(within(uncheckedItem).getByRole("checkbox")).toBeChecked();
+  });
 });

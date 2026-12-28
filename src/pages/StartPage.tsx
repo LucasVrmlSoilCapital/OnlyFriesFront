@@ -8,26 +8,62 @@ import { formatFriterieClosedMessage } from "../utils/friterieStatus";
 
 type StartPageLogic = ReturnType<typeof useStartPageLogic>;
 
+type CreateSessionBlockProps = Pick<
+  StartPageLogic,
+  | "iban"
+  | "setIban"
+  | "ibanError"
+  | "beneficiaryName"
+  | "setBeneficiaryName"
+  | "isPaidByCompany"
+  | "setIsPaidByCompany"
+  | "isCreatingSession"
+  | "hasCreationFailed"
+  | "handleCreateSession"
+>;
+
+type JoinSessionBlockProps = Pick<
+  StartPageLogic,
+  "sessionCode" | "setSessionCode" | "isJoiningSession" | "hasJoinFailed" | "handleJoinSession"
+>;
+
 export const StartPage = (userId: any) => {
-  const startPage = useStartPageLogic(userId);
+  const startPageLogic = useStartPageLogic(userId);
 
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
     <div className="-mt-6 flex-1 bg-page pt-6 text-left font-body text-body text-ink">
       <div className="mx-auto max-w-4xl space-y-between px-edge pb-section pt-between">
-        <StartPageHeader friterieStatus={startPage.friterieStatus} />
+        <StartPageHeader friterieStatus={startPageLogic.friterieStatus} />
         <div className="grid items-start gap-between lg:grid-cols-2">
-          <CreateSessionBlock {...startPage} />
-          <JoinSessionBlock {...startPage} />
+          <CreateSessionBlock
+            iban={startPageLogic.iban}
+            setIban={startPageLogic.setIban}
+            ibanError={startPageLogic.ibanError}
+            beneficiaryName={startPageLogic.beneficiaryName}
+            setBeneficiaryName={startPageLogic.setBeneficiaryName}
+            isPaidByCompany={startPageLogic.isPaidByCompany}
+            setIsPaidByCompany={startPageLogic.setIsPaidByCompany}
+            isCreatingSession={startPageLogic.isCreatingSession}
+            hasCreationFailed={startPageLogic.hasCreationFailed}
+            handleCreateSession={startPageLogic.handleCreateSession}
+          />
+          <JoinSessionBlock
+            sessionCode={startPageLogic.sessionCode}
+            setSessionCode={startPageLogic.setSessionCode}
+            isJoiningSession={startPageLogic.isJoiningSession}
+            hasJoinFailed={startPageLogic.hasJoinFailed}
+            handleJoinSession={startPageLogic.handleJoinSession}
+          />
         </div>
-        {startPage.closedConfirmationText && (
+        {startPageLogic.createWhileClosedQuestion && (
           <ConfirmationModal
             question="La friterie est fermée"
-            detail={startPage.closedConfirmationText}
+            detail={startPageLogic.createWhileClosedQuestion}
             confirmLabel="Créer la session"
             cancelLabel="Annuler"
-            onConfirm={startPage.confirmClosedCreation}
-            onCancel={startPage.cancelClosedCreation}
+            onConfirm={startPageLogic.confirmCreateWhileClosed}
+            onCancel={startPageLogic.cancelCreateWhileClosed}
           />
         )}
       </div>
@@ -57,7 +93,7 @@ const StartPageHeader: React.FC<{ friterieStatus: FriterieStatus | null }> = ({ 
   );
 };
 
-const CreateSessionBlock: React.FC<StartPageLogic> = ({
+const CreateSessionBlock: React.FC<CreateSessionBlockProps> = ({
   iban,
   setIban,
   ibanError,
@@ -100,7 +136,7 @@ const CreateSessionBlock: React.FC<StartPageLogic> = ({
   </SessionBlock>
 );
 
-const JoinSessionBlock: React.FC<StartPageLogic> = ({
+const JoinSessionBlock: React.FC<JoinSessionBlockProps> = ({
   sessionCode,
   setSessionCode,
   isJoiningSession,

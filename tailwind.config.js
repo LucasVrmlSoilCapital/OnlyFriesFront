@@ -100,10 +100,10 @@ const cartAnimations = {
   'cart-bounce': `cart-bounce ${motion.cartBounceDurationMs}ms ease-out`,
 };
 
-// Les mascottes de la page de départ : l'accueil salue deux fois du bras, puis reste immobile.
+// La mascotte d'accueil (welcome) salue deux fois du bras, puis reste immobile.
 const ARM_WAVE_DURATION = '700ms';
 const ARM_WAVE_COUNT = 2;
-// La friterie fermée : les « z z z » montent et s'effacent, sans fin.
+// Les « z z z » de la mascotte endormie (asleep) montent et s'effacent, sans fin.
 const ZZZ_RISE_DURATION = '3s';
 const mascotKeyframes = {
   'arm-wave': {
@@ -267,6 +267,6 @@ module.exports = {
   plugins: [addPageEdge, addTornEdge],
 };
 
-// Ajoutées après coup, pour compléter les animations déjà déclarées sans les remplacer.
+// Les animations des mascottes s'ajoutent à celles de la copie, sans les remplacer.
 Object.assign(module.exports.theme.extend.keyframes, mascotKeyframes);
 Object.assign(module.exports.theme.extend.animation, mascotAnimations);

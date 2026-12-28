@@ -16,7 +16,7 @@ describe("Checkbox", () => {
     render(<Checkbox label="La société paie" checked onChange={() => {}} />);
 
     expect(screen.getByRole("checkbox")).toBeChecked();
-    expect(screen.getByRole("checkbox")).toHaveClass("checked:bg-ink");
-    expect(screen.getByTestId("check-mark")).toHaveClass("peer-checked:block");
+    expect(screen.getByRole("checkbox")).toHaveClass("peer", "checked:bg-ink");
+    expect(screen.getByTestId("check-mark")).toHaveClass("hidden", "peer-checked:block");
   });
 });
