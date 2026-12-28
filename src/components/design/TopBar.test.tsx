@@ -6,7 +6,7 @@ const camille = { fullName: "Camille Dupont", email: "camille@example.com", onSi
 const jeanWithoutName = { email: "jean@example.com", onSignOut: doNothing };
 const sessionWithWorkingCopy = { code: "FRITE7", onCopy: () => Promise.resolve() };
 
-const copyLinkName = "Copier le lien de la session FRITE7";
+const copyLinkButtonName = "Copier le lien de la session FRITE7";
 
 describe("TopBar", () => {
   afterEach(() => {
@@ -36,11 +36,19 @@ describe("TopBar", () => {
     const onCopy = jest.fn();
     render(<TopBar person={jeanWithoutName} session={{ code: "FRITE7", onCopy }} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
 
-    expect(screen.getByRole("button", { name: copyLinkName })).toHaveTextContent(/^Session ?FRITE7$/);
+    expect(screen.getByRole("button", { name: copyLinkButtonName })).toHaveTextContent(/^Session ?FRITE7$/);
     expect(screen.queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
     expect(onCopy).toHaveBeenCalledTimes(1);
+  });
+
+  test("the session block shows a small copy icon", () => {
+    render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
+
+    const button = screen.getByRole("button", { name: copyLinkButtonName });
+
+    expect(within(button).getByTestId("copy-icon")).toHaveClass("h-5", "w-5");
   });
 
   test("after a copy, the sticker Copié ! shows for 1.5 seconds and a screen reader hears Copié", async () => {
@@ -48,7 +56,7 @@ describe("TopBar", () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await screen.findByText("Copié !");
     expect(screen.getByRole("status")).toHaveTextContent(/^Copié$/);
     act(() => {
@@ -66,7 +74,7 @@ describe("TopBar", () => {
   test("the sticker has the look of the price sticker, tilted and yellow", async () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
 
     expect(await screen.findByText("Copié !")).toHaveClass("-rotate-3", "rounded-sticker", "border-line", "border-ink", "bg-page", "font-display");
   });
@@ -75,12 +83,12 @@ describe("TopBar", () => {
     jest.useFakeTimers();
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await screen.findByText("Copié !");
     act(() => {
       jest.advanceTimersByTime(1000);
     });
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await act(() => Promise.resolve());
     act(() => {
       jest.advanceTimersByTime(1000);
@@ -93,7 +101,7 @@ describe("TopBar", () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
     expect(screen.getByTestId("session-block")).not.toHaveClass("motion-safe:animate-block-press");
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     const sticker = await screen.findByText("Copié !");
 
     expect(screen.getByTestId("session-block")).toHaveClass("motion-safe:animate-block-press");
@@ -103,7 +111,7 @@ describe("TopBar", () => {
   test("with reduced motion, the block stays still and the sticker only fades", async () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     const sticker = await screen.findByText("Copié !");
 
     // Jest ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
@@ -115,11 +123,11 @@ describe("TopBar", () => {
 
   test("a second click plays the animation again", async () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     const firstSticker = await screen.findByText("Copié !");
     const firstBlock = screen.getByTestId("session-block");
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
 
     // Une animation CSS ne repart que sur un nouvel élément.
     await waitFor(() => expect(screen.getByText("Copié !")).not.toBe(firstSticker));
@@ -129,7 +137,8 @@ describe("TopBar", () => {
   test("a sticker shown from the start does not move", () => {
     render(<TopBar person={jeanWithoutName} session={{ ...sessionWithWorkingCopy, isLinkInitiallyCopied: true }} onGoToStartPage={doNothing} />);
 
-    expect(screen.getByText("Copié !")).not.toHaveClass("animate-sticker-fade", "motion-safe:animate-sticker-pop-and-fade");
+    expect(screen.getByText("Copié !")).not.toHaveClass("animate-sticker-fade");
+    expect(screen.getByText("Copié !")).not.toHaveClass("motion-safe:animate-sticker-pop-and-fade");
     expect(screen.getByTestId("session-block")).not.toHaveClass("motion-safe:animate-block-press");
   });
 
@@ -138,7 +147,7 @@ describe("TopBar", () => {
     const session = { code: "FRITE7", onCopy: () => Promise.reject(new Error("clipboard refused")) };
     render(<TopBar person={jeanWithoutName} session={session} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await waitFor(() => expect(consoleError).toHaveBeenCalled());
 
     expect(screen.queryByText("Copié !")).not.toBeInTheDocument();
@@ -149,7 +158,7 @@ describe("TopBar", () => {
     render(<TopBar person={jeanWithoutName} onGoToStartPage={doNothing} />);
 
     expect(screen.getByRole("banner")).not.toHaveTextContent("Session");
-    expect(screen.queryByRole("button", { name: copyLinkName })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copyLinkButtonName })).not.toBeInTheDocument();
   });
 
   test("the initials are the first letters of the first two words of the full name, in capitals", () => {

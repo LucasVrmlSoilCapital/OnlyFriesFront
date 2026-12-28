@@ -1,5 +1,5 @@
 // Les couleurs, les espacements et les tailles de texte sont dans des fichiers à part : la page /design les lit aussi.
-// Les durées des animations aussi : un composant retire ce qu'il montre quand son animation finit.
+// La durée de la pastille « Copié ! » aussi : la barre du haut retire la pastille quand son fondu finit.
 const colors = require('./src/config/colors.json');
 const spacing = require('./src/config/spacing.json');
 const textSizes = require('./src/config/textSizes.json');
@@ -67,7 +67,7 @@ const addTornEdge = ({ addUtilities }) => {
 // Les animations bougent avec translate et scale, qui laissent à la pastille son inclinaison (transform).
 const BLOCK_PRESS_DURATION = '250ms';
 const STICKER_POP_DURATION = '300ms';
-const stickerFade = `sticker-fade ${motion.stickerDurationMs}ms forwards`;
+const stickerFade = `sticker-fade ${motion.copiedStickerDurationMs}ms forwards`;
 const copyKeyframes = {
   'block-press': {
     '40%': { translate: `${HARD_SHADOW_OFFSET}px ${HARD_SHADOW_OFFSET}px`, boxShadow: `0 0 0 ${colors.ink}` },

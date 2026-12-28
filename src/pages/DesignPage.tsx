@@ -13,6 +13,7 @@ import {
   Tile,
   TopBar,
 } from "../components/design";
+import { getCopyLinkButtonName } from "../components/design/TopBar";
 import { OptionsModal } from "../components/menu/OptionsModal";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
@@ -461,12 +462,13 @@ const TopBarStates: React.FC = () => (
 
 // Le bouton clique sur le bloc de session : l'animation rejouée est celle d'un vrai clic.
 const SessionCopyExample: React.FC = () => {
+  const code = "FRITE7";
   const exampleRef = useRef<HTMLDivElement>(null);
-  const replayCopy = () => exampleRef.current?.querySelector<HTMLButtonElement>('[aria-label^="Copier le lien"]')?.click();
+  const replayCopy = () => exampleRef.current?.querySelector<HTMLButtonElement>(`[aria-label="${getCopyLinkButtonName(code)}"]`)?.click();
 
   return (
     <div ref={exampleRef} className="space-y-tight">
-      <TopBar person={NAMED_PERSON} session={{ code: "FRITE7", onCopy: () => {} }} onGoToStartPage={() => {}} />
+      <TopBar person={NAMED_PERSON} session={{ code, onCopy: () => {} }} onGoToStartPage={() => {}} />
       <Button variant="secondary" onClick={replayCopy}>
         Rejouer l'animation
       </Button>
