@@ -26,8 +26,6 @@ export const useConfirmationPageLogic = (userId: any) => {
   const markAsPaid = useCallback(async () => {
     if (!sessionCode || !userId?.userId || isMarkingAsPaid) return;
 
-    if (!window.confirm("Après ce clic, votre commande n'est plus modifiable.")) return;
-    
     try {
       setIsMarkingAsPaid(true);
       await setOrderIsPaid(sessionCode);

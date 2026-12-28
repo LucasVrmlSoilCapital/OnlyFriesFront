@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
 import { getSession } from "../api/sessions";
 import { setOrderIsPaid } from "../api/orders";
@@ -58,7 +58,7 @@ const sessionNotOrderedYet = {
 
 describe("ConfirmationPage", () => {
   beforeEach(() => {
-    jest.spyOn(window, "confirm").mockReturnValue(true);
+    jest.spyOn(window, "confirm");
     (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
   });
 
@@ -69,7 +69,7 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "J'ai payé" }));
-    expect(window.confirm).toHaveBeenCalledWith("Après ce clic, votre commande n'est plus modifiable.");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
 
     expect(await screen.findByText("Vous avez confirmé avoir payé 3.10€")).toBeInTheDocument();
     expect(setOrderIsPaid).toHaveBeenCalledWith("OPEN01");
@@ -171,15 +171,41 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
   });
 
-  test("an order stays unpaid and editable when the person does not confirm", async () => {
+  test("a click on J'ai payé asks the person to confirm before anything is marked", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (window.confirm as jest.Mock).mockReturnValue(false);
     render(<ConfirmationPage userId="ada" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
 
+    const dialog = screen.getByRole("dialog", { name: "Vous avez bien payé ?" });
+    expect(dialog).toHaveTextContent("Après ce clic, votre commande n'est plus modifiable.");
+    expect(within(dialog).getByRole("button", { name: "Annuler" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
+    expect(window.confirm).not.toHaveBeenCalled();
+    expect(setOrderIsPaid).not.toHaveBeenCalled();
+  });
+
+  test("an order stays unpaid and editable when the person cancels the confirmation", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    render(<ConfirmationPage userId="ada" />);
+    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Annuler" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(setOrderIsPaid).not.toHaveBeenCalled();
     expect(screen.getByText("Retour au menu")).toBeInTheDocument();
+  });
+
+  test("Escape closes the confirmation and marks nothing", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    render(<ConfirmationPage userId="ada" />);
+    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(setOrderIsPaid).not.toHaveBeenCalled();
   });
 
   test("a paid order offers no edit and says to contact the administrator", async () => {

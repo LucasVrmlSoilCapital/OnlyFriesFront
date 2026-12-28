@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { UserOrderCard } from "../components/session/UserOrderCard";
 import { SepaQr } from "../components/payment";
 import { motion } from "framer-motion";
 import { LoadingSpinner, Card } from "../components/ui";
+import { ConfirmationModal } from "../components/design";
 import { useConfirmationPageLogic } from "../hooks";
 import { useAuth } from "../contexts/AuthContext";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
@@ -28,6 +30,7 @@ export const ConfirmationPage = (userId: any) => {
   } = useConfirmationPageLogic(userId);
 
   const { user } = useAuth();
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -349,7 +352,7 @@ export const ConfirmationPage = (userId: any) => {
                             </div>
                             <div className="pt-2 border-t border-cream-200">
                               <button
-                                onClick={markAsPaid}
+                                onClick={() => setIsConfirmationOpen(true)}
                                 disabled={isMarkingAsPaid}
                                 className="inline-flex items-center gap-2 px-6 py-3 bg-success-600 hover:bg-success-700 disabled:bg-success-300 text-white font-medium rounded-lg transition-colors duration-200"
                               >
@@ -379,6 +382,20 @@ export const ConfirmationPage = (userId: any) => {
                 </div>
               </Card>
             </motion.div>
+          )}
+
+          {isConfirmationOpen && (
+            <ConfirmationModal
+              question="Vous avez bien payé ?"
+              detail="Après ce clic, votre commande n'est plus modifiable."
+              confirmLabel="J'ai payé"
+              cancelLabel="Annuler"
+              onConfirm={() => {
+                setIsConfirmationOpen(false);
+                markAsPaid();
+              }}
+              onCancel={() => setIsConfirmationOpen(false)}
+            />
           )}
 
           {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
