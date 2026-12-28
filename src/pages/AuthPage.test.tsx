@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { AuthPage } from "./AuthPage";
 
 const mockSignIn = jest.fn();
@@ -23,6 +23,8 @@ jest.mock(
 
 const authBlock = (title: string) => within(screen.getByRole("region", { name: title }));
 
+const switchToSignUp = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte ? S'inscrire" }));
+
 describe("AuthPage", () => {
   beforeEach(() => {
     mockLocationState = null;
@@ -46,5 +48,17 @@ describe("AuthPage", () => {
     const { container } = render(<AuthPage />);
 
     expect(container.firstChild).toHaveClass("-mt-6", "bg-page", "pt-6");
+  });
+
+  test("the link switches to sign-up, with its title, text, button and the link back to sign in", () => {
+    render(<AuthPage />);
+
+    switchToSignUp();
+
+    const block = authBlock("Créer un compte");
+    expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Créer un compte");
+    expect(block.getByText("Créez votre compte pour commander.")).toBeInTheDocument();
+    expect(block.getByRole("button", { name: "S'inscrire" })).toHaveAttribute("type", "submit");
+    expect(block.getByRole("button", { name: "Déjà un compte ? Se connecter" })).toHaveAttribute("type", "button");
   });
 });

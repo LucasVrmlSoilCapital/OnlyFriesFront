@@ -26,7 +26,7 @@ const AuthPage: React.FC = () => {
           <div className="space-y-tight text-center">
             <img src="/mascot/hungry.svg" alt="" data-testid="auth-mascot" className="mx-auto h-40" />
             <h1 className="font-display text-title">{title}</h1>
-            <p>{isSignUp ? "Rejoignez OnlyFries pour commencer 🍟" : "Connectez-vous pour commander."}</p>
+            <p>{isSignUp ? "Créez votre compte pour commander." : "Connectez-vous pour commander."}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-between">
