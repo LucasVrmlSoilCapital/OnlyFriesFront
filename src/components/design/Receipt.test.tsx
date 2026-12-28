@@ -1,0 +1,59 @@
+import { render, screen, within } from "@testing-library/react";
+import { Receipt } from "./Receipt";
+
+describe("Receipt", () => {
+  test("the receipt shows its title", () => {
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />);
+
+    expect(screen.getByRole("heading", { name: "Mon panier" })).toHaveClass("font-display");
+  });
+
+  test("each line shows its quantity, name, options under the name and price", () => {
+    const lines = [
+      { id: "a", quantity: 1, name: "Grand cornet", options: "Sans sel", linePrice: 3.3 },
+      { id: "b", quantity: 2, name: "Brochette", linePrice: 9 },
+    ];
+
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={12.4} />);
+
+    const [cornetLine, brochetteLine] = screen.getAllByRole("listitem");
+    expect(cornetLine).toHaveTextContent("1×Grand cornetSans sel3,30 €");
+    expect(within(cornetLine).getByText("Sans sel")).toHaveClass("block");
+    expect(brochetteLine).toHaveTextContent("2×Brochette9,00 €");
+  });
+
+  test("the receipt shows the line of the Fritzy fee and the total", () => {
+    const lines = [{ id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 }];
+
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={5} />);
+
+    expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Frais de service Fritzy0,10 €");
+    // Le total reçu diffère de la somme des lignes et des frais : le ticket ne le recalcule pas.
+    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total5,00 €");
+  });
+
+  test("with a fee of zero, the receipt has no fee line", () => {
+    const lines = [{ id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 }];
+
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={3.3} />);
+
+    expect(screen.queryByTestId("receipt-fee")).not.toBeInTheDocument();
+  });
+
+  test("with no line, the hungry mascot and a short text replace the lines, the fee and the total", () => {
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0.1} total={0.1} />);
+
+    expect(screen.getByTestId("receipt-mascot")).toHaveAttribute("src", "/mascot/hungry.svg");
+    expect(screen.getByText("Votre panier est vide.")).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("receipt-fee")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("receipt-total")).not.toBeInTheDocument();
+  });
+
+  test("the receipt is white paper in till type, with a torn bottom edge and the outline around it", () => {
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />);
+
+    expect(screen.getByTestId("receipt-paper")).toHaveClass("bg-paper", "font-till", "torn-bottom");
+    expect(screen.getByRole("region", { name: "Mon panier" })).toHaveClass("drop-shadow-receipt");
+  });
+});

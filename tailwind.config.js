@@ -36,6 +36,28 @@ const scallop = (centerX, color) => {
 };
 const awningTrim = `${scallop(SCALLOP_RADIUS, colors.action)}, ${scallop(STRIPE_WIDTH + SCALLOP_RADIUS, colors.block)}`;
 
+const LINE_WIDTH = 2.5;
+const HARD_SHADOW_OFFSET = 3;
+
+// Le contour du ticket suit son bord déchiré : une bordure serait coupée par le masque,
+// alors quatre ombres décalées le dessinent, et la cinquième fait l'ombre dure.
+const receiptOutlineAndShadow = [
+  `${LINE_WIDTH}px 0 0 ${colors.ink}`,
+  `-${LINE_WIDTH}px 0 0 ${colors.ink}`,
+  `0 ${LINE_WIDTH}px 0 ${colors.ink}`,
+  `0 -${LINE_WIDTH}px 0 ${colors.ink}`,
+  `${HARD_SHADOW_OFFSET}px ${HARD_SHADOW_OFFSET}px 0 ${colors.ink}`,
+];
+
+// Le bord déchiré : des dents découpées en bas par un masque.
+const TOOTH_WIDTH = 16;
+const tornEdgeMask = `conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / ${TOOTH_WIDTH}px 100%`;
+const addTornEdge = ({ addUtilities }) => {
+  addUtilities({
+    '.torn-bottom': { '-webkit-mask': tornEdgeMask, mask: tornEdgeMask },
+  });
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -145,15 +167,18 @@ module.exports = {
         'awning-trim': `${STRIPE_PERIOD}px ${TRIM_HEIGHT}px`,
       },
       borderWidth: {
-        line: '2.5px',
+        line: `${LINE_WIDTH}px`,
       },
       boxShadow: {
-        'hard': `3px 3px 0 ${colors.ink}`,
+        'hard': `${HARD_SHADOW_OFFSET}px ${HARD_SHADOW_OFFSET}px 0 ${colors.ink}`,
         'hard-sm': `2px 2px 0 ${colors.ink}`,
         'soft': '0 1px 3px 0 rgba(0, 0, 0, 0.06)',
         'medium': '0 2px 6px 0 rgba(0, 0, 0, 0.08)',
         'strong': '0 4px 12px 0 rgba(0, 0, 0, 0.10)',
         'inner-soft': 'inset 0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+      },
+      dropShadow: {
+        receipt: receiptOutlineAndShadow,
       },
       borderRadius: {
         'block': '12px',
@@ -172,5 +197,5 @@ module.exports = {
       }
     },
   },
-  plugins: [addPageEdge],
+  plugins: [addPageEdge, addTornEdge],
 };

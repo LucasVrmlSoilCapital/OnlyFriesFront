@@ -53,6 +53,25 @@ describe("Tailwind design tokens", () => {
     expect(theme.extend.backgroundSize).toEqual({ "awning-trim": "88px 24px" });
   });
 
+  test("the receipt has the ink outline around its shape, then the hard shadow", () => {
+    expect(theme.extend.dropShadow).toEqual({
+      receipt: [
+        "2.5px 0 0 #34190A",
+        "-2.5px 0 0 #34190A",
+        "0 2.5px 0 #34190A",
+        "0 -2.5px 0 #34190A",
+        "3px 3px 0 #34190A",
+      ],
+    });
+  });
+
+  test("a torn bottom edge is available, cut in teeth 16px wide", async () => {
+    const css = await compileCssFor("torn-bottom");
+
+    expect(css).toMatch(/\.torn-bottom\s*{\s*-webkit-mask: conic-gradient\(from -45deg at bottom[^;]*50% \/ 16px 100%/);
+    expect(css).toMatch(/[^-]mask: conic-gradient\(from -45deg at bottom[^;]*50% \/ 16px 100%/);
+  });
+
   test("the spacing steps are available under their names", () => {
     expect(theme.extend.spacing).toMatchObject({
       tight: "8px",

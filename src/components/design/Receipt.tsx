@@ -1,0 +1,68 @@
+import React from "react";
+import { formatPrice } from "../../utils/formatPrice";
+
+interface ReceiptLine {
+  id: string;
+  quantity: number;
+  name: string;
+  options?: string;
+  linePrice: number;
+}
+
+interface ReceiptProps {
+  title: string;
+  lines: ReceiptLine[];
+  serviceFee: number;
+  total: number;
+}
+
+export const Receipt: React.FC<ReceiptProps> = ({ title, lines, serviceFee, total }) => (
+  <section aria-label={title} className="text-ink drop-shadow-receipt">
+    <div data-testid="receipt-paper" className="torn-bottom bg-paper px-inside pt-between pb-section font-till text-note">
+      <h2 className="mb-inside text-center font-display text-heading uppercase">{title}</h2>
+      <div className="border-t-line border-dashed border-ink">
+        {lines.length === 0 ? <NoLine /> : <FilledReceipt lines={lines} serviceFee={serviceFee} total={total} />}
+      </div>
+    </div>
+  </section>
+);
+
+const NoLine: React.FC = () => (
+  <div className="space-y-tight pt-between text-center">
+    <img src="/mascot/hungry.svg" alt="" data-testid="receipt-mascot" className="mx-auto h-40" />
+    <p>Votre panier est vide.</p>
+  </div>
+);
+
+const FilledReceipt: React.FC<{ lines: ReceiptLine[]; serviceFee: number; total: number }> = ({
+  lines,
+  serviceFee,
+  total,
+}) => (
+  <>
+    <ul className="py-tight">
+      {lines.map(({ id, quantity, name, options, linePrice }) => (
+        <li key={id} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-tight py-tight">
+          <span className="font-medium">{quantity}×</span>
+          <span>
+            {name}
+            {options && <span className="block">{options}</span>}
+          </span>
+          <span className="font-medium">{formatPrice(linePrice)}</span>
+        </li>
+      ))}
+    </ul>
+    <div className="border-t-line border-dashed border-ink pt-tight">
+      {serviceFee > 0 && (
+        <p data-testid="receipt-fee" className="flex justify-between gap-tight">
+          <span>Frais de service Fritzy</span>
+          <span>{formatPrice(serviceFee)}</span>
+        </p>
+      )}
+      <p data-testid="receipt-total" className="flex justify-between gap-tight font-display text-heading uppercase">
+        <span>Total</span>
+        <span>{formatPrice(total)}</span>
+      </p>
+    </div>
+  </>
+);
