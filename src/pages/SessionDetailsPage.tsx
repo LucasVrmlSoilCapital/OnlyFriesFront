@@ -21,11 +21,11 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     grandTotal,
     collectedServiceFees,
     orderCount,
-    sessionCode,
     isMainUser,
     isPaidByCompany,
     orderingInProgress,
     orderConfirmed,
+    hasConfirmationFailed,
     markAsOrdered,
   } = useSessionDetails(userId);
 
@@ -73,10 +73,10 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
               collectedServiceFees={collectedServiceFees}
               orderCount={orderCount}
               fritzyLink={fritzyLink}
-              sessionCode={sessionCode}
               isMainUser={isMainUser}
               orderingInProgress={orderingInProgress}
               orderConfirmed={orderConfirmed}
+              hasConfirmationFailed={hasConfirmationFailed}
               markAsOrdered={markAsOrdered}
             />
 

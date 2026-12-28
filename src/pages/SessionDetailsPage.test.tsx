@@ -1,6 +1,6 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
-import { getSession } from "../api/sessions";
+import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { UserCommand } from "../types/session";
 
 jest.mock("../api/sessions");
@@ -49,6 +49,12 @@ const participantLines = () =>
     .getAllByRole("listitem")
     .map((line) => line.textContent);
 
+const confirmButtonName = "Confirmer que la commande est passée";
+
+const confirmationFailureMessage = "La confirmation n'a pas pu être enregistrée. Réessayez.";
+
+const findConfirmButton = () => screen.findByRole("button", { name: confirmButtonName });
+
 const findReceipts = () => screen.findAllByRole("region", { name: "Commande" });
 
 describe("SessionDetailsPage", () => {
@@ -69,9 +75,9 @@ describe("SessionDetailsPage", () => {
 
     await screen.findByRole("link", { name: /Commander sur Fritzy/ });
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
-    expect(screen.getByText("6.00€")).toBeInTheDocument();
+    expect(screen.getByText("6,00 €")).toBeInTheDocument();
     expect(screen.getByText("2 commandes")).toBeInTheDocument();
-    expect(screen.getByText("+ 0.10€ de frais de service Fritzy collectés")).toBeInTheDocument();
+    expect(screen.getByText("+ 0,10 € de frais de service Fritzy collectés")).toBeInTheDocument();
   });
 
   test("an order paid while the owner watches is added to the Fritzy link", async () => {
@@ -206,8 +212,8 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     expect(await screen.findByText("3 commandes")).toBeInTheDocument();
-    expect(screen.getByText("9.00€")).toBeInTheDocument();
-    expect(screen.getByText("+ 0.20€ de frais de service Fritzy collectés")).toBeInTheDocument();
+    expect(screen.getByText("9,00 €")).toBeInTheDocument();
+    expect(screen.getByText("+ 0,20 € de frais de service Fritzy collectés")).toBeInTheDocument();
     expect(participantLines()).toContain("bobPas payé");
   });
 
@@ -264,5 +270,93 @@ describe("SessionDetailsPage", () => {
     const [adaReceipt, bobReceipt] = await screen.findAllByTestId("session-order");
     expect(within(adaReceipt).getByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
     expect(within(bobReceipt).queryByText("Payé")).not.toBeInTheDocument();
+  });
+
+  test("the Fritzy link is the main action of the total block and opens in a new tab", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const totalBlock = within(await screen.findByRole("region", { name: "Résumé total" }));
+    const link = totalBlock.getByRole("link", { name: "Commander sur Fritzy" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).toHaveClass("bg-action");
+    expect(totalBlock.getByRole("button", { name: confirmButtonName })).toHaveClass("bg-block");
+  });
+
+  test("the order cannot be confirmed while the session has no order", async () => {
+    const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
+    (getSession as jest.Mock).mockResolvedValue(sessionWith([emptyOrder]));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await findConfirmButton()).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+  });
+
+  test("while the confirmation is being sent, the button says so and cannot be clicked again", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (setSessionIsOrdered as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<SessionDetailsPage userId="owner" />);
+
+    fireEvent.click(await findConfirmButton());
+
+    expect(screen.getByRole("button", { name: /Confirmation en cours/ })).toBeDisabled();
+    expect(setSessionIsOrdered).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("after the confirmation the total block says the participants see it, and offers no more action", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<SessionDetailsPage userId="owner" />);
+
+    fireEvent.click(await findConfirmButton());
+
+    const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
+    expect(
+      await totalBlock.findByText("Commande confirmée ! Les participants le voient sur leur page.")
+    ).toBeInTheDocument();
+    expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(totalBlock.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  test("a failed confirmation shows a red banner under the button and keeps the rest of the page", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (setSessionIsOrdered as jest.Mock).mockRejectedValue(new Error("Error setting session as ordered"));
+    render(<SessionDetailsPage userId="owner" />);
+
+    fireEvent.click(await findConfirmButton());
+
+    const banner = await screen.findByRole("alert");
+    expect(banner).toHaveTextContent(confirmationFailureMessage);
+    const button = screen.getByRole("button", { name: confirmButtonName });
+    expect(button.compareDocumentPosition(banner)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(button).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
+    expect(await findReceipts()).toHaveLength(1);
+  });
+
+  test("the banner of a failed confirmation leaves at the next try", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (setSessionIsOrdered as jest.Mock).mockRejectedValueOnce(new Error("Error setting session as ordered"));
+    (setSessionIsOrdered as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<SessionDetailsPage userId="owner" />);
+    fireEvent.click(await findConfirmButton());
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: confirmButtonName }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

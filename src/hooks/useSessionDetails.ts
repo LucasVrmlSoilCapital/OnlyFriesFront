@@ -38,17 +38,19 @@ export const useSessionDetails = (userId: string) => {
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
+  const [hasConfirmationFailed, setHasConfirmationFailed] = useState<boolean>(false);
 
   const markAsOrdered = useCallback(async () => {
     if (!sessionCode || !userId || !isMainUser) return;
     
     try {
       setOrderingInProgress(true);
+      setHasConfirmationFailed(false);
       await setSessionIsOrdered(sessionCode);
       setOrderConfirmed(true);
     } catch (error) {
       console.error("❌ Erreur lors de la confirmation de commande:", error);
-      setError("Erreur lors de la confirmation de commande");
+      setHasConfirmationFailed(true);
     } finally {
       setOrderingInProgress(false);
     }
@@ -186,6 +188,7 @@ export const useSessionDetails = (userId: string) => {
     isPaidByCompany,
     orderingInProgress,
     orderConfirmed,
+    hasConfirmationFailed,
     markAsOrdered,
   };
 };
