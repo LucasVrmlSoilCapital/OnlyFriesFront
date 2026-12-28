@@ -60,15 +60,15 @@ describe("App", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 
-  test("on a page of a session, the bar shows the code, and Copier copies the link of the session", async () => {
+  test("on a page of a session, the bar shows the code, and a click on it copies the link of the session", async () => {
     const writeText = jest.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     mockPath = "/session/FRITE7/confirmation";
     render(<App />);
     expect(screen.getByRole("banner")).toHaveTextContent("FRITE7");
 
-    fireEvent.click(screen.getByRole("button", { name: "Copier" }));
-    await screen.findByRole("button", { name: "Copié" });
+    fireEvent.click(screen.getByRole("button", { name: "Copier le lien de la session FRITE7" }));
+    await screen.findByText("Copié !");
 
     expect(writeText).toHaveBeenCalledWith("http://localhost/session/FRITE7");
   });
@@ -79,7 +79,7 @@ describe("App", () => {
 
     render(<App />);
 
-    expect(screen.queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Copier le lien/ })).not.toBeInTheDocument();
   });
 
   test("for a signed-in person, the account block shows the name and the email", () => {

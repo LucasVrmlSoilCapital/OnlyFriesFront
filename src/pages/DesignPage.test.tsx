@@ -188,11 +188,12 @@ describe("DesignPage", () => {
     const sessionItem = screen.getByRole("listitem", { name: "top-bar-session" });
     expect(sessionItem).toHaveTextContent("Avec un code de session");
     expect(sessionItem).toHaveTextContent("FRITE7");
-    expect(within(sessionItem).getByRole("button", { name: "Copier" })).toBeInTheDocument();
+    expect(within(sessionItem).getByRole("button", { name: "Copier le lien de la session FRITE7" })).toBeInTheDocument();
+    expect(within(sessionItem).queryByText("Copié !")).not.toBeInTheDocument();
     expect(within(sessionItem).getByRole("button", { name: "Camille Dupont" })).toHaveTextContent("CD");
     const noSessionItem = screen.getByRole("listitem", { name: "top-bar-no-session" });
     expect(noSessionItem).toHaveTextContent("Sans code de session");
-    expect(within(noSessionItem).queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
+    expect(within(noSessionItem).queryByRole("button", { name: /Copier le lien/ })).not.toBeInTheDocument();
     expect(within(noSessionItem).getByRole("button", { name: "camille.dupont@example.com" })).toHaveTextContent(/^C$/);
   });
 
@@ -200,8 +201,8 @@ describe("DesignPage", () => {
     render(<DesignPage />);
 
     const copiedItem = screen.getByRole("listitem", { name: "top-bar-copied" });
-    expect(copiedItem).toHaveTextContent("Après un clic sur « Copier »");
-    expect(within(copiedItem).getByRole("button", { name: "Copié" })).toBeInTheDocument();
+    expect(copiedItem).toHaveTextContent("Après un clic sur le code de la session");
+    expect(within(copiedItem).getByText("Copié !")).toBeInTheDocument();
     const accountItem = screen.getByRole("listitem", { name: "top-bar-account-open" });
     expect(accountItem).toHaveTextContent("Le bloc « Mon compte » ouvert");
     const block = within(accountItem).getByRole("group", { name: "Mon compte" });

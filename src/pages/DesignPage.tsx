@@ -433,7 +433,7 @@ const BannerStates: React.FC = () => (
   </ComponentStateList>
 );
 
-// La page est publique : la personne et le code sont des exemples. « Copier » ne copie rien,
+// La page est publique : la personne et le code sont des exemples. Le bloc de session ne copie rien,
 // « Se déconnecter » ne déconnecte personne et la mascotte ne mène nulle part.
 const TopBarStates: React.FC = () => (
   <ComponentStateList title="Barre du haut" layout="rows">
@@ -443,7 +443,7 @@ const TopBarStates: React.FC = () => (
     <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
       <TopBar person={PERSON_WITHOUT_NAME} onGoToStartPage={() => {}} />
     </ComponentState>
-    <ComponentState name="top-bar-copied" state="Après un clic sur « Copier »">
+    <ComponentState name="top-bar-copied" state="Après un clic sur le code de la session">
       <TopBar
         person={NAMED_PERSON}
         session={{ code: "FRITE7", onCopy: () => {}, isLinkInitiallyCopied: true }}

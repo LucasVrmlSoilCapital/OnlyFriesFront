@@ -6,6 +6,8 @@ const camille = { fullName: "Camille Dupont", email: "camille@example.com", onSi
 const jeanWithoutName = { email: "jean@example.com", onSignOut: doNothing };
 const sessionWithWorkingCopy = { code: "FRITE7", onCopy: () => Promise.resolve() };
 
+const copyLinkName = "Copier le lien de la session FRITE7";
+
 describe("TopBar", () => {
   afterEach(() => {
     jest.useRealTimers();
@@ -30,68 +32,81 @@ describe("TopBar", () => {
     expect(onGoToStartPage).toHaveBeenCalledTimes(1);
   });
 
-  test("with a session, the bar shows its code, and a click on Copier asks for the copy of the session link", async () => {
+  test("with a session, one button shows its code, and a click on it asks for the copy of the session link", () => {
     const onCopy = jest.fn();
     render(<TopBar person={jeanWithoutName} session={{ code: "FRITE7", onCopy }} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Copier" }));
-    await screen.findByRole("button", { name: "Copié" });
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
 
-    expect(screen.getByRole("banner")).toHaveTextContent("FRITE7");
+    expect(screen.getByRole("button", { name: copyLinkName })).toHaveTextContent(/^Session ?FRITE7$/);
+    expect(screen.queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
     expect(onCopy).toHaveBeenCalledTimes(1);
   });
 
-  test("after a copy, the label of the button is Copié for 2 seconds, then Copier again", async () => {
+  test("after a copy, the sticker Copié ! shows for 1.5 seconds and a screen reader hears Copié", async () => {
     jest.useFakeTimers();
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
-    fireEvent.click(screen.getByRole("button", { name: "Copier" }));
-    await screen.findByRole("button", { name: "Copié" });
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    await screen.findByText("Copié !");
+    expect(screen.getByRole("status")).toHaveTextContent(/^Copié$/);
     act(() => {
-      jest.advanceTimersByTime(1999);
+      jest.advanceTimersByTime(1499);
     });
-    expect(screen.getByRole("button", { name: "Copié" })).toBeInTheDocument();
+    expect(screen.getByText("Copié !")).toBeInTheDocument();
     act(() => {
       jest.advanceTimersByTime(1);
     });
 
-    expect(screen.getByRole("button", { name: "Copier" })).toBeInTheDocument();
+    expect(screen.queryByText("Copié !")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  test("a second click on the copy button keeps Copié for 2 more seconds", async () => {
+  test("the sticker has the look of the price sticker, tilted and yellow", async () => {
+    render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
+
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+
+    expect(await screen.findByText("Copié !")).toHaveClass("-rotate-3", "rounded-sticker", "border-line", "border-ink", "bg-page", "font-display");
+  });
+
+  test("a second click keeps the sticker for 1.5 more seconds", async () => {
     jest.useFakeTimers();
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Copier" }));
-    await screen.findByRole("button", { name: "Copié" });
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    await screen.findByText("Copié !");
     act(() => {
-      jest.advanceTimersByTime(1500);
+      jest.advanceTimersByTime(1000);
     });
-    fireEvent.click(screen.getByRole("button", { name: "Copié" }));
-    await screen.findByRole("button", { name: "Copié" });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    });
     act(() => {
-      jest.advanceTimersByTime(1500);
+      jest.advanceTimersByTime(1000);
     });
 
-    expect(screen.getByRole("button", { name: "Copié" })).toBeInTheDocument();
+    expect(screen.getByText("Copié !")).toBeInTheDocument();
   });
 
-  test("when the copy fails, the label of the button stays Copier", async () => {
+  test("when the copy fails, no sticker shows", async () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
     const session = { code: "FRITE7", onCopy: () => Promise.reject(new Error("clipboard refused")) };
     render(<TopBar person={jeanWithoutName} session={session} onGoToStartPage={doNothing} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Copier" }));
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
     await waitFor(() => expect(consoleError).toHaveBeenCalled());
 
-    expect(screen.getByRole("button", { name: "Copier" })).toBeInTheDocument();
+    expect(screen.queryByText("Copié !")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   test("without a session, the bar has no code and no copy button", () => {
     render(<TopBar person={jeanWithoutName} onGoToStartPage={doNothing} />);
 
     expect(screen.getByRole("banner")).not.toHaveTextContent("Session");
-    expect(screen.queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copyLinkName })).not.toBeInTheDocument();
   });
 
   test("the initials are the first letters of the first two words of the full name, in capitals", () => {
