@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import { cva } from "class-variance-authority";
 
 const inputVariants = cva(
-  "w-full rounded-block border-line bg-block p-inside shadow-hard-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:bg-disabled disabled:text-disabled-ink",
+  "w-full rounded-block border-line bg-block p-inside shadow-hard-sm focus:outline focus:outline-2 focus:outline-offset-0 focus:outline-ink disabled:bg-disabled disabled:text-disabled-ink",
   {
     variants: {
       variant: {
