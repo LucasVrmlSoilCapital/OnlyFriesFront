@@ -649,4 +649,14 @@ describe("ConfirmationPage", () => {
     await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" });
     expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
   });
+
+  test("in a closed session the company pays for, a participant reads the texts of a paid one", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, is_paid_by_company: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
+    expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
+    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+  });
 });
