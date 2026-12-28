@@ -104,6 +104,9 @@ const RECEIPT_SAMPLE_LINES = [
   { id: "brochette", quantity: 2, name: "Brochette pilons de poulet", linePrice: 9 },
 ];
 
+const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onSignOut: () => {} };
+const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont" };
+
 const STATE_LIST_LAYOUT_CLASSES = {
   columns: "sm:grid-cols-3",
   rows: "",
@@ -374,14 +377,15 @@ const BannerStates: React.FC = () => (
   </ComponentStateList>
 );
 
-// La page est publique : la personne et le code sont des exemples, « Copier » ne copie rien et la mascotte ne mène nulle part.
+// La page est publique : la personne et le code sont des exemples. « Copier » ne copie rien,
+// « Se déconnecter » ne déconnecte personne et la mascotte ne mène nulle part.
 const TopBarStates: React.FC = () => (
   <ComponentStateList title="Barre du haut" layout="rows">
     <ComponentState name="top-bar-session" state="Avec un code de session">
-      <TopBar fullName="Camille Dupont" email="camille.dupont@example.com" session={{ code: "FRITE7", onCopy: () => {} }} onGoToStartPage={() => {}} />
+      <TopBar person={NAMED_PERSON} session={{ code: "FRITE7", onCopy: () => {} }} onGoToStartPage={() => {}} />
     </ComponentState>
     <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
-      <TopBar email="camille.dupont@example.com" onGoToStartPage={() => {}} />
+      <TopBar person={PERSON_WITHOUT_NAME} onGoToStartPage={() => {}} />
     </ComponentState>
   </ComponentStateList>
 );

@@ -189,11 +189,11 @@ describe("DesignPage", () => {
     expect(sessionItem).toHaveTextContent("Avec un code de session");
     expect(sessionItem).toHaveTextContent("FRITE7");
     expect(within(sessionItem).getByRole("button", { name: "Copier" })).toBeInTheDocument();
-    expect(within(sessionItem).getByRole("img", { name: "Camille Dupont" })).toHaveTextContent("CD");
+    expect(within(sessionItem).getByRole("button", { name: "Camille Dupont" })).toHaveTextContent("CD");
     const noSessionItem = screen.getByRole("listitem", { name: "top-bar-no-session" });
     expect(noSessionItem).toHaveTextContent("Sans code de session");
     expect(within(noSessionItem).queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
-    expect(within(noSessionItem).getByRole("img", { name: "camille.dupont@example.com" })).toHaveTextContent("C");
+    expect(within(noSessionItem).getByRole("button", { name: "camille.dupont@example.com" })).toHaveTextContent(/^C$/);
   });
 
   test("each kind of banner is shown with its name", () => {

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { cva } from "class-variance-authority";
-import { Initials } from "./AccountButton";
+import { AccountButton, type AccountButtonProps } from "./AccountButton";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
 import { FOCUS_CLASSES } from "./focusClasses";
@@ -18,17 +18,16 @@ const brandNameVariants = cva("font-display text-heading", {
 
 interface TopBarProps {
   onGoToStartPage: () => void;
-  fullName?: string;
-  email: string;
+  person?: AccountButtonProps;
   session?: { code: string; onCopy: () => Promise<void> | void };
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ fullName, email, session, onGoToStartPage }) => (
+export const TopBar: React.FC<TopBarProps> = ({ person, session, onGoToStartPage }) => (
   <div className="font-body text-body text-ink">
     <header className="flex items-center gap-tight border-b-line border-ink bg-awning px-inside py-inside sm:px-edge">
       <Brand hasSession={Boolean(session)} onClick={onGoToStartPage} />
       {session && <SessionCode code={session.code} onCopy={session.onCopy} />}
-      <Initials fullName={fullName?.trim()} email={email} />
+      {person && <AccountButton {...person} />}
     </header>
     <div aria-hidden="true" data-testid="awning-trim" className="h-6 bg-awning-trim bg-repeat-x"></div>
   </div>
