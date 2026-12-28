@@ -46,7 +46,7 @@ const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
   "fries-loader",
   "field", "field-hint", "field-error", "field-disabled",
   "checkbox", "checkbox-checked",
-  "badge-ok", "badge-alert", "badge-neutral",
+  "badge-ok", "badge-alert", "badge-neutral", "badge-empty",
   "banner-alert", "banner-neutral",
   "top-bar-session", "top-bar-no-session", "top-bar-copied", "top-bar-account-open",
   "category-chips",
@@ -185,18 +185,19 @@ describe("DesignPage", () => {
     expect(within(disabledFieldItem).getByRole("textbox")).toBeDisabled();
   });
 
-  test("each kind of badge is shown in its color with its name", () => {
+  test("each kind of badge is shown in its style with its name", () => {
     render(<DesignPage />);
 
     const badgeKinds = [
-      { name: "badge-ok", text: "A payé", kind: "ok : payé, ouvert", colorClass: "bg-ok" },
-      { name: "badge-alert", text: "N'a pas payé", kind: "alert : pas payé, fermé", colorClass: "bg-alert" },
-      { name: "badge-neutral", text: "En attente", kind: "neutral : le reste", colorClass: "bg-block" },
+      { name: "badge-ok", text: "A payé", kind: "ok : payé, ouvert", styleClass: "bg-ok" },
+      { name: "badge-alert", text: "N'a pas payé", kind: "alert : pas payé, fermé", styleClass: "bg-alert" },
+      { name: "badge-neutral", text: "En attente", kind: "neutral : le reste", styleClass: "bg-block" },
+      { name: "badge-empty", text: "Rien encore", kind: "empty : rien pour l'instant", styleClass: "border-dashed" },
     ];
-    for (const { name, text, kind, colorClass } of badgeKinds) {
+    for (const { name, text, kind, styleClass } of badgeKinds) {
       const kindItem = screen.getByRole("listitem", { name });
       expect(kindItem).toHaveTextContent(kind);
-      expect(within(kindItem).getByText(text)).toHaveClass(colorClass);
+      expect(within(kindItem).getByText(text)).toHaveClass(styleClass);
     }
   });
 

@@ -7,6 +7,7 @@ const badgeVariants = cva("inline-block rounded-sticker border-line border-ink p
       ok: "bg-ok text-white",
       alert: "bg-alert text-white",
       neutral: "bg-block text-ink",
+      empty: "border-dashed bg-transparent text-ink",
     },
   },
 });

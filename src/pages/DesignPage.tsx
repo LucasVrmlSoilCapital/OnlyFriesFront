@@ -518,6 +518,9 @@ const BadgeStates: React.FC = () => (
     <ComponentStateCard name="badge-neutral" state="neutral : le reste">
       <Badge variant="neutral">En attente</Badge>
     </ComponentStateCard>
+    <ComponentStateCard name="badge-empty" state="empty : rien pour l'instant">
+      <Badge variant="empty">Rien encore</Badge>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
