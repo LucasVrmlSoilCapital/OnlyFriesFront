@@ -36,6 +36,12 @@ export interface SessionUser {
   has_paid: boolean;
 }
 
+// Ouverte, clôturée ou commandée
+export interface SessionState {
+  isClosed: boolean;
+  isOrdered: boolean;
+}
+
 export interface ReceivedSession {
   code: string;
   created_at: string;

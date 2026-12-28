@@ -38,6 +38,7 @@ export const ConfirmationPage = (userId: any) => {
     markAsPaid,
     hasMarkingAsPaidFailed,
     sessionData,
+    applySessionState,
   } = useConfirmationPageLogic(userId);
 
   const { user } = useAuth();
@@ -242,7 +243,11 @@ export const ConfirmationPage = (userId: any) => {
 
       {isMainUser && (
         <div data-testid="session-section" className={`pb-section ${SESSION_SECTION_CLASSES}`}>
-          <SessionDetailsPage userId={userId.userId} onOrderConfirmed={() => setHasJustConfirmedOrder(true)} />
+          <SessionDetailsPage
+            userId={userId.userId}
+            onOrderConfirmed={() => setHasJustConfirmedOrder(true)}
+            onSessionStateChange={applySessionState}
+          />
         </div>
       )}
     </div>

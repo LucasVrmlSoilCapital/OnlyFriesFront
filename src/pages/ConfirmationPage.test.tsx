@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
-import { getSession, setSessionIsOrdered } from "../api/sessions";
+import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { setOrderIsPaid } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
 import { toDataURL } from "qrcode";
@@ -621,6 +621,63 @@ describe("ConfirmationPage", () => {
     expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
+
+  test("the top of the page turns to closed when the owner closes the orders", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (closeSession as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
+
+    expect(await screen.findByRole("heading", { name: "Commandes clôturées" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
+
+  test("the top of the page turns back to open when the owner reopens the orders", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+    (reopenSession as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Rouvrir les commandes" }));
+
+    expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
+  });
+
+  test("the top of the owner's page follows a closing made on another device", async () => {
+    jest.useFakeTimers();
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByRole("button", { name: "Clôturer les commandes" });
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+
+    await act(async () => {
+      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+    });
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
+    jest.useRealTimers();
+  });
+
+  test("the top of the owner's page follows a confirmation made on another device, without the bounce", async () => {
+    jest.useFakeTimers();
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByRole("button", { name: "Confirmer que la commande est passée" });
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedOwnerSession, is_ordered: true } });
+
+    await act(async () => {
+      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+    });
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
+    expect(screen.getByAltText("La mascotte porte la commande dans un sac")).not.toHaveClass(
+      "motion-safe:animate-mascot-bounce"
+    );
+    jest.useRealTimers();
   });
 
   test("a failed confirmation leaves the mascot and the title as they were", async () => {

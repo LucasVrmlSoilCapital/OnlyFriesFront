@@ -4,15 +4,18 @@ import { SessionSummary } from "../components/session/SessionSummary";
 import { ParticipantList } from "../components/session/ParticipantList";
 import { SessionOrders } from "../components/session/SessionOrders";
 import { Banner, FriesLoader } from "../components/design";
+import { SessionState } from "../types/session";
 
 interface SessionDetailsPageProps {
   userId: string;
   onOrderConfirmed?: () => void;
+  onSessionStateChange?: (state: SessionState) => void;
 }
 
 export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
   userId,
   onOrderConfirmed,
+  onSessionStateChange,
 }) => {
   const {
     usersWithItems,
@@ -33,7 +36,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     markAsOrdered,
     closeOrders,
     reopenOrders,
-  } = useSessionDetails(userId, onOrderConfirmed);
+  } = useSessionDetails(userId, onOrderConfirmed, onSessionStateChange);
 
   if (isLoading) {
     return (

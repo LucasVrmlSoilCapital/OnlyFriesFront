@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
-import { Item, Session } from "../types/session";
+import { Item, Session, SessionState } from "../types/session";
 import { setOrderIsPaid } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
 import { getServiceFee } from "../config/serviceFee";
@@ -51,6 +51,11 @@ export const useConfirmationPageLogic = (userId: any) => {
       setIsMarkingAsPaid(false);
     }
   }, [sessionCode, userId?.userId, isMarkingAsPaid]);
+
+  const applySessionState = useCallback((state: SessionState) => {
+    setIsClosed(state.isClosed);
+    setIsOrdered(state.isOrdered);
+  }, []);
 
   useEffect(() => {
     const loadSessionData = async () => {
@@ -159,5 +164,6 @@ export const useConfirmationPageLogic = (userId: any) => {
     markAsPaid,
     hasMarkingAsPaidFailed,
     sessionData,
+    applySessionState,
   };
 }; 

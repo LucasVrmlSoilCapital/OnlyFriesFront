@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
 import { MenuItemT } from "../types/menu";
-import { Item, Session, SessionUser, UserCommand } from "../types/session";
+import { Item, Session, SessionState, SessionUser, UserCommand } from "../types/session";
 import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
 import { getServiceFee } from "../config/serviceFee";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
@@ -29,7 +29,11 @@ export interface Participant {
 // L'action du bloc « Résumé total » dont la demande a échoué
 export type FailedAction = "closing" | "reopening" | "confirmation";
 
-export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void) => {
+export const useSessionDetails = (
+  userId: string,
+  onOrderConfirmed?: () => void,
+  onSessionStateChange?: (state: SessionState) => void
+) => {
   const { sessionCode } = useParams();
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
   const [allUsers, setAllUsers] = useState<SessionUser[]>([]);
@@ -134,6 +138,13 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
       callData();
     }
   }, [sessionCode, userId]);
+
+  useEffect(() => {
+    // Avant un chargement réussi, l'état de la session n'est pas connu
+    if (isLoading || hasLoadFailed) return;
+
+    onSessionStateChange?.({ isClosed, isOrdered: orderConfirmed });
+  }, [isLoading, hasLoadFailed, isClosed, orderConfirmed, onSessionStateChange]);
 
   // Fonction pour rafraîchir les données de session
   const refreshSessionData = useCallback(async () => {
