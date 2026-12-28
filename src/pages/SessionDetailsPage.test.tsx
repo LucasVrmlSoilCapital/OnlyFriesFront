@@ -125,7 +125,7 @@ describe("SessionDetailsPage", () => {
     expect(participantLines()).toEqual(["ownerRien à payer", "adaPayé", "bobPas payé", "cleoPas de commande"]);
   });
 
-  test("each badge of a participant has the color of its status", async () => {
+  test("each badge of a participant has the style of its status", async () => {
     const emptyOrder = { ...orderOf({ userId: "cleo", hasPaid: false, fritzyItemId: "cleo-fries" }), items: [] };
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([
@@ -146,7 +146,7 @@ describe("SessionDetailsPage", () => {
     expect(participantsBlock.getByText("Pas de commande")).not.toHaveClass("bg-block");
   });
 
-  test("an owner without an order is shown with no order", async () => {
+  test("an owner without an order has the badge \"Pas de commande\", not \"Rien à payer\"", async () => {
     const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
     (getSession as jest.Mock).mockResolvedValue(sessionWith([emptyOrder]));
 
@@ -156,7 +156,7 @@ describe("SessionDetailsPage", () => {
     expect(participantLines()).toEqual(["ownerPas de commande"]);
   });
 
-  test("the owner's own receipt is titled as theirs, the others are not", async () => {
+  test("the owner's receipt is titled \"Votre commande\", a participant's receipt \"Commande\"", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
@@ -166,8 +166,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const [ownReceipt, adaReceipt] = await screen.findAllByTestId("session-order");
-    expect(within(ownReceipt).getByRole("heading", { name: "Votre commande" })).toBeInTheDocument();
+    const [ownerReceipt, adaReceipt] = await screen.findAllByTestId("session-order");
+    expect(within(ownerReceipt).getByRole("heading", { name: "Votre commande" })).toBeInTheDocument();
     expect(within(adaReceipt).getByRole("heading", { name: "Commande" })).toBeInTheDocument();
   });
 
@@ -184,6 +184,8 @@ describe("SessionDetailsPage", () => {
     await screen.findByRole("link", { name: /Commander sur Fritzy/ });
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries", "bob-fries"]);
     expect(participantLines()).toEqual(["ownerA commandé", "adaA commandé", "bobA commandé"]);
+    const participantsBlock = within(screen.getByRole("region", { name: "Statut des participants" }));
+    expect(participantsBlock.getAllByText("A commandé")[0]).toHaveClass("bg-block");
     expect(screen.queryByText(/frais de service/i)).not.toBeInTheDocument();
   });
 

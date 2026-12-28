@@ -163,7 +163,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
       return "unpaid";
     }
 
-    // Quand la société paie, la question du paiement ne se pose pour personne, propriétaire compris
+    // Quand la société paie, une personne qui a commandé reste « A commandé ». Sinon, seul le propriétaire arrive ici : il n'a rien à payer
     return isPaidByCompany ? "ordered" : "nothingToPay";
   };
 
