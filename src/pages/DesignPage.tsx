@@ -15,6 +15,7 @@ import {
 } from "../components/design";
 import { getCopyLinkButtonName } from "../components/design/TopBar";
 import { OptionsModal } from "../components/menu/OptionsModal";
+import { useAddBounce } from "../hooks/useAddBounce";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
@@ -509,8 +510,29 @@ const ReceiptStates: React.FC = () => (
     <ComponentState name="receipt-empty" state="Vide">
       <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
     </ComponentState>
+    <ComponentState name="receipt-bounce" state="Après un ajout : la ligne ajoutée rebondit">
+      <ReceiptBounceExample />
+    </ComponentState>
   </ComponentStateList>
 );
+
+// Le bouton refait l'ajout de la seconde ligne : le rebond rejoué est celui d'un vrai ajout. « × » ne retire rien.
+const ReceiptBounceExample: React.FC = () => {
+  const [addRank, setAddRank] = useState(0);
+  const [firstLine, secondLine] = RECEIPT_SAMPLE_LINES;
+  const addedLine = { ...secondLine, addRank };
+  const { isLineBouncing } = useAddBounce([addedLine]);
+  const lines = [firstLine, { ...addedLine, isBouncing: isLineBouncing(addedLine) }];
+
+  return (
+    <div className="space-y-tight">
+      <Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={13.4} onRemoveLine={() => {}} />
+      <Button variant="secondary" onClick={() => setAddRank((rank) => rank + 1)}>
+        Rejouer le rebond
+      </Button>
+    </div>
+  );
+};
 
 const ModalStates: React.FC = () => (
   <ComponentStateList title="Modale">

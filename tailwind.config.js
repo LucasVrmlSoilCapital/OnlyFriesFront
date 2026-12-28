@@ -234,7 +234,6 @@ module.exports = {
 };
 
 // Le rebond du panier après un ajout : la ligne du ticket, ou le compte et le total de la barre, sautent puis se posent.
-// Ajouté après coup aux animations du thème ci-dessus, avec translate comme elles.
 Object.assign(module.exports.theme.extend.keyframes, {
   'cart-bounce': {
     '40%': { translate: '0 -6px' },

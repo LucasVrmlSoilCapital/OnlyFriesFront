@@ -268,6 +268,19 @@ describe("DesignPage", () => {
     expect(within(emptyItem).getByTestId("receipt-mascot")).toBeInTheDocument();
   });
 
+  test("a button replays the bounce of a line of the receipt", () => {
+    render(<DesignPage />);
+    const bounceItem = screen.getByRole("listitem", { name: "receipt-bounce" });
+    expect(bounceItem).toHaveTextContent("Après un ajout : la ligne ajoutée rebondit");
+    const receipt = within(bounceItem).getByRole("region", { name: "Mon panier" });
+    const [, addedLine] = within(receipt).getAllByRole("listitem");
+    expect(addedLine).not.toHaveClass("motion-safe:animate-cart-bounce");
+
+    fireEvent.click(within(bounceItem).getByRole("button", { name: "Rejouer le rebond" }));
+
+    expect(addedLine).toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
   test("a button opens the confirmation, and the page shows which answer the person gave", () => {
     render(<DesignPage />);
     const confirmationItem = screen.getByRole("listitem", { name: "modal-confirmation" });
