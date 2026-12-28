@@ -38,4 +38,16 @@ describe("setOrderIsPaid", () => {
 
     expect(supabase.functions.invoke).toHaveBeenCalledWith("set_has_refund", { body: { code: "OPEN01" } });
   });
+
+  test("a payment refused because the session is closed is told apart from other failures", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(423));
+
+    await expect(setOrderIsPaid("OPEN01")).rejects.toThrow(SessionClosedError);
+  });
+
+  test("a payment that fails for another reason is not reported as a closed session", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(500));
+
+    await expect(setOrderIsPaid("OPEN01")).rejects.not.toThrow(SessionClosedError);
+  });
 });

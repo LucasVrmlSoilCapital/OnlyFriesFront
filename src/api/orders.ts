@@ -45,6 +45,10 @@ export const setOrderIsPaid = async (sessionCode: string) => {
     body: { code: sessionCode },
   });
 
+  if (error?.context?.status === SESSION_CLOSED_STATUS) {
+    throw new SessionClosedError();
+  }
+
   if (error) {
     throw new Error(`Error marking the order as paid: ${error.message}`);
   }
