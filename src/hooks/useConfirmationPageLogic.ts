@@ -33,6 +33,7 @@ export const useConfirmationPageLogic = (userId: any) => {
 
     try {
       setIsMarkingAsPaid(true);
+      setHasMarkingAsPaidFailed(false);
       await setOrderIsPaid(sessionCode);
       setHasPaid(true);
       setHasJustPaid(true);

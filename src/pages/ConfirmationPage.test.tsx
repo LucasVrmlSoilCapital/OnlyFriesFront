@@ -732,4 +732,18 @@ describe("ConfirmationPage", () => {
     const payButton = screen.getByRole("button", { name: "J'ai payé" });
     expect(payButton.compareDocumentPosition(banner)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
+
+  test("the red banner of a failed J'ai payé leaves at the next try", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockRejectedValue(new Error("Error marking the order as paid"));
+    render(<ConfirmationPage userId="ada" />);
+    await payAndConfirm();
+    await screen.findByRole("alert");
+
+    (setOrderIsPaid as jest.Mock).mockReturnValue(new Promise(() => {}));
+    fireEvent.click(screen.getByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
 });
