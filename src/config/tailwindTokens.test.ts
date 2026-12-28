@@ -115,6 +115,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: sticker-fade 1500ms forwards/);
   });
 
+  test("the cart bounce jumps up and lands within 400ms, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-cart-bounce");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes cart-bounce\s*{\s*40%\s*{\s*translate: 0 -6px;?\s*}\s*70%\s*{\s*translate: 0 0;?\s*}\s*85%\s*{\s*translate: 0 -2px/);
+    expect(css).toMatch(/animation: cart-bounce 400ms ease-out/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],
