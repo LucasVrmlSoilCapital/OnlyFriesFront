@@ -415,4 +415,38 @@ describe("DesignPage", () => {
       expect(screen.getByRole("listitem", { name: exampleName })).toHaveClass("rounded-block", "border-line", "bg-block");
     }
   });
+
+  test("a replay button of the animated mascots and the receipt is small, below the component and a line", () => {
+    render(<DesignPage />);
+
+    const mascotItem = screen.getByRole("listitem", { name: "mascot-welcome-animated" });
+    const mascot = within(mascotItem).getByRole("img");
+    const waveReplayButton = within(mascotItem).getByRole("button", { name: "Rejouer l'animation" });
+    expect(mascot.compareDocumentPosition(waveReplayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(waveReplayButton).toHaveClass("text-note", "underline");
+    expect(within(mascotItem).getByTestId("replay-zone")).toHaveClass("border-t-line");
+    const receiptItem = screen.getByRole("listitem", { name: "receipt-bounce" });
+    const receipt = within(receiptItem).getByRole("region", { name: "Mon panier" });
+    const bounceReplayButton = within(receiptItem).getByRole("button", { name: "Rejouer le rebond" });
+    expect(receipt.compareDocumentPosition(bounceReplayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(bounceReplayButton).toHaveClass("text-note", "underline");
+    expect(within(receiptItem).getByTestId("replay-zone")).toHaveClass("border-t-line");
+  });
+
+  test("the cards of a row get the same height, with or without a replay button", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of ["mascot-welcome-animated", "mascot-asleep-animated"]) {
+      expect(screen.getByRole("listitem", { name: exampleName })).toHaveClass("row-span-3", "grid-rows-subgrid");
+    }
+  });
+
+  test("the component of an example is centred in its card", () => {
+    render(<DesignPage />);
+
+    const mascot = within(screen.getByRole("listitem", { name: "mascot-asleep-animated" })).getByRole("img");
+    expect(mascot).toHaveClass("mx-auto");
+    const buttonComponentZone = within(screen.getByRole("listitem", { name: "button-main" })).getByTestId("component-zone");
+    expect(buttonComponentZone).toHaveClass("justify-center", "text-center");
+  });
 });

@@ -17,6 +17,7 @@ import {
   TopBar,
   WelcomeMascot,
 } from "../components/design";
+import { FOCUS_CLASSES } from "../components/design/focusClasses";
 import { getCopyLinkButtonName } from "../components/design/TopBar";
 import { OptionsModal } from "../components/menu/OptionsModal";
 import { useAddBounce } from "../hooks/useAddBounce";
@@ -426,9 +427,7 @@ const CheckboxStates: React.FC = () => (
 
 const AnimatedMascotStates: React.FC = () => (
   <ComponentStateList title="Mascottes animées">
-    <ComponentStateCard name="mascot-welcome-animated" state="Accueil : le bras salue deux fois">
-      <WaveExample />
-    </ComponentStateCard>
+    <WaveExample />
     <ComponentStateCard name="mascot-asleep-animated" state="Friterie fermée : les « z z z » montent en boucle">
       <AsleepMascot className="mx-auto h-40" />
     </ComponentStateCard>
@@ -440,12 +439,13 @@ const WaveExample: React.FC = () => {
   const [replayCount, setReplayCount] = useState(0);
 
   return (
-    <div className="flex flex-col items-center gap-tight">
-      <WelcomeMascot key={replayCount} className="h-40" />
-      <Button variant="secondary" onClick={() => setReplayCount((count) => count + 1)}>
-        Rejouer l'animation
-      </Button>
-    </div>
+    <ComponentStateCard
+      name="mascot-welcome-animated"
+      state="Accueil : le bras salue deux fois"
+      replayButton={<ReplayButton onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</ReplayButton>}
+    >
+      <WelcomeMascot key={replayCount} className="mx-auto h-40" />
+    </ComponentStateCard>
   );
 };
 
@@ -553,9 +553,7 @@ const ReceiptStates: React.FC = () => (
     <ComponentStateCard name="receipt-empty" state="Vide">
       <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
     </ComponentStateCard>
-    <ComponentStateCard name="receipt-bounce" state="Après un ajout : la ligne ajoutée rebondit">
-      <ReceiptBounceExample />
-    </ComponentStateCard>
+    <ReceiptBounceExample />
   </ComponentStateList>
 );
 
@@ -568,12 +566,13 @@ const ReceiptBounceExample: React.FC = () => {
   const lines = [firstLine, { ...addedLine, isBouncing: isLineBouncing(addedLine) }];
 
   return (
-    <div className="space-y-between">
+    <ComponentStateCard
+      name="receipt-bounce"
+      state="Après un ajout : la ligne ajoutée rebondit"
+      replayButton={<ReplayButton onClick={() => setAddRank((rank) => rank + 1)}>Rejouer le rebond</ReplayButton>}
+    >
       <Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={13.4} onRemoveLine={() => {}} />
-      <Button variant="secondary" onClick={() => setAddRank((rank) => rank + 1)}>
-        Rejouer le rebond
-      </Button>
-    </div>
+    </ComponentStateCard>
   );
 };
 
@@ -707,16 +706,29 @@ const ComponentState: React.FC<{ name: string; state: string; children: React.Re
   </li>
 );
 
-// La carte prend les lignes de la grille de la liste : les zones des cartes d'une rangée s'alignent.
-const ComponentStateCard: React.FC<{ name: string; state: string; children: React.ReactNode }> = ({
-  name,
-  state,
-  children,
-}) => (
-  <li aria-label={name} className={`row-span-2 grid grid-rows-subgrid gap-y-0 ${BLOCK_CLASSES}`}>
+// La carte prend trois lignes de la grille de la liste : les zones des cartes d'une rangée s'alignent.
+const ComponentStateCard: React.FC<{
+  name: string;
+  state: string;
+  replayButton?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ name, state, replayButton, children }) => (
+  <li aria-label={name} className={`row-span-3 grid grid-rows-subgrid gap-y-0 ${BLOCK_CLASSES}`}>
     <p className="px-inside pt-inside text-center text-note font-bold">{state}</p>
-    <div className="flex flex-col justify-center p-inside text-center">
+    <div data-testid="component-zone" className="flex flex-col justify-center p-inside text-center">
       <div>{children}</div>
     </div>
+    {replayButton && (
+      <div data-testid="replay-zone" className="border-t-line border-ink p-tight text-center">
+        {replayButton}
+      </div>
+    )}
   </li>
+);
+
+// Plus petit que `Button` et sans cadre, pour ne pas passer pour une partie du composant montré.
+const ReplayButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+  <button type="button" onClick={onClick} className={`text-note underline ${FOCUS_CLASSES}`}>
+    {children}
+  </button>
 );
