@@ -7,6 +7,11 @@ const jeanWithoutName = { email: "jean@example.com", onSignOut: doNothing };
 const sessionWithWorkingCopy = { code: "FRITE7", onCopy: () => Promise.resolve() };
 
 describe("TopBar", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
   test("the bar shows the mascot at 44px with the name OnlyFries", () => {
     render(<TopBar person={jeanWithoutName} onGoToStartPage={doNothing} />);
 
@@ -51,7 +56,6 @@ describe("TopBar", () => {
     });
 
     expect(screen.getByRole("button", { name: "Copier" })).toBeInTheDocument();
-    jest.useRealTimers();
   });
 
   test("a second click on the copy button keeps Copié for 2 more seconds", async () => {
@@ -70,7 +74,6 @@ describe("TopBar", () => {
     });
 
     expect(screen.getByRole("button", { name: "Copié" })).toBeInTheDocument();
-    jest.useRealTimers();
   });
 
   test("when the copy fails, the label of the button stays Copier", async () => {
@@ -82,7 +85,6 @@ describe("TopBar", () => {
     await waitFor(() => expect(consoleError).toHaveBeenCalled());
 
     expect(screen.getByRole("button", { name: "Copier" })).toBeInTheDocument();
-    consoleError.mockRestore();
   });
 
   test("without a session, the bar has no code and no copy button", () => {
@@ -93,13 +95,13 @@ describe("TopBar", () => {
   });
 
   test("the initials are the first letters of the first two words of the full name, in capitals", () => {
-    render(<TopBar person={{ ...jeanWithoutName, fullName: "camille dupont martin" }} onGoToStartPage={doNothing} />);
+    render(<TopBar person={{ ...camille, fullName: "camille dupont martin" }} onGoToStartPage={doNothing} />);
 
     expect(screen.getByRole("button", { name: "camille dupont martin" })).toHaveTextContent(/^CD$/);
   });
 
   test("a name of one word gives its first letter", () => {
-    render(<TopBar person={{ ...jeanWithoutName, fullName: "Camille" }} onGoToStartPage={doNothing} />);
+    render(<TopBar person={{ ...camille, fullName: "Camille" }} onGoToStartPage={doNothing} />);
 
     expect(screen.getByRole("button", { name: "Camille" })).toHaveTextContent(/^C$/);
   });
@@ -199,8 +201,8 @@ describe("TopBar", () => {
 
   test("a click on Se déconnecter asks to sign the person out", () => {
     const onSignOut = jest.fn();
-    render(<TopBar person={{ ...camille, fullName: undefined, onSignOut }} onGoToStartPage={doNothing} />);
-    fireEvent.click(screen.getByRole("button", { name: "camille@example.com" }));
+    render(<TopBar person={{ ...jeanWithoutName, onSignOut }} onGoToStartPage={doNothing} />);
+    fireEvent.click(screen.getByRole("button", { name: "jean@example.com" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Se déconnecter" }));
 
