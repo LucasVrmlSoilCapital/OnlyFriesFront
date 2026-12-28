@@ -397,8 +397,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const receipts = await screen.findByTestId("session-receipts");
-    expect(receipts).toHaveClass("grid", "items-start", "grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]");
+    const receiptGrid = await screen.findByTestId("session-receipts");
+    expect(receiptGrid).toHaveClass("grid", "items-start", "grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]");
   });
 
   test("on desktop the outline of the first receipt lines up with the blocks and the edges of the section", async () => {
@@ -408,19 +408,19 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const receipts = await screen.findByTestId("session-receipts");
-    expect(receipts).toHaveClass("lg:pt-[2px]", "lg:pl-[2px]");
+    const receiptGrid = await screen.findByTestId("session-receipts");
+    expect(receiptGrid).toHaveClass("lg:pt-[2px]", "lg:pl-[2px]");
     expect(screen.getByTestId("session-columns")).toHaveClass("lg:pr-[3px]");
   });
 
-  test("on desktop the rows of receipts are far enough apart for the Payé sticker", async () => {
+  test("from tablet width up the rows of receipts are far enough apart for the Payé sticker", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" })])
     );
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByTestId("session-receipts")).toHaveClass("lg:gap-y-[28px]");
+    expect(await screen.findByTestId("session-receipts")).toHaveClass("sm:gap-y-[28px]");
   });
 
   test("the session details show nothing of the old style", async () => {

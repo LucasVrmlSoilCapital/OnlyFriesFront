@@ -513,16 +513,16 @@ describe("ConfirmationPage", () => {
     expect(page).toContainElement(sessionTitle);
   });
 
-  test("the session details take a wider column than the top of the owner's page", async () => {
+  test("on the owner's page, the session section is wider than the top of the page", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
     const sessionTitle = await screen.findByRole("heading", { name: "La session" });
-    const section = screen.getByTestId("session-section");
-    expect(section).toHaveClass("mx-auto", "max-w-6xl", "px-edge");
-    expect(section).toContainElement(sessionTitle);
-    expect(section).not.toContainElement(screen.getByRole("heading", { level: 1 }));
+    const sessionSection = screen.getByTestId("session-section");
+    expect(sessionSection).toHaveClass("mx-auto", "max-w-6xl", "px-edge");
+    expect(sessionSection).toContainElement(sessionTitle);
+    expect(sessionSection).not.toContainElement(screen.getByRole("heading", { level: 1 }));
   });
 
   test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {
