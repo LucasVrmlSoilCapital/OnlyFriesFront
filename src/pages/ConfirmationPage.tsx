@@ -66,7 +66,6 @@ export const ConfirmationPage = (userId: any) => {
   const beneficiaryName = sessionData?.beneficiary_name || email;
 
   const isPayingParticipant = !isMainUser && !sessionData?.is_paid_by_company;
-  // Un propriétaire sans nom est désigné par son email
   const ownerName = sessionData?.owner_name || email;
   // Une session commandée n'est plus « clôturée » pour la page : la commande est passée
   const isParticipantInClosedSession = !isMainUser && isClosed && !isOrdered;
@@ -77,9 +76,7 @@ export const ConfirmationPage = (userId: any) => {
     userItems.length > 0 &&
     !hasPaid &&
     !isSessionFromBeforePayFirst(sessionData?.created_at);
-  // La session n'est pas encore commandée, mais il est déjà trop tard pour payer
-  const isUnpaidInClosedSession =
-    isParticipantInClosedSession && isPayingParticipant && userItems.length > 0 && !hasPaid;
+  const isUnpaidOrderInClosedSession = isParticipantInClosedSession && isPayingParticipant && !hasPaid;
 
   const mustPayToBeIncluded = isPayingParticipant && !isClosed && !isOrdered && userTotal > 0 && !hasPaid;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
@@ -91,7 +88,7 @@ export const ConfirmationPage = (userId: any) => {
       return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
     }
 
-    if (isOrderLeftOut || isUnpaidInClosedSession) {
+    if (isOrderLeftOut || isUnpaidOrderInClosedSession) {
       return { src: "/mascot/sad.svg", alt: "La mascotte pleure, ses frites sont ramollies" };
     }
 
@@ -123,7 +120,7 @@ export const ConfirmationPage = (userId: any) => {
       };
     }
 
-    if (isUnpaidInClosedSession) {
+    if (isUnpaidOrderInClosedSession) {
       return {
         title: "Trop tard, les commandes sont clôturées",
         text: `Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez ${ownerName} tout de suite.`,
@@ -150,7 +147,7 @@ export const ConfirmationPage = (userId: any) => {
       };
     }
 
-    if (isParticipantInClosedSession) {
+    if (isParticipantInClosedSession && userItems.length > 0) {
       return { title: "Commande payée !", text: `Les commandes sont clôturées. ${ownerName} passe la commande.` };
     }
 
@@ -208,7 +205,7 @@ export const ConfirmationPage = (userId: any) => {
             </div>
           )}
 
-          {!isMainUser && !isOrderLeftOut && !isUnpaidInClosedSession && (
+          {!isMainUser && !isOrderLeftOut && !isUnpaidOrderInClosedSession && (
             /* Bloc unifié pour les non-main users : statut + paiement */
             <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
               {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}

@@ -758,4 +758,27 @@ describe("ConfirmationPage", () => {
       screen.getByText(/Si vous avez déjà envoyé l'argent, demandez à Grace Hopper de vous rembourser\./)
     ).toBeInTheDocument();
   });
+
+  test("a participant with no cart in a closed session reads that it is too late", async () => {
+    const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, user_command: emptyCommand } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" })
+    ).toBeInTheDocument();
+  });
+
+  test("a participant with no cart is never told their order is paid when the company pays", async () => {
+    const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...closedSession, is_paid_by_company: true, user_command: emptyCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByTestId("confirmation-page");
+    expect(screen.queryByRole("heading", { name: "Commande payée !" })).not.toBeInTheDocument();
+  });
 });
