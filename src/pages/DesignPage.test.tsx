@@ -30,8 +30,8 @@ const textSizeTokens = [
 
 const mascotVersions = [
   { name: "rest", situation: "Le logo de la barre du haut" },
-  { name: "welcome", situation: "L'accueil : connexion et page de départ" },
-  { name: "hungry", situation: "Le panier vide" },
+  { name: "welcome", situation: "La page de départ" },
+  { name: "hungry", situation: "La connexion et le panier vide" },
   { name: "to-pay", situation: "La commande envoyée, à payer" },
   { name: "hug", situation: "La commande payée" },
   { name: "sad", situation: "Trop tard, ou commande non incluse" },
@@ -48,6 +48,7 @@ const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
   "banner-alert", "banner-neutral",
   "top-bar-session", "top-bar-no-session", "top-bar-copied", "top-bar-account-open",
   "category-chips",
+  "text-link",
   "tile-picture", "tile-no-picture", "tile-options",
   "receipt-paid",
   "modal-confirmation", "modal-message", "modal-options",
@@ -516,6 +517,7 @@ describe("DesignPage", () => {
       { exampleName: "receipt-bounce", controlName: "Rejouer le rebond" },
       { exampleName: "top-bar-session", controlName: "Rejouer l'animation" },
       { exampleName: "receipt-paid", controlName: "Rejouer l'animation" },
+      { exampleName: "block-shake", controlName: "Rejouer l'animation" },
     ];
     for (const { exampleName, controlName } of demoControls) {
       const demoZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("demo-zone");
@@ -578,5 +580,26 @@ describe("DesignPage", () => {
       expect(within(modalItem).getByTestId("component-wrapper")).toHaveClass("mx-auto", "w-fit");
       expect(within(modalItem).queryByTestId("demo-zone")).not.toBeInTheDocument();
     }
+  });
+
+  test("the text link is shown in a card", () => {
+    render(<DesignPage />);
+
+    const linkItem = screen.getByRole("listitem", { name: "text-link" });
+
+    expect(within(linkItem).getByRole("button", { name: "Pas de compte ? S'inscrire" })).toHaveClass("underline");
+  });
+
+  test("a button replays the shake by drawing the block again", () => {
+    render(<DesignPage />);
+    const shakeItem = screen.getByRole("listitem", { name: "block-shake" });
+    const blockBeforeReplay = within(shakeItem).getByText("Un bloc refusé");
+    expect(blockBeforeReplay).toHaveClass("motion-safe:animate-shake");
+
+    fireEvent.click(within(shakeItem).getByRole("button", { name: "Rejouer l'animation" }));
+
+    const blockAfterReplay = within(shakeItem).getByText("Un bloc refusé");
+    expect(blockAfterReplay).not.toBe(blockBeforeReplay);
+    expect(blockAfterReplay).toHaveClass("motion-safe:animate-shake");
   });
 });

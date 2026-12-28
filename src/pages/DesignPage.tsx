@@ -13,11 +13,13 @@ import {
   MessageModal,
   PaidSticker,
   Receipt,
+  TextLink,
   Tile,
   TopBar,
   WelcomeMascot,
 } from "../components/design";
 import { FOCUS_CLASSES } from "../components/design/focusClasses";
+import { SHAKE_CLASSES } from "../components/design/shakeClasses";
 import { getCopyLinkButtonName } from "../components/design/TopBar";
 import { OptionsModal } from "../components/menu/OptionsModal";
 import { useAddBounce } from "../hooks/useAddBounce";
@@ -98,8 +100,8 @@ const TEXT_SIZE_TOKENS: { name: keyof typeof textSizes; role: string; sampleClas
 
 const MASCOT_VERSIONS = [
   { name: "rest", situation: "Le logo de la barre du haut" },
-  { name: "welcome", situation: "L'accueil : connexion et page de départ" },
-  { name: "hungry", situation: "Le panier vide" },
+  { name: "welcome", situation: "La page de départ" },
+  { name: "hungry", situation: "La connexion et le panier vide" },
   { name: "to-pay", situation: "La commande envoyée, à payer" },
   { name: "hug", situation: "La commande payée" },
   { name: "sad", situation: "Trop tard, ou commande non incluse" },
@@ -356,6 +358,7 @@ const ComponentSection: React.FC = () => (
   <DesignSection title="Composants">
     <div className="space-y-between">
       <ButtonStates />
+      <TextLinkStates />
       <FieldStates />
       <CheckboxStates />
       <AnimatedMascotStates />
@@ -367,6 +370,7 @@ const ComponentSection: React.FC = () => (
       <ReceiptStates />
       <PaidReceiptStates />
       <ModalStates />
+      <ShakeStates />
       <ComponentStateList title="Indicateur de chargement">
         <ComponentStateCard name="loading-spinner" state="Seul">
           <LoadingSpinner />
@@ -404,6 +408,15 @@ const ButtonStates: React.FC = () => (
       <Button shape="round" aria-label="Ajouter Grand cornet">
         +
       </Button>
+    </ComponentStateCard>
+  </ComponentStateList>
+);
+
+// Sur cette page, le lien ne change rien.
+const TextLinkStates: React.FC = () => (
+  <ComponentStateList title="Lien">
+    <ComponentStateCard name="text-link" state="Une action secondaire, dans le texte">
+      <TextLink onClick={() => {}}>Pas de compte ? S'inscrire</TextLink>
     </ComponentStateCard>
   </ComponentStateList>
 );
@@ -456,6 +469,29 @@ const WaveExample: React.FC = () => {
       demoControl={<DemoControl onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</DemoControl>}
     >
       <WelcomeMascot key={replayCount} className="mx-auto h-40" />
+    </ComponentStateCard>
+  );
+};
+
+const ShakeStates: React.FC = () => (
+  <ComponentStateList title="Secousse">
+    <ShakeExample />
+  </ComponentStateList>
+);
+
+// La clé recrée le bloc à chaque clic : la secousse repart du début.
+const ShakeExample: React.FC = () => {
+  const [replayCount, setReplayCount] = useState(0);
+
+  return (
+    <ComponentStateCard
+      name="block-shake"
+      state="Connexion refusée : le bloc tremble"
+      demoControl={<DemoControl onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</DemoControl>}
+    >
+      <p key={replayCount} className={`p-between ${BLOCK_CLASSES} ${SHAKE_CLASSES}`}>
+        Un bloc refusé
+      </p>
     </ComponentStateCard>
   );
 };
