@@ -525,7 +525,7 @@ const ReceiptBounceExample: React.FC = () => {
   const lines = [firstLine, { ...addedLine, isBouncing: isLineBouncing(addedLine) }];
 
   return (
-    <div className="space-y-tight">
+    <div className="space-y-between">
       <Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={13.4} onRemoveLine={() => {}} />
       <Button variant="secondary" onClick={() => setAddRank((rank) => rank + 1)}>
         Rejouer le rebond
