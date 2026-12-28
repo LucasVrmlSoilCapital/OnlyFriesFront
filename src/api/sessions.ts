@@ -66,3 +66,18 @@ export const setSessionIsOrdered = async (sessionCode: string) => {
 
   return data;
 };
+
+/**
+ * Clôture les commandes d'une session (pour son créateur)
+ */
+export const closeSession = async (sessionCode: string) => {
+  const { data, error } = await supabase.functions.invoke("set_session_is_closed", {
+    body: { code: sessionCode, is_closed: true },
+  });
+
+  if (error) {
+    throw new Error(`Error closing session: ${error.message}`);
+  }
+
+  return data;
+};
