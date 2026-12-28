@@ -53,6 +53,7 @@ export const Cart: React.FC<CartProps> = ({
         totalQuantity={totalQuantity}
         totalWithServiceFee={totalWithServiceFee}
         isCartOpen={isCartOpen}
+        isBouncing={receiptLines.some((line) => line.isBouncing)}
         onOpen={() => setIsCartOpen(true)}
       />
       <CartPanel isOpen={isCartOpen} isLoading={isLoadingCart} onClose={() => setIsCartOpen(false)}>

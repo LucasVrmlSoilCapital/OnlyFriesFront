@@ -184,4 +184,14 @@ describe("Cart", () => {
       "Votre commande est déjà payée, elle n'est plus modifiable."
     );
   });
+  test("after an add, the count and the total of the cart bar bounce", () => {
+    const addedFries = { ...friesAt3Euros, addRank: 1 };
+
+    render(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
+
+    const summary = screen.getByTestId("cart-bar-summary");
+    expect(summary).toHaveTextContent("1 article3,10 €");
+    expect(summary).toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
 });
