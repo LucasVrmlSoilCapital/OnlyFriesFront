@@ -553,4 +553,13 @@ describe("DesignPage", () => {
       expect(componentZone).toHaveClass("justify-start");
     }
   });
+
+  test("the tiles of a row are aligned at the top of their cards", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of ["tile-picture", "tile-no-picture", "tile-options"]) {
+      const componentZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("component-zone");
+      expect(componentZone).toHaveClass("justify-start");
+    }
+  });
 });

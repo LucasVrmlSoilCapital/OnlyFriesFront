@@ -545,13 +545,13 @@ const CategoryChipsStates: React.FC = () => (
 // Sur cette page, « Ajouter » n'ajoute rien.
 const TileStates: React.FC = () => (
   <ComponentStateList title="Tuile">
-    <ComponentStateCard name="tile-picture" componentWidth="full" state="Avec une image">
+    <ComponentStateCard name="tile-picture" componentWidth="full" verticalAlignment="top" state="Avec une image">
       <Tile name="Grand cornet" price={3.3} imageUrl="/food-cornet.webp" onAdd={() => {}} />
     </ComponentStateCard>
-    <ComponentStateCard name="tile-no-picture" componentWidth="full" state="Sans image">
+    <ComponentStateCard name="tile-no-picture" componentWidth="full" verticalAlignment="top" state="Sans image">
       <Tile name="Fricandelle" price={2.2} onAdd={() => {}} />
     </ComponentStateCard>
-    <ComponentStateCard name="tile-options" componentWidth="full" state="Avec des options">
+    <ComponentStateCard name="tile-options" componentWidth="full" verticalAlignment="top" state="Avec des options">
       <Tile name="Mitraillette" options="Viande et sauce au choix" price={4.5} onAdd={() => {}} />
     </ComponentStateCard>
   </ComponentStateList>
