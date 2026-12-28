@@ -32,6 +32,7 @@ export const Cart: React.FC<CartProps> = ({
     name: cartItem.item.name?.["fr"] || "",
     options: joinChoiceNames(cartItem),
     linePrice: cartItem.quantity * calculateItemPrice(cartItem),
+    isBouncing: cartItem.addRank !== undefined,
   }));
   const itemsTotal = receiptLines.reduce((sum, line) => sum + line.linePrice, 0);
   const totalQuantity = cart.reduce((count, item) => count + item.quantity, 0);

@@ -1,5 +1,6 @@
 import React from "react";
 import { formatPrice } from "../../utils/formatPrice";
+import { BOUNCE_CLASSES } from "./bounceClasses";
 import { FOCUS_CLASSES } from "./focusClasses";
 
 interface ReceiptLine {
@@ -8,6 +9,7 @@ interface ReceiptLine {
   name: string;
   options?: string;
   linePrice: number;
+  isBouncing?: boolean;
 }
 
 interface ReceiptProps {
@@ -43,8 +45,11 @@ const EmptyReceipt: React.FC = () => (
 const FilledReceipt: React.FC<Omit<ReceiptProps, "title">> = ({ lines, serviceFee, total, onRemoveLine }) => (
   <>
     <ul className="py-tight">
-      {lines.map(({ id, quantity, name, options, linePrice }) => (
-        <li key={id} className="grid grid-cols-[auto_1fr_auto_auto] items-baseline gap-tight py-tight">
+      {lines.map(({ id, quantity, name, options, linePrice, isBouncing }) => (
+        <li
+          key={id}
+          className={`grid grid-cols-[auto_1fr_auto_auto] items-baseline gap-tight py-tight ${isBouncing ? BOUNCE_CLASSES : ""}`}
+        >
           <span className="font-medium">{quantity}×</span>
           <span>
             {name}
