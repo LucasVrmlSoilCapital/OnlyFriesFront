@@ -76,7 +76,7 @@ export const ConfirmationPage = (userId: any) => {
     userItems.length > 0 &&
     !hasPaid &&
     !isSessionFromBeforePayFirst(sessionData?.created_at);
-  const isUnpaidOrderInClosedSession = isParticipantInClosedSession && isPayingParticipant && !hasPaid;
+  const isUnpaidParticipantInClosedSession = isParticipantInClosedSession && isPayingParticipant && !hasPaid;
 
   const mustPayToBeIncluded = isPayingParticipant && !isClosed && !isOrdered && userTotal > 0 && !hasPaid;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
@@ -88,7 +88,7 @@ export const ConfirmationPage = (userId: any) => {
       return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
     }
 
-    if (isOrderLeftOut || isUnpaidOrderInClosedSession) {
+    if (isOrderLeftOut || isUnpaidParticipantInClosedSession) {
       return { src: "/mascot/sad.svg", alt: "La mascotte pleure, ses frites sont ramollies" };
     }
 
@@ -120,7 +120,7 @@ export const ConfirmationPage = (userId: any) => {
       };
     }
 
-    if (isUnpaidOrderInClosedSession) {
+    if (isUnpaidParticipantInClosedSession) {
       return {
         title: "Trop tard, les commandes sont clôturées",
         text: `Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez ${ownerName} tout de suite.`,
@@ -205,7 +205,7 @@ export const ConfirmationPage = (userId: any) => {
             </div>
           )}
 
-          {!isMainUser && !isOrderLeftOut && !isUnpaidOrderInClosedSession && (
+          {!isMainUser && !isOrderLeftOut && !isUnpaidParticipantInClosedSession && (
             /* Bloc unifié pour les non-main users : statut + paiement */
             <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
               {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}

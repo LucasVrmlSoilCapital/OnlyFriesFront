@@ -770,7 +770,7 @@ describe("ConfirmationPage", () => {
     ).toBeInTheDocument();
   });
 
-  test("a participant with no cart is never told their order is paid when the company pays", async () => {
+  test("in a closed session the company pays for, a participant with no cart is not told their order is paid", async () => {
     const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
     (getSession as jest.Mock).mockResolvedValue({
       session: { ...closedSession, is_paid_by_company: true, user_command: emptyCommand },
