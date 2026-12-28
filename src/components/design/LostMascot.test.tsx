@@ -11,6 +11,6 @@ describe("LostMascot", () => {
   test("the question mark tilts around its dot in a loop, when motion is not reduced", () => {
     render(<LostMascot />);
 
-    expect(screen.getByTestId("question-mark")).toHaveClass("origin-[246px_78px]", "motion-safe:animate-question-tilt");
+    expect(screen.getByTestId("question-mark")).toHaveClass("origin-[246px_78px]", "motion-safe:animate-question-mark-tilt");
   });
 });

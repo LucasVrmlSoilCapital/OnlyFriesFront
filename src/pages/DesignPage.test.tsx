@@ -376,7 +376,7 @@ describe("DesignPage", () => {
     const lostItem = screen.getByRole("listitem", { name: "mascot-lost-animated" });
     expect(lostItem).toHaveTextContent("Perdu : le point d'interrogation penche en boucle");
     expect(within(lostItem).getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
-    expect(within(lostItem).getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-tilt");
+    expect(within(lostItem).getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-mark-tilt");
   });
 
   test("the message screen is shown with its mascot, title, text and button", () => {

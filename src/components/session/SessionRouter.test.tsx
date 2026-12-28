@@ -104,7 +104,7 @@ describe("SessionRouter", () => {
     expect(await screen.findByRole("heading", { name: "Impossible d'ouvrir la session WRONG1" })).toBeInTheDocument();
     expect(screen.getByText("Vérifiez le code ou réessayez plus tard.")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
-    expect(screen.getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-tilt");
+    expect(screen.getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-mark-tilt");
     expect(screen.getByTestId("message-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
   });
 

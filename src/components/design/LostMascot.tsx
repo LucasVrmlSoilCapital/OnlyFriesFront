@@ -32,7 +32,7 @@ export const LostMascot: React.FC<{ className?: string }> = ({ className }) => (
     <g
       data-testid="question-mark"
       strokeWidth="7"
-      className="origin-[246px_78px] motion-safe:animate-question-tilt"
+      className="origin-[246px_78px] motion-safe:animate-question-mark-tilt"
     ><path d="M232 42q0 -16 14 -16q14 0 14 13q0 9 -10 13q-4 2 -4 9"/><path d="M246 78v.5" strokeWidth="9"/></g>
   </svg>
 );
