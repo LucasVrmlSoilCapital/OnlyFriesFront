@@ -517,7 +517,7 @@ const ShakeExample: React.FC = () => {
 const MessageScreenStates: React.FC = () => (
   <ComponentStateList title="Écran de message" layout="rows">
     <ComponentStateCard name="message-screen" componentWidth="full" state="Un message et le retour à l'accueil">
-      {/* La marge annule celle de l'écran, qui remonte sous la barre du haut. */}
+      {/* Cet espace compense la marge négative de l'écran : sans lui, l'écran déborde sur le haut de la carte. */}
       <div className="pt-6">
         <MessageScreen
           mascot={<img src="/mascot/sad.svg" alt="La mascotte pleure, ses frites sont ramollies" className="mx-auto h-40" />}

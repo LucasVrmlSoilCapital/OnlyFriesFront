@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { LostMascot } from "./LostMascot";
 
 describe("LostMascot", () => {
-  test("the mascot is announced as an image of it lost", () => {
+  test("the mascot is announced as an image of a lost mascot", () => {
     render(<LostMascot />);
 
     expect(screen.getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
