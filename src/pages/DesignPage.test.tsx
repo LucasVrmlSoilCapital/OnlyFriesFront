@@ -42,6 +42,7 @@ const mascotVersions = [
 
 const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
   "loading-spinner",
+  "fries-loader",
   "field", "field-hint", "field-error", "field-disabled",
   "checkbox", "checkbox-checked",
   "badge-ok", "badge-alert", "badge-neutral",
@@ -602,5 +603,14 @@ describe("DesignPage", () => {
     const blockAfterReplay = within(shakeItem).getByText("Le bloc de connexion");
     expect(blockAfterReplay).not.toBe(blockBeforeReplay);
     expect(blockAfterReplay).toHaveClass("motion-safe:animate-shake");
+  });
+
+  test("the loader of a whole page is shown with its three fries", () => {
+    render(<DesignPage />);
+
+    const loaderItem = screen.getByRole("listitem", { name: "fries-loader" });
+
+    expect(within(loaderItem).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(within(loaderItem).getAllByTestId("fry")).toHaveLength(3);
   });
 });

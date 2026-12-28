@@ -9,6 +9,7 @@ import {
   Checkbox,
   ConfirmationModal,
   Field,
+  FriesLoader,
   LoadingSpinner,
   MessageModal,
   PaidSticker,
@@ -374,6 +375,9 @@ const ComponentSection: React.FC = () => (
       <ComponentStateList title="Indicateur de chargement">
         <ComponentStateCard name="loading-spinner" state="Seul">
           <LoadingSpinner />
+        </ComponentStateCard>
+        <ComponentStateCard name="fries-loader" state="Une page entière qui charge">
+          <FriesLoader />
         </ComponentStateCard>
       </ComponentStateList>
     </div>
