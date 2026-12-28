@@ -93,6 +93,28 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/@media \(min-width: 640px\)\s*{\s*:root\s*{\s*--spacing-edge: 24px/);
   });
 
+  test("the block press moves the block onto its shadow, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-block-press");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes block-press\s*{\s*40%\s*{\s*translate: 3px 3px;\s*box-shadow: 0 0 0 #34190A/);
+    expect(css).toMatch(/animation: block-press 250ms ease-out/);
+  });
+
+  test("the sticker pops in larger than its final size, then settles", async () => {
+    const css = await compileCssFor("motion-safe:animate-sticker-pop-and-fade");
+
+    expect(css).toMatch(/@keyframes sticker-pop\s*{\s*0%\s*{\s*scale: 0.3;?\s*}\s*70%\s*{\s*scale: 1.15;?\s*}\s*100%\s*{\s*scale: 1/);
+    expect(css).toMatch(/animation: sticker-pop 300ms ease-out, sticker-fade 1500ms forwards/);
+  });
+
+  test("the sticker fades out at the end of the 1.5 seconds it stays", async () => {
+    const css = await compileCssFor("animate-sticker-fade");
+
+    expect(css).toMatch(/@keyframes sticker-fade\s*{\s*0%, 80%\s*{\s*opacity: 1;?\s*}\s*100%\s*{\s*opacity: 0/);
+    expect(css).toMatch(/animation: sticker-fade 1500ms forwards/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],
