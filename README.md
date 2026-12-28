@@ -68,7 +68,7 @@ sudo chown -R $USER supabase/functions
 
 ### Closing a session
 
-Closing a session needs one migration and four function deploys, in this order:
+The feature that closes a session goes live with one migration and four function deploys, in this order:
 
 1. Run `supabase/migrations/20261228000000_add_session_is_closed.sql`.
 2. Deploy `get_session`, `set_session_is_closed`, `set_items` and `set_has_refund`.
