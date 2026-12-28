@@ -111,7 +111,7 @@ const CopyIcon: React.FC = () => (
 const CopiedSticker: React.FC<{ isAnimated: boolean }> = ({ isAnimated }) => (
   <span
     aria-hidden="true"
-    className={`absolute -bottom-3 -right-4 whitespace-nowrap shadow-hard-sm ${STICKER_CLASSES} ${
+    className={`absolute -bottom-3 -right-12 whitespace-nowrap shadow-hard-sm ${STICKER_CLASSES} ${
       isAnimated ? "animate-sticker-fade motion-safe:animate-sticker-pop-and-fade" : ""
     }`}
   >
