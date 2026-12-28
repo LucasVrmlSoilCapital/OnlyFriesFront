@@ -9,7 +9,8 @@ import {
   AuthPage, 
   ConfirmationPage, 
   TooLatePage,
-  NotFoundPage 
+  NotFoundPage,
+  DesignPage
 } from "./pages";
 
 export type UserT = {
@@ -35,6 +36,9 @@ const AppContent: React.FC = () => {
         <Routes>
           {/* Route publique pour l'authentification */}
           <Route path="/auth" element={<AuthPage />} />
+
+          {/* Route publique : les styles de l'application */}
+          <Route path="/design" element={<DesignPage />} />
           
           {/* Routes protégées */}
           <Route
