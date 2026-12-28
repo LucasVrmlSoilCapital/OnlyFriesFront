@@ -390,4 +390,21 @@ describe("DesignPage", () => {
 
     expect(within(paidItem).getByText("Payé")).toHaveClass("motion-safe:animate-sticker-pop");
   });
+
+  test("an example of the animated mascots, the receipt and the button names its state above its component", () => {
+    render(<DesignPage />);
+
+    const mascotItem = screen.getByRole("listitem", { name: "mascot-asleep-animated" });
+    const mascotStateName = within(mascotItem).getByText("Friterie fermée : les « z z z » montent en boucle");
+    const mascot = within(mascotItem).getByRole("img");
+    expect(mascotStateName.compareDocumentPosition(mascot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const receiptItem = screen.getByRole("listitem", { name: "receipt-filled" });
+    const receiptStateName = within(receiptItem).getByText("Rempli");
+    const receipt = within(receiptItem).getByRole("region", { name: "Mon panier" });
+    expect(receiptStateName.compareDocumentPosition(receipt)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const buttonItem = screen.getByRole("listitem", { name: "button-main" });
+    const buttonStateName = within(buttonItem).getByText("Principal, normal");
+    const button = within(buttonItem).getByRole("button");
+    expect(buttonStateName.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });

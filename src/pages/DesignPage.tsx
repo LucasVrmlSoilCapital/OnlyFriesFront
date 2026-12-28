@@ -366,33 +366,33 @@ const ComponentSection: React.FC = () => (
 
 const ButtonStates: React.FC = () => (
   <ComponentStateList title="Bouton">
-    <ComponentState name="button-main" state="Principal, normal">
+    <ComponentStateCard name="button-main" state="Principal, normal">
       <Button>Créer la session</Button>
-    </ComponentState>
-    <ComponentState name="button-main-disabled" state="Principal, désactivé">
+    </ComponentStateCard>
+    <ComponentStateCard name="button-main-disabled" state="Principal, désactivé">
       <Button disabled>Créer la session</Button>
-    </ComponentState>
-    <ComponentState name="button-main-busy" state="Principal, occupé">
+    </ComponentStateCard>
+    <ComponentStateCard name="button-main-busy" state="Principal, occupé">
       <Button busy>Créer la session</Button>
-    </ComponentState>
-    <ComponentState name="button-secondary" state="Secondaire, normal">
+    </ComponentStateCard>
+    <ComponentStateCard name="button-secondary" state="Secondaire, normal">
       <Button variant="secondary">Rejoindre</Button>
-    </ComponentState>
-    <ComponentState name="button-secondary-disabled" state="Secondaire, désactivé">
+    </ComponentStateCard>
+    <ComponentStateCard name="button-secondary-disabled" state="Secondaire, désactivé">
       <Button variant="secondary" disabled>
         Rejoindre
       </Button>
-    </ComponentState>
-    <ComponentState name="button-secondary-busy" state="Secondaire, occupé">
+    </ComponentStateCard>
+    <ComponentStateCard name="button-secondary-busy" state="Secondaire, occupé">
       <Button variant="secondary" busy>
         Rejoindre
       </Button>
-    </ComponentState>
-    <ComponentState name="button-round" state="Rond : ajouter un article">
+    </ComponentStateCard>
+    <ComponentStateCard name="button-round" state="Rond : ajouter un article">
       <Button shape="round" aria-label="Ajouter Grand cornet">
         +
       </Button>
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -426,12 +426,12 @@ const CheckboxStates: React.FC = () => (
 
 const AnimatedMascotStates: React.FC = () => (
   <ComponentStateList title="Mascottes animées">
-    <ComponentState name="mascot-welcome-animated" state="Accueil : le bras salue deux fois">
+    <ComponentStateCard name="mascot-welcome-animated" state="Accueil : le bras salue deux fois">
       <WaveExample />
-    </ComponentState>
-    <ComponentState name="mascot-asleep-animated" state="Friterie fermée : les « z z z » montent en boucle">
+    </ComponentStateCard>
+    <ComponentStateCard name="mascot-asleep-animated" state="Friterie fermée : les « z z z » montent en boucle">
       <AsleepMascot className="mx-auto h-40" />
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -547,15 +547,15 @@ const TileStates: React.FC = () => (
 // Sur cette page, « × » ne retire rien.
 const ReceiptStates: React.FC = () => (
   <ComponentStateList title="Ticket">
-    <ComponentState name="receipt-filled" state="Rempli">
+    <ComponentStateCard name="receipt-filled" state="Rempli">
       <Receipt title="Mon panier" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} onRemoveLine={() => {}} />
-    </ComponentState>
-    <ComponentState name="receipt-empty" state="Vide">
+    </ComponentStateCard>
+    <ComponentStateCard name="receipt-empty" state="Vide">
       <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
-    </ComponentState>
-    <ComponentState name="receipt-bounce" state="Après un ajout : la ligne ajoutée rebondit">
+    </ComponentStateCard>
+    <ComponentStateCard name="receipt-bounce" state="Après un ajout : la ligne ajoutée rebondit">
       <ReceiptBounceExample />
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -704,5 +704,16 @@ const ComponentState: React.FC<{ name: string; state: string; children: React.Re
   <li aria-label={name} className="space-y-tight">
     <div>{children}</div>
     <p className="text-note">{state}</p>
+  </li>
+);
+
+const ComponentStateCard: React.FC<{ name: string; state: string; children: React.ReactNode }> = ({
+  name,
+  state,
+  children,
+}) => (
+  <li aria-label={name} className="space-y-tight">
+    <p className="text-note font-bold">{state}</p>
+    <div>{children}</div>
   </li>
 );
