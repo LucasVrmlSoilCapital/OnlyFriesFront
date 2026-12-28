@@ -377,6 +377,7 @@ describe("DesignPage", () => {
 
     const paidItem = screen.getByRole("listitem", { name: "receipt-paid" });
     expect(paidItem).toHaveTextContent("Payé : sans bouton pour retirer une ligne");
+    expect(within(paidItem).getByRole("region", { name: "Ma commande" })).toBeInTheDocument();
     expect(within(paidItem).getByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
     expect(within(paidItem).queryByRole("button", { name: /Retirer/ })).not.toBeInTheDocument();
   });

@@ -7,7 +7,7 @@ import { toDataURL } from "qrcode";
 jest.mock("../api/sessions");
 jest.mock("../api/orders");
 jest.mock("qrcode");
-jest.mock("./SessionDetailsPage", () => ({ SessionDetailsPage: () => null }));
+jest.mock("./SessionDetailsPage", () => ({ SessionDetailsPage: () => <p>Détail de la session</p> }));
 jest.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),
 }));
@@ -16,8 +16,8 @@ jest.mock("../contexts/AuthContext", () => ({
 jest.mock(
   "react-router-dom",
   () => ({
-    Link: ({ children, className }: { children: React.ReactNode; className?: string }) => (
-      <a href="/" className={className}>
+    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
+      <a href={to} className={className}>
         {children}
       </a>
     ),
@@ -406,6 +406,7 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
     expect(screen.getByText(/Attendez que tous les participants/)).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Récapitulatif de votre commande" })).not.toBeInTheDocument();
+    expect(screen.getByText("Détail de la session")).toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -428,6 +429,7 @@ describe("ConfirmationPage", () => {
     const backLink = screen.getByRole("link", { name: "Retour au menu" });
     expect(backLink.compareDocumentPosition(mascot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(backLink).not.toHaveClass("absolute");
+    expect(backLink).toHaveAttribute("href", "/session/OPEN01");
   });
 
   test("while the payment is being marked, the button says so and cannot be clicked again", async () => {
@@ -486,5 +488,18 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     expect(await screen.findByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
+  });
+
+  test("the payment request says how much to pay, to whom and on which account", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, beneficiary_name: "Grace Hopper" },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const request = await screen.findByText(/Scannez ce QR Code/);
+    expect(request).toHaveTextContent(
+      "pour payer 3,10 € à Grace Hopper sur le compte suivant : BE68539007547034"
+    );
   });
 });
