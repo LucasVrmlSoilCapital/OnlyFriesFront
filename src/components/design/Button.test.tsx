@@ -1,0 +1,78 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { Button } from "./Button";
+
+describe("Button", () => {
+  test("a click on the button calls its action", () => {
+    const onClick = jest.fn();
+    render(<Button onClick={onClick}>Créer la session</Button>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  test("a click on a disabled button calls nothing", () => {
+    const onClick = jest.fn();
+    render(
+      <Button disabled onClick={onClick}>
+        Créer la session
+      </Button>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  test("a busy button shows the loading spinner and a click on it calls nothing", () => {
+    const onClick = jest.fn();
+    render(
+      <Button busy onClick={onClick}>
+        Créer la session
+      </Button>
+    );
+    const button = screen.getByRole("button", { name: /Créer la session/ });
+
+    fireEvent.click(button);
+
+    expect(within(button).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  test("the main button is white on action and the secondary one is ink on block", () => {
+    render(
+      <>
+        <Button variant="main">Créer la session</Button>
+        <Button variant="secondary">Rejoindre</Button>
+      </>
+    );
+
+    expect(screen.getByRole("button", { name: "Créer la session" })).toHaveClass("bg-action", "text-white");
+    expect(screen.getByRole("button", { name: "Rejoindre" })).toHaveClass("bg-block", "text-ink");
+  });
+
+  test("a disabled button takes the disabled colors in place of those of its kind", () => {
+    render(
+      <Button variant="main" disabled>
+        Créer la session
+      </Button>
+    );
+
+    const button = screen.getByRole("button", { name: "Créer la session" });
+    expect(button).toHaveClass("bg-disabled", "text-disabled-ink");
+    expect(button).not.toHaveClass("bg-action", "text-white");
+  });
+
+  test("each kind of button has the outline and the small hard shadow", () => {
+    render(
+      <>
+        <Button variant="main">Créer la session</Button>
+        <Button variant="secondary">Rejoindre</Button>
+      </>
+    );
+
+    const outlineAndShadow = ["border-line", "border-ink", "shadow-hard-sm"];
+    expect(screen.getByRole("button", { name: "Créer la session" })).toHaveClass(...outlineAndShadow);
+    expect(screen.getByRole("button", { name: "Rejoindre" })).toHaveClass(...outlineAndShadow);
+  });
+});
