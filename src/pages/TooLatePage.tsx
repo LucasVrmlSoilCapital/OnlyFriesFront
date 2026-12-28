@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
-import { FriesLoader, MessageScreen } from "../components/design";
-import { YELLOW_SCREEN_CLASSES } from "../components/design/yellowScreenClasses";
+import { MessageScreen } from "../components/design";
+import { LoadingScreen } from "../components/layout/LoadingScreen";
 
 export const TooLatePage = () => {
   const navigate = useNavigate();
@@ -27,11 +27,7 @@ export const TooLatePage = () => {
   }, [sessionCode]);
 
   if (isLoading) {
-    return (
-      <div data-testid="too-late-loading-screen" className={YELLOW_SCREEN_CLASSES}>
-        <FriesLoader />
-      </div>
-    );
+    return <LoadingScreen testId="too-late-loading-screen" />;
   }
 
   // Sans la session, la page ne peut nommer personne : elle garde seulement l'invitation

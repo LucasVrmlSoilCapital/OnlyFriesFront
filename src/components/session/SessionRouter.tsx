@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getSession, joinSession } from '../../api/sessions';
 import { parseSession } from '../../api/parseSession';
-import { FriesLoader, LostMascot, MessageScreen } from '../design';
-import { YELLOW_SCREEN_CLASSES } from '../design/yellowScreenClasses';
+import { LostMascot, MessageScreen } from '../design';
+import { LoadingScreen } from '../layout/LoadingScreen';
 import { OrderPage } from '../../pages/OrderPage';
 
 interface SessionRouterProps {
@@ -65,7 +65,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
   }, [sessionCode, user?.id, navigate]);
 
   if (isLoading) {
-    return <LoadingScreen />;
+    return <LoadingScreen testId="session-loading-screen" />;
   }
 
   if (hasSessionLoadFailed) {
@@ -77,14 +77,8 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
   }
 
   // Ce cas ne devrait pas arriver car on redirige, mais on retourne un loader au cas où
-  return <LoadingScreen />;
+  return <LoadingScreen testId="session-loading-screen" />;
 };
-
-const LoadingScreen: React.FC = () => (
-  <div data-testid="session-loading-screen" className={YELLOW_SCREEN_CLASSES}>
-    <FriesLoader />
-  </div>
-);
 
 const SessionErrorScreen: React.FC<{ sessionCode: string | undefined; onGoToStartPage: () => void }> = ({
   sessionCode,
