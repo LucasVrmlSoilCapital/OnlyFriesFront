@@ -34,11 +34,21 @@ export const Tile: React.FC<TileProps> = ({ name, price, options, imageUrl, onAd
 );
 
 // Le cadre garde la même forme pour toutes les images : chaque image est recadrée pour le remplir, quel que soit le fond de l'image.
+// Sans image, la mascotte en clair remplit le cadre.
 const PictureFrame: React.FC<{ imageUrl?: string }> = ({ imageUrl }) => (
   <div
     data-testid="tile-frame"
     className="h-16 w-16 overflow-hidden border-r-line border-ink bg-paper sm:col-span-2 sm:aspect-[4/3] sm:h-auto sm:w-auto sm:border-r-0 sm:border-b-line"
   >
-    {imageUrl && <img src={imageUrl} alt="" data-testid="tile-picture" className="h-full w-full object-cover" />}
+    {imageUrl ? (
+      <img src={imageUrl} alt="" data-testid="tile-picture" className="h-full w-full object-cover" />
+    ) : (
+      <img
+        src="/mascot/rest.svg"
+        alt=""
+        data-testid="tile-no-picture"
+        className="h-full w-full object-contain p-tight opacity-40"
+      />
+    )}
   </div>
 );
