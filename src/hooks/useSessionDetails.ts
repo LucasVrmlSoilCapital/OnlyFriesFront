@@ -163,7 +163,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
       return "unpaid";
     }
 
-    // Quand la société paie, une personne qui a commandé reste « A commandé ». Sinon, seul le propriétaire arrive ici : il n'a rien à payer
+    // Quand la société paie, une personne qui a commandé a le badge « A commandé ». Sinon, il ne reste que le propriétaire
     return isPaidByCompany ? "ordered" : "nothingToPay";
   };
 

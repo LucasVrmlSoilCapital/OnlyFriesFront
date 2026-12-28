@@ -161,7 +161,7 @@ export const ConfirmationPage = (userId: any) => {
       <div className="space-y-between pb-section pt-inside">
         {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
         {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
-          // Son bord gauche suit celui de ce qu'il surplombe : la section de la session, ou la colonne sans elle.
+          // Le lien s'aligne à gauche sur la section de la session pour le propriétaire, et sur la colonne du haut pour un participant.
           <div data-testid="back-to-menu" className={`text-left ${isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}`}>
             <BackToMenuLink sessionCode={sessionCode} />
           </div>
