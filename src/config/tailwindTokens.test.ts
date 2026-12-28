@@ -46,6 +46,13 @@ describe("Tailwind design tokens", () => {
     expect(theme.extend.borderRadius).toMatchObject({ block: "12px", sticker: "8px" });
   });
 
+  test("the awning stripes and the awning trim are drawn in the action and block colors", () => {
+    expect(theme.extend.backgroundImage.awning).toContain("#D42E17 0 44px, #FFF3D1 44px 88px");
+    expect(theme.extend.backgroundImage["awning-trim"]).toContain("#D42E17 19px, #34190A 19.5px 22px");
+    expect(theme.extend.backgroundImage["awning-trim"]).toContain("#FFF3D1 19px, #34190A 19.5px 22px");
+    expect(theme.extend.backgroundSize).toEqual({ "awning-trim": "88px 24px" });
+  });
+
   test("the spacing steps are available under their names", () => {
     expect(theme.extend.spacing).toMatchObject({
       tight: "8px",

@@ -17,6 +17,25 @@ const addPageEdge = ({ addBase, theme }) => {
   });
 };
 
+// Les rayures de l'auvent, puis son bord festonné : un demi-rond par rayure, cerné de la couleur ink.
+const STRIPE_WIDTH = 44;
+const STRIPE_PERIOD = 2 * STRIPE_WIDTH;
+const SCALLOP_RADIUS = STRIPE_WIDTH / 2;
+const SCALLOP_OUTLINE_WIDTH = 3;
+// La hauteur du bord : celle du demi-rond, plus un peu d'air sous lui.
+const TRIM_HEIGHT = 24;
+// Un demi-pixel entre deux couleurs d'un dégradé évite un bord en escalier.
+const COLOR_BLEND_WIDTH = 0.5;
+
+const awning = `repeating-linear-gradient(90deg, ${colors.action} 0 ${STRIPE_WIDTH}px, ${colors.block} ${STRIPE_WIDTH}px ${STRIPE_PERIOD}px)`;
+const scallop = (centerX, color) => {
+  const fillRadius = SCALLOP_RADIUS - SCALLOP_OUTLINE_WIDTH;
+  const outline = `${colors.ink} ${fillRadius + COLOR_BLEND_WIDTH}px ${SCALLOP_RADIUS}px`;
+
+  return `radial-gradient(circle at ${centerX}px 0, ${color} ${fillRadius}px, ${outline}, transparent ${SCALLOP_RADIUS + COLOR_BLEND_WIDTH}px)`;
+};
+const awningTrim = `${scallop(SCALLOP_RADIUS, colors.action)}, ${scallop(STRIPE_WIDTH + SCALLOP_RADIUS, colors.block)}`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -118,6 +137,13 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
+      backgroundImage: {
+        'awning': awning,
+        'awning-trim': awningTrim,
+      },
+      backgroundSize: {
+        'awning-trim': `${STRIPE_PERIOD}px ${TRIM_HEIGHT}px`,
+      },
       borderWidth: {
         line: '2.5px',
       },
