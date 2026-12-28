@@ -2,6 +2,7 @@ import React from "react";
 import { formatPrice } from "../../utils/formatPrice";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
+import { STICKER_CLASSES } from "./stickerClasses";
 
 interface TileProps {
   name: string;
@@ -22,7 +23,7 @@ export const Tile: React.FC<TileProps> = ({ name, price, options, imageUrl, onAd
       <p className="font-medium">{name}</p>
       {options && <p className="text-note">{options}</p>}
     </div>
-    <span className="-rotate-3 justify-self-start rounded-sticker border-line border-ink bg-page px-tight font-display sm:ml-inside">
+    <span className={`justify-self-start sm:ml-inside ${STICKER_CLASSES}`}>
       {formatPrice(price)}
     </span>
     <div className="sm:pr-inside">
