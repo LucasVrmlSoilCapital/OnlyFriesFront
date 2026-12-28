@@ -1,9 +1,13 @@
+// Les couleurs sont dans un fichier à part : la page /design les lit aussi.
+const colors = require('./src/config/colors.json');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       colors: {
+        ...colors,
         // Palette crème principale (plus épurée)
         cream: {
           50: '#FFFEF7',
@@ -92,13 +96,25 @@ module.exports = {
           700: '#B45309',
         }
       },
+      fontFamily: {
+        display: ['"Lilita One"', 'sans-serif'],
+        body: ['Rubik', 'sans-serif'],
+        till: ['"IBM Plex Mono"', 'monospace'],
+      },
+      borderWidth: {
+        line: '2.5px',
+      },
       boxShadow: {
+        'hard': `3px 3px 0 ${colors.ink}`,
+        'hard-sm': `2px 2px 0 ${colors.ink}`,
         'soft': '0 1px 3px 0 rgba(0, 0, 0, 0.06)',
         'medium': '0 2px 6px 0 rgba(0, 0, 0, 0.08)',
         'strong': '0 4px 12px 0 rgba(0, 0, 0, 0.10)',
         'inner-soft': 'inset 0 1px 2px 0 rgba(0, 0, 0, 0.05)',
       },
       borderRadius: {
+        'block': '12px',
+        'sticker': '8px',
         'lg': '12px',
         'xl': '16px',
         '2xl': '20px',

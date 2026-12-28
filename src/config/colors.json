@@ -1,0 +1,11 @@
+{
+  "page": "#FFC72C",
+  "ink": "#34190A",
+  "block": "#FFF3D1",
+  "paper": "#FFFBEF",
+  "action": "#D42E17",
+  "alert": "#D42E17",
+  "ok": "#26793F",
+  "disabled": "#E3D5B0",
+  "disabled-ink": "#6B5B47"
+}
