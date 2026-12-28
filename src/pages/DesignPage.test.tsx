@@ -359,8 +359,8 @@ describe("DesignPage", () => {
     const checkedItem = screen.getByRole("listitem", { name: "checkbox-checked" });
     expect(uncheckedItem).toHaveTextContent("Non cochée");
     expect(checkedItem).toHaveTextContent("Cochée");
-    expect(within(uncheckedItem).getByRole("checkbox", { name: "Payé par la boîte" })).not.toBeChecked();
-    expect(within(checkedItem).getByRole("checkbox", { name: "Payé par la boîte" })).toBeChecked();
+    expect(within(uncheckedItem).getByRole("checkbox", { name: "C'est la maison qui offre" })).not.toBeChecked();
+    expect(within(checkedItem).getByRole("checkbox", { name: "C'est la maison qui offre" })).toBeChecked();
   });
 
   test("a click checks the unchecked example of the checkbox", () => {

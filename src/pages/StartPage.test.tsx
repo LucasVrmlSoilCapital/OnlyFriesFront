@@ -55,7 +55,7 @@ describe("StartPage", () => {
 
     fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
     fireEvent.change(screen.getByLabelText("Nom du bénéficiaire"), { target: { value: "Ada Lovelace" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Payé par la boîte" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "C'est la maison qui offre" }));
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
 
     await waitFor(() =>

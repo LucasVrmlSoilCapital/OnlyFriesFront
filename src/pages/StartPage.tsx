@@ -132,7 +132,7 @@ const CreateSessionBlock: React.FC<CreateSessionBlockProps> = ({
       maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
     />
     <Checkbox
-      label="Payé par la boîte"
+      label="C'est la maison qui offre"
       checked={isPaidByCompany}
       onChange={(event) => setIsPaidByCompany(event.target.checked)}
     />

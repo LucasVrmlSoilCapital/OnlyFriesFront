@@ -416,10 +416,10 @@ const FieldStates: React.FC = () => (
 const CheckboxStates: React.FC = () => (
   <ComponentStateList title="Case à cocher">
     <ComponentState name="checkbox" state="Non cochée">
-      <Checkbox label="Payé par la boîte" />
+      <Checkbox label="C'est la maison qui offre" />
     </ComponentState>
     <ComponentState name="checkbox-checked" state="Cochée">
-      <Checkbox label="Payé par la boîte" defaultChecked />
+      <Checkbox label="C'est la maison qui offre" defaultChecked />
     </ComponentState>
   </ComponentStateList>
 );

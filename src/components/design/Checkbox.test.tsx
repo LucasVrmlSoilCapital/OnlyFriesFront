@@ -4,16 +4,16 @@ import { Checkbox } from "./Checkbox";
 describe("Checkbox", () => {
   test("the box is found by its label, and a click on the label calls onChange", () => {
     const onChange = jest.fn();
-    render(<Checkbox label="Payé par la boîte" checked={false} onChange={onChange} />);
+    render(<Checkbox label="C'est la maison qui offre" checked={false} onChange={onChange} />);
 
-    fireEvent.click(screen.getByText("Payé par la boîte"));
+    fireEvent.click(screen.getByText("C'est la maison qui offre"));
 
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("checkbox", { name: "Payé par la boîte" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "C'est la maison qui offre" })).toBeInTheDocument();
   });
 
   test("a checked box shows a check mark on an ink background", () => {
-    render(<Checkbox label="Payé par la boîte" checked onChange={() => {}} />);
+    render(<Checkbox label="C'est la maison qui offre" checked onChange={() => {}} />);
 
     expect(screen.getByRole("checkbox")).toBeChecked();
     expect(screen.getByRole("checkbox")).toHaveClass("peer", "checked:bg-ink");
