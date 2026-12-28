@@ -4,15 +4,15 @@ Pour utiliser l'authentification Supabase, vous devez créer un fichier `.env` �
 
 ```env
 REACT_APP_SUPABASE_URL=your_supabase_project_url
-REACT_APP_SUPABASE_ANON_KEY=your_supabase_anon_key
+REACT_APP_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
 ## Comment obtenir ces clés :
 
 1. Allez sur [supabase.com](https://supabase.com)
 2. Créez un nouveau projet ou utilisez un projet existant
-3. Dans le tableau de bord de votre projet, allez dans Settings > API
-4. Copiez votre "Project URL" et votre "anon public" key
+3. Dans le tableau de bord de votre projet, allez dans Settings > API Keys
+4. Copiez votre "Project URL" et votre "publishable" key
 5. Remplacez les valeurs dans le fichier `.env`
 
 ## Fonctionnalités implémentées :

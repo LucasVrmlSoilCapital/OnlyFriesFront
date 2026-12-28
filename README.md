@@ -17,7 +17,7 @@ npm install
 npm start
 ```
 
-The front reads `REACT_APP_SUPABASE_URL` and `REACT_APP_SUPABASE_ANON_KEY` from `.env`.
+The front reads `REACT_APP_SUPABASE_URL` and `REACT_APP_SUPABASE_PUBLISHABLE_KEY` from `.env`.
 
 ## Check before a merge
 
