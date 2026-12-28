@@ -180,4 +180,54 @@ describe("AuthPage", () => {
     expect(screen.queryByText("Email not confirmed")).not.toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
+
+  test("the banner of a failed sign-in leaves at the next try", async () => {
+    mockSignIn.mockResolvedValueOnce({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    mockSignIn.mockImplementation(noAnswer);
+    render(<AuthPage />);
+    submitAs("Se connecter");
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("a field error leaves at the next try", async () => {
+    mockSignUp.mockResolvedValueOnce({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    mockSignUp.mockImplementation(noAnswer);
+    render(<AuthPage />);
+    switchToSignUp();
+    submitAs("S'inscrire");
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "S'inscrire" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
+  });
+
+  test("a banner leaves when the person switches mode", async () => {
+    mockSignIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    render(<AuthPage />);
+    submitAs("Se connecter");
+    await screen.findByRole("alert");
+
+    switchToSignUp();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("a field error leaves when the person switches mode", async () => {
+    mockSignUp.mockResolvedValue({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    render(<AuthPage />);
+    switchToSignUp();
+    submitAs("S'inscrire");
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Déjà un compte ? Se connecter" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
+  });
 });
