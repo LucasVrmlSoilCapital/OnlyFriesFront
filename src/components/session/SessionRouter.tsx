@@ -32,8 +32,9 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
           return;
         }
 
-        // Si la commande n'est pas encore passée, afficher la page de commande
-        if (!session.is_ordered) {
+        // Tant que les commandes sont ouvertes, afficher la page de commande
+        const isOrderingOver = session.is_closed || session.is_ordered;
+        if (!isOrderingOver) {
           // Une personne arrivée par le lien de la session n'a pas encore de commande
           if (!session.user_command) {
             await joinSession(sessionCode);
@@ -43,7 +44,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
           return;
         }
 
-        // Si la commande est passée, vérifier si l'utilisateur a des items
+        // Sinon, vérifier si l'utilisateur a des items
         const userHasItems = session.user_command?.items && session.user_command.items.length > 0;
 
         if (userHasItems) {

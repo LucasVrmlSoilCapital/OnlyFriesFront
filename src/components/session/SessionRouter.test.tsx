@@ -73,6 +73,19 @@ describe("SessionRouter", () => {
     );
   });
 
+  test("a person with items in a closed session gets the confirmation page instead of the menu", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { is_closed: true, is_ordered: false, user_command: { items: [{}] } },
+    });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
+    );
+    expect(screen.queryByText("Menu")).not.toBeInTheDocument();
+  });
+
   test("a person whose order is paid gets the confirmation page instead of the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({
       session: { is_ordered: false, user_command: { has_refund: true, items: [{}] } },
