@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AuthPage } from "./AuthPage";
 
 const mockSignIn = jest.fn();
@@ -24,6 +24,12 @@ jest.mock(
 const authBlock = (title: string) => within(screen.getByRole("region", { name: title }));
 
 const switchToSignUp = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte ? S'inscrire" }));
+
+const submitAs = (buttonName: "Se connecter" | "S'inscrire") => {
+  fireEvent.change(screen.getByLabelText("Adresse email"), { target: { value: "camille@example.com" } });
+  fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "frites" } });
+  fireEvent.click(screen.getByRole("button", { name: buttonName }));
+};
 
 describe("AuthPage", () => {
   beforeEach(() => {
@@ -60,5 +66,30 @@ describe("AuthPage", () => {
     expect(block.getByText("Créez votre compte pour commander.")).toBeInTheDocument();
     expect(block.getByRole("button", { name: "S'inscrire" })).toHaveAttribute("type", "submit");
     expect(block.getByRole("button", { name: "Déjà un compte ? Se connecter" })).toHaveAttribute("type", "button");
+  });
+
+  test("a person who signs in lands on the page first asked for", async () => {
+    mockLocationState = { pathAfterLogin: "/session/FRITE7" };
+    mockSignIn.mockResolvedValue({ error: null });
+    render(<AuthPage />);
+
+    submitAs("Se connecter");
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
+    expect(mockSignIn).toHaveBeenCalledWith("camille@example.com", "frites");
+  });
+
+  test("a person who creates an account is signed in and lands on the page first asked for", async () => {
+    mockLocationState = { pathAfterLogin: "/session/FRITE7" };
+    mockSignUp.mockResolvedValue({ error: null });
+    mockSignIn.mockResolvedValue({ error: null });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
+    expect(mockSignUp).toHaveBeenCalledWith("camille@example.com", "frites");
+    expect(mockSignIn).toHaveBeenCalledWith("camille@example.com", "frites");
   });
 });
