@@ -52,9 +52,9 @@ export const useConfirmationPageLogic = (userId: any) => {
     }
   }, [sessionCode, userId?.userId, isMarkingAsPaid]);
 
-  const applySessionState = useCallback((state: SessionState) => {
-    setIsClosed(state.isClosed);
-    setIsOrdered(state.isOrdered);
+  const applySessionState = useCallback((sessionState: SessionState) => {
+    setIsClosed(sessionState.isClosed);
+    setIsOrdered(sessionState.isOrdered);
   }, []);
 
   useEffect(() => {

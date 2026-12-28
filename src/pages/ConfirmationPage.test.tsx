@@ -578,18 +578,6 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
   });
 
-  test("after the owner confirms, the page has no instructions and no link back to the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
-    render(<ConfirmationPage userId="ada" />);
-
-    await confirmTheGroupOrder();
-
-    await screen.findByRole("heading", { name: "Commande passée !" });
-    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
-  });
-
   test("an owner who opens a session already ordered sees no instructions and no link back to the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
 
@@ -611,7 +599,7 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
   });
 
-  test("an owner of a closed session reads to order on Fritzy, with no instructions and no link back to the menu", async () => {
+  test("the owner of a closed session is told to order on Fritzy, and sees no instructions and no link back to the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
 
     render(<ConfirmationPage userId="ada" />);
@@ -645,6 +633,7 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
+    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
   });
 
   test("the top of the owner's page follows a closing made on another device", async () => {

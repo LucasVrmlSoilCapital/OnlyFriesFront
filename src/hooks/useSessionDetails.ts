@@ -43,7 +43,7 @@ const FAILED_CHANGE_NAMES: Record<ClosedStateChange["failedStep"], string> = {
 export const useSessionDetails = (
   userId: string,
   onOrderConfirmed?: () => void,
-  onSessionStateChange?: (state: SessionState) => void
+  onSessionStateChange?: (sessionState: SessionState) => void
 ) => {
   const { sessionCode } = useParams();
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);

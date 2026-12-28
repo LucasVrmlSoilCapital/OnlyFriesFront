@@ -9,7 +9,7 @@ import { SessionState } from "../types/session";
 interface SessionDetailsPageProps {
   userId: string;
   onOrderConfirmed?: () => void;
-  onSessionStateChange?: (state: SessionState) => void;
+  onSessionStateChange?: (sessionState: SessionState) => void;
 }
 
 export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
