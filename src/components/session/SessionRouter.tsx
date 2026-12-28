@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getSession, joinSession } from '../../api/sessions';
 import { parseSession } from '../../api/parseSession';
-import { Button, LoadingSpinner } from '../ui';
+import { Button, FriesLoader } from '../design';
+import { BLOCK_CLASSES } from '../design/blockClasses';
 import { OrderPage } from '../../pages/OrderPage';
 
 interface SessionRouterProps {
@@ -63,26 +64,11 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
   }, [sessionCode, user?.id, navigate]);
 
   if (isLoading) {
-    return (
-      <div className="bg-cream-300 flex-1 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <LoadingSpinner size="xl" />
-          <p className="text-brand-600 font-medium">Vérification du statut de la session...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (hasSessionLoadFailed) {
-    return (
-      <div className="bg-cream-300 flex-1 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <p className="text-xl font-bold text-neutral-800">Impossible d'ouvrir la session {sessionCode}</p>
-          <p className="text-neutral-600">Vérifiez le code ou réessayez plus tard.</p>
-          <Button onClick={() => navigate("/")}>Retour à la page d'accueil</Button>
-        </div>
-      </div>
-    );
+    return <SessionErrorScreen sessionCode={sessionCode} onGoToStartPage={() => navigate("/")} />;
   }
 
   if (shouldShowOrderPage) {
@@ -90,9 +76,30 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
   }
 
   // Ce cas ne devrait pas arriver car on redirige, mais on retourne un loader au cas où
-  return (
-    <div className="bg-cream-300 flex-1 flex items-center justify-center">
-      <LoadingSpinner size="xl" />
+  return <LoadingScreen />;
+};
+
+// La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
+const YELLOW_SCREEN_CLASSES = "-mt-6 flex flex-1 items-center justify-center bg-page px-edge pb-section pt-6";
+
+const LoadingScreen: React.FC = () => (
+  <div data-testid="session-loading-screen" className={YELLOW_SCREEN_CLASSES}>
+    <FriesLoader />
+  </div>
+);
+
+const SessionErrorScreen: React.FC<{ sessionCode: string | undefined; onGoToStartPage: () => void }> = ({
+  sessionCode,
+  onGoToStartPage,
+}) => (
+  <div data-testid="session-error-screen" className={`font-body text-body text-ink ${YELLOW_SCREEN_CLASSES}`}>
+    <div className={`w-full max-w-md space-y-between p-between text-center ${BLOCK_CLASSES}`}>
+      <img src="/mascot/lost.svg" alt="La mascotte est perdue" className="mx-auto h-40" />
+      <div className="space-y-tight">
+        <h1 className="break-words font-display text-title">Impossible d'ouvrir la session {sessionCode}</h1>
+        <p>Vérifiez le code ou réessayez plus tard.</p>
+      </div>
+      <Button onClick={onGoToStartPage}>Retour à l'accueil</Button>
     </div>
-  );
-}; 
+  </div>
+);
