@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 
+export type AuthFailure = "signInFailed";
+
 export const useAuthPageLogic = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
@@ -9,6 +11,7 @@ export const useAuthPageLogic = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [failure, setFailure] = useState<AuthFailure | null>(null);
 
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
@@ -32,6 +35,7 @@ export const useAuthPageLogic = () => {
     setLoading(true);
     setError("");
     setMessage("");
+    setFailure(null);
 
     if (isSignUp) {
       const { error: signUpError } = await signUp(email, password);
@@ -56,7 +60,7 @@ export const useAuthPageLogic = () => {
       setLoading(false);
 
       if (error) {
-        setError(error.message);
+        setFailure("signInFailed");
       } else {
         navigate(pathAfterLogin);
       }
@@ -67,6 +71,7 @@ export const useAuthPageLogic = () => {
     setIsSignUp(!isSignUp);
     setError("");
     setMessage("");
+    setFailure(null);
   };
 
   return {
@@ -79,6 +84,7 @@ export const useAuthPageLogic = () => {
     loading,
     message,
     error,
+    failure,
 
     // Actions
     handleSubmit,

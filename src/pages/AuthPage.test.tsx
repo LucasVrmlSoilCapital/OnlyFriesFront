@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { AuthApiError } from "@supabase/supabase-js";
 import { AuthPage } from "./AuthPage";
 
 const mockSignIn = jest.fn();
@@ -91,5 +92,17 @@ describe("AuthPage", () => {
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
     expect(mockSignUp).toHaveBeenCalledWith("camille@example.com", "frites");
     expect(mockSignIn).toHaveBeenCalledWith("camille@example.com", "frites");
+  });
+
+  test("a failed sign-in shows a red banner in the block, never the message of Supabase", async () => {
+    mockSignIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    render(<AuthPage />);
+
+    submitAs("Se connecter");
+
+    const banner = await authBlock("Connexion").findByRole("alert");
+    expect(banner).toHaveTextContent("Email ou mot de passe incorrect.");
+    expect(screen.queryByText("Invalid login credentials")).not.toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

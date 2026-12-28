@@ -13,6 +13,7 @@ const AuthPage: React.FC = () => {
     loading,
     message,
     error,
+    failure,
     handleSubmit,
     toggleMode,
   } = useAuthPageLogic();
@@ -48,6 +49,11 @@ const AuthPage: React.FC = () => {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
+            {failure === "signInFailed" && (
+              <Banner variant="alert" tag="ERREUR">
+                Email ou mot de passe incorrect.
+              </Banner>
+            )}
             {error && (
               <Banner variant="alert" tag="ERREUR">
                 {error}
