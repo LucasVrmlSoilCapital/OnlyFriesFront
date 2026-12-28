@@ -540,15 +540,28 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
   });
 
-  test("the link back to the menu stays when the owner confirms", async () => {
+  test("when the owner confirms, the instructions and the link back to the menu leave the page", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
     (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
+    expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
 
     await confirmTheGroupOrder();
 
     await screen.findByRole("heading", { name: "Commande passée !" });
-    expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
+
+  test("an owner who opens a session already ordered sees no instructions and no link back to the menu", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "La session" });
+    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
   });
 
   test("an owner who opens a session already ordered sees the order carried, without the bounce", async () => {

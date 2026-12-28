@@ -154,7 +154,7 @@ export const ConfirmationPage = (userId: any) => {
     <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
       <div className="mx-auto w-full max-w-xl space-y-between px-edge pb-section pt-inside text-center">
         {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
-        {!isOrdered && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
+        {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
 
         <img
           src={heroMascot.src}
@@ -166,7 +166,7 @@ export const ConfirmationPage = (userId: any) => {
 
         {!mustPayToBeIncluded && orderSummary}
 
-        {isMainUser ? (
+        {isMainUser && !isOwnerOfPlacedGroupOrder && (
           <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
             <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
             <p>
@@ -174,7 +174,9 @@ export const ConfirmationPage = (userId: any) => {
               Vous pourrez voir le récapitulatif complet en bas de page.
             </p>
           </div>
-        ) : !isOrderLeftOut && (
+        )}
+
+        {!isMainUser && !isOrderLeftOut && (
           /* Bloc unifié pour les non-main users : statut + paiement */
           <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
             {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
