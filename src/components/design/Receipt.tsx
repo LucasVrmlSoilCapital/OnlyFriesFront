@@ -56,11 +56,12 @@ const FilledReceipt: React.FC<Omit<ReceiptProps, "title">> = ({ lines, serviceFe
             {options && <span className="block">{options}</span>}
           </span>
           <span className="font-medium">{formatPrice(linePrice)}</span>
+          {/* Le bouton est plus haut que la ligne de texte : la marge négative le centre sur la première ligne. */}
           <button
             type="button"
             aria-label={`Retirer ${name}`}
             onClick={() => onRemoveLine(id)}
-            className={`flex h-7 w-7 items-center justify-center self-start rounded-full border-line border-ink bg-block font-body text-body font-bold leading-none ${FOCUS_CLASSES}`}
+            className={`-my-[5px] flex h-7 w-7 items-center justify-center self-start rounded-full border-line border-ink bg-block font-body text-body font-bold leading-none ${FOCUS_CLASSES}`}
           >
             ×
           </button>
