@@ -2,10 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StartPage } from "./StartPage";
 import { getUser } from "../api/auth";
 import { createSession } from "../api/sessions";
+import { useFriterieStatus } from "../hooks/useFriterieStatus";
 
 jest.mock("../api/auth");
 jest.mock("../api/sessions");
-jest.mock("../hooks/useFriterieStatus", () => ({ useFriterieStatus: () => null }));
+jest.mock("../hooks/useFriterieStatus");
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
 jest.mock(
@@ -16,7 +17,14 @@ jest.mock(
   { virtual: true }
 );
 
+// Le mercredi 6 janvier 2027 à 11h30.
+const closedUntilWednesday = { isOrderableToday: false, reopensAt: new Date(2027, 0, 6, 11, 30) };
+
 describe("StartPage", () => {
+  beforeEach(() => {
+    (useFriterieStatus as jest.Mock).mockReturnValue(null);
+  });
+
   afterEach(() => {
     localStorage.clear();
   });
@@ -62,4 +70,29 @@ describe("StartPage", () => {
 
     expect(screen.getByRole("button", { name: "Créer la session" })).toBeDisabled();
   });
+
+  test("the welcome mascot greets beside the title, with no closed banner, when the friterie is open", () => {
+    (useFriterieStatus as jest.Mock).mockReturnValue({ isOrderableToday: true });
+
+    render(<StartPage userId="owner" />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bienvenue sur OnlyFries !");
+    expect(screen.getByRole("img", { name: "La mascotte salue de la main" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "La mascotte dort" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("when the friterie is closed, the asleep mascot takes the welcome one's place and a banner says when it reopens", () => {
+    (useFriterieStatus as jest.Mock).mockReturnValue(closedUntilWednesday);
+
+    render(<StartPage userId="owner" />);
+
+    expect(screen.getByRole("img", { name: "La mascotte dort" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "La mascotte salue de la main" })).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("FERMÉ");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30."
+    );
+  });
+
 });

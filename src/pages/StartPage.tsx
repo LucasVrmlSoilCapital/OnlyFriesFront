@@ -1,152 +1,122 @@
 import React from "react";
-import { Button, Input, Card, StyledOnlyFries, FriterieClosedBanner } from "../components/ui";
+import { AsleepMascot, Banner, Button, Checkbox, Field, WelcomeMascot } from "../components/design";
+import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { useStartPageLogic } from "../hooks";
 import { SEPA_BENEFICIARY_NAME_MAX_LENGTH } from "../hooks/useSepaQrLogic";
+import { FriterieStatus } from "../types/restaurant";
+import { formatFriterieClosedMessage } from "../utils/friterieStatus";
+
+type StartPageLogic = ReturnType<typeof useStartPageLogic>;
 
 export const StartPage = (userId: any) => {
-  const {
-    sessionCode,
-    setSessionCode,
-    iban,
-    setIban,
-    ibanError,
-    beneficiaryName,
-    setBeneficiaryName,
-    isPaidByCompany,
-    setIsPaidByCompany,
-    isCreatingSession,
-    isJoiningSession,
-    friterieStatus,
-    handleCreateSession,
-    handleJoinSession,
-  } = useStartPageLogic(userId);
+  const startPage = useStartPageLogic(userId);
 
+  // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
-    <div className="bg-cream-300 flex-1 flex items-center justify-center py-12 px-4">
-      <div className="w-full max-w-5xl space-y-10">
-        {/* Header Section */}
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-neutral-800 mb-4">
-            Bienvenue sur <StyledOnlyFries size="lg" /> ! 🍟
-          </h1>
-          <p className="text-lg text-neutral-600">
-            Créez ou rejoignez une session pour commander ensemble
-          </p>
-        </div>
-
-        <FriterieClosedBanner friterieStatus={friterieStatus} />
-
-        {/* Cards Container */}
-        <div className="flex flex-col lg:flex-row gap-8 items-stretch">
-          {/* Create Session Card */}
-          <Card 
-            variant="elevated" 
-            padding="xl"
-            rounded="lg"
-            className="flex-1 bg-gradient-to-br from-white to-cream-100"
-          >
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-primary-100 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-soft">
-                <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-neutral-800 mb-3">Créer une session</h2>
-              <p className="text-neutral-600">Démarrez une nouvelle session de commande</p>
-            </div>
-            
-            <div className="space-y-6">
-              <Input
-                label="IBAN"
-                placeholder="Votre IBAN belge (BE) ou français (FR)"
-                value={iban}
-                onChange={(e) => setIban(e.target.value)}
-                inputSize="lg"
-                error={ibanError}
-              />
-
-              <Input
-                label="Nom du bénéficiaire"
-                placeholder="Le nom du titulaire du compte"
-                value={beneficiaryName}
-                onChange={(e) => setBeneficiaryName(e.target.value)}
-                inputSize="lg"
-                maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
-              />
-
-              <label className="flex items-center gap-3 text-neutral-700">
-                <input
-                  type="checkbox"
-                  checked={isPaidByCompany}
-                  onChange={(e) => setIsPaidByCompany(e.target.checked)}
-                  className="h-5 w-5 accent-primary-500"
-                />
-                La société paie
-              </label>
-              
-              <Button 
-                onClick={handleCreateSession}
-                loading={isCreatingSession}
-                size="xl"
-                className="w-full"
-                variant="primary"
-                disabled={!!ibanError || !iban.trim() || !beneficiaryName.trim()}
-              >
-                {isCreatingSession ? "Création en cours..." : "Créer la session"}
-              </Button>
-            </div>
-          </Card>
-
-          {/* Divider */}
-          <div className="flex items-center justify-center lg:flex-col">
-            <div className="hidden lg:block w-px h-32 bg-gradient-to-b from-transparent via-secondary-300 to-transparent" />
-            <div className="lg:hidden w-32 border-t border-gradient-to-r from-transparent via-secondary-300 to-transparent" />
-            <div className="px-6 py-3 bg-secondary-500 text-white text-sm font-bold rounded-full shadow-soft">
-              OU
-            </div>
-            <div className="hidden lg:block w-px h-32 bg-gradient-to-b from-transparent via-secondary-300 to-transparent" />
-            <div className="lg:hidden w-32 border-t border-gradient-to-r from-transparent via-secondary-300 to-transparent" />
-          </div>
-
-          {/* Join Session Card */}
-          <Card 
-            variant="elevated" 
-            padding="xl"
-            rounded="lg"
-            className="flex-1 bg-gradient-to-br from-white to-cream-100"
-          >
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-secondary-100 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-soft">
-                <svg className="w-8 h-8 text-secondary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-neutral-800 mb-3">Rejoindre une session</h2>
-              <p className="text-neutral-600">Entrez le code pour participer</p>
-            </div>
-            
-            <div className="space-y-6">
-              <Input
-                label="Code de session"
-                placeholder="Entrez le code partagé"
-                value={sessionCode}
-                onChange={(e) => setSessionCode(e.target.value)}
-                inputSize="lg"
-              />
-              
-              <Button 
-                onClick={handleJoinSession}
-                loading={isJoiningSession}
-                size="xl"
-                className="w-full"
-                variant="secondary"
-              >
-                {isJoiningSession ? "Connexion en cours..." : "Rejoindre la session"}
-              </Button>
-            </div>
-          </Card>
+    <div className="-mt-6 flex-1 bg-page pt-6 text-left font-body text-body text-ink">
+      <div className="mx-auto max-w-4xl space-y-between px-edge pb-section pt-between">
+        <StartPageHeader friterieStatus={startPage.friterieStatus} />
+        <div className="grid items-start gap-between lg:grid-cols-2">
+          <CreateSessionBlock {...startPage} />
+          <JoinSessionBlock {...startPage} />
         </div>
       </div>
     </div>
   );
-}; 
+};
+
+const StartPageHeader: React.FC<{ friterieStatus: FriterieStatus | null }> = ({ friterieStatus }) => {
+  const closedStatus = friterieStatus?.isOrderableToday === false ? friterieStatus : null;
+  const Mascot = closedStatus ? AsleepMascot : WelcomeMascot;
+
+  return (
+    <header className="space-y-between">
+      <div className="flex items-center justify-center gap-between">
+        <Mascot className="h-28 shrink-0 sm:h-40" />
+        <div className="space-y-tight">
+          <h1 className="font-display text-title">Bienvenue sur OnlyFries !</h1>
+          <p>Créez ou rejoignez une session pour commander ensemble</p>
+        </div>
+      </div>
+      {closedStatus && (
+        <Banner variant="alert" tag="FERMÉ">
+          {formatFriterieClosedMessage(closedStatus.reopensAt)}
+        </Banner>
+      )}
+    </header>
+  );
+};
+
+const CreateSessionBlock: React.FC<StartPageLogic> = ({
+  iban,
+  setIban,
+  ibanError,
+  beneficiaryName,
+  setBeneficiaryName,
+  isPaidByCompany,
+  setIsPaidByCompany,
+  isCreatingSession,
+  handleCreateSession,
+}) => (
+  <SessionBlock title="Créer une session" detail="Démarrez une nouvelle session de commande">
+    <Field
+      label="IBAN"
+      placeholder="Votre IBAN belge (BE) ou français (FR)"
+      value={iban}
+      onChange={(event) => setIban(event.target.value)}
+      error={ibanError}
+    />
+    <Field
+      label="Nom du bénéficiaire"
+      placeholder="Le nom du titulaire du compte"
+      value={beneficiaryName}
+      onChange={(event) => setBeneficiaryName(event.target.value)}
+      maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
+    />
+    <Checkbox
+      label="La société paie"
+      checked={isPaidByCompany}
+      onChange={(event) => setIsPaidByCompany(event.target.checked)}
+    />
+    <Button
+      onClick={handleCreateSession}
+      busy={isCreatingSession}
+      disabled={!!ibanError || !iban.trim() || !beneficiaryName.trim()}
+    >
+      {isCreatingSession ? "Création en cours..." : "Créer la session"}
+    </Button>
+  </SessionBlock>
+);
+
+const JoinSessionBlock: React.FC<StartPageLogic> = ({
+  sessionCode,
+  setSessionCode,
+  isJoiningSession,
+  handleJoinSession,
+}) => (
+  <SessionBlock title="Rejoindre une session" detail="Entrez le code pour participer">
+    <Field
+      label="Code de session"
+      placeholder="Entrez le code partagé"
+      value={sessionCode}
+      onChange={(event) => setSessionCode(event.target.value)}
+    />
+    <Button variant="secondary" onClick={handleJoinSession} busy={isJoiningSession}>
+      {isJoiningSession ? "Connexion en cours..." : "Rejoindre la session"}
+    </Button>
+  </SessionBlock>
+);
+
+const SessionBlock: React.FC<{ title: string; detail: string; children: React.ReactNode }> = ({
+  title,
+  detail,
+  children,
+}) => (
+  <section aria-label={title} className={`flex flex-col gap-between p-between ${BLOCK_CLASSES}`}>
+    <div className="space-y-tight">
+      <h2 className="font-display text-heading">{title}</h2>
+      <p>{detail}</p>
+    </div>
+    {children}
+  </section>
+);

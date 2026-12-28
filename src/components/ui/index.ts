@@ -10,9 +10,3 @@ export type { CardProps } from './Card';
 
 export { Input, inputVariants } from './Input';
 export type { InputProps } from './Input';
-
-export { FriterieClosedBanner } from './FriterieClosedBanner';
-export type { FriterieClosedBannerProps } from './FriterieClosedBanner';
-
-export { StyledOnlyFries } from './StyledOnlyFries';
-export type { StyledOnlyFriesProps } from './StyledOnlyFries'; 
