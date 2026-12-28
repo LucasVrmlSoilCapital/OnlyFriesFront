@@ -76,8 +76,13 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
   const reopenOrders = useCallback(async () => {
     if (!sessionCode) return;
 
-    await reopenSession(sessionCode);
-    setIsClosed(false);
+    try {
+      await reopenSession(sessionCode);
+      setIsClosed(false);
+    } catch (error) {
+      console.error("❌ Erreur lors de la réouverture des commandes:", error);
+      setFailedAction("reopening");
+    }
   }, [sessionCode]);
 
   useEffect(() => {

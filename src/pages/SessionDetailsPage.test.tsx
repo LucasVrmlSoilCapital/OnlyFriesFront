@@ -476,6 +476,22 @@ describe("SessionDetailsPage", () => {
     expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
   });
 
+  test("a failed reopening shows a red banner in the total block and leaves the session closed", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (reopenSession as jest.Mock).mockRejectedValue(new Error("Error reopening session"));
+    render(<SessionDetailsPage userId="owner" />);
+
+    await clickReopenButton();
+
+    const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
+    const banner = await totalBlock.findByRole("alert");
+    expect(banner).toHaveTextContent("La réouverture n'a pas pu être enregistrée. Réessayez.");
+    expect(totalBlock.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
+    expect(totalBlock.getByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
+  });
+
   test("on a phone the total block comes first, then the participants and the orders, under the title La session", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
