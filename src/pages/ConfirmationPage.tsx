@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
@@ -34,6 +34,8 @@ export const ConfirmationPage = (userId: any) => {
   } = useConfirmationPageLogic(userId);
 
   const { user } = useAuth();
+  // Faux quand la page s'ouvre sur une commande déjà passée : la mascotte ne rebondit pas.
+  const [hasJustConfirmedOrder, setHasJustConfirmedOrder] = useState(false);
 
   if (isLoading) {
     return (
@@ -67,7 +69,13 @@ export const ConfirmationPage = (userId: any) => {
   const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasPaid;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
 
+  const isOwnerOrderPlaced = isMainUser && (isOrdered || hasJustConfirmedOrder);
+
   const getHeroMascot = () => {
+    if (isOwnerOrderPlaced) {
+      return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
+    }
+
     if (isOrderLeftOut) {
       return { src: "/mascot/sad.svg", alt: "La mascotte pleure, ses frites sont ramollies" };
     }
@@ -82,6 +90,10 @@ export const ConfirmationPage = (userId: any) => {
   const heroMascot = getHeroMascot();
 
   const getPageTitle = () => {
+    if (isOwnerOrderPlaced) {
+      return { title: "Commande passée !", text: "Il ne reste plus qu'à aller la chercher." };
+    }
+
     if (isMainUser) {
       return {
         title: "Commande ajoutée !",
@@ -139,61 +151,58 @@ export const ConfirmationPage = (userId: any) => {
   );
 
   return (
-    <div className="flex flex-1 flex-col">
-      {/* Sous la vue du propriétaire, le détail de la session garde le fond de l'ancien style. */}
-      <div className={`${isMainUser ? "border-b-line border-ink" : "flex-1"} ${YELLOW_AREA_CLASSES}`}>
-        <div className="mx-auto w-full max-w-xl space-y-between px-edge pb-section pt-inside text-center">
-          {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
-          {!isOrdered && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
+    <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
+      <div className="mx-auto w-full max-w-xl space-y-between px-edge pb-section pt-inside text-center">
+        {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
+        {!isOrdered && !isOwnerOrderPlaced && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
 
-          <img
-            src={heroMascot.src}
-            alt={heroMascot.alt}
-            className={`mx-auto h-48 w-48 ${hasJustPaid ? "motion-safe:animate-mascot-bounce" : ""}`}
-          />
+        <img
+          src={heroMascot.src}
+          alt={heroMascot.alt}
+          className={`mx-auto h-48 w-48 ${hasJustPaid || hasJustConfirmedOrder ? "motion-safe:animate-mascot-bounce" : ""}`}
+        />
 
-          <PageTitle {...getPageTitle()} />
+        <PageTitle {...getPageTitle()} />
 
-          {!mustPayToBeIncluded && orderSummary}
+        {!mustPayToBeIncluded && orderSummary}
 
-          {isMainUser ? (
-            <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
-              <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
-              <p>
-                Attendez que tous les participants aient passé leur commande avant de finaliser la commande groupée.
-                Vous pourrez voir le récapitulatif complet en bas de page.
-              </p>
-            </div>
-          ) : !isOrderLeftOut && (
-            /* Bloc unifié pour les non-main users : statut + paiement */
-            <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
-              {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
+        {isMainUser ? (
+          <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
+            <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
+            <p>
+              Attendez que tous les participants aient passé leur commande avant de finaliser la commande groupée.
+              Vous pourrez voir le récapitulatif complet en bas de page.
+            </p>
+          </div>
+        ) : !isOrderLeftOut && (
+          /* Bloc unifié pour les non-main users : statut + paiement */
+          <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
+            {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
 
-              {userTotal > 0 && !sessionData?.is_paid_by_company && (
-                hasPaid ? (
-                  <PaymentDone amount={amount} />
-                ) : (
-                  <PaymentRequest
-                    iban={iban}
-                    beneficiaryName={beneficiaryName}
-                    amount={amount}
-                    paymentReference={paymentReference}
-                    isMarkingAsPaid={isMarkingAsPaid}
-                    onPaymentConfirmed={markAsPaid}
-                  />
-                )
-              )}
-            </div>
-          )}
+            {userTotal > 0 && !sessionData?.is_paid_by_company && (
+              hasPaid ? (
+                <PaymentDone amount={amount} />
+              ) : (
+                <PaymentRequest
+                  iban={iban}
+                  beneficiaryName={beneficiaryName}
+                  amount={amount}
+                  paymentReference={paymentReference}
+                  isMarkingAsPaid={isMarkingAsPaid}
+                  onPaymentConfirmed={markAsPaid}
+                />
+              )
+            )}
+          </div>
+        )}
 
-          {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
-          {mustPayToBeIncluded && orderSummary}
-        </div>
+        {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
+        {mustPayToBeIncluded && orderSummary}
       </div>
 
       {isMainUser && (
-        <div className="mx-auto w-full max-w-4xl px-4 pb-8 sm:px-6 lg:px-8">
-          <SessionDetailsPage userId={userId.userId} />
+        <div className="mx-auto w-full max-w-4xl px-edge pb-section">
+          <SessionDetailsPage userId={userId.userId} onOrderConfirmed={() => setHasJustConfirmedOrder(true)} />
         </div>
       )}
     </div>

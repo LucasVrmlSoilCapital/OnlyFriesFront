@@ -1,13 +1,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
-import { getSession } from "../api/sessions";
+import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { setOrderIsPaid } from "../api/orders";
 import { toDataURL } from "qrcode";
 
 jest.mock("../api/sessions");
 jest.mock("../api/orders");
 jest.mock("qrcode");
-jest.mock("./SessionDetailsPage", () => ({ SessionDetailsPage: () => <p>Détail de la session</p> }));
 jest.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),
 }));
@@ -63,9 +62,16 @@ const sessionNotOrderedYet = {
   users_command: [],
 };
 
+// Ada crée la session : sa commande est aussi dans celles que seul le propriétaire reçoit.
+const ownerSession = { ...sessionNotOrderedYet, users_command: [sessionNotOrderedYet.user_command] };
+
+const confirmTheGroupOrder = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: "Confirmer que la commande est passée" }));
+
 describe("ConfirmationPage", () => {
   beforeEach(() => {
     jest.spyOn(window, "confirm");
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
     (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
   });
 
@@ -165,16 +171,11 @@ describe("ConfirmationPage", () => {
   });
 
   test("the owner's own order is never shown as left out", async () => {
-    const ownerSession = {
-      ...sessionNotOrderedYet,
-      is_ordered: true,
-      users_command: [sessionNotOrderedYet.user_command],
-    };
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Commande passée !" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
   });
 
@@ -397,16 +398,14 @@ describe("ConfirmationPage", () => {
   });
 
   test("the top of the owner's view shows nothing of the old style and keeps the instructions", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
-      session: { ...sessionNotOrderedYet, users_command: [sessionNotOrderedYet.user_command] },
-    });
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
     expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
     expect(screen.getByText(/Attendez que tous les participants/)).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Récapitulatif de votre commande" })).not.toBeInTheDocument();
-    expect(screen.getByText("Détail de la session")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "La session" })).toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -501,5 +500,55 @@ describe("ConfirmationPage", () => {
     expect(request).toHaveTextContent(
       "pour payer 3,10 € à Grace Hopper sur le compte suivant : BE68539007547034"
     );
+  });
+
+  test("the owner's page is yellow down to the bottom, around the session details too", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const details = await screen.findByRole("heading", { name: "La session" });
+    const page = screen.getByTestId("confirmation-page");
+    expect(page).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
+    expect(page).toContainElement(details);
+  });
+
+  test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+    expect(await screen.findByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+
+    await confirmTheGroupOrder();
+
+    const mascot = await screen.findByAltText("La mascotte porte la commande dans un sac");
+    expect(mascot).toHaveAttribute("src", "/mascot/carrying.svg");
+    expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
+    expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
+
+  test("an owner who opens a session already ordered sees the order carried, without the bounce", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const mascot = await screen.findByAltText("La mascotte porte la commande dans un sac");
+    expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
+    expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
+  });
+
+  test("a failed confirmation leaves the mascot and the title as they were", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (setSessionIsOrdered as jest.Mock).mockRejectedValue(new Error("Error setting session as ordered"));
+    render(<ConfirmationPage userId="ada" />);
+
+    await confirmTheGroupOrder();
+
+    await screen.findByRole("alert");
+    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande ajoutée !");
   });
 });

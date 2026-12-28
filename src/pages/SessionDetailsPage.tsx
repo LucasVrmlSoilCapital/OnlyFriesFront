@@ -7,10 +7,12 @@ import { Banner, FriesLoader } from "../components/design";
 
 interface SessionDetailsPageProps {
   userId: string;
+  onOrderConfirmed?: () => void;
 }
 
 export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
   userId,
+  onOrderConfirmed,
 }) => {
   const {
     usersWithItems,
@@ -27,7 +29,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     orderConfirmed,
     hasConfirmationFailed,
     markAsOrdered,
-  } = useSessionDetails(userId);
+  } = useSessionDetails(userId, onOrderConfirmed);
 
   if (isLoading) {
     return (

@@ -26,7 +26,7 @@ export interface Participant {
   status: ParticipantStatus;
 }
 
-export const useSessionDetails = (userId: string) => {
+export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void) => {
   const { sessionCode } = useParams();
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
   const [allUsers, setAllUsers] = useState<SessionUser[]>([]);
@@ -48,13 +48,14 @@ export const useSessionDetails = (userId: string) => {
       setHasConfirmationFailed(false);
       await setSessionIsOrdered(sessionCode);
       setOrderConfirmed(true);
+      onOrderConfirmed?.();
     } catch (error) {
       console.error("❌ Erreur lors de la confirmation de commande:", error);
       setHasConfirmationFailed(true);
     } finally {
       setOrderingInProgress(false);
     }
-  }, [sessionCode, userId, isMainUser]);
+  }, [sessionCode, userId, isMainUser, onOrderConfirmed]);
 
   useEffect(() => {
     const callData = async () => {
