@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TooLatePage } from "./TooLatePage";
+import { getSession } from "../api/sessions";
+
+jest.mock("../api/sessions");
 
 const mockNavigate = jest.fn();
 
@@ -7,31 +10,53 @@ const mockNavigate = jest.fn();
 jest.mock(
   "react-router-dom",
   () => ({
+    useParams: () => ({ sessionCode: "OPEN01" }),
     useNavigate: () => mockNavigate,
   }),
   { virtual: true }
 );
 
+const closedSession = {
+  is_closed: true,
+  is_ordered: false,
+  owner_name: "Grace Hopper",
+  owner_email: "owner@example.com",
+  user_command: null,
+};
+
 describe("TooLatePage", () => {
-  test("a yellow page tells the person the orders are closed, with the sad mascot", () => {
+  beforeEach(() => {
+    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+  });
+
+  test("a yellow page tells the person who closed the orders, with the sad mascot", async () => {
     render(<TooLatePage />);
 
-    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
     expect(
-      screen.getByText("La commande de cette session est déjà passée. Rejoignez la prochaine un peu plus tôt !")
+      await screen.findByText("Grace Hopper a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !")
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "La mascotte pleure, ses frites sont ramollies" })).toHaveAttribute(
       "src",
       "/mascot/sad.svg"
     );
     expect(screen.getByTestId("message-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
+    expect(getSession).toHaveBeenCalledWith("OPEN01");
   });
 
-  test("the button goes to the start page", () => {
+  test("the button goes to the start page", async () => {
     render(<TooLatePage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retour à l'accueil" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Retour à l'accueil" }));
 
     expect(mockNavigate).toHaveBeenCalledWith("/");
+  });
+
+  test("an owner without a name is named by their email", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, owner_name: null } });
+
+    render(<TooLatePage />);
+
+    expect(await screen.findByText(/^owner@example.com a clôturé les commandes/)).toBeInTheDocument();
   });
 });
