@@ -139,6 +139,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: zzz-rise 3s ease-out infinite/);
   });
 
+  test("the mascot bounce grows the mascot then settles it, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-mascot-bounce");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes mascot-bounce\s*{\s*0%\s*{\s*scale: 0.85;?\s*}\s*60%\s*{\s*scale: 1.1;?\s*}\s*100%\s*{\s*scale: 1/);
+    expect(css).toMatch(/animation: mascot-bounce 400ms ease-out/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],

@@ -26,6 +26,7 @@ export const ConfirmationPage = (userId: any) => {
     userItems,
     userTotal,
     hasPaid,
+    hasJustPaid,
     isMarkingAsPaid,
     markAsPaid,
     sessionData,
@@ -105,7 +106,11 @@ export const ConfirmationPage = (userId: any) => {
           {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
           {!isOrdered && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
 
-          <img src={heroMascot.src} alt={heroMascot.alt} className="mx-auto h-48 w-48" />
+          <img
+            src={heroMascot.src}
+            alt={heroMascot.alt}
+            className={`mx-auto h-48 w-48 ${hasJustPaid ? "motion-safe:animate-mascot-bounce" : ""}`}
+          />
 
           {isMainUser ? (
             <PageTitle

@@ -19,6 +19,8 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [userTotal, setUserTotal] = useState<number>(0);
   const [hasPaid, setHasPaid] = useState<boolean>(false);
   const [isMarkingAsPaid, setIsMarkingAsPaid] = useState<boolean>(false);
+  // Faux quand la page s'ouvre sur une commande déjà payée : rien ne s'anime alors.
+  const [hasJustPaid, setHasJustPaid] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
 
   const { sessionCode } = useParams();
@@ -30,6 +32,7 @@ export const useConfirmationPageLogic = (userId: any) => {
       setIsMarkingAsPaid(true);
       await setOrderIsPaid(sessionCode);
       setHasPaid(true);
+      setHasJustPaid(true);
     } catch (error) {
       console.error("❌ Erreur lors du marquage du paiement:", error);
     } finally {
@@ -137,6 +140,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     userItems,
     userTotal,
     hasPaid,
+    hasJustPaid,
     isMarkingAsPaid,
     markAsPaid,
     sessionData,

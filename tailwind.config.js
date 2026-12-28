@@ -81,11 +81,18 @@ const copyKeyframes = {
     '0%, 80%': { opacity: '1' },
     '100%': { opacity: '0' },
   },
+  // La mascotte grandit un peu trop puis se pose, quand la personne confirme son paiement.
+  'mascot-bounce': {
+    '0%': { scale: '0.85' },
+    '60%': { scale: '1.1' },
+    '100%': { scale: '1' },
+  },
 };
 const copyAnimations = {
   'block-press': `block-press ${BLOCK_PRESS_DURATION} ease-out`,
   'sticker-fade': stickerFade,
   'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
+  'mascot-bounce': 'mascot-bounce 400ms ease-out',
 };
 
 // Le rebond du panier après un ajout : la ligne du ticket, ou le compte et le total de la barre, sautent puis se posent.

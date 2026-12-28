@@ -440,4 +440,28 @@ describe("ConfirmationPage", () => {
 
     expect(screen.getByRole("button", { name: /Confirmation en cours/ })).toBeDisabled();
   });
+
+  test("the mascot bounces when the person confirms the payment", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+
+    const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
+    expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
+  });
+
+  test("the mascot stays still when the page opens on an order already paid", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: paidCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
+    expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
+  });
 });
