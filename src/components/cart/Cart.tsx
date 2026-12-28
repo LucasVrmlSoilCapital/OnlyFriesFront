@@ -5,6 +5,7 @@ import { CartPanel } from "./CartPanel";
 import { Button, Receipt } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useCart, useOrder, type CartItem } from "../../hooks";
+import { useAddBounce } from "../../hooks/useAddBounce";
 
 interface CartProps {
   user: any;
@@ -26,13 +27,15 @@ export const Cart: React.FC<CartProps> = ({
   const { calculateItemPrice } = useCart();
   const { submitOrder, isLoading: isLoadingOrder, isOrderLocked } = useOrder();
 
+  const { isLineBouncing } = useAddBounce(cart);
+
   const receiptLines = cart.map((cartItem) => ({
     id: cartItem.uniqueId,
     quantity: cartItem.quantity,
     name: cartItem.item.name?.["fr"] || "",
     options: joinChoiceNames(cartItem),
     linePrice: cartItem.quantity * calculateItemPrice(cartItem),
-    isBouncing: cartItem.addRank !== undefined,
+    isBouncing: isLineBouncing(cartItem),
   }));
   const itemsTotal = receiptLines.reduce((sum, line) => sum + line.linePrice, 0);
   const totalQuantity = cart.reduce((count, item) => count + item.quantity, 0);

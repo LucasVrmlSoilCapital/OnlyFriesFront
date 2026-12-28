@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Cart } from "./Cart";
 import { setItems } from "../../api/orders";
 import { PaidOrderLockedError } from "../../api/paidOrderLockedError";
@@ -36,6 +36,10 @@ const friesAt3Euros: CartItem = {
 };
 
 describe("Cart", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   test("the cart bar shows the number of items and the total with the service fee", () => {
     const twoFries = { ...friesAt3Euros, quantity: 2 };
 
@@ -192,6 +196,20 @@ describe("Cart", () => {
     const summary = screen.getByTestId("cart-bar-summary");
     expect(summary).toHaveTextContent("1 article3,10 €");
     expect(summary).toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
+  test("the bounce ends after 400 ms, so showing the cart again does not replay it", () => {
+    jest.useFakeTimers();
+    const addedFries = { ...friesAt3Euros, addRank: 1 };
+    render(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
+
+    act(() => {
+      jest.advanceTimersByTime(400);
+    });
+
+    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    expect(receiptLine).not.toHaveClass("motion-safe:animate-cart-bounce");
+    expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });
 
 });
