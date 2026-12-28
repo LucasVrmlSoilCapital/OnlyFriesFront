@@ -69,4 +69,14 @@ describe("TooLatePage", () => {
     expect(screen.getAllByTestId("fry")).toHaveLength(3);
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
+
+  test("when the session cannot load, the page invites to the next one without naming anyone", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+
+    render(<TooLatePage />);
+
+    expect(await screen.findByText("Rejoignez la prochaine un peu plus tôt !")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
+  });
 });
