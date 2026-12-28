@@ -110,4 +110,67 @@ describe("DesignPage", () => {
       expect(within(versionItem).getByRole("img")).toHaveAttribute("src", `/mascot/${name}.svg`);
     }
   });
+
+  test("each state of the button is shown with its name", () => {
+    render(<DesignPage />);
+
+    const buttonStates = [
+      { name: "button-main", state: "Principal, normal", isDisabled: false, isBusy: false, colorClass: "bg-action" },
+      { name: "button-main-disabled", state: "Principal, désactivé", isDisabled: true, isBusy: false, colorClass: "bg-disabled" },
+      { name: "button-main-busy", state: "Principal, occupé", isDisabled: true, isBusy: true, colorClass: "bg-action" },
+      { name: "button-secondary", state: "Secondaire, normal", isDisabled: false, isBusy: false, colorClass: "bg-block" },
+      { name: "button-secondary-disabled", state: "Secondaire, désactivé", isDisabled: true, isBusy: false, colorClass: "bg-disabled" },
+      { name: "button-secondary-busy", state: "Secondaire, occupé", isDisabled: true, isBusy: true, colorClass: "bg-block" },
+    ];
+    for (const { name, state, isDisabled, isBusy, colorClass } of buttonStates) {
+      const stateItem = screen.getByRole("listitem", { name });
+      expect(stateItem).toHaveTextContent(state);
+      const button = within(stateItem).getByRole<HTMLButtonElement>("button");
+      expect(button.disabled).toBe(isDisabled);
+      expect(button).toHaveClass(colorClass);
+      expect(within(stateItem).queryByRole("status", { name: "Chargement" }) !== null).toBe(isBusy);
+    }
+  });
+
+  test("each state of the field is shown with its name", () => {
+    render(<DesignPage />);
+
+    const normalFieldItem = screen.getByRole("listitem", { name: "field" });
+    expect(normalFieldItem).toHaveTextContent("Normal");
+    expect(within(normalFieldItem).getByRole("textbox")).toBeEnabled();
+    const hintFieldItem = screen.getByRole("listitem", { name: "field-hint" });
+    expect(hintFieldItem).toHaveTextContent("Avec une indication");
+    expect(within(hintFieldItem).getByRole("textbox")).toHaveAccessibleDescription(
+      "Le code reçu de la personne qui a créé la session."
+    );
+    const errorFieldItem = screen.getByRole("listitem", { name: "field-error" });
+    expect(errorFieldItem).toHaveTextContent("En erreur");
+    expect(within(errorFieldItem).getByRole("alert")).toHaveTextContent("Aucune session avec ce code.");
+    const disabledFieldItem = screen.getByRole("listitem", { name: "field-disabled" });
+    expect(disabledFieldItem).toHaveTextContent("Désactivé");
+    expect(within(disabledFieldItem).getByRole("textbox")).toBeDisabled();
+  });
+
+  test("each kind of badge is shown in its color with its name", () => {
+    render(<DesignPage />);
+
+    const badgeKinds = [
+      { name: "badge-ok", text: "A payé", kind: "ok : payé, ouvert", colorClass: "bg-ok" },
+      { name: "badge-alert", text: "N'a pas payé", kind: "alert : pas payé, fermé", colorClass: "bg-alert" },
+      { name: "badge-neutral", text: "En attente", kind: "neutral : le reste", colorClass: "bg-block" },
+    ];
+    for (const { name, text, kind, colorClass } of badgeKinds) {
+      const kindItem = screen.getByRole("listitem", { name });
+      expect(kindItem).toHaveTextContent(kind);
+      expect(within(kindItem).getByText(text)).toHaveClass(colorClass);
+    }
+  });
+
+  test("the loading spinner is shown alone", () => {
+    render(<DesignPage />);
+
+    const spinnerItem = screen.getByRole("listitem", { name: "loading-spinner" });
+    expect(spinnerItem).toHaveTextContent("Seul");
+    expect(within(spinnerItem).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+  });
 });

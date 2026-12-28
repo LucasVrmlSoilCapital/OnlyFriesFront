@@ -1,4 +1,5 @@
 import React from "react";
+import { Badge, Button, Field, LoadingSpinner } from "../components/design";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
@@ -97,6 +98,7 @@ export const DesignPage: React.FC = () => {
         <ShapeSection />
         <SpacingAndTextSizeSection />
         <MascotSection />
+        <ComponentSection />
       </div>
     </main>
   );
@@ -249,4 +251,95 @@ const MascotSection: React.FC = () => (
       ))}
     </ul>
   </DesignSection>
+);
+
+const ComponentSection: React.FC = () => (
+  <DesignSection title="Composants">
+    <div className="space-y-between">
+      <ButtonStates />
+      <FieldStates />
+      <BadgeStates />
+      <ComponentStateList title="Indicateur de chargement">
+        <ComponentState name="loading-spinner" state="Seul">
+          <LoadingSpinner />
+        </ComponentState>
+      </ComponentStateList>
+    </div>
+  </DesignSection>
+);
+
+const ButtonStates: React.FC = () => (
+  <ComponentStateList title="Bouton">
+    <ComponentState name="button-main" state="Principal, normal">
+      <Button>Créer la session</Button>
+    </ComponentState>
+    <ComponentState name="button-main-disabled" state="Principal, désactivé">
+      <Button disabled>Créer la session</Button>
+    </ComponentState>
+    <ComponentState name="button-main-busy" state="Principal, occupé">
+      <Button busy>Créer la session</Button>
+    </ComponentState>
+    <ComponentState name="button-secondary" state="Secondaire, normal">
+      <Button variant="secondary">Rejoindre</Button>
+    </ComponentState>
+    <ComponentState name="button-secondary-disabled" state="Secondaire, désactivé">
+      <Button variant="secondary" disabled>
+        Rejoindre
+      </Button>
+    </ComponentState>
+    <ComponentState name="button-secondary-busy" state="Secondaire, occupé">
+      <Button variant="secondary" busy>
+        Rejoindre
+      </Button>
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const FieldStates: React.FC = () => (
+  <ComponentStateList title="Champ">
+    <ComponentState name="field" state="Normal">
+      <Field label="Code de session" />
+    </ComponentState>
+    <ComponentState name="field-hint" state="Avec une indication">
+      <Field label="Code de session" hint="Le code reçu de la personne qui a créé la session." />
+    </ComponentState>
+    <ComponentState name="field-error" state="En erreur">
+      <Field label="Code de session" defaultValue="FRITE0" error="Aucune session avec ce code." />
+    </ComponentState>
+    <ComponentState name="field-disabled" state="Désactivé">
+      <Field label="Code de session" defaultValue="VIDE24" disabled />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const BadgeStates: React.FC = () => (
+  <ComponentStateList title="Badge">
+    <ComponentState name="badge-ok" state="ok : payé, ouvert">
+      <Badge variant="ok">A payé</Badge>
+    </ComponentState>
+    <ComponentState name="badge-alert" state="alert : pas payé, fermé">
+      <Badge variant="alert">N'a pas payé</Badge>
+    </ComponentState>
+    <ComponentState name="badge-neutral" state="neutral : le reste">
+      <Badge variant="neutral">En attente</Badge>
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const ComponentStateList: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div>
+    <h3 className="mb-tight font-bold">{title}</h3>
+    <ul className="grid grid-cols-1 gap-between sm:grid-cols-3">{children}</ul>
+  </div>
+);
+
+const ComponentState: React.FC<{ name: string; state: string; children: React.ReactNode }> = ({
+  name,
+  state,
+  children,
+}) => (
+  <li aria-label={name} className="space-y-tight">
+    <div>{children}</div>
+    <p className="text-note">{state}</p>
+  </li>
 );
