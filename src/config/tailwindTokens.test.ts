@@ -26,6 +26,7 @@ describe("Tailwind design tokens", () => {
       ok: "#26793F",
       disabled: "#E3D5B0",
       "disabled-ink": "#6B5B47",
+      fry: "#FFB627",
     });
   });
 

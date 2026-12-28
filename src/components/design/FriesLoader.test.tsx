@@ -14,7 +14,7 @@ describe("FriesLoader", () => {
     const fries = screen.getAllByTestId("fry");
     expect(fries).toHaveLength(3);
     for (const fry of fries) {
-      expect(fry).toHaveClass("bg-page", "border-line", "border-ink", "h-9");
+      expect(fry).toHaveClass("bg-fry", "border-line", "border-ink", "h-9");
     }
   });
 

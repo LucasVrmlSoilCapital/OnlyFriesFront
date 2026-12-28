@@ -40,6 +40,7 @@ const COLOR_TOKENS: { name: keyof typeof colors; role: string; swatchClass: stri
   { name: "ok", role: "Payé, ouvert, réussi", swatchClass: "bg-ok" },
   { name: "disabled", role: "Le fond d'un contrôle désactivé", swatchClass: "bg-disabled" },
   { name: "disabled-ink", role: "Le texte d'un contrôle désactivé", swatchClass: "bg-disabled-ink" },
+  { name: "fry", role: "Les frites, comme celles de la mascotte", swatchClass: "bg-fry" },
 ];
 
 const FONT_TOKENS = [

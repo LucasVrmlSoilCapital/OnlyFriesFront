@@ -15,8 +15,11 @@ export const FriesLoader: React.FC = () => (
       <span
         key={fryClasses}
         data-testid="fry"
-        className={`h-9 w-3.5 rounded border-line border-ink bg-page shadow-hard-sm motion-safe:animate-fry-jump ${fryClasses}`}
-      />
+        className={`h-9 w-3.5 rounded border-line border-ink bg-fry shadow-hard-sm motion-safe:animate-fry-jump ${fryClasses}`}
+      >
+        {/* Le reflet, comme sur les frites de la mascotte. */}
+        <span className="ml-0.5 mt-1 block h-3 w-0.5 rounded-full bg-block" />
+      </span>
     ))}
     <span className="sr-only">Chargement</span>
   </span>

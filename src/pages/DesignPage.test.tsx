@@ -11,6 +11,7 @@ const colorTokens = [
   { name: "ok", role: "Payé, ouvert, réussi", hex: "#26793F" },
   { name: "disabled", role: "Le fond d'un contrôle désactivé", hex: "#E3D5B0" },
   { name: "disabled-ink", role: "Le texte d'un contrôle désactivé", hex: "#6B5B47" },
+  { name: "fry", role: "Les frites, comme celles de la mascotte", hex: "#FFB627" },
 ];
 
 const spacingTokens = [
