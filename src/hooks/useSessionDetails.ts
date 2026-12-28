@@ -65,6 +65,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     if (!sessionCode) return;
 
     try {
+      setFailedAction(null);
       await closeSession(sessionCode);
       setIsClosed(true);
     } catch (error) {
@@ -77,6 +78,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     if (!sessionCode) return;
 
     try {
+      setFailedAction(null);
       await reopenSession(sessionCode);
       setIsClosed(false);
     } catch (error) {

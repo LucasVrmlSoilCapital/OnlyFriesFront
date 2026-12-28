@@ -492,6 +492,36 @@ describe("SessionDetailsPage", () => {
     expect(totalBlock.getByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
   });
 
+  test("the banner of a failed closing leaves at the next try", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (closeSession as jest.Mock).mockRejectedValueOnce(new Error("Error closing session"));
+    (closeSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<SessionDetailsPage userId="owner" />);
+    await clickCloseButton();
+    await screen.findByRole("alert");
+
+    await clickCloseButton();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("the banner of a failed reopening leaves at the next try", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (reopenSession as jest.Mock).mockRejectedValueOnce(new Error("Error reopening session"));
+    (reopenSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<SessionDetailsPage userId="owner" />);
+    await clickReopenButton();
+    await screen.findByRole("alert");
+
+    await clickReopenButton();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   test("on a phone the total block comes first, then the participants and the orders, under the title La session", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
