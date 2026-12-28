@@ -3,7 +3,7 @@ import { AuthError, isAuthWeakPasswordError } from "@supabase/supabase-js";
 import { useAuth } from "../contexts/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 
-export type AuthFailure = "signInFailed" | "emailAlreadyUsed" | "passwordTooShort" | "signUpFailed";
+export type AuthFailure = "signInFailed" | "emailAlreadyUsed" | "passwordTooShort" | "signUpFailed" | "emailToConfirm";
 
 const getSignUpFailure = (error: AuthError): AuthFailure => {
   if (error.code === "user_already_exists") {
@@ -22,7 +22,6 @@ export const useAuthPageLogic = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
   const [failure, setFailure] = useState<AuthFailure | null>(null);
 
   const { signIn, signUp, user } = useAuth();
@@ -40,7 +39,6 @@ export const useAuthPageLogic = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setMessage("");
     setFailure(null);
 
     if (isSignUp) {
@@ -55,9 +53,7 @@ export const useAuthPageLogic = () => {
       setLoading(false);
 
       if (signInError) {
-        setMessage(
-          "Inscription réussie ! Vérifiez votre email pour confirmer votre compte."
-        );
+        setFailure("emailToConfirm");
       } else {
         navigate(pathAfterLogin);
       }
@@ -75,7 +71,6 @@ export const useAuthPageLogic = () => {
 
   const toggleMode = () => {
     setIsSignUp(!isSignUp);
-    setMessage("");
     setFailure(null);
   };
 
@@ -87,7 +82,6 @@ export const useAuthPageLogic = () => {
     password,
     setPassword,
     loading,
-    message,
     failure,
 
     // Actions

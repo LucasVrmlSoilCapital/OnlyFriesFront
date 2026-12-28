@@ -32,6 +32,10 @@ const submitAs = (buttonName: "Se connecter" | "S'inscrire") => {
   fireEvent.click(screen.getByRole("button", { name: buttonName }));
 };
 
+const noAnswer = () => new Promise(() => {});
+
+const emailToConfirmMessage = "Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.";
+
 describe("AuthPage", () => {
   beforeEach(() => {
     mockLocationState = null;
@@ -161,5 +165,19 @@ describe("AuthPage", () => {
     const banner = await authBlock("Créer un compte").findByRole("alert");
     expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
     expect(screen.queryByText("Signups not allowed for this instance")).not.toBeInTheDocument();
+  });
+
+  test("an account created without being signed in shows a neutral banner asking to confirm the email", async () => {
+    mockSignUp.mockResolvedValue({ error: null });
+    mockSignIn.mockResolvedValue({ error: new AuthApiError("Email not confirmed", 400, "email_not_confirmed") });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    expect(await authBlock("Créer un compte").findByText(emailToConfirmMessage)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("Email not confirmed")).not.toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

@@ -14,7 +14,6 @@ const AuthPage: React.FC = () => {
     password,
     setPassword,
     loading,
-    message,
     failure,
     handleSubmit,
     toggleMode,
@@ -67,9 +66,9 @@ const AuthPage: React.FC = () => {
                 Le compte n'a pas pu être créé. Réessayez.
               </Banner>
             )}
-            {message && (
+            {failure === "emailToConfirm" && (
               <Banner variant="neutral" tag="INFO">
-                {message}
+                Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.
               </Banner>
             )}
             <Button type="submit" busy={loading}>
