@@ -210,6 +210,15 @@ describe("DesignPage", () => {
     expect(within(block).getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
   });
 
+  test("a button under the top bar replays the copy animation of its session block", async () => {
+    render(<DesignPage />);
+    const sessionItem = screen.getByRole("listitem", { name: "top-bar-session" });
+
+    fireEvent.click(within(sessionItem).getByRole("button", { name: "Rejouer l'animation" }));
+
+    expect(await within(sessionItem).findByText("Copié !")).toHaveClass("motion-safe:animate-sticker-pop-and-fade");
+  });
+
   test("each kind of banner is shown with its name", () => {
     render(<DesignPage />);
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import {
   Badge,
@@ -438,7 +438,7 @@ const BannerStates: React.FC = () => (
 const TopBarStates: React.FC = () => (
   <ComponentStateList title="Barre du haut" layout="rows">
     <ComponentState name="top-bar-session" state="Avec un code de session">
-      <TopBar person={NAMED_PERSON} session={{ code: "FRITE7", onCopy: () => {} }} onGoToStartPage={() => {}} />
+      <SessionCopyExample />
     </ComponentState>
     <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
       <TopBar person={PERSON_WITHOUT_NAME} onGoToStartPage={() => {}} />
@@ -458,6 +458,21 @@ const TopBarStates: React.FC = () => (
     </ComponentState>
   </ComponentStateList>
 );
+
+// Le bouton clique sur le bloc de session : l'animation rejouée est celle d'un vrai clic.
+const SessionCopyExample: React.FC = () => {
+  const exampleRef = useRef<HTMLDivElement>(null);
+  const replayCopy = () => exampleRef.current?.querySelector<HTMLButtonElement>('[aria-label^="Copier le lien"]')?.click();
+
+  return (
+    <div ref={exampleRef} className="space-y-tight">
+      <TopBar person={NAMED_PERSON} session={{ code: "FRITE7", onCopy: () => {} }} onGoToStartPage={() => {}} />
+      <Button variant="secondary" onClick={replayCopy}>
+        Rejouer l'animation
+      </Button>
+    </div>
+  );
+};
 
 // Sur cette page, un clic sur une catégorie ne change rien.
 const CategoryChipsStates: React.FC = () => (
