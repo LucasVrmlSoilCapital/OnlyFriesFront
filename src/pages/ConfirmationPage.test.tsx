@@ -578,12 +578,10 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
   });
 
-  test("when the owner confirms, the instructions and the link back to the menu leave the page", async () => {
+  test("after the owner confirms, the page has no instructions and no link back to the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
-    expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
 
     await confirmTheGroupOrder();
 
@@ -613,6 +611,18 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
   });
 
+  test("an owner of a closed session reads to order on Fritzy, with no instructions and no link back to the menu", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
+    expect(screen.getByText("Passez la commande sur Fritzy, puis confirmez-la en bas de page.")).toBeInTheDocument();
+    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
+
   test("a failed confirmation leaves the mascot and the title as they were", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as jest.Mock).mockRejectedValue(new Error("Error setting session as ordered"));
@@ -622,7 +632,7 @@ describe("ConfirmationPage", () => {
 
     await screen.findByRole("alert");
     expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande ajoutée !");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
   });
 
   test("a participant who paid reads that the orders are closed and that the owner places the order", async () => {

@@ -84,6 +84,8 @@ export const ConfirmationPage = (userId: any) => {
 
   const isOwnerOfPlacedGroupOrder = isMainUser && (isOrdered || hasJustConfirmedOrder);
 
+  const isOwnerOfClosedSession = isMainUser && isClosed && !isOwnerOfPlacedGroupOrder;
+
   const getHeroMascot = () => {
     if (isOwnerOfPlacedGroupOrder) {
       return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
@@ -105,6 +107,10 @@ export const ConfirmationPage = (userId: any) => {
   const getPageTitle = () => {
     if (isOwnerOfPlacedGroupOrder) {
       return { title: "Commande passée !", text: "Il ne reste plus qu'à aller la chercher." };
+    }
+
+    if (isOwnerOfClosedSession) {
+      return { title: "Commandes clôturées", text: "Passez la commande sur Fritzy, puis confirmez-la en bas de page." };
     }
 
     if (isMainUser) {
@@ -177,8 +183,8 @@ export const ConfirmationPage = (userId: any) => {
   return (
     <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
       <div className="space-y-between pb-section pt-inside">
-        {/* Bouton retour - caché si la commande groupée est passée, si la commande de la personne est payée, ou pour un participant d'une session clôturée */}
-        {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && !isParticipantInClosedSession && (
+        {/* Bouton retour - caché si la session est clôturée, si la commande groupée est passée, ou si la commande de la personne est payée */}
+        {!isClosed && !isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
           // Le lien s'aligne à gauche sur la section de la session pour le propriétaire, et sur la colonne du haut pour un participant.
           <div data-testid="back-to-menu" className={`text-left ${isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}`}>
             <BackToMenuLink sessionCode={sessionCode} />
@@ -196,7 +202,7 @@ export const ConfirmationPage = (userId: any) => {
 
           {!mustPayToBeIncluded && orderSummary}
 
-          {isMainUser && !isOwnerOfPlacedGroupOrder && (
+          {isMainUser && !isClosed && !isOwnerOfPlacedGroupOrder && (
             <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
               <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
               <p>
