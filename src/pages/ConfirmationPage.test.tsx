@@ -507,10 +507,10 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const details = await screen.findByRole("heading", { name: "La session" });
+    const sessionTitle = await screen.findByRole("heading", { name: "La session" });
     const page = screen.getByTestId("confirmation-page");
     expect(page).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
-    expect(page).toContainElement(details);
+    expect(page).toContainElement(sessionTitle);
   });
 
   test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {

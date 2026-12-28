@@ -138,11 +138,11 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const list = within(await screen.findByRole("region", { name: "Statut des participants" }));
-    expect(list.getByText("Payé")).toHaveClass("bg-ok");
-    expect(list.getByText("Pas payé")).toHaveClass("bg-alert");
-    expect(list.getByText("A commandé")).toHaveClass("bg-block");
-    expect(list.getByText("Pas de commande")).toHaveClass("bg-block");
+    const participantsBlock = within(await screen.findByRole("region", { name: "Statut des participants" }));
+    expect(participantsBlock.getByText("Payé")).toHaveClass("bg-ok");
+    expect(participantsBlock.getByText("Pas payé")).toHaveClass("bg-alert");
+    expect(participantsBlock.getByText("A commandé")).toHaveClass("bg-block");
+    expect(participantsBlock.getByText("Pas de commande")).toHaveClass("bg-block");
   });
 
   test("when the company pays, the Fritzy link contains every order and the owner sees no payment status or fee", async () => {
