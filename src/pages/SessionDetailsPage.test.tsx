@@ -400,6 +400,30 @@ describe("SessionDetailsPage", () => {
     expect(setSessionIsOrdered).toHaveBeenCalledWith("OPEN01");
   });
 
+  test("while the closing is being sent, its button cannot be clicked again", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (closeSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<SessionDetailsPage userId="owner" />);
+
+    await clickCloseButton();
+
+    expect(screen.getByRole("button", { name: /Clôturer les commandes/ })).toBeDisabled();
+  });
+
+  test("while the reopening is being sent, its button cannot be clicked again", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (reopenSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<SessionDetailsPage userId="owner" />);
+
+    await clickReopenButton();
+
+    expect(screen.getByRole("button", { name: /Rouvrir les commandes/ })).toBeDisabled();
+  });
+
   test("after the confirmation the total block says the participants see it, and offers no more action", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
