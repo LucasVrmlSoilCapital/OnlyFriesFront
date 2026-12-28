@@ -88,6 +88,18 @@ const copyAnimations = {
   'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
 };
 
+// Le rebond du panier après un ajout : la ligne du ticket, ou le compte et le total de la barre, sautent puis se posent.
+const cartKeyframes = {
+  'cart-bounce': {
+    '40%': { translate: '0 -6px' },
+    '70%': { translate: '0 0' },
+    '85%': { translate: '0 -2px' },
+  },
+};
+const cartAnimations = {
+  'cart-bounce': `cart-bounce ${motion.cartBounceDurationMs}ms ease-out`,
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -189,8 +201,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: copyKeyframes,
-      animation: copyAnimations,
+      keyframes: { ...copyKeyframes, ...cartKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,
@@ -232,15 +244,3 @@ module.exports = {
   },
   plugins: [addPageEdge, addTornEdge],
 };
-
-// Le rebond du panier après un ajout : la ligne du ticket, ou le compte et le total de la barre, sautent puis se posent.
-Object.assign(module.exports.theme.extend.keyframes, {
-  'cart-bounce': {
-    '40%': { translate: '0 -6px' },
-    '70%': { translate: '0 0' },
-    '85%': { translate: '0 -2px' },
-  },
-});
-Object.assign(module.exports.theme.extend.animation, {
-  'cart-bounce': `cart-bounce ${motion.cartBounceDurationMs}ms ease-out`,
-});
