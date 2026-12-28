@@ -1,6 +1,6 @@
 import React from "react";
-import { LoadingSpinner } from "../ui";
 import { CartItem } from "./CartItem";
+import { CartPanel } from "./CartPanel";
 import { CartSummary } from "./CartSummary";
 import { EmptyCart } from "./EmptyCart";
 import { useCart, useOrder, type CartItem as CartItemType } from "../../hooks";
@@ -37,19 +37,10 @@ export const Cart: React.FC<CartProps> = ({
     }
   };
 
-  if (isLoading && cart.length === 0) {
-    return (
-      <div className="z-0 w-1/3 bg-cream-300 p-6 fixed right-0 h-[calc(100vh-84px)] top-[84px] shadow-medium border-l border-cream-400 flex justify-center items-center">
-        <div className="flex flex-col items-center gap-4">
-          <LoadingSpinner size="lg" />
-          <p className="text-neutral-600 font-medium">Chargement du panier...</p>
-        </div>
-      </div>
-    );
-  }
+  const isLoadingCart = isLoading && cart.length === 0;
 
   return (
-    <div className="z-0 w-1/3 bg-cream-300 p-6 fixed right-0 h-[calc(100vh-84px)] top-[84px] shadow-medium border-l border-cream-400 overflow-auto flex flex-col">
+    <CartPanel isLoading={isLoadingCart}>
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <div className="w-12 h-12 bg-primary-100 rounded-2xl flex items-center justify-center shadow-soft">
@@ -92,6 +83,6 @@ export const Cart: React.FC<CartProps> = ({
           )}
         </>
       )}
-    </div>
+    </CartPanel>
   );
-}; 
+};
