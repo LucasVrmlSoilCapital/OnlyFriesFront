@@ -44,10 +44,10 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
           return;
         }
 
-        // Une fois les commandes clôturées ou passées, vérifier si l'utilisateur a des items
+        // Une fois les commandes clôturées ou passées, le propriétaire gère la session depuis sa page, même sans items
         const userHasItems = session.user_command?.items && session.user_command.items.length > 0;
 
-        if (userHasItems) {
+        if (session.isMainUser || userHasItems) {
           navigate(`/session/${sessionCode}/confirmation`, { replace: true });
         } else {
           navigate(`/session/${sessionCode}/too-late`, { replace: true });

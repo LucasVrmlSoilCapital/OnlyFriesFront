@@ -99,6 +99,32 @@ describe("SessionRouter", () => {
     expect(joinSession).not.toHaveBeenCalled();
   });
 
+  test("the owner of a closed session gets their page, even with no items", async () => {
+    const ownCommand = { user_id: "ada", has_refund: false, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { is_closed: true, is_ordered: false, user_command: ownCommand, users_command: [ownCommand] },
+    });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
+    );
+  });
+
+  test("the owner of an ordered session gets their page, even with no items", async () => {
+    const ownCommand = { user_id: "ada", has_refund: false, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { is_closed: false, is_ordered: true, user_command: ownCommand, users_command: [ownCommand] },
+    });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
+    );
+  });
+
   test("a person whose order is paid gets the confirmation page instead of the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({
       session: { is_ordered: false, user_command: { has_refund: true, items: [{}] } },
