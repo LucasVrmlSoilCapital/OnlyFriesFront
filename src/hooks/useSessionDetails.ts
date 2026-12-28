@@ -32,10 +32,10 @@ export type FailedOwnerStep = "closing" | "reopening" | "confirmation";
 interface ClosedStateChange {
   sendRequest: (sessionCode: string) => Promise<unknown>;
   isClosedOnSuccess: boolean;
-  failedStep: "closing" | "reopening";
+  ownerStep: "closing" | "reopening";
 }
 
-const FAILED_CHANGE_NAMES: Record<ClosedStateChange["failedStep"], string> = {
+const FRENCH_OWNER_STEP_NAMES: Record<ClosedStateChange["ownerStep"], string> = {
   closing: "clôture",
   reopening: "réouverture",
 };
@@ -77,8 +77,8 @@ export const useSessionDetails = (
     }
   }, [sessionCode, userId, isMainUser, onOrderConfirmed]);
 
-  const sendClosedState = useCallback(
-    async ({ sendRequest, isClosedOnSuccess, failedStep }: ClosedStateChange) => {
+  const closeOrReopenOrders = useCallback(
+    async ({ sendRequest, isClosedOnSuccess, ownerStep }: ClosedStateChange) => {
       if (!sessionCode) return;
 
       try {
@@ -87,8 +87,8 @@ export const useSessionDetails = (
         await sendRequest(sessionCode);
         setIsClosed(isClosedOnSuccess);
       } catch (error) {
-        console.error(`❌ Erreur lors de la ${FAILED_CHANGE_NAMES[failedStep]} des commandes:`, error);
-        setFailedOwnerStep(failedStep);
+        console.error(`❌ Erreur lors de la ${FRENCH_OWNER_STEP_NAMES[ownerStep]} des commandes:`, error);
+        setFailedOwnerStep(ownerStep);
       } finally {
         setIsClosingOrReopening(false);
       }
@@ -97,10 +97,10 @@ export const useSessionDetails = (
   );
 
   const closeOrders = () =>
-    sendClosedState({ sendRequest: closeSession, isClosedOnSuccess: true, failedStep: "closing" });
+    closeOrReopenOrders({ sendRequest: closeSession, isClosedOnSuccess: true, ownerStep: "closing" });
 
   const reopenOrders = () =>
-    sendClosedState({ sendRequest: reopenSession, isClosedOnSuccess: false, failedStep: "reopening" });
+    closeOrReopenOrders({ sendRequest: reopenSession, isClosedOnSuccess: false, ownerStep: "reopening" });
 
   useEffect(() => {
     const callData = async () => {
