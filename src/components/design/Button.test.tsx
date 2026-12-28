@@ -75,4 +75,15 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Créer la session" })).toHaveClass(...outlineAndShadow);
     expect(screen.getByRole("button", { name: "Rejoindre" })).toHaveClass(...outlineAndShadow);
   });
+
+  test("a round button is a circle, with the colors and the outline of its kind", () => {
+    render(
+      <Button shape="round" aria-label="Ajouter Grand cornet">
+        +
+      </Button>
+    );
+
+    const button = screen.getByRole("button", { name: "Ajouter Grand cornet" });
+    expect(button).toHaveClass("h-10", "w-10", "rounded-full", "bg-action", "border-line");
+  });
 });
