@@ -1,4 +1,4 @@
 export { SessionSummary } from './SessionSummary';
-export { UserStatusList } from './UserStatusList';
+export { ParticipantList } from './ParticipantList';
 export { UserOrderCard } from './UserOrderCard';
 export { SessionRouter } from './SessionRouter'; 

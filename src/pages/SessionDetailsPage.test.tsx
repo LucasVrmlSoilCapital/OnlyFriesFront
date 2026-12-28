@@ -43,8 +43,10 @@ const itemIdsInFritzyLink = () => {
   return cart.value[0].items.map((item: { id: string }) => item.id);
 };
 
-const withinStatusSection = (sectionLabel: string) =>
-  within(screen.getByRole("region", { name: sectionLabel }));
+const participantLines = () =>
+  within(screen.getByRole("region", { name: "Statut des participants" }))
+    .getAllByRole("listitem")
+    .map((line) => line.textContent);
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
@@ -94,20 +96,41 @@ describe("SessionDetailsPage", () => {
     jest.useRealTimers();
   });
 
-  test("the owner sees who has paid and who has not before ordering", async () => {
+  test("the participants are one list, each with one badge: paid, not paid, or no order", async () => {
+    const emptyOrder = { ...orderOf({ userId: "cleo", hasPaid: false, fritzyItemId: "cleo-fries" }), items: [] };
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
         orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+        emptyOrder,
       ])
     );
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("heading", { name: "Ont payé (1)" });
-    expect(withinStatusSection("Ont payé").getByText("ada")).toBeInTheDocument();
-    expect(withinStatusSection("N'ont pas payé").getByText("bob")).toBeInTheDocument();
+    await screen.findByRole("region", { name: "Statut des participants" });
+    expect(participantLines()).toEqual(["ownerA commandé", "adaPayé", "bobPas payé", "cleoPas de commande"]);
+  });
+
+  test("each badge of a participant has the color of its status", async () => {
+    const emptyOrder = { ...orderOf({ userId: "cleo", hasPaid: false, fritzyItemId: "cleo-fries" }), items: [] };
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+        emptyOrder,
+      ])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const list = within(await screen.findByRole("region", { name: "Statut des participants" }));
+    expect(list.getByText("Payé")).toHaveClass("bg-ok");
+    expect(list.getByText("Pas payé")).toHaveClass("bg-alert");
+    expect(list.getByText("A commandé")).toHaveClass("bg-block");
+    expect(list.getByText("Pas de commande")).toHaveClass("bg-block");
   });
 
   test("when the company pays, the Fritzy link contains every order and the owner sees no payment status or fee", async () => {
@@ -122,8 +145,7 @@ describe("SessionDetailsPage", () => {
 
     await screen.findByRole("link", { name: /Commander sur Fritzy/ });
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries", "bob-fries"]);
-    expect(screen.queryByRole("region", { name: "Ont payé" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "N'ont pas payé" })).not.toBeInTheDocument();
+    expect(participantLines()).toEqual(["ownerA commandé", "adaA commandé", "bobA commandé"]);
     expect(screen.queryByText(/frais de service/i)).not.toBeInTheDocument();
   });
 
@@ -138,7 +160,6 @@ describe("SessionDetailsPage", () => {
 
     expect(await screen.findByRole("heading", { name: "ada" })).toBeInTheDocument();
     expect(screen.getByText("1 commande")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Ont commandé (0)" })).toBeInTheDocument();
   });
 
   test("a participant with an empty cart sees no order", async () => {
@@ -153,7 +174,7 @@ describe("SessionDetailsPage", () => {
     expect(await screen.findByText("Aucune commande pour le moment")).toBeInTheDocument();
   });
 
-  test("a participant who joined without ordering is shown to the owner as waiting", async () => {
+  test("a participant who joined without ordering has no order shown, only their line in the list", async () => {
     const emptyOrder = { ...orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }), items: [] };
 
     (getSession as jest.Mock).mockResolvedValue(
@@ -162,8 +183,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByRole("heading", { name: "En attente (1)" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Ont commandé (1)" })).toBeInTheDocument();
+    await screen.findByRole("region", { name: "Statut des participants" });
+    expect(participantLines()).toEqual(["ownerA commandé", "bobPas de commande"]);
     expect(screen.queryByRole("heading", { name: "bob" })).not.toBeInTheDocument();
   });
 
@@ -182,6 +203,6 @@ describe("SessionDetailsPage", () => {
     expect(await screen.findByText("3 commandes")).toBeInTheDocument();
     expect(screen.getByText("9.00€")).toBeInTheDocument();
     expect(screen.getByText("+ 0.20€ de frais de service Fritzy collectés")).toBeInTheDocument();
-    expect(withinStatusSection("N'ont pas payé").getByText("bob")).toBeInTheDocument();
+    expect(participantLines()).toContain("bobPas payé");
   });
 });

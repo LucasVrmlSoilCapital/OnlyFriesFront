@@ -1,7 +1,7 @@
 import React from "react";
 import { useSessionDetails } from "../hooks/useSessionDetails";
 import { SessionSummary } from "../components/session/SessionSummary";
-import { UserStatusList } from "../components/session/UserStatusList";
+import { ParticipantList } from "../components/session/ParticipantList";
 import { UserOrderCard } from "../components/session/UserOrderCard";
 import { LoadingSpinner } from "../components/ui";
 import { getServiceFee } from "../config/serviceFee";
@@ -15,10 +15,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
 }) => {
   const {
     usersWithItems,
-    orderedUsers,
-    pendingUsers,
-    listedPaidUsers,
-    listedUnpaidUsers,
+    participants,
     isLoading,
     error,
     fritzyLink,
@@ -101,12 +98,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
               markAsOrdered={markAsOrdered}
             />
 
-            <UserStatusList
-              orderedUsers={orderedUsers}
-              pendingUsers={pendingUsers}
-              paidUsers={listedPaidUsers}
-              unpaidUsers={listedUnpaidUsers}
-            />
+            <ParticipantList participants={participants} />
           </div>
         </div>
       </div>

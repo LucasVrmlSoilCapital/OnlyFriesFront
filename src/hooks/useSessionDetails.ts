@@ -17,6 +17,14 @@ interface UserWithItems {
   items: Item[];
 }
 
+export type ParticipantStatus = "paid" | "unpaid" | "ordered" | "noOrder";
+
+export interface Participant {
+  id: string;
+  name: string;
+  status: ParticipantStatus;
+}
+
 export const useSessionDetails = (userId: string) => {
   const { sessionCode } = useParams();
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
@@ -139,19 +147,31 @@ export const useSessionDetails = (userId: string) => {
 
   const fritzyLink = menuData ? generateFritzyLink(ordersToPlace, menuData) ?? undefined : undefined;
 
-  const orderedUsers = allUsers.filter((user) => user.has_ordered);
-  const pendingUsers = allUsers.filter((user) => !user.has_ordered);
-  const usersWithPaymentStatus = isPaidByCompany ? [] : allUsers;
-  const listedPaidUsers = usersWithPaymentStatus.filter((user) => user.has_paid);
-  const listedUnpaidUsers = usersWithPaymentStatus.filter((user) => !user.has_paid && user.id !== userId && user.has_ordered);
+  const getParticipantStatus = ({ id, has_ordered, has_paid }: SessionUser): ParticipantStatus => {
+    // Le propriétaire n'a rien à payer, ni personne quand la société paie
+    const hasToPay = !isPaidByCompany && id !== userId;
+
+    if (hasToPay && has_paid) {
+      return "paid";
+    }
+
+    if (!has_ordered) {
+      return "noOrder";
+    }
+
+    return hasToPay ? "unpaid" : "ordered";
+  };
+
+  const participants: Participant[] = allUsers.map((user) => ({
+    id: user.id,
+    name: user.name || user.email,
+    status: getParticipantStatus(user),
+  }));
 
   return {
     usersWithItems,
     allUsers,
-    orderedUsers,
-    pendingUsers,
-    listedPaidUsers,
-    listedUnpaidUsers,
+    participants,
     isLoading,
     error,
     fritzyLink,
