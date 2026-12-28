@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
 import { Item, Session } from "../types/session";
@@ -27,6 +27,9 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [sessionData, setSessionData] = useState<Session | null>(null);
 
   const { sessionCode } = useParams();
+  const navigate = useNavigate();
+  // Une personne sans panier n'a rien à voir ici une fois la session clôturée ou commandée
+  const isTooLateWithoutCart = initialLoadDone && (isClosed || isOrdered) && userItems.length === 0;
 
   const markAsPaid = useCallback(async () => {
     if (!sessionCode || !userId?.userId || isMarkingAsPaid) return;
@@ -130,6 +133,12 @@ export const useConfirmationPageLogic = (userId: any) => {
     }
   }, [initialLoadDone, isMainUser, isOrdered, sessionCode, userId?.userId, isLoading, checkSessionState]);
 
+  useEffect(() => {
+    if (isTooLateWithoutCart) {
+      navigate(`/session/${sessionCode}/too-late`, { replace: true });
+    }
+  }, [isTooLateWithoutCart, sessionCode, navigate]);
+
   return {
     isMainUser,
     iban,
@@ -141,6 +150,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     isClosed,
     isOrdered,
     initialLoadDone,
+    isTooLateWithoutCart,
     userItems,
     userTotal,
     hasPaid,

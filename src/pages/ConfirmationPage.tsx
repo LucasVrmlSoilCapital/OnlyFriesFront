@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
 import { FriesLoader, LoadingSpinner } from "../components/design";
@@ -29,6 +29,7 @@ export const ConfirmationPage = (userId: any) => {
     isClosed,
     isOrdered,
     initialLoadDone,
+    isTooLateWithoutCart,
     userItems,
     userTotal,
     hasPaid,
@@ -42,15 +43,6 @@ export const ConfirmationPage = (userId: any) => {
   const { user } = useAuth();
   // Faux quand la page s'ouvre sur une commande déjà passée : la mascotte ne rebondit pas.
   const [hasJustConfirmedOrder, setHasJustConfirmedOrder] = useState(false);
-  const navigate = useNavigate();
-  // Une personne sans panier n'a rien à voir ici une fois la session clôturée ou commandée
-  const isTooLateWithoutCart = initialLoadDone && (isClosed || isOrdered) && userItems.length === 0;
-
-  useEffect(() => {
-    if (isTooLateWithoutCart) {
-      navigate(`/session/${sessionCode}/too-late`, { replace: true });
-    }
-  }, [isTooLateWithoutCart, sessionCode, navigate]);
 
   if (isLoading || isTooLateWithoutCart) {
     return (

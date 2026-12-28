@@ -10,6 +10,7 @@ export { useStartPageLogic } from './useStartPageLogic';
 export { useAuthPageLogic } from './useAuthPageLogic';
 export { useOrderPageLogic } from './useOrderPageLogic';
 export { useConfirmationPageLogic } from './useConfirmationPageLogic';
+export { useTooLatePageLogic } from './useTooLatePageLogic';
 
 // Hooks pour composants
 export { useMenuLogic } from './useMenuLogic';
