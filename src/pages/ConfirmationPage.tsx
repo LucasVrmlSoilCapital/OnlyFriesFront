@@ -69,10 +69,10 @@ export const ConfirmationPage = (userId: any) => {
   const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasPaid;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
 
-  const isOwnerOrderPlaced = isMainUser && (isOrdered || hasJustConfirmedOrder);
+  const isOwnerOfPlacedGroupOrder = isMainUser && (isOrdered || hasJustConfirmedOrder);
 
   const getHeroMascot = () => {
-    if (isOwnerOrderPlaced) {
+    if (isOwnerOfPlacedGroupOrder) {
       return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
     }
 
@@ -90,7 +90,7 @@ export const ConfirmationPage = (userId: any) => {
   const heroMascot = getHeroMascot();
 
   const getPageTitle = () => {
-    if (isOwnerOrderPlaced) {
+    if (isOwnerOfPlacedGroupOrder) {
       return { title: "Commande passée !", text: "Il ne reste plus qu'à aller la chercher." };
     }
 
@@ -154,7 +154,7 @@ export const ConfirmationPage = (userId: any) => {
     <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
       <div className="mx-auto w-full max-w-xl space-y-between px-edge pb-section pt-inside text-center">
         {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
-        {!isOrdered && !isOwnerOrderPlaced && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
+        {!isOrdered && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
 
         <img
           src={heroMascot.src}

@@ -526,7 +526,17 @@ describe("ConfirmationPage", () => {
     expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
+
+  test("the link back to the menu stays when the owner confirms", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+
+    await confirmTheGroupOrder();
+
+    await screen.findByRole("heading", { name: "Commande passée !" });
+    expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
   });
 
   test("an owner who opens a session already ordered sees the order carried, without the bounce", async () => {
