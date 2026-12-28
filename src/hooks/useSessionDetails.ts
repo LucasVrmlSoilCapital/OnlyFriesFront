@@ -26,6 +26,9 @@ export interface Participant {
   status: ParticipantStatus;
 }
 
+// L'action du bloc « Résumé total » dont la demande a échoué
+export type FailedAction = "closing" | "reopening" | "confirmation";
+
 export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void) => {
   const { sessionCode } = useParams();
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
@@ -39,20 +42,20 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
-  const [hasConfirmationFailed, setHasConfirmationFailed] = useState<boolean>(false);
+  const [failedAction, setFailedAction] = useState<FailedAction | null>(null);
 
   const markAsOrdered = useCallback(async () => {
     if (!sessionCode || !userId || !isMainUser) return;
     
     try {
       setOrderingInProgress(true);
-      setHasConfirmationFailed(false);
+      setFailedAction(null);
       await setSessionIsOrdered(sessionCode);
       setOrderConfirmed(true);
       onOrderConfirmed?.();
     } catch (error) {
       console.error("❌ Erreur lors de la confirmation de commande:", error);
-      setHasConfirmationFailed(true);
+      setFailedAction("confirmation");
     } finally {
       setOrderingInProgress(false);
     }
@@ -61,8 +64,13 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
   const closeOrders = useCallback(async () => {
     if (!sessionCode) return;
 
-    await closeSession(sessionCode);
-    setIsClosed(true);
+    try {
+      await closeSession(sessionCode);
+      setIsClosed(true);
+    } catch (error) {
+      console.error("❌ Erreur lors de la clôture des commandes:", error);
+      setFailedAction("closing");
+    }
   }, [sessionCode]);
 
   const reopenOrders = useCallback(async () => {
@@ -208,7 +216,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     isClosed,
     orderingInProgress,
     orderConfirmed,
-    hasConfirmationFailed,
+    failedAction,
     markAsOrdered,
     closeOrders,
     reopenOrders,

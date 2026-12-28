@@ -28,7 +28,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     isClosed,
     orderingInProgress,
     orderConfirmed,
-    hasConfirmationFailed,
+    failedAction,
     markAsOrdered,
     closeOrders,
     reopenOrders,
@@ -67,7 +67,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
             isClosed={isClosed}
             orderingInProgress={orderingInProgress}
             orderConfirmed={orderConfirmed}
-            hasConfirmationFailed={hasConfirmationFailed}
+            failedAction={failedAction}
             markAsOrdered={markAsOrdered}
             closeOrders={closeOrders}
             reopenOrders={reopenOrders}

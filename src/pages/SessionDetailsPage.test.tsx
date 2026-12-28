@@ -460,6 +460,22 @@ describe("SessionDetailsPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  test("a failed closing shows a red banner in the total block and leaves the session open", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (closeSession as jest.Mock).mockRejectedValue(new Error("Error closing session"));
+    render(<SessionDetailsPage userId="owner" />);
+
+    await clickCloseButton();
+
+    const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
+    const banner = await totalBlock.findByRole("alert");
+    expect(banner).toHaveTextContent("La clôture n'a pas pu être enregistrée. Réessayez.");
+    expect(totalBlock.getByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
+    expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+  });
+
   test("on a phone the total block comes first, then the participants and the orders, under the title La session", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
