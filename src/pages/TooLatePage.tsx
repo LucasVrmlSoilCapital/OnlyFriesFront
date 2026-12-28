@@ -35,13 +35,15 @@ export const TooLatePage = () => {
   }
 
   // Sans la session, la page ne peut nommer personne : elle garde seulement l'invitation
-  const closingSentence = ownerName ? `${ownerName} a clôturé les commandes de cette session. ` : "";
+  const message = ownerName
+    ? `${ownerName} a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !`
+    : "Rejoignez la prochaine session un peu plus tôt !";
 
   return (
     <MessageScreen
       mascot={<img src="/mascot/sad.svg" alt="La mascotte pleure, ses frites sont ramollies" className="mx-auto h-40" />}
       title="Trop tard, les commandes sont clôturées"
-      text={`${closingSentence}Rejoignez la prochaine un peu plus tôt !`}
+      text={message}
       onGoToStartPage={() => navigate("/")}
     />
   );

@@ -43,16 +43,16 @@ export const ConfirmationPage = (userId: any) => {
   // Faux quand la page s'ouvre sur une commande déjà passée : la mascotte ne rebondit pas.
   const [hasJustConfirmedOrder, setHasJustConfirmedOrder] = useState(false);
   const navigate = useNavigate();
-  // Sans panier, une session clôturée ou commandée n'a plus rien à montrer ici
-  const isTooLateToOrder = initialLoadDone && (isClosed || isOrdered) && userItems.length === 0;
+  // Une personne sans panier n'a rien à voir ici une fois la session clôturée ou commandée
+  const isTooLateWithoutCart = initialLoadDone && (isClosed || isOrdered) && userItems.length === 0;
 
   useEffect(() => {
-    if (isTooLateToOrder) {
+    if (isTooLateWithoutCart) {
       navigate(`/session/${sessionCode}/too-late`, { replace: true });
     }
-  }, [isTooLateToOrder, sessionCode, navigate]);
+  }, [isTooLateWithoutCart, sessionCode, navigate]);
 
-  if (isLoading || isTooLateToOrder) {
+  if (isLoading || isTooLateWithoutCart) {
     return (
       <div
         data-testid="confirmation-loading-screen"

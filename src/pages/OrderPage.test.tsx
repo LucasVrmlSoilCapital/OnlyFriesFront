@@ -499,7 +499,7 @@ describe("OrderPage", () => {
     expect(animationsWithReducedMotion).toEqual([]);
   });
 
-  test("an order refused because the session is closed leaves for the payment page", async () => {
+  test("a person whose cart is refused because the session is closed is sent to the payment page", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     (getMenu as jest.Mock).mockResolvedValue([cornet]);

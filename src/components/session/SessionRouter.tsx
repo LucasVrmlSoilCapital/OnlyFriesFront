@@ -44,7 +44,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
           return;
         }
 
-        // Sinon, vérifier si l'utilisateur a des items
+        // Une fois les commandes clôturées ou passées, vérifier si l'utilisateur a des items
         const userHasItems = session.user_command?.items && session.user_command.items.length > 0;
 
         if (userHasItems) {
