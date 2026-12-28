@@ -72,4 +72,20 @@ describe("Receipt", () => {
     expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/9,00 €×$/);
     expect(onRemoveLine).toHaveBeenCalledWith("b");
   });
+
+  test("a receipt that cannot be changed has no × button", () => {
+    const lines = [{ id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 }];
+
+    render(<Receipt title="Ma commande" lines={lines} serviceFee={0} total={3.3} />);
+
+    expect(screen.getByRole("listitem")).toHaveTextContent("1×Grand cornet3,30 €");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  test("the receipt shows the name of the person who ordered under its title", () => {
+    render(<Receipt title="Ma commande" holderName="Ada Lovelace" lines={[]} serviceFee={0} total={0} />);
+
+    const title = screen.getByRole("heading", { name: "Ma commande" });
+    expect(title.nextElementSibling).toHaveTextContent("Ada Lovelace");
+  });
 });

@@ -7,23 +7,25 @@ interface ReceiptLine {
   id: string;
   quantity: number;
   name: string;
-  options?: string;
+  options?: React.ReactNode;
   linePrice: number;
   isBouncing?: boolean;
 }
 
 interface ReceiptProps {
   title: string;
+  holderName?: string;
   lines: ReceiptLine[];
   serviceFee: number;
   total: number;
-  onRemoveLine: (lineId: string) => void;
+  onRemoveLine?: (lineId: string) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ title, lines, serviceFee, total, onRemoveLine }) => (
+export const Receipt: React.FC<ReceiptProps> = ({ title, holderName, lines, serviceFee, total, onRemoveLine }) => (
   <section aria-label={title} className="text-ink drop-shadow-receipt">
     <div data-testid="receipt-paper" className="torn-bottom bg-paper px-inside pt-between pb-section font-till text-note">
       <h2 className="mb-inside text-center font-display text-heading uppercase">{title}</h2>
+      {holderName && <p className="mb-inside break-words text-center">{holderName}</p>}
       <div className="border-t-line border-dashed border-ink">
         {lines.length === 0 ? (
           <EmptyReceipt />
@@ -42,13 +44,14 @@ const EmptyReceipt: React.FC = () => (
   </div>
 );
 
-const FilledReceipt: React.FC<Omit<ReceiptProps, "title">> = ({ lines, serviceFee, total, onRemoveLine }) => (
+const FilledReceipt: React.FC<Omit<ReceiptProps, "title" | "holderName">> = ({ lines, serviceFee, total, onRemoveLine }) => (
   <>
     <ul className="py-tight">
       {lines.map(({ id, quantity, name, options, linePrice, isBouncing }) => (
+        // Les éléments se rangent en colonnes : sans le bouton, le prix touche le bord, comme le total.
         <li
           key={id}
-          className={`grid grid-cols-[auto_1fr_auto_auto] items-baseline gap-tight py-tight ${isBouncing ? BOUNCE_CLASSES : ""}`}
+          className={`grid grid-flow-col grid-cols-[auto_1fr_auto] items-baseline gap-tight py-tight ${isBouncing ? BOUNCE_CLASSES : ""}`}
         >
           <span className="font-medium">{quantity}×</span>
           <span>
@@ -56,15 +59,17 @@ const FilledReceipt: React.FC<Omit<ReceiptProps, "title">> = ({ lines, serviceFe
             {options && <span className="block">{options}</span>}
           </span>
           <span className="font-medium">{formatPrice(linePrice)}</span>
-          {/* Le bouton est plus haut que la ligne de texte : la marge négative le centre sur la première ligne. */}
-          <button
-            type="button"
-            aria-label={`Retirer ${name}`}
-            onClick={() => onRemoveLine(id)}
-            className={`-my-[3px] flex h-6 w-6 items-center justify-center self-start rounded-full border-line border-ink bg-block font-body text-body font-bold leading-none ${FOCUS_CLASSES}`}
-          >
-            ×
-          </button>
+          {onRemoveLine && (
+            // Le bouton est plus haut que la ligne de texte : la marge négative le centre sur la première ligne.
+            <button
+              type="button"
+              aria-label={`Retirer ${name}`}
+              onClick={() => onRemoveLine(id)}
+              className={`-my-[3px] flex h-6 w-6 items-center justify-center self-start rounded-full border-line border-ink bg-block font-body text-body font-bold leading-none ${FOCUS_CLASSES}`}
+            >
+              ×
+            </button>
+          )}
         </li>
       ))}
     </ul>
