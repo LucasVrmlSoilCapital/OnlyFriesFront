@@ -107,17 +107,17 @@ export const useStartPageLogic = (userId: any) => {
       return;
     }
 
-    await sendSessionCreation();
+    await createAndOpenSession();
   };
 
   const confirmCreateWhileClosed = async () => {
     setCreateWhileClosedQuestion(null);
-    await sendSessionCreation();
+    await createAndOpenSession();
   };
 
   const cancelCreateWhileClosed = () => setCreateWhileClosedQuestion(null);
 
-  const sendSessionCreation = async () => {
+  const createAndOpenSession = async () => {
     setIsCreatingSession(true);
     try {
       const user = await getUser();
