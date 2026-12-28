@@ -162,7 +162,7 @@ export const ConfirmationPage = (userId: any) => {
         {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
         {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
           // Son bord gauche suit celui de ce qu'il surplombe : la section de la session, ou la colonne sans elle.
-          <div data-testid="back-to-menu" className={isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}>
+          <div data-testid="back-to-menu" className={`text-left ${isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}`}>
             <BackToMenuLink sessionCode={sessionCode} />
           </div>
         )}

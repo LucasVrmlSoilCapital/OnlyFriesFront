@@ -534,7 +534,7 @@ describe("ConfirmationPage", () => {
 
     await screen.findByRole("heading", { name: "La session" });
     // Même largeur, même marge et même centrage que la section : les deux bords gauches coïncident.
-    expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-6xl", "px-edge");
+    expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-6xl", "px-edge", "text-left");
     expect(screen.getByTestId("back-to-menu")).toContainElement(screen.getByRole("link", { name: "Retour au menu" }));
   });
 
@@ -544,7 +544,7 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     await screen.findByRole("link", { name: "Retour au menu" });
-    expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-xl", "px-edge");
+    expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-xl", "px-edge", "text-left");
   });
 
   test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {
