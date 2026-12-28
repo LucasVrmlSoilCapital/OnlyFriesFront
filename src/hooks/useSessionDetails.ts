@@ -18,7 +18,7 @@ export interface UserWithItems {
   hasPaid: boolean;
 }
 
-export type ParticipantStatus = "paid" | "unpaid" | "ordered" | "noOrder";
+export type ParticipantStatus = "paid" | "unpaid" | "ordered" | "nothingToPay" | "noOrder";
 
 export interface Participant {
   id: string;
@@ -159,7 +159,12 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
       return "noOrder";
     }
 
-    return hasToPay ? "unpaid" : "ordered";
+    if (hasToPay) {
+      return "unpaid";
+    }
+
+    // Quand la société paie, la question du paiement ne se pose pour personne, propriétaire compris
+    return isPaidByCompany ? "ordered" : "nothingToPay";
   };
 
   const participants: Participant[] = allUsers.map((user) => ({

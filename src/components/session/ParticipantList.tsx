@@ -3,11 +3,12 @@ import { Badge } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import type { Participant, ParticipantStatus } from "../../hooks/useSessionDetails";
 
-const BADGES_BY_STATUS: Record<ParticipantStatus, { variant: "ok" | "alert" | "neutral"; text: string }> = {
+const BADGES_BY_STATUS: Record<ParticipantStatus, { variant: React.ComponentProps<typeof Badge>["variant"]; text: string }> = {
   paid: { variant: "ok", text: "Payé" },
   unpaid: { variant: "alert", text: "Pas payé" },
   ordered: { variant: "neutral", text: "A commandé" },
-  noOrder: { variant: "neutral", text: "Pas de commande" },
+  nothingToPay: { variant: "neutral", text: "Rien à payer" },
+  noOrder: { variant: "empty", text: "Pas de commande" },
 };
 
 export const ParticipantList: React.FC<{ participants: Participant[] }> = ({ participants }) => (

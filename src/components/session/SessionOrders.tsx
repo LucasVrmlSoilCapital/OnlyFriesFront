@@ -28,23 +28,28 @@ export const SessionOrders: React.FC<SessionOrdersProps> = ({ orders, ownerId, i
         <SessionOrder
           key={order.user.id}
           order={order}
-          serviceFee={getServiceFee({ isOwner: order.user.id === ownerId, isPaidByCompany })}
+          isOwnerOrder={order.user.id === ownerId}
+          isPaidByCompany={isPaidByCompany}
         />
       ))}
     </div>
   );
 };
 
-const SessionOrder: React.FC<{ order: UserWithItems; serviceFee: number }> = ({
-  order: { user, items, hasPaid },
-  serviceFee,
-}) => {
+interface SessionOrderProps {
+  order: UserWithItems;
+  isOwnerOrder: boolean;
+  isPaidByCompany: boolean;
+}
+
+const SessionOrder: React.FC<SessionOrderProps> = ({ order: { user, items, hasPaid }, isOwnerOrder, isPaidByCompany }) => {
+  const serviceFee = getServiceFee({ isOwner: isOwnerOrder, isPaidByCompany });
   const itemsTotal = items.reduce((total, item) => total + item.price_total, 0);
 
   return (
     <div data-testid="session-order">
       <OrderReceipt
-        title="Commande"
+        title={isOwnerOrder ? "Votre commande" : "Commande"}
         personName={user.name || user.email}
         items={items}
         serviceFee={serviceFee}

@@ -58,7 +58,7 @@ const confirmationFailureMessage = "La confirmation n'a pas pu être enregistré
 
 const findConfirmButton = () => screen.findByRole("button", { name: confirmButtonName });
 
-const findReceipts = () => screen.findAllByRole("region", { name: "Commande" });
+const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre commande|Commande)$/ });
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
@@ -108,7 +108,7 @@ describe("SessionDetailsPage", () => {
     jest.useRealTimers();
   });
 
-  test("the participants are one list, each with one badge: paid, not paid, or no order", async () => {
+  test("the participants are one list, each with one badge: paid, not paid, no order, or nothing to pay for the owner", async () => {
     const emptyOrder = { ...orderOf({ userId: "cleo", hasPaid: false, fritzyItemId: "cleo-fries" }), items: [] };
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([
@@ -122,7 +122,7 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     await screen.findByRole("region", { name: "Statut des participants" });
-    expect(participantLines()).toEqual(["ownerA commandé", "adaPayé", "bobPas payé", "cleoPas de commande"]);
+    expect(participantLines()).toEqual(["ownerRien à payer", "adaPayé", "bobPas payé", "cleoPas de commande"]);
   });
 
   test("each badge of a participant has the color of its status", async () => {
@@ -141,8 +141,34 @@ describe("SessionDetailsPage", () => {
     const participantsBlock = within(await screen.findByRole("region", { name: "Statut des participants" }));
     expect(participantsBlock.getByText("Payé")).toHaveClass("bg-ok");
     expect(participantsBlock.getByText("Pas payé")).toHaveClass("bg-alert");
-    expect(participantsBlock.getByText("A commandé")).toHaveClass("bg-block");
-    expect(participantsBlock.getByText("Pas de commande")).toHaveClass("bg-block");
+    expect(participantsBlock.getByText("Rien à payer")).toHaveClass("bg-block");
+    expect(participantsBlock.getByText("Pas de commande")).toHaveClass("border-dashed");
+    expect(participantsBlock.getByText("Pas de commande")).not.toHaveClass("bg-block");
+  });
+
+  test("an owner without an order is shown with no order", async () => {
+    const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
+    (getSession as jest.Mock).mockResolvedValue(sessionWith([emptyOrder]));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("region", { name: "Statut des participants" });
+    expect(participantLines()).toEqual(["ownerPas de commande"]);
+  });
+
+  test("the owner's own receipt is titled as theirs, the others are not", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+      ])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const [ownReceipt, adaReceipt] = await screen.findAllByTestId("session-order");
+    expect(within(ownReceipt).getByRole("heading", { name: "Votre commande" })).toBeInTheDocument();
+    expect(within(adaReceipt).getByRole("heading", { name: "Commande" })).toBeInTheDocument();
   });
 
   test("when the company pays, the Fritzy link contains every order and the owner sees no payment status or fee", async () => {
@@ -198,7 +224,7 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     await screen.findByRole("region", { name: "Statut des participants" });
-    expect(participantLines()).toEqual(["ownerA commandé", "bobPas de commande"]);
+    expect(participantLines()).toEqual(["ownerRien à payer", "bobPas de commande"]);
     expect(await findReceipts()).toHaveLength(1);
   });
 
