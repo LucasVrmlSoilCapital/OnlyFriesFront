@@ -1,6 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
-import { Badge, Banner, Button, Field, LoadingSpinner, Receipt, Tile, TopBar } from "../components/design";
+import {
+  Badge,
+  Banner,
+  Button,
+  ConfirmationModal,
+  Field,
+  LoadingSpinner,
+  MessageModal,
+  Receipt,
+  Tile,
+  TopBar,
+} from "../components/design";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
@@ -275,6 +286,7 @@ const ComponentSection: React.FC = () => (
       <TopBarStates />
       <TileStates />
       <ReceiptStates />
+      <ModalStates />
       <ComponentStateList title="Indicateur de chargement">
         <ComponentState name="loading-spinner" state="Seul">
           <LoadingSpinner />
@@ -399,6 +411,71 @@ const ReceiptStates: React.FC = () => (
     </ComponentState>
   </ComponentStateList>
 );
+
+const ModalStates: React.FC = () => (
+  <ComponentStateList title="Modale">
+    <ComponentState name="modal-confirmation" state="Confirmation : avant « J'ai payé »">
+      <ConfirmationExample />
+    </ComponentState>
+    <ComponentState name="modal-message" state="Message : une action pour fermer">
+      <MessageExample />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const ConfirmationExample: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [answer, setAnswer] = useState<string>();
+  const close = (chosenAnswer: string) => {
+    setAnswer(chosenAnswer);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="space-y-tight">
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        Ouvrir la confirmation
+      </Button>
+      {answer && <p>Réponse : {answer}</p>}
+      {isOpen && (
+        <ConfirmationModal
+          question="Vous avez bien payé ?"
+          detail="Après ce clic, votre commande n'est plus modifiable."
+          confirmLabel="J'ai payé"
+          cancelLabel="Annuler"
+          onConfirm={() => close("J'ai payé")}
+          onCancel={() => close("Annuler")}
+        />
+      )}
+    </div>
+  );
+};
+
+const MessageExample: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [answer, setAnswer] = useState<string>();
+  const close = () => {
+    setAnswer("Fermer");
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="space-y-tight">
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        Ouvrir le message
+      </Button>
+      {answer && <p>Réponse : {answer}</p>}
+      {isOpen && (
+        <MessageModal
+          title="Code de session manquant"
+          text="Veuillez entrer un code de session."
+          closeLabel="Fermer"
+          onClose={close}
+        />
+      )}
+    </div>
+  );
+};
 
 const ComponentStateList: React.FC<{
   title: string;

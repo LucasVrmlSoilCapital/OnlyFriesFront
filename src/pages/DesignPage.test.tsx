@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { DesignPage } from "./DesignPage";
 
 const colorTokens = [
@@ -232,5 +232,42 @@ describe("DesignPage", () => {
     const emptyItem = screen.getByRole("listitem", { name: "receipt-empty" });
     expect(emptyItem).toHaveTextContent("Vide");
     expect(within(emptyItem).getByTestId("receipt-mascot")).toBeInTheDocument();
+  });
+
+  test("a button opens the confirmation, and the page shows which answer the person gave", () => {
+    render(<DesignPage />);
+    const confirmationItem = screen.getByRole("listitem", { name: "modal-confirmation" });
+    expect(confirmationItem).toHaveTextContent("Confirmation : avant « J'ai payé »");
+
+    fireEvent.click(within(confirmationItem).getByRole("button", { name: "Ouvrir la confirmation" }));
+    const dialog = screen.getByRole("dialog", { name: "Vous avez bien payé ?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "J'ai payé" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(confirmationItem).toHaveTextContent("Réponse : J'ai payé");
+  });
+
+  test("a button opens the message, and the page shows that the person closed it", () => {
+    render(<DesignPage />);
+    const messageItem = screen.getByRole("listitem", { name: "modal-message" });
+    expect(messageItem).toHaveTextContent("Message : une action pour fermer");
+
+    fireEvent.click(within(messageItem).getByRole("button", { name: "Ouvrir le message" }));
+    const dialog = screen.getByRole("dialog", { name: "Code de session manquant" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Fermer" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(messageItem).toHaveTextContent("Réponse : Fermer");
+  });
+
+  test("the page shows that the person cancelled the confirmation", () => {
+    render(<DesignPage />);
+    const confirmationItem = screen.getByRole("listitem", { name: "modal-confirmation" });
+
+    fireEvent.click(within(confirmationItem).getByRole("button", { name: "Ouvrir la confirmation" }));
+    const dialog = screen.getByRole("dialog", { name: "Vous avez bien payé ?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Annuler" }));
+
+    expect(confirmationItem).toHaveTextContent("Réponse : Annuler");
   });
 });
