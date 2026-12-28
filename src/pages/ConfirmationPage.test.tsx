@@ -772,6 +772,18 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
+  test("a person who never joined an ordered session is sent to the too late page", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_ordered: true, user_command: null },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/too-late", { replace: true })
+    );
+  });
+
   test("an unpaid order from before pay-first can still be paid once its closed session is ordered", async () => {
     (getSession as jest.Mock).mockResolvedValue({
       session: { ...closedSession, created_at: "2026-12-18T11:00:00+00:00", is_ordered: true },
