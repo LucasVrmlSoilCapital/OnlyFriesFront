@@ -157,6 +157,15 @@ describe("DesignPage", () => {
     expect(within(roundItem).getByRole("button", { name: "Ajouter Grand cornet" })).toHaveClass("rounded-full");
   });
 
+  test("the link drawn as a button is shown among the states of the button", () => {
+    render(<DesignPage />);
+
+    const linkItem = screen.getByRole("listitem", { name: "button-link" });
+
+    expect(linkItem).toHaveTextContent("Principal, un lien vers un autre site");
+    expect(within(linkItem).getByRole("link", { name: "Commander sur Fritzy" })).toHaveClass("bg-action");
+  });
+
   test("each state of the field is shown with its name", () => {
     render(<DesignPage />);
 

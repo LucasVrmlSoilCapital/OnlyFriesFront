@@ -46,3 +46,12 @@ export const Button: React.FC<ButtonProps> = ({
     {children}
   </button>
 );
+
+type ButtonLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "className">;
+
+// Un lien dessiné comme le bouton principal : il mène à une adresse.
+export const ButtonLink: React.FC<ButtonLinkProps> = ({ children, ...props }) => (
+  <a {...props} className={buttonVariants({ variant: "main", shape: "block" })}>
+    {children}
+  </a>
+);

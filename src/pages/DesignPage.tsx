@@ -5,6 +5,7 @@ import {
   Badge,
   Banner,
   Button,
+  ButtonLink,
   CategoryChips,
   Checkbox,
   ConfirmationModal,
@@ -413,6 +414,11 @@ const ButtonStates: React.FC = () => (
       <Button shape="round" aria-label="Ajouter Grand cornet">
         +
       </Button>
+    </ComponentStateCard>
+    <ComponentStateCard name="button-link" state="Principal, un lien vers un autre site">
+      <ButtonLink href="https://app.fritzy.be" target="_blank" rel="noopener noreferrer">
+        Commander sur Fritzy
+      </ButtonLink>
     </ComponentStateCard>
   </ComponentStateList>
 );

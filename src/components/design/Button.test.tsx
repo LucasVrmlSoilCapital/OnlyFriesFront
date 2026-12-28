@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { Button } from "./Button";
+import { Button, ButtonLink } from "./Button";
 
 describe("Button", () => {
   test("a click on the button calls its action", () => {
@@ -85,5 +85,13 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Ajouter Grand cornet" });
     expect(button).toHaveClass("h-10", "w-10", "rounded-full", "bg-action", "border-line");
+  });
+
+  test("a link drawn as a button leads to its address, with the look of the main button", () => {
+    render(<ButtonLink href="https://app.fritzy.be/r">Commander sur Fritzy</ButtonLink>);
+
+    const link = screen.getByRole("link", { name: "Commander sur Fritzy" });
+    expect(link).toHaveAttribute("href", "https://app.fritzy.be/r");
+    expect(link).toHaveClass("bg-action", "text-white", "border-line", "shadow-hard-sm", "rounded-block");
   });
 });

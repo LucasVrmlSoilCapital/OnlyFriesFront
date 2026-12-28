@@ -1,7 +1,7 @@
 export { AsleepMascot } from './AsleepMascot';
 export { Badge } from './Badge';
 export { Banner } from './Banner';
-export { Button } from './Button';
+export { Button, ButtonLink } from './Button';
 export { CategoryChips } from './CategoryChips';
 export { Checkbox } from './Checkbox';
 export { Field } from './Field';
