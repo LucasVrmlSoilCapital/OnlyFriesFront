@@ -66,11 +66,18 @@ describe("Tailwind design tokens", () => {
     });
   });
 
-  test("a torn bottom edge is available, cut in teeth 16px wide", async () => {
+  test("a torn bottom edge is available, cut in teeth 16px wide and 8px high", async () => {
     const css = await compileCssFor("torn-bottom");
 
-    expect(css).toMatch(/\.torn-bottom\s*{\s*-webkit-mask: conic-gradient\(from -45deg at bottom[^;]*50% \/ 16px 100%/);
-    expect(css).toMatch(/[^-]mask: conic-gradient\(from -45deg at bottom[^;]*50% \/ 16px 100%/);
+    expect(css).toMatch(/\.torn-bottom\s*{\s*-webkit-mask: conic-gradient\(from -45deg at bottom[^;]*bottom \/ 16px 8px repeat-x/);
+    expect(css).toMatch(/[^-]mask: conic-gradient\(from -45deg at bottom[^;]*bottom \/ 16px 8px repeat-x/);
+  });
+
+  // Une dent aussi haute que le ticket, à une fraction de pixel près, laisse sous Chromium des lignes sous la déchirure.
+  test("above the teeth the paper is kept whole, by a layer of its own", async () => {
+    const css = await compileCssFor("torn-bottom");
+
+    expect(css).toMatch(/[^-]mask: [^;]*linear-gradient\(#000 0 0\) top \/ 100% calc\(100% - 8px\) no-repeat;/);
   });
 
   test("the spacing steps are available under their names", () => {
