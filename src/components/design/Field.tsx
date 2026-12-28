@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import { cva } from "class-variance-authority";
 
 const inputVariants = cva(
-  "w-full rounded-block border-line bg-block p-inside shadow-hard-sm disabled:bg-disabled disabled:text-disabled-ink",
+  "w-full rounded-block border-line bg-block p-inside shadow-hard-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:bg-disabled disabled:text-disabled-ink",
   {
     variants: {
       variant: {
@@ -30,11 +30,6 @@ export const Field: React.FC<FieldProps> = ({ label, hint, error, ...props }) =>
       <label htmlFor={inputId} className="font-medium">
         {label}
       </label>
-      {hint && (
-        <p id={hintId} className="text-note">
-          {hint}
-        </p>
-      )}
       <input
         {...props}
         id={inputId}
@@ -42,6 +37,11 @@ export const Field: React.FC<FieldProps> = ({ label, hint, error, ...props }) =>
         aria-invalid={Boolean(error)}
         className={inputVariants({ variant: error ? "error" : "default" })}
       />
+      {hint && (
+        <p id={hintId} className="text-note">
+          {hint}
+        </p>
+      )}
       {error && (
         // Le message est en blanc sur un fond alert, car alert ne sert jamais de couleur de texte sur page.
         <p id={errorId} role="alert" className="rounded-sticker bg-alert px-tight text-note text-white">
