@@ -3,7 +3,7 @@ import { MenuItemOptionT, MenuItemT, SelectedOption } from "../../types/menu";
 import { formatPrice } from "../../utils/formatPrice";
 import { Button, ModalWindow } from "../design";
 import { FOCUS_CLASSES } from "../design/focusClasses";
-import { useMenuItemModal } from "../../hooks/useMenuItemModal";
+import { useOptionsModal } from "../../hooks/useOptionsModal";
 
 interface OptionsModalProps {
   item: MenuItemT;
@@ -21,7 +21,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({ item, onClose, onAdd
     isValidSelection,
     calculateTotalPrice,
     getFormattedOptions,
-  } = useMenuItemModal(item);
+  } = useOptionsModal(item);
   const description = item.description?.fr || item.description?.en;
 
   const handleAddToCart = () => {

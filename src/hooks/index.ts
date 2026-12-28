@@ -2,7 +2,7 @@ export { useCart, type CartItem } from './useCart';
 export { useMenu } from './useMenu';
 export { useOrder } from './useOrder';
 export { useSessionDetails } from './useSessionDetails';
-export { useMenuItemModal } from './useMenuItemModal';
+export { useOptionsModal } from './useOptionsModal';
 export { useFriterieStatus } from './useFriterieStatus';
 
 // Hooks pour pages

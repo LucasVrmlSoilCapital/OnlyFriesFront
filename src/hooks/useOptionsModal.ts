@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MenuItemT, MenuItemOptionT, SelectedOption } from '../types/menu';
 
-export const useMenuItemModal = (item: MenuItemT) => {
+export const useOptionsModal = (item: MenuItemT) => {
   const [selectedOptions, setSelectedOptions] = useState<{ [optionId: string]: number[] }>({});
   const [quantity, setQuantity] = useState(1);
 
@@ -66,11 +66,6 @@ export const useMenuItemModal = (item: MenuItemT) => {
     });
   };
 
-  const resetModal = () => {
-    setSelectedOptions({});
-    setQuantity(1);
-  };
-
   return {
     selectedOptions,
     quantity,
@@ -79,7 +74,6 @@ export const useMenuItemModal = (item: MenuItemT) => {
     canSelectMore,
     isValidSelection: isValidSelection(),
     calculateTotalPrice,
-    getFormattedOptions,
-    resetModal
+    getFormattedOptions
   };
 }; 

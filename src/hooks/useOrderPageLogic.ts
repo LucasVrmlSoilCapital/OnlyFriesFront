@@ -10,7 +10,6 @@ import { getServiceFee } from "../config/serviceFee";
 export const useOrderPageLogic = (user: any) => {
   const { sessionCode } = useParams();
   const [modalItem, setModalItem] = useState<MenuItemT | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isMainUser, setIsMainUser] = useState(false);
   const [isPaidByCompany, setIsPaidByCompany] = useState(false);
@@ -93,7 +92,6 @@ export const useOrderPageLogic = (user: any) => {
     // Vérifier si l'item a des options
     if (item.options && item.options.length > 0) {
       setModalItem(item);
-      setIsModalOpen(true);
     } else {
       // Ajouter directement au panier si pas d'options
       addToCart(item);
@@ -105,14 +103,12 @@ export const useOrderPageLogic = (user: any) => {
   };
 
   const closeModal = () => {
-    setIsModalOpen(false);
     setModalItem(null);
   };
 
   return {
     // State
     modalItem,
-    isModalOpen,
     isLoading: isLoading && isMenuLoadingOrLoaded,
     menuData,
     isMenuLoading,
