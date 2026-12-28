@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { AuthApiError } from "@supabase/supabase-js";
+import { AuthApiError, AuthWeakPasswordError } from "@supabase/supabase-js";
 import { AuthPage } from "./AuthPage";
 
 const mockSignIn = jest.fn();
@@ -104,5 +104,62 @@ describe("AuthPage", () => {
     expect(banner).toHaveTextContent("Email ou mot de passe incorrect.");
     expect(screen.queryByText("Invalid login credentials")).not.toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  test("an email already used shows its error under the email field", async () => {
+    mockSignUp.mockResolvedValue({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Adresse email")).toHaveAccessibleDescription("Un compte existe déjà avec cet email.")
+    );
+    expect(screen.getByLabelText("Mot de passe")).not.toHaveAccessibleDescription();
+    expect(screen.queryByText("User already registered")).not.toBeInTheDocument();
+    expect(mockSignIn).not.toHaveBeenCalled();
+  });
+
+  test("a password that is too short shows the minimum length under the password field", async () => {
+    mockSignUp.mockResolvedValue({
+      error: new AuthWeakPasswordError("Password should be at least 6 characters.", 422, ["length"]),
+    });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Mot de passe")).toHaveAccessibleDescription(
+        "Le mot de passe doit compter au moins 6 caractères."
+      )
+    );
+    expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
+    expect(screen.queryByText("Password should be at least 6 characters.")).not.toBeInTheDocument();
+  });
+
+  test("a password refused for another reason than its length shows the general sign-up banner", async () => {
+    mockSignUp.mockResolvedValue({ error: new AuthWeakPasswordError("Password is known to be weak.", 422, ["pwned"]) });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    const banner = await authBlock("Créer un compte").findByRole("alert");
+    expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
+    expect(screen.getByLabelText("Mot de passe")).not.toHaveAccessibleDescription();
+  });
+
+  test("any other sign-up failure shows a red banner in the block, never the message of Supabase", async () => {
+    mockSignUp.mockResolvedValue({ error: new AuthApiError("Signups not allowed for this instance", 422, "signup_disabled") });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    const banner = await authBlock("Créer un compte").findByRole("alert");
+    expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
+    expect(screen.queryByText("Signups not allowed for this instance")).not.toBeInTheDocument();
   });
 });

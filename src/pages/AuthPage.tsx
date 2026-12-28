@@ -3,6 +3,9 @@ import { Banner, Button, Field, TextLink } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { useAuthPageLogic } from "../hooks";
 
+// La longueur minimale réglée dans Supabase, lue sur le projet en ligne le 2026-12-28 : la changer ici si le réglage change.
+const MIN_PASSWORD_LENGTH = 6;
+
 const AuthPage: React.FC = () => {
   const {
     isSignUp,
@@ -12,7 +15,6 @@ const AuthPage: React.FC = () => {
     setPassword,
     loading,
     message,
-    error,
     failure,
     handleSubmit,
     toggleMode,
@@ -39,6 +41,7 @@ const AuthPage: React.FC = () => {
               placeholder="votre@email.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              error={failure === "emailAlreadyUsed" ? "Un compte existe déjà avec cet email." : undefined}
             />
             <Field
               label="Mot de passe"
@@ -48,15 +51,20 @@ const AuthPage: React.FC = () => {
               placeholder="Votre mot de passe"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              error={
+                failure === "passwordTooShort"
+                  ? `Le mot de passe doit compter au moins ${MIN_PASSWORD_LENGTH} caractères.`
+                  : undefined
+              }
             />
             {failure === "signInFailed" && (
               <Banner variant="alert" tag="ERREUR">
                 Email ou mot de passe incorrect.
               </Banner>
             )}
-            {error && (
+            {failure === "signUpFailed" && (
               <Banner variant="alert" tag="ERREUR">
-                {error}
+                Le compte n'a pas pu être créé. Réessayez.
               </Banner>
             )}
             {message && (

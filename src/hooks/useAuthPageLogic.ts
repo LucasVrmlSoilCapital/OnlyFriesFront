@@ -1,8 +1,21 @@
 import { useState, useEffect } from "react";
+import { AuthError, isAuthWeakPasswordError } from "@supabase/supabase-js";
 import { useAuth } from "../contexts/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 
-export type AuthFailure = "signInFailed";
+export type AuthFailure = "signInFailed" | "emailAlreadyUsed" | "passwordTooShort" | "signUpFailed";
+
+const getSignUpFailure = (error: AuthError): AuthFailure => {
+  if (error.code === "user_already_exists") {
+    return "emailAlreadyUsed";
+  }
+
+  if (isAuthWeakPasswordError(error) && error.reasons.includes("length")) {
+    return "passwordTooShort";
+  }
+
+  return "signUpFailed";
+};
 
 export const useAuthPageLogic = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -10,7 +23,6 @@ export const useAuthPageLogic = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [failure, setFailure] = useState<AuthFailure | null>(null);
 
   const { signIn, signUp, user } = useAuth();
@@ -27,20 +39,14 @@ export const useAuthPageLogic = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      setError("Veuillez remplir tous les champs");
-      return;
-    }
-
     setLoading(true);
-    setError("");
     setMessage("");
     setFailure(null);
 
     if (isSignUp) {
       const { error: signUpError } = await signUp(email, password);
       if (signUpError) {
-        setError(signUpError.message);
+        setFailure(getSignUpFailure(signUpError));
         setLoading(false);
         return;
       }
@@ -69,7 +75,6 @@ export const useAuthPageLogic = () => {
 
   const toggleMode = () => {
     setIsSignUp(!isSignUp);
-    setError("");
     setMessage("");
     setFailure(null);
   };
@@ -83,7 +88,6 @@ export const useAuthPageLogic = () => {
     setPassword,
     loading,
     message,
-    error,
     failure,
 
     // Actions
