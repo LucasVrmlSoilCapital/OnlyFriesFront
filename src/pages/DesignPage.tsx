@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge, Banner, Button, Field, LoadingSpinner, TopBar } from "../components/design";
+import { Badge, Banner, Button, Field, LoadingSpinner, Receipt, Tile, TopBar } from "../components/design";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
@@ -84,6 +84,12 @@ const MASCOT_VERSIONS = [
   { name: "asleep", situation: "La friterie fermée" },
   { name: "lost", situation: "La page introuvable" },
   { name: "carrying", situation: "La session fermée, pour son propriétaire" },
+];
+
+const RECEIPT_SAMPLE_LINES = [
+  { id: "cornet", quantity: 1, name: "Grand cornet", options: "Sans sel", linePrice: 3.3 },
+  { id: "burger", quantity: 1, name: "Chicken burger", options: "Algérienne, deuxième viande, fromage", linePrice: 10 },
+  { id: "brochette", quantity: 2, name: "Brochette pilons de poulet", linePrice: 9 },
 ];
 
 const STATE_LIST_LAYOUT_CLASSES = {
@@ -266,6 +272,8 @@ const ComponentSection: React.FC = () => (
       <BadgeStates />
       <BannerStates />
       <TopBarStates />
+      <TileStates />
+      <ReceiptStates />
       <ComponentStateList title="Indicateur de chargement">
         <ComponentState name="loading-spinner" state="Seul">
           <LoadingSpinner />
@@ -356,6 +364,32 @@ const TopBarStates: React.FC = () => (
     </ComponentState>
     <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
       <TopBar email="camille.dupont@example.com" />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+// Sur cette page, « Ajouter » n'ajoute rien.
+const TileStates: React.FC = () => (
+  <ComponentStateList title="Tuile">
+    <ComponentState name="tile-picture" state="Avec une image">
+      <Tile name="Grand cornet" price={3.3} imageUrl="/food-cornet.webp" onAdd={() => {}} />
+    </ComponentState>
+    <ComponentState name="tile-no-picture" state="Sans image">
+      <Tile name="Fricandelle" price={2.2} onAdd={() => {}} />
+    </ComponentState>
+    <ComponentState name="tile-options" state="Avec des options">
+      <Tile name="Mitraillette" options="Viande et sauce au choix" price={4.5} onAdd={() => {}} />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const ReceiptStates: React.FC = () => (
+  <ComponentStateList title="Ticket">
+    <ComponentState name="receipt-filled" state="Rempli">
+      <Receipt title="Mon panier" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} />
+    </ComponentState>
+    <ComponentState name="receipt-empty" state="Vide">
+      <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />
     </ComponentState>
   </ComponentStateList>
 );

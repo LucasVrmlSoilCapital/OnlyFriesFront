@@ -199,4 +199,30 @@ describe("DesignPage", () => {
     expect(neutralItem).toHaveTextContent("INFO");
     expect(within(neutralItem).queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  test("the tile is shown with a picture, without a picture and with options", () => {
+    render(<DesignPage />);
+
+    const pictureItem = screen.getByRole("listitem", { name: "tile-picture" });
+    expect(pictureItem).toHaveTextContent("Avec une image");
+    expect(within(pictureItem).getByTestId("tile-picture")).toHaveAttribute("src", "/food-cornet.webp");
+    const noPictureItem = screen.getByRole("listitem", { name: "tile-no-picture" });
+    expect(noPictureItem).toHaveTextContent("Sans image");
+    expect(within(noPictureItem).queryByTestId("tile-picture")).not.toBeInTheDocument();
+    const optionsItem = screen.getByRole("listitem", { name: "tile-options" });
+    expect(optionsItem).toHaveTextContent("Avec des options");
+    expect(optionsItem).toHaveTextContent("Viande et sauce au choix");
+  });
+
+  test("the receipt is shown filled and empty", () => {
+    render(<DesignPage />);
+
+    const filledItem = screen.getByRole("listitem", { name: "receipt-filled" });
+    expect(filledItem).toHaveTextContent("Rempli");
+    expect(within(filledItem).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(filledItem).getByTestId("receipt-total")).toHaveTextContent("22,40 €");
+    const emptyItem = screen.getByRole("listitem", { name: "receipt-empty" });
+    expect(emptyItem).toHaveTextContent("Vide");
+    expect(within(emptyItem).getByTestId("receipt-mascot")).toBeInTheDocument();
+  });
 });
