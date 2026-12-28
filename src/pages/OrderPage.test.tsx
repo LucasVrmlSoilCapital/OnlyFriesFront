@@ -447,4 +447,20 @@ describe("OrderPage", () => {
     expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });
 
+  test("a second add during the bounce plays the bounce of the cart bar again", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });
+    fireEvent.click(addButton);
+    const firstSummary = screen.getByTestId("cart-bar-summary");
+
+    fireEvent.click(addButton);
+
+    // Une animation CSS ne repart que sur un nouvel élément.
+    const secondSummary = screen.getByTestId("cart-bar-summary");
+    expect(secondSummary).not.toBe(firstSummary);
+    expect(secondSummary).toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
 });

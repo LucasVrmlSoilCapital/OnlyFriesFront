@@ -27,7 +27,7 @@ export const Cart: React.FC<CartProps> = ({
   const { calculateItemPrice } = useCart();
   const { submitOrder, isLoading: isLoadingOrder, isOrderLocked } = useOrder();
 
-  const { isLineBouncing } = useAddBounce(cart);
+  const { bouncingAddRank, isLineBouncing } = useAddBounce(cart);
 
   const receiptLines = cart.map((cartItem) => ({
     id: cartItem.uniqueId,
@@ -56,7 +56,7 @@ export const Cart: React.FC<CartProps> = ({
         totalQuantity={totalQuantity}
         totalWithServiceFee={totalWithServiceFee}
         isCartOpen={isCartOpen}
-        isBouncing={receiptLines.some((line) => line.isBouncing)}
+        bouncingAddRank={bouncingAddRank}
         onOpen={() => setIsCartOpen(true)}
       />
       <CartPanel isOpen={isCartOpen} isLoading={isLoadingCart} onClose={() => setIsCartOpen(false)}>

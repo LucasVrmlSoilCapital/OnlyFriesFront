@@ -18,6 +18,7 @@ export const useAddBounce = (lines: LineWithAddRank[]) => {
   }, [lastAddRank, lastBouncedRank]);
 
   return {
+    bouncingAddRank: lastAddRank > lastBouncedRank ? lastAddRank : undefined,
     isLineBouncing: ({ addRank = 0 }: LineWithAddRank) => addRank > lastBouncedRank,
   };
 };
