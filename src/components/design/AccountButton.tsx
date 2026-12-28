@@ -7,11 +7,12 @@ export interface AccountButtonProps {
   fullName?: string;
   email: string;
   onSignOut: () => void;
+  isBlockInitiallyOpen?: boolean;
 }
 
 /** Les initiales de la personne : un clic ouvre son bloc, un appui en dehors ou Échap le ferme. */
-export const AccountButton: React.FC<AccountButtonProps> = ({ fullName, email, onSignOut }) => {
-  const [isOpen, setIsOpen] = useState(false);
+export const AccountButton: React.FC<AccountButtonProps> = ({ fullName, email, onSignOut, isBlockInitiallyOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(isBlockInitiallyOpen);
   const containerRef = useRef<HTMLDivElement>(null);
   const initialsRef = useRef<HTMLButtonElement>(null);
   const trimmedName = fullName?.trim();

@@ -386,6 +386,19 @@ const TopBarStates: React.FC = () => (
     <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
       <TopBar person={PERSON_WITHOUT_NAME} onGoToStartPage={() => {}} />
     </ComponentState>
+    <ComponentState name="top-bar-copied" state="Après un clic sur « Copier »">
+      <TopBar
+        person={NAMED_PERSON}
+        session={{ code: "FRITE7", onCopy: () => {}, isLinkInitiallyCopied: true }}
+        onGoToStartPage={() => {}}
+      />
+    </ComponentState>
+    <ComponentState name="top-bar-account-open" state="Le bloc « Mon compte » ouvert">
+      {/* La marge laisse la place au bloc, qui déborde sous la barre. */}
+      <div className="pb-32">
+        <TopBar person={{ ...NAMED_PERSON, isBlockInitiallyOpen: true }} onGoToStartPage={() => {}} />
+      </div>
+    </ComponentState>
   </ComponentStateList>
 );
 

@@ -196,6 +196,19 @@ describe("DesignPage", () => {
     expect(within(noSessionItem).getByRole("button", { name: "camille.dupont@example.com" })).toHaveTextContent(/^C$/);
   });
 
+  test("the top bar is shown after a copy and with the account block open", () => {
+    render(<DesignPage />);
+
+    const copiedItem = screen.getByRole("listitem", { name: "top-bar-copied" });
+    expect(copiedItem).toHaveTextContent("Après un clic sur « Copier »");
+    expect(within(copiedItem).getByRole("button", { name: "Copié" })).toBeInTheDocument();
+    const accountItem = screen.getByRole("listitem", { name: "top-bar-account-open" });
+    expect(accountItem).toHaveTextContent("Le bloc « Mon compte » ouvert");
+    const block = within(accountItem).getByRole("group", { name: "Mon compte" });
+    expect(block).toHaveTextContent("camille.dupont@example.com");
+    expect(within(block).getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
+  });
+
   test("each kind of banner is shown with its name", () => {
     render(<DesignPage />);
 

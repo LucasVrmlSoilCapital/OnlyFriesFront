@@ -16,17 +16,23 @@ const brandNameVariants = cva("font-display text-heading", {
   },
 });
 
+interface SessionInBar {
+  code: string;
+  onCopy: () => Promise<void> | void;
+  isLinkInitiallyCopied?: boolean;
+}
+
 interface TopBarProps {
   onGoToStartPage: () => void;
   person?: AccountButtonProps;
-  session?: { code: string; onCopy: () => Promise<void> | void };
+  session?: SessionInBar;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ person, session, onGoToStartPage }) => (
   <div className="font-body text-body text-ink">
     <header className="flex items-center gap-tight border-b-line border-ink bg-awning px-inside py-inside sm:px-edge">
       <Brand hasSession={Boolean(session)} onClick={onGoToStartPage} />
-      {session && <SessionCode code={session.code} onCopy={session.onCopy} />}
+      {session && <SessionCode {...session} />}
       {person && <AccountButton {...person} />}
     </header>
     <div aria-hidden="true" data-testid="awning-trim" className="h-6 bg-awning-trim bg-repeat-x"></div>
@@ -41,8 +47,8 @@ const Brand: React.FC<{ hasSession: boolean; onClick: () => void }> = ({ hasSess
   </button>
 );
 
-const SessionCode: React.FC<{ code: string; onCopy: () => Promise<void> | void }> = ({ code, onCopy }) => {
-  const [isLinkCopied, setIsLinkCopied] = useState(false);
+const SessionCode: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCopied = false }) => {
+  const [isLinkCopied, setIsLinkCopied] = useState(isLinkInitiallyCopied);
   const labelResetTimer = useRef<number>(undefined);
 
   const handleCopy = async () => {
