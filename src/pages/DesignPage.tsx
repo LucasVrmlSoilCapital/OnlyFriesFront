@@ -635,12 +635,13 @@ const ConfirmationExample: React.FC = () => {
   };
 
   return (
-    <ComponentStateCard
-      name="modal-confirmation"
-      state="Confirmation : avant « J'ai payé »"
-      demoControl={<DemoControl onClick={() => setIsOpen(true)}>Ouvrir la confirmation</DemoControl>}
-    >
-      {answer && <p>Réponse : {answer}</p>}
+    <ComponentStateCard name="modal-confirmation" state="Confirmation : avant « J'ai payé »">
+      <div className="flex flex-col items-center gap-tight">
+        <Button variant="secondary" onClick={() => setIsOpen(true)}>
+          Ouvrir la confirmation
+        </Button>
+        {answer && <p>Réponse : {answer}</p>}
+      </div>
       {isOpen && (
         <ConfirmationModal
           question="Vous avez bien payé ?"
@@ -664,12 +665,13 @@ const MessageExample: React.FC = () => {
   };
 
   return (
-    <ComponentStateCard
-      name="modal-message"
-      state="Message : une action pour fermer"
-      demoControl={<DemoControl onClick={() => setIsOpen(true)}>Ouvrir le message</DemoControl>}
-    >
-      {answer && <p>Réponse : {answer}</p>}
+    <ComponentStateCard name="modal-message" state="Message : une action pour fermer">
+      <div className="flex flex-col items-center gap-tight">
+        <Button variant="secondary" onClick={() => setIsOpen(true)}>
+          Ouvrir le message
+        </Button>
+        {answer && <p>Réponse : {answer}</p>}
+      </div>
       {isOpen && (
         <MessageModal
           title="Code de session manquant"
@@ -687,11 +689,10 @@ const OptionsExample: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <ComponentStateCard
-      name="modal-options"
-      state="Les options d'un article"
-      demoControl={<DemoControl onClick={() => setIsOpen(true)}>Ouvrir les options</DemoControl>}
-    >
+    <ComponentStateCard name="modal-options" state="Les options d'un article">
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        Ouvrir les options
+      </Button>
       {isOpen && <OptionsModal item={OPTIONS_SAMPLE_ITEM} onClose={() => setIsOpen(false)} onAddToCart={() => {}} />}
     </ComponentStateCard>
   );

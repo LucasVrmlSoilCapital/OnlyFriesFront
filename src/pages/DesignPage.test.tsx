@@ -512,11 +512,10 @@ describe("DesignPage", () => {
     render(<DesignPage />);
 
     const demoControls = [
+      { exampleName: "mascot-welcome-animated", controlName: "Rejouer l'animation" },
+      { exampleName: "receipt-bounce", controlName: "Rejouer le rebond" },
       { exampleName: "top-bar-session", controlName: "Rejouer l'animation" },
       { exampleName: "receipt-paid", controlName: "Rejouer l'animation" },
-      { exampleName: "modal-confirmation", controlName: "Ouvrir la confirmation" },
-      { exampleName: "modal-message", controlName: "Ouvrir le message" },
-      { exampleName: "modal-options", controlName: "Ouvrir les options" },
     ];
     for (const { exampleName, controlName } of demoControls) {
       const demoZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("demo-zone");
@@ -560,6 +559,24 @@ describe("DesignPage", () => {
     for (const exampleName of ["tile-picture", "tile-no-picture", "tile-options"]) {
       const componentZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("component-zone");
       expect(componentZone).toHaveClass("justify-start");
+    }
+  });
+
+  test("the button that opens a modal is a secondary button in the middle of its card, not a demo control", () => {
+    render(<DesignPage />);
+
+    const modalExamples = [
+      { exampleName: "modal-confirmation", buttonName: "Ouvrir la confirmation" },
+      { exampleName: "modal-message", buttonName: "Ouvrir le message" },
+      { exampleName: "modal-options", buttonName: "Ouvrir les options" },
+    ];
+    for (const { exampleName, buttonName } of modalExamples) {
+      const modalItem = screen.getByRole("listitem", { name: exampleName });
+      const componentZone = within(modalItem).getByTestId("component-zone");
+      expect(within(componentZone).getByRole("button", { name: buttonName })).toHaveClass("bg-block", "shadow-hard-sm");
+      expect(componentZone).toHaveClass("justify-center");
+      expect(within(modalItem).getByTestId("component-wrapper")).toHaveClass("mx-auto", "w-fit");
+      expect(within(modalItem).queryByTestId("demo-zone")).not.toBeInTheDocument();
     }
   });
 });
