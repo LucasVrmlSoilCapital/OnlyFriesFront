@@ -23,7 +23,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({
   <div className="relative">
     <Receipt
       title="Récapitulatif de votre commande"
-      holderName={personName}
+      personName={personName}
       lines={items.map(toReceiptLine)}
       serviceFee={serviceFee}
       total={total}

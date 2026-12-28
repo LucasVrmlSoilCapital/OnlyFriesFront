@@ -592,7 +592,7 @@ const PaidReceiptExample: React.FC = () => {
   return (
     <div className="space-y-between">
       <div className="relative">
-        <Receipt title="Ma commande" holderName="Camille Dupont" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} />
+        <Receipt title="Ma commande" personName="Camille Dupont" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} />
         {/* La clé recrée la pastille à chaque clic : son animation repart du début. */}
         <PaidSticker key={replayCount} animation={replayCount > 0 ? "played" : "none"} />
       </div>

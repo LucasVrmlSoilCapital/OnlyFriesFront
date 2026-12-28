@@ -81,17 +81,22 @@ const copyKeyframes = {
     '0%, 80%': { opacity: '1' },
     '100%': { opacity: '0' },
   },
-  // La mascotte grandit un peu trop puis se pose, quand la personne confirme son paiement.
+};
+const copyAnimations = {
+  'block-press': `block-press ${BLOCK_PRESS_DURATION} ease-out`,
+  'sticker-fade': stickerFade,
+  'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
+};
+
+// La confirmation d'un paiement : la mascotte grandit un peu trop puis se pose, et la pastille « Payé » surgit puis reste.
+const paymentKeyframes = {
   'mascot-bounce': {
     '0%': { scale: '0.85' },
     '60%': { scale: '1.1' },
     '100%': { scale: '1' },
   },
 };
-const copyAnimations = {
-  'block-press': `block-press ${BLOCK_PRESS_DURATION} ease-out`,
-  'sticker-fade': stickerFade,
-  'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
+const paymentAnimations = {
   'mascot-bounce': 'mascot-bounce 400ms ease-out',
   'sticker-pop': `sticker-pop ${STICKER_POP_DURATION} ease-out`,
 };
@@ -231,8 +236,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,
