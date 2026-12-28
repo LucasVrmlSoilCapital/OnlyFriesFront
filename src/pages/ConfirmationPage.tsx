@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
-import { LoadingSpinner } from "../components/design";
+import { FriesLoader, LoadingSpinner } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { FOCUS_CLASSES } from "../components/design/focusClasses";
 import { useConfirmationPageLogic } from "../hooks";
@@ -43,9 +43,11 @@ export const ConfirmationPage = (userId: any) => {
 
   if (isLoading) {
     return (
-      <div className={`flex flex-1 flex-col items-center justify-center gap-between ${YELLOW_AREA_CLASSES}`}>
-        <LoadingSpinner />
-        <p className="font-medium">Chargement des détails de la session...</p>
+      <div
+        data-testid="confirmation-loading-screen"
+        className={`flex flex-1 items-center justify-center px-edge pb-section ${YELLOW_AREA_CLASSES}`}
+      >
+        <FriesLoader />
       </div>
     );
   }

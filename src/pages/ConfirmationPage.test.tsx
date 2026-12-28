@@ -409,13 +409,15 @@ describe("ConfirmationPage", () => {
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
-  test("the page shows that the session is loading", () => {
+  test("while the page loads, the jumping fries are alone in the middle of the yellow page", () => {
     (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
-    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
-    expect(screen.getByText("Chargement des détails de la session...")).toBeInTheDocument();
+    const loadingScreen = screen.getByTestId("confirmation-loading-screen");
+    expect(loadingScreen).toHaveClass("bg-page", "flex-1", "items-center", "justify-center");
+    expect(within(loadingScreen).getAllByTestId("fry")).toHaveLength(3);
+    expect(screen.queryByText(/Chargement des détails/)).not.toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
