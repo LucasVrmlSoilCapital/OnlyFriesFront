@@ -1,5 +1,5 @@
 import React from "react";
-import { Receipt } from "../design";
+import { PaidSticker, Receipt } from "../design";
 import { Item, ItemExtra } from "../../types/session";
 import { formatPrice } from "../../utils/formatPrice";
 
@@ -8,16 +8,28 @@ interface OrderReceiptProps {
   items: Item[];
   serviceFee: number;
   total: number;
+  isPaid: boolean;
+  isJustPaid: boolean;
 }
 
-export const OrderReceipt: React.FC<OrderReceiptProps> = ({ personName, items, serviceFee, total }) => (
-  <Receipt
-    title="Récapitulatif de votre commande"
-    holderName={personName}
-    lines={items.map(toReceiptLine)}
-    serviceFee={serviceFee}
-    total={total}
-  />
+export const OrderReceipt: React.FC<OrderReceiptProps> = ({
+  personName,
+  items,
+  serviceFee,
+  total,
+  isPaid,
+  isJustPaid,
+}) => (
+  <div className="relative">
+    <Receipt
+      title="Récapitulatif de votre commande"
+      holderName={personName}
+      lines={items.map(toReceiptLine)}
+      serviceFee={serviceFee}
+      total={total}
+    />
+    {isPaid && <PaidSticker animation={isJustPaid ? "played" : "none"} />}
+  </div>
 );
 
 const toReceiptLine = (item: Item) => ({

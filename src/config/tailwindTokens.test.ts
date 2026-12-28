@@ -147,6 +147,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: mascot-bounce 400ms ease-out/);
   });
 
+  test("the sticker can pop without fading out, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-sticker-pop");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes sticker-pop\s*{/);
+    expect(css).toMatch(/animation: sticker-pop 300ms ease-out;/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],

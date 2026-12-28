@@ -93,6 +93,7 @@ const copyAnimations = {
   'sticker-fade': stickerFade,
   'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
   'mascot-bounce': 'mascot-bounce 400ms ease-out',
+  'sticker-pop': `sticker-pop ${STICKER_POP_DURATION} ease-out`,
 };
 
 // Le rebond du panier après un ajout : la ligne du ticket, ou le compte et le total de la barre, sautent puis se posent.

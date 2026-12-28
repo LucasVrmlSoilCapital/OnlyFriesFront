@@ -464,4 +464,27 @@ describe("ConfirmationPage", () => {
     const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
     expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
   });
+
+  test("a Payé sticker pops onto the order summary when the person confirms the payment", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+    expect(screen.queryByText("Payé")).not.toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+
+    expect(await screen.findByText("Payé")).toHaveClass("motion-safe:animate-sticker-pop");
+  });
+
+  test("the Payé sticker shows without animation when the page opens on an order already paid", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: paidCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
+  });
 });

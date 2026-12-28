@@ -7,6 +7,7 @@ export { Checkbox } from './Checkbox';
 export { Field } from './Field';
 export { LoadingSpinner } from './LoadingSpinner';
 export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
+export { PaidSticker } from './PaidSticker';
 export { Receipt } from './Receipt';
 export { Tile } from './Tile';
 export { TopBar } from './TopBar';
