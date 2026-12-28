@@ -192,7 +192,7 @@ describe("DesignPage", () => {
     expect(within(sessionItem).getByRole("img", { name: "Camille Dupont" })).toHaveTextContent("CD");
     const noSessionItem = screen.getByRole("listitem", { name: "top-bar-no-session" });
     expect(noSessionItem).toHaveTextContent("Sans code de session");
-    expect(within(noSessionItem).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(noSessionItem).queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
     expect(within(noSessionItem).getByRole("img", { name: "camille.dupont@example.com" })).toHaveTextContent("C");
   });
 

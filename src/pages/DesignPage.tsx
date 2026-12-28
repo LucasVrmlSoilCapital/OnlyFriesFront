@@ -374,14 +374,14 @@ const BannerStates: React.FC = () => (
   </ComponentStateList>
 );
 
-// La page est publique : la personne et le code sont des exemples, et « Copier » ne copie rien.
+// La page est publique : la personne et le code sont des exemples, « Copier » ne copie rien et la mascotte ne mène nulle part.
 const TopBarStates: React.FC = () => (
   <ComponentStateList title="Barre du haut" layout="rows">
     <ComponentState name="top-bar-session" state="Avec un code de session">
-      <TopBar fullName="Camille Dupont" email="camille.dupont@example.com" session={{ code: "FRITE7", onCopy: () => {} }} />
+      <TopBar fullName="Camille Dupont" email="camille.dupont@example.com" session={{ code: "FRITE7", onCopy: () => {} }} onGoToStartPage={() => {}} />
     </ComponentState>
     <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
-      <TopBar email="camille.dupont@example.com" />
+      <TopBar email="camille.dupont@example.com" onGoToStartPage={() => {}} />
     </ComponentState>
   </ComponentStateList>
 );
