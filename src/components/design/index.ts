@@ -1,6 +1,7 @@
 export { Badge } from './Badge';
 export { Banner } from './Banner';
 export { Button } from './Button';
+export { CategoryChips } from './CategoryChips';
 export { Field } from './Field';
 export { LoadingSpinner } from './LoadingSpinner';
 export { ConfirmationModal, MessageModal } from './Modal';

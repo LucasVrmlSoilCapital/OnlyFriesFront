@@ -221,6 +221,16 @@ describe("DesignPage", () => {
     expect(within(neutralItem).queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  test("the category chips are shown with a selected chip and unselected ones", () => {
+    render(<DesignPage />);
+
+    const chipsItem = screen.getByRole("listitem", { name: "category-chips" });
+    expect(chipsItem).toHaveTextContent("Une catégorie choisie");
+    expect(within(chipsItem).getByRole("button", { name: "Frites", pressed: true })).toBeInTheDocument();
+    expect(within(chipsItem).getByRole("button", { name: "Tout", pressed: false })).toBeInTheDocument();
+    expect(within(chipsItem).getByRole("button", { name: "Sauces", pressed: false })).toBeInTheDocument();
+  });
+
   test("the tile is shown with a picture, without a picture and with options", () => {
     render(<DesignPage />);
 

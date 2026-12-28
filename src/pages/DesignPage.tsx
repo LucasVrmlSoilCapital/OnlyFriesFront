@@ -4,6 +4,7 @@ import {
   Badge,
   Banner,
   Button,
+  CategoryChips,
   ConfirmationModal,
   Field,
   LoadingSpinner,
@@ -102,6 +103,12 @@ const RECEIPT_SAMPLE_LINES = [
   { id: "cornet", quantity: 1, name: "Grand cornet", options: "Sans sel", linePrice: 3.3 },
   { id: "burger", quantity: 1, name: "Chicken burger", options: "Algérienne, deuxième viande, fromage", linePrice: 10 },
   { id: "brochette", quantity: 2, name: "Brochette pilons de poulet", linePrice: 9 },
+];
+
+const CATEGORY_SAMPLES = [
+  { id: "fries", name: "Frites" },
+  { id: "snacks", name: "Snacks" },
+  { id: "sauces", name: "Sauces" },
 ];
 
 const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onSignOut: () => {} };
@@ -286,6 +293,7 @@ const ComponentSection: React.FC = () => (
       <BadgeStates />
       <BannerStates />
       <TopBarStates />
+      <CategoryChipsStates />
       <TileStates />
       <ReceiptStates />
       <ModalStates />
@@ -398,6 +406,15 @@ const TopBarStates: React.FC = () => (
       <div className="pb-32">
         <TopBar person={{ ...NAMED_PERSON, isBlockInitiallyOpen: true }} onGoToStartPage={() => {}} />
       </div>
+    </ComponentState>
+  </ComponentStateList>
+);
+
+// Sur cette page, un clic sur une catégorie ne change rien.
+const CategoryChipsStates: React.FC = () => (
+  <ComponentStateList title="Catégories" layout="rows">
+    <ComponentState name="category-chips" state="Une catégorie choisie, les autres non">
+      <CategoryChips categories={CATEGORY_SAMPLES} selectedCategoryId="fries" onSelect={() => {}} />
     </ComponentState>
   </ComponentStateList>
 );
