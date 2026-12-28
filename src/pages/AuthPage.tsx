@@ -25,7 +25,7 @@ const AuthPage: React.FC = () => {
 
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
-    <div className="-mt-6 flex flex-1 items-center justify-center bg-page px-edge pb-section pt-6 text-left font-body text-body text-ink">
+    <div data-testid="auth-page" className="-mt-6 flex flex-1 items-center justify-center bg-page px-edge pb-section pt-6 text-left font-body text-body text-ink">
       <div className="w-full max-w-md pt-between">
         <section aria-label={title} className={`flex flex-col gap-between p-between ${BLOCK_CLASSES} ${shakeClasses}`}>
           <div className="space-y-tight text-center">

@@ -120,9 +120,9 @@ describe("App", () => {
     mockIsAuthLoading = true;
     mockPath = "/design";
 
-    const { container } = render(<App />);
+    render(<App />);
 
-    expect(container.firstChild).toHaveClass("min-h-screen", "items-center", "justify-center", "bg-page", "text-ink");
+    expect(screen.getByTestId("loading-screen")).toHaveClass("min-h-screen", "items-center", "justify-center", "bg-page", "text-ink");
     expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });

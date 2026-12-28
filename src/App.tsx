@@ -24,7 +24,7 @@ const AppContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-page text-ink">
+      <div data-testid="loading-screen" className="flex min-h-screen items-center justify-center bg-page text-ink">
         <LoadingSpinner />
       </div>
     );

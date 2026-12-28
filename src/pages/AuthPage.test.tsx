@@ -44,7 +44,7 @@ describe("AuthPage", () => {
   test("the sign-in block holds the hungry mascot, the title, its text, the fields, the button and the link to sign up", () => {
     render(<AuthPage />);
 
-    const block = authBlock("Connexion");
+    const block = within(screen.getByRole("region", { name: "Connexion" }));
     expect(block.getByTestId("auth-mascot")).toHaveAttribute("src", "/mascot/hungry.svg");
     expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Connexion");
     expect(block.getByText("Connectez-vous pour commander.")).toBeInTheDocument();
@@ -56,9 +56,9 @@ describe("AuthPage", () => {
   });
 
   test("the page is yellow, also under the awning trim of the top bar", () => {
-    const { container } = render(<AuthPage />);
+    render(<AuthPage />);
 
-    expect(container.firstChild).toHaveClass("-mt-6", "bg-page", "pt-6");
+    expect(screen.getByTestId("auth-page")).toHaveClass("-mt-6", "bg-page", "pt-6");
   });
 
   test("the link switches to sign-up, with its title, text, button and the link back to sign in", () => {
@@ -66,7 +66,7 @@ describe("AuthPage", () => {
 
     switchToSignUp();
 
-    const block = authBlock("Créer un compte");
+    const block = within(screen.getByRole("region", { name: "Créer un compte" }));
     expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Créer un compte");
     expect(block.getByText("Créez votre compte pour commander.")).toBeInTheDocument();
     expect(block.getByRole("button", { name: "S'inscrire" })).toHaveAttribute("type", "submit");
