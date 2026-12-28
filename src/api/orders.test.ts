@@ -28,6 +28,12 @@ describe("setItems", () => {
 
     await expect(setItems("OPEN01", [])).rejects.toThrow(SessionClosedError);
   });
+
+  test("a failed save for another reason is not reported as a closed session", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(500));
+
+    await expect(setItems("OPEN01", [])).rejects.not.toThrow(SessionClosedError);
+  });
 });
 
 describe("setOrderIsPaid", () => {
