@@ -330,4 +330,39 @@ describe("DesignPage", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  test("the two mascots of the start page are shown animated", () => {
+    render(<DesignPage />);
+
+    const welcomeItem = screen.getByRole("listitem", { name: "mascot-welcome-animated" });
+    expect(welcomeItem).toHaveTextContent("Accueil : le bras salue deux fois");
+    expect(within(welcomeItem).getByRole("img", { name: "La mascotte salue de la main" })).toBeInTheDocument();
+    const asleepItem = screen.getByRole("listitem", { name: "mascot-asleep-animated" });
+    expect(asleepItem).toHaveTextContent("Friterie fermée : les « z z z » montent en boucle");
+    expect(within(asleepItem).getByRole("img", { name: "La mascotte dort" })).toBeInTheDocument();
+  });
+
+  test("a button replays the wave by drawing the welcome mascot again", () => {
+    render(<DesignPage />);
+    const welcomeItem = screen.getByRole("listitem", { name: "mascot-welcome-animated" });
+    const armBeforeReplay = within(welcomeItem).getByTestId("arm-right");
+
+    fireEvent.click(within(welcomeItem).getByRole("button", { name: "Rejouer l'animation" }));
+
+    expect(within(welcomeItem).getByTestId("arm-right")).not.toBe(armBeforeReplay);
+  });
+
+  test("the checkbox is shown unchecked and checked, and a click changes it", () => {
+    render(<DesignPage />);
+    const uncheckedItem = screen.getByRole("listitem", { name: "checkbox" });
+    const checkedItem = screen.getByRole("listitem", { name: "checkbox-checked" });
+    expect(uncheckedItem).toHaveTextContent("Non cochée");
+    expect(checkedItem).toHaveTextContent("Cochée");
+
+    fireEvent.click(within(uncheckedItem).getByRole("checkbox", { name: "La société paie" }));
+
+    expect(within(uncheckedItem).getByRole("checkbox")).toBeChecked();
+    expect(within(checkedItem).getByRole("checkbox")).toBeChecked();
+  });
+
 });

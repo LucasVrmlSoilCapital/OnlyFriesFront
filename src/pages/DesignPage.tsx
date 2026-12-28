@@ -1,10 +1,12 @@
 import React, { useRef, useState } from "react";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import {
+  AsleepMascot,
   Badge,
   Banner,
   Button,
   CategoryChips,
+  Checkbox,
   ConfirmationModal,
   Field,
   LoadingSpinner,
@@ -12,6 +14,7 @@ import {
   Receipt,
   Tile,
   TopBar,
+  WelcomeMascot,
 } from "../components/design";
 import { getCopyLinkButtonName } from "../components/design/TopBar";
 import { OptionsModal } from "../components/menu/OptionsModal";
@@ -341,6 +344,8 @@ const ComponentSection: React.FC = () => (
     <div className="space-y-between">
       <ButtonStates />
       <FieldStates />
+      <CheckboxStates />
+      <AnimatedMascotStates />
       <BadgeStates />
       <BannerStates />
       <TopBarStates />
@@ -405,6 +410,42 @@ const FieldStates: React.FC = () => (
     </ComponentState>
   </ComponentStateList>
 );
+
+const CheckboxStates: React.FC = () => (
+  <ComponentStateList title="Case à cocher">
+    <ComponentState name="checkbox" state="Non cochée">
+      <Checkbox label="La société paie" />
+    </ComponentState>
+    <ComponentState name="checkbox-checked" state="Cochée">
+      <Checkbox label="La société paie" defaultChecked />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const AnimatedMascotStates: React.FC = () => (
+  <ComponentStateList title="Mascottes animées">
+    <ComponentState name="mascot-welcome-animated" state="Accueil : le bras salue deux fois">
+      <WaveExample />
+    </ComponentState>
+    <ComponentState name="mascot-asleep-animated" state="Friterie fermée : les « z z z » montent en boucle">
+      <AsleepMascot className="mx-auto h-40" />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+// La clé recrée la mascotte à chaque clic : le salut repart du début.
+const WaveExample: React.FC = () => {
+  const [replayCount, setReplayCount] = useState(0);
+
+  return (
+    <div className="flex flex-col items-center gap-tight">
+      <WelcomeMascot key={replayCount} className="h-40" />
+      <Button variant="secondary" onClick={() => setReplayCount((count) => count + 1)}>
+        Rejouer l'animation
+      </Button>
+    </div>
+  );
+};
 
 const BadgeStates: React.FC = () => (
   <ComponentStateList title="Badge">
