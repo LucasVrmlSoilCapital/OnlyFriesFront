@@ -101,14 +101,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: block-press 250ms ease-out/);
   });
 
-  test("the sticker pops in larger than its final size, then settles", async () => {
+  test("the copied sticker pops in larger than its final size, then settles", async () => {
     const css = await compileCssFor("motion-safe:animate-sticker-pop-and-fade");
 
     expect(css).toMatch(/@keyframes sticker-pop\s*{\s*0%\s*{\s*scale: 0.3;?\s*}\s*70%\s*{\s*scale: 1.15;?\s*}\s*100%\s*{\s*scale: 1/);
     expect(css).toMatch(/animation: sticker-pop 300ms ease-out, sticker-fade 1500ms forwards/);
   });
 
-  test("the sticker fades out at the end of the 1.5 seconds it stays", async () => {
+  test("the copied sticker fades out at the end of the 1.5 seconds it stays", async () => {
     const css = await compileCssFor("animate-sticker-fade");
 
     expect(css).toMatch(/@keyframes sticker-fade\s*{\s*0%, 80%\s*{\s*opacity: 1;?\s*}\s*100%\s*{\s*opacity: 0/);

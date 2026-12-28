@@ -46,7 +46,7 @@ interface TopBarProps {
   session?: SessionInBar;
 }
 
-export const getCopyLinkButtonName = (sessionCode: string) => `Copier le lien de la session ${sessionCode}`;
+export const getCopyLinkButtonName = (sessionCode: string): string => `Copier le lien de la session ${sessionCode}`;
 
 export const TopBar: React.FC<TopBarProps> = ({ person, session, onGoToStartPage }) => (
   <div className="font-body text-body text-ink">

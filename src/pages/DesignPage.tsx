@@ -462,13 +462,13 @@ const TopBarStates: React.FC = () => (
 
 // Le bouton clique sur le bloc de session : l'animation rejouée est celle d'un vrai clic.
 const SessionCopyExample: React.FC = () => {
-  const code = "FRITE7";
+  const sessionCode = "FRITE7";
   const exampleRef = useRef<HTMLDivElement>(null);
-  const replayCopy = () => exampleRef.current?.querySelector<HTMLButtonElement>(`[aria-label="${getCopyLinkButtonName(code)}"]`)?.click();
+  const replayCopy = () => exampleRef.current?.querySelector<HTMLButtonElement>(`[aria-label="${getCopyLinkButtonName(sessionCode)}"]`)?.click();
 
   return (
     <div ref={exampleRef} className="space-y-tight">
-      <TopBar person={NAMED_PERSON} session={{ code, onCopy: () => {} }} onGoToStartPage={() => {}} />
+      <TopBar person={NAMED_PERSON} session={{ code: sessionCode, onCopy: () => {} }} onGoToStartPage={() => {}} />
       <Button variant="secondary" onClick={replayCopy}>
         Rejouer l'animation
       </Button>
