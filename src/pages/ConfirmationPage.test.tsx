@@ -845,6 +845,30 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
+  test("an owner with no cart in a closed session stays on the page and can reopen the orders", async () => {
+    const emptyCommand = { ...ownerSession.user_command, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...closedOwnerSession, user_command: emptyCommand, users_command: [emptyCommand] },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("button", { name: "Rouvrir les commandes" })).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  test("an owner with no cart in an ordered session stays on the page with the session details", async () => {
+    const emptyCommand = { ...ownerSession.user_command, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...ownerSession, is_ordered: true, user_command: emptyCommand, users_command: [emptyCommand] },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("region", { name: "Résumé total" })).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
   test("a person who never joined an ordered session is sent to the too late page", async () => {
     (getSession as jest.Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, user_command: null },

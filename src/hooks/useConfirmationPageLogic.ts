@@ -28,8 +28,8 @@ export const useConfirmationPageLogic = (userId: any) => {
 
   const { sessionCode } = useParams();
   const navigate = useNavigate();
-  // Une personne sans panier n'a rien à voir ici une fois la session clôturée ou commandée
-  const isTooLateWithoutCart = initialLoadDone && (isClosed || isOrdered) && userItems.length === 0;
+  // Sans panier, un participant n'a rien à voir ici une fois la session clôturée ou commandée. Le propriétaire, lui, y gère la session.
+  const isTooLateWithoutCart = initialLoadDone && !isMainUser && (isClosed || isOrdered) && userItems.length === 0;
 
   const markAsPaid = useCallback(async () => {
     if (!sessionCode || !userId?.userId || isMarkingAsPaid) return;
