@@ -386,7 +386,9 @@ describe("DesignPage", () => {
     expect(screenItem).toHaveTextContent("Un message et le retour à l'accueil");
     expect(within(screenItem).getByRole("img", { name: "La mascotte pleure, ses frites sont ramollies" })).toBeInTheDocument();
     expect(within(screenItem).getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
-    expect(screenItem).toHaveTextContent("La commande de cette session est déjà passée.");
+    expect(screenItem).toHaveTextContent(
+      "Camille Dupont a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !"
+    );
     expect(within(screenItem).getByRole("button", { name: "Retour à l'accueil" })).toBeInTheDocument();
   });
 

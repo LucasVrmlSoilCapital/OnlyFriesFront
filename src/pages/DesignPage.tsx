@@ -522,7 +522,7 @@ const MessageScreenStates: React.FC = () => (
         <MessageScreen
           mascot={<img src="/mascot/sad.svg" alt="La mascotte pleure, ses frites sont ramollies" className="mx-auto h-40" />}
           title="Trop tard, les commandes sont clôturées"
-          text="La commande de cette session est déjà passée. Rejoignez la prochaine un peu plus tôt !"
+          text="Camille Dupont a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !"
           onGoToStartPage={() => {}}
         />
       </div>
