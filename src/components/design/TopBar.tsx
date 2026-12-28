@@ -1,5 +1,6 @@
 import React from "react";
 import { cva } from "class-variance-authority";
+import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
 
 const brandNameVariants = cva("font-display text-heading", {
@@ -30,7 +31,7 @@ export const TopBar: React.FC<TopBarProps> = ({ fullName, email, session }) => (
 
 // Sur téléphone, le code de la session prend la place du nom, qui reste lu par un lecteur d'écran.
 const Brand: React.FC<{ hasSession: boolean }> = ({ hasSession }) => (
-  <div className="flex items-center gap-tight rounded-block border-line border-ink bg-block px-tight shadow-hard">
+  <div className={`flex items-center gap-tight px-tight ${BLOCK_CLASSES}`}>
     <img src="/mascot/rest.svg" alt="" data-testid="top-bar-mascot" className="h-11 w-11" />
     <span className={brandNameVariants({ onPhone: hasSession ? "hidden" : "shown" })}>OnlyFries</span>
   </div>
@@ -38,7 +39,7 @@ const Brand: React.FC<{ hasSession: boolean }> = ({ hasSession }) => (
 
 const SessionCode: React.FC<{ code: string; onCopy: () => void }> = ({ code, onCopy }) => (
   <div className="flex items-stretch gap-tight">
-    <p className="flex flex-col justify-center rounded-block border-line border-ink bg-block px-inside shadow-hard">
+    <p className={`flex flex-col justify-center px-inside ${BLOCK_CLASSES}`}>
       <span className="text-note">Session</span>
       <span className="font-display">{code}</span>
     </p>

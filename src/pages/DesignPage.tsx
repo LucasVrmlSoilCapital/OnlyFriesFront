@@ -1,4 +1,5 @@
 import React from "react";
+import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { Badge, Banner, Button, Field, LoadingSpinner, Receipt, Tile, TopBar } from "../components/design";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
@@ -122,7 +123,7 @@ const ColorSection: React.FC = () => (
         <li
           key={name}
           aria-label={name}
-          className="overflow-hidden rounded-block border-line border-ink bg-block shadow-hard"
+          className={`overflow-hidden ${BLOCK_CLASSES}`}
         >
           <div className={`h-16 border-b-line border-ink ${swatchClass}`}></div>
           <div className="space-y-tight p-inside">
@@ -166,7 +167,7 @@ const FontSection: React.FC = () => (
   <DesignSection title="Polices">
     <ul className="space-y-between">
       {FONT_TOKENS.map(({ name, familyAndWeights, role, samples }) => (
-        <li key={name} aria-label={name} className="rounded-block border-line border-ink bg-block p-inside shadow-hard">
+        <li key={name} aria-label={name} className={`p-inside ${BLOCK_CLASSES}`}>
           <p className="text-note">
             <span className="font-bold">{name}</span> : {familyAndWeights}. {role}.
           </p>
@@ -213,7 +214,7 @@ const SpacingAndTextSizeSection: React.FC = () => (
 );
 
 const SpacingList: React.FC = () => (
-  <ul className="space-y-between rounded-block border-line border-ink bg-block p-inside shadow-hard">
+  <ul className={`space-y-between p-inside ${BLOCK_CLASSES}`}>
     {SPACING_TOKENS.map(({ name, role, barClass }) => (
       <li key={name} aria-label={name} className="space-y-tight">
         <p className="text-note">
@@ -234,7 +235,7 @@ const getSpacingValue = (name: keyof typeof spacing.steps) => {
 };
 
 const TextSizeList: React.FC = () => (
-  <ul className="space-y-between rounded-block border-line border-ink bg-block p-inside shadow-hard">
+  <ul className={`space-y-between p-inside ${BLOCK_CLASSES}`}>
     {TEXT_SIZE_TOKENS.map(({ name, role, sampleClass }) => (
       <li key={name} aria-label={`text-${name}`} className="space-y-tight">
         <p className="text-note">
