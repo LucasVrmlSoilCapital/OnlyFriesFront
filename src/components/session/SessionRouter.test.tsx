@@ -86,6 +86,19 @@ describe("SessionRouter", () => {
     expect(screen.queryByText("Menu")).not.toBeInTheDocument();
   });
 
+  test("a person who never joined a closed session is told it is too late, without joining it", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { is_closed: true, is_ordered: false, user_command: null },
+    });
+
+    renderSessionPage("OPEN01");
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/too-late", { replace: true })
+    );
+    expect(joinSession).not.toHaveBeenCalled();
+  });
+
   test("a person whose order is paid gets the confirmation page instead of the menu", async () => {
     (getSession as jest.Mock).mockResolvedValue({
       session: { is_ordered: false, user_command: { has_refund: true, items: [{}] } },
