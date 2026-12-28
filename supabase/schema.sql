@@ -154,7 +154,8 @@ CREATE TABLE IF NOT EXISTS "public"."session" (
     "slack_user_id" "text",
     "is_ordered" boolean DEFAULT false NOT NULL,
     "is_paid_by_company" boolean DEFAULT false NOT NULL,
-    "beneficiary_name" "text"
+    "beneficiary_name" "text",
+    "is_closed" boolean DEFAULT false NOT NULL
 );
 
 
