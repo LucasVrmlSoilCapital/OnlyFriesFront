@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import { getSession, setSessionIsOrdered } from "../api/sessions";
+import { closeSession, getSession, setSessionIsOrdered } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
 import { MenuItemT } from "../types/menu";
 import { Item, Session, SessionUser, UserCommand } from "../types/session";
@@ -57,6 +57,13 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
       setOrderingInProgress(false);
     }
   }, [sessionCode, userId, isMainUser, onOrderConfirmed]);
+
+  const closeOrders = useCallback(async () => {
+    if (!sessionCode) return;
+
+    await closeSession(sessionCode);
+    setIsClosed(true);
+  }, [sessionCode]);
 
   useEffect(() => {
     const callData = async () => {
@@ -196,6 +203,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     orderConfirmed,
     hasConfirmationFailed,
     markAsOrdered,
+    closeOrders,
   };
 };
 

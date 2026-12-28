@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
-import { getSession, setSessionIsOrdered } from "../api/sessions";
+import { closeSession, getSession, setSessionIsOrdered } from "../api/sessions";
 import { UserCommand } from "../types/session";
 
 jest.mock("../api/sessions");
@@ -60,6 +60,9 @@ const confirmButtonName = "Confirmer que la commande est passée";
 
 const confirmationFailureMessage = "La confirmation n'a pas pu être enregistrée. Réessayez.";
 
+const clickCloseButton = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
+
 const findConfirmButton = () => screen.findByRole("button", { name: confirmButtonName });
 
 const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre commande|Commande)$/ });
@@ -79,6 +82,27 @@ describe("SessionDetailsPage", () => {
     expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
     expect(screen.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: confirmButtonName })).not.toBeInTheDocument();
+  });
+
+  test("after the closing the owner gets the Fritzy link of the paid orders and their own, the confirmation and the reopening", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+      ])
+    );
+    (closeSession as jest.Mock).mockResolvedValue({});
+    render(<SessionDetailsPage userId="owner" />);
+
+    await clickCloseButton();
+
+    expect(await screen.findByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
+    expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
+    expect(screen.getByRole("button", { name: confirmButtonName })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Clôturer les commandes" })).not.toBeInTheDocument();
+    expect(closeSession).toHaveBeenCalledWith("OPEN01");
   });
 
   test("the Fritzy link and the total cover the paid orders and the owner's own order", async () => {
