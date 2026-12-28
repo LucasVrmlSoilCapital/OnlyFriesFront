@@ -113,9 +113,8 @@ const STATE_LIST_LAYOUT_CLASSES = {
 };
 
 export const DesignPage: React.FC = () => {
-  // pt-[8vh] est la hauteur de la NavBar, qui recouvre le haut de la page.
   return (
-    <main className="min-h-screen bg-page px-edge pt-[8vh] pb-section text-left font-body text-body text-ink">
+    <main className="flex-1 bg-page px-edge pb-section text-left font-body text-body text-ink">
       <div className="mx-auto max-w-4xl space-y-section pt-section">
         <h1 className="font-display text-title uppercase">Les styles d'OnlyFries</h1>
         <ColorSection />

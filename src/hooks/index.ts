@@ -13,5 +13,5 @@ export { useConfirmationPageLogic } from './useConfirmationPageLogic';
 
 // Hooks pour composants
 export { useMenuLogic } from './useMenuLogic';
-export { useNavBarLogic } from './useNavBarLogic';
+export { useAppTopBarLogic } from './useAppTopBarLogic';
 export { useSepaQrLogic } from './useSepaQrLogic'; 

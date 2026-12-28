@@ -13,7 +13,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({ isOpen, isLoading, onClose
   return (
     <section
       aria-label="Mon panier"
-      className={`${isOpen ? "flex" : "hidden"} lg:flex flex-col fixed inset-0 z-[60] overflow-auto overscroll-contain bg-cream-300 p-6 lg:left-auto lg:bottom-auto lg:top-[84px] lg:z-0 lg:w-1/3 lg:h-[calc(100vh-84px)] lg:shadow-medium lg:border-l lg:border-cream-400`}
+      className={`${isOpen ? "flex" : "hidden"} lg:flex flex-col fixed inset-0 z-[60] overflow-auto overscroll-contain bg-cream-300 p-6 lg:left-auto lg:bottom-auto lg:top-top-bar lg:z-0 lg:w-1/3 lg:h-[calc(100vh-theme(spacing.top-bar))] lg:shadow-medium lg:border-l lg:border-cream-400`}
     >
       <Button
         onClick={onClose}

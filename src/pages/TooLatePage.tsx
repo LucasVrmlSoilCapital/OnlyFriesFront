@@ -4,11 +4,11 @@ import { Card } from "../components/ui";
 
 export const TooLatePage = () => {
   return (
-    <div className="bg-cream-300 min-h-screen relative">
+    <div className="bg-cream-300 flex-1 relative">
       {/* Bouton retour */}
       <Link
         to={`/`}
-        className="absolute top-[10vh] left-8 z-10 inline-flex items-center gap-2 px-4 py-2 text-brand-700 hover:text-brand-800 hover:bg-cream-400/60 rounded-xl transition-all duration-200 backdrop-blur-sm"
+        className="absolute top-[2vh] left-8 z-10 inline-flex items-center gap-2 px-4 py-2 text-brand-700 hover:text-brand-800 hover:bg-cream-400/60 rounded-xl transition-all duration-200 backdrop-blur-sm"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -28,7 +28,7 @@ export const TooLatePage = () => {
       </Link>
 
       {/* Contenu principal */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-[15vh] pb-8">
+      <div className="px-4 sm:px-6 lg:px-8 pt-[7vh] pb-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

@@ -7,6 +7,9 @@ const fontSize = Object.fromEntries(
   Object.entries(textSizes).map(([name, { size, lineHeight }]) => [name, [size, { lineHeight }]])
 );
 
+// La hauteur de la barre du haut sur une page de session, mesurée à l'écran : le panier fixe commence juste dessous.
+const TOP_BAR_HEIGHT = '102px';
+
 // La marge au bord de la page est plus petite sur téléphone : une variable CSS la fait changer partout.
 const addPageEdge = ({ addBase, theme }) => {
   addBase({
@@ -192,6 +195,7 @@ module.exports = {
       spacing: {
         ...spacing.steps,
         'edge': 'var(--spacing-edge)',
+        'top-bar': TOP_BAR_HEIGHT,
         '18': '4.5rem',
         '88': '22rem',
       }

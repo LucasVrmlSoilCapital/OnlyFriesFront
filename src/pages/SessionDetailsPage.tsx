@@ -35,7 +35,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-4 bg-cream-300 h-screen flex justify-start items-center flex-col">
+      <div className="p-4 bg-cream-300 flex-1 flex justify-start items-center flex-col">
         <LoadingSpinner size="lg" />
         <p className="mt-4 text-neutral-600">
           Chargement des données de session...
@@ -46,7 +46,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
 
   if (error) {
     return (
-      <div className="p-4 bg-cream-300 h-screen flex justify-center items-center flex-col">
+      <div className="p-4 bg-cream-300 flex-1 flex justify-center items-center flex-col">
         <div className="bg-error-50 border border-error-200 rounded-lg p-6 max-w-md text-center">
           <h3 className="text-lg font-bold text-error-800 mb-2">Erreur</h3>
           <p className="text-error-700">{error}</p>
@@ -56,7 +56,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
   }
 
   return (
-    <div className="bg-cream-300 min-h-screen">
+    <div className="bg-cream-300 flex-1">
       <div className="max-w-7xl mx-auto p-6">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-warm-800">

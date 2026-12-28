@@ -1,3 +1,2 @@
-export { NavBar } from './NavBar';
-export { default as UserProfile } from './UserProfile';
+export { AppTopBar } from './AppTopBar';
 export { default as ProtectedRoute } from './ProtectedRoute'; 

@@ -22,7 +22,7 @@ export const StartPage = (userId: any) => {
   } = useStartPageLogic(userId);
 
   return (
-    <div className="bg-cream-300 min-h-screen flex items-center justify-center pt-24 pb-12 px-4">
+    <div className="bg-cream-300 flex-1 flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-5xl space-y-10">
         {/* Header Section */}
         <div className="text-center">

@@ -1,6 +1,6 @@
 import React from "react";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { ProtectedRoute, NavBar } from "./components/layout";
+import { ProtectedRoute, AppTopBar } from "./components/layout";
 import { SessionRouter } from "./components/session";
 import "./App.css";
 import { Route, Routes } from "react-router-dom";
@@ -30,9 +30,9 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <>
-      <NavBar />
-      <div className="App">
+    <div className="flex min-h-screen flex-col">
+      <AppTopBar />
+      <div className="App flex flex-1 flex-col">
         <Routes>
           {/* Route publique pour l'authentification */}
           <Route path="/auth" element={<AuthPage />} />
@@ -76,7 +76,7 @@ const AppContent: React.FC = () => {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
-    </>
+    </div>
   );
 };
 

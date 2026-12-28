@@ -64,7 +64,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
 
   if (isLoading) {
     return (
-      <div className="bg-cream-300 min-h-screen flex items-center justify-center">
+      <div className="bg-cream-300 flex-1 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <LoadingSpinner size="xl" />
           <p className="text-brand-600 font-medium">Vérification du statut de la session...</p>
@@ -75,7 +75,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
 
   if (hasSessionLoadFailed) {
     return (
-      <div className="bg-cream-300 min-h-screen flex items-center justify-center">
+      <div className="bg-cream-300 flex-1 flex items-center justify-center">
         <div className="text-center space-y-4">
           <p className="text-xl font-bold text-neutral-800">Impossible d'ouvrir la session {sessionCode}</p>
           <p className="text-neutral-600">Vérifiez le code ou réessayez plus tard.</p>
@@ -91,7 +91,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
 
   // Ce cas ne devrait pas arriver car on redirige, mais on retourne un loader au cas où
   return (
-    <div className="bg-cream-300 min-h-screen flex items-center justify-center">
+    <div className="bg-cream-300 flex-1 flex items-center justify-center">
       <LoadingSpinner size="xl" />
     </div>
   );

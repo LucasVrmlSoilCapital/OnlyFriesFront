@@ -22,7 +22,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
   const isFriterieClosed = friterieStatus !== null && !friterieStatus.isOrderableToday;
 
   return (
-    <div className="pt-20">
+    <div>
       {isFriterieClosed && (
         <div className="lg:max-w-[calc(100%*2/3)] px-4 pt-4 bg-cream-300">
           <FriterieClosedBanner friterieStatus={friterieStatus} />
