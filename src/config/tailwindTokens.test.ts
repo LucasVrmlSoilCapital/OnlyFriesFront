@@ -172,7 +172,7 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: fry-jump 900ms ease-in-out infinite;/);
   });
 
-  test("the delay of a fry comes after its jump in the CSS, so the jump does not reset it", async () => {
+  test("the jump animation does not reset the delay of a fry", async () => {
     const css = await compileCssFor("motion-safe:[animation-delay:150ms] motion-safe:animate-fry-jump");
 
     expect(css).toMatch(/animation: fry-jump[\s\S]*animation-delay: 150ms/);

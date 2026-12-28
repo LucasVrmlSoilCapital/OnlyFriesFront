@@ -1,7 +1,6 @@
 import React from "react";
 
-// Chaque frite penche à sa façon et saute un peu après sa voisine.
-const FRY_CLASSES = [
+const FRY_TILTS_AND_DELAYS = [
   "-rotate-6",
   "motion-safe:[animation-delay:150ms]",
   "rotate-6 motion-safe:[animation-delay:300ms]",
@@ -11,11 +10,11 @@ const FRY_CLASSES = [
 export const FriesLoader: React.FC = () => (
   // La hauteur laisse aux frites la place de sauter.
   <span role="status" aria-label="Chargement" className="inline-flex h-12 items-end gap-tight">
-    {FRY_CLASSES.map((fryClasses) => (
+    {FRY_TILTS_AND_DELAYS.map((tiltAndDelay) => (
       <span
-        key={fryClasses}
+        key={tiltAndDelay}
         data-testid="fry"
-        className={`h-9 w-3.5 rounded border-line border-ink bg-fry shadow-hard-sm motion-safe:animate-fry-jump ${fryClasses}`}
+        className={`h-9 w-3.5 rounded border-line border-ink bg-fry shadow-hard-sm motion-safe:animate-fry-jump ${tiltAndDelay}`}
       >
         {/* Le reflet, comme sur les frites de la mascotte. */}
         <span className="ml-0.5 mt-1 block h-3 w-0.5 rounded-full bg-block" />
