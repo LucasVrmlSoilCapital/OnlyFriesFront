@@ -318,7 +318,7 @@ export const ConfirmationPage = (userId: any) => {
                           </div>
                         ) : (
                           <div className="text-center space-y-4">
-                            <p className="text-brand-700 text-base">
+                            <p className="text-brand-700 text-base break-words">
                               Scannez ce QR Code avec votre application bancaire pour payer{' '}
                               <span className="font-bold text-brand-800 text-lg">{amount.toFixed(2)}€</span> à{' '}
                               <span className="font-semibold text-brand-800">{beneficiaryName}</span> sur le compte suivant :{' '}
