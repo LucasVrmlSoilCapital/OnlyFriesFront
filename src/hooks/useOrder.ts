@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CartItem } from './useCart';
 import { setItems } from '../api/orders';
 import { PaidOrderLockedError } from '../api/paidOrderLockedError';
+import { SessionClosedError } from '../api/sessionClosedError';
 
 export const useOrder = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -45,6 +46,12 @@ export const useOrder = () => {
       await setItems(sessionCode, items);
       navigate(`/session/${sessionCode}/confirmation`);
     } catch (err) {
+      // La page de paiement envoie elle-même sur « trop tard » une personne sans panier
+      if (err instanceof SessionClosedError) {
+        navigate(`/session/${sessionCode}/confirmation`, { replace: true });
+        return;
+      }
+
       setIsOrderLocked(err instanceof PaidOrderLockedError);
       setError(err instanceof Error ? err.message : 'Erreur lors de la validation de la commande');
       console.error('Erreur lors de la soumission de la commande:', err);

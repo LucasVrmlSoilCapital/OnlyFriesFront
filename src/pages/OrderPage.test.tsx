@@ -1,9 +1,11 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { OrderPage } from "./OrderPage";
 import { getMenu } from "../api/menu";
 import { getRestaurant } from "../api/restaurant";
 import { getSession } from "../api/sessions";
+import { setItems } from "../api/orders";
+import { SessionClosedError } from "../api/sessionClosedError";
 import { MenuItemOptionT, MenuItemT } from "../types/menu";
 
 jest.mock("../api/menu");
@@ -12,11 +14,12 @@ jest.mock("../api/restaurant");
 jest.mock("../api/sessions");
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
+const mockNavigate = jest.fn();
 jest.mock(
   "react-router-dom",
   () => ({
     useParams: () => ({ sessionCode: "OPEN01" }),
-    useNavigate: () => () => {},
+    useNavigate: () => mockNavigate,
   }),
   { virtual: true }
 );
@@ -494,5 +497,20 @@ describe("OrderPage", () => {
       (className) => className.startsWith("animate-")
     );
     expect(animationsWithReducedMotion).toEqual([]);
+  });
+
+  test("an order refused because the session is closed leaves for the payment page", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (setItems as jest.Mock).mockRejectedValue(new SessionClosedError());
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
+    );
   });
 });
