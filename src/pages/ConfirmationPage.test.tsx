@@ -719,4 +719,17 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  test("a J'ai payé that fails for another reason shows a red banner under the button", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockRejectedValue(new Error("Error marking the order as paid"));
+    render(<ConfirmationPage userId="ada" />);
+
+    await payAndConfirm();
+
+    const banner = await screen.findByRole("alert");
+    expect(banner).toHaveTextContent("Le paiement n'a pas pu être enregistré. Réessayez.");
+    const payButton = screen.getByRole("button", { name: "J'ai payé" });
+    expect(payButton.compareDocumentPosition(banner)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, ConfirmationModal } from "../design";
+import { Banner, Button, ConfirmationModal } from "../design";
 import { formatPrice } from "../../utils/formatPrice";
 import { SepaQr } from "./SepaQr";
 
@@ -9,6 +9,7 @@ interface PaymentRequestProps {
   amount: number;
   paymentReference: string;
   isMarkingAsPaid: boolean;
+  hasMarkingAsPaidFailed: boolean;
   onPaymentConfirmed: () => void;
 }
 
@@ -18,6 +19,7 @@ export const PaymentRequest: React.FC<PaymentRequestProps> = ({
   amount,
   paymentReference,
   isMarkingAsPaid,
+  hasMarkingAsPaidFailed,
   onPaymentConfirmed,
 }) => {
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
@@ -48,6 +50,11 @@ export const PaymentRequest: React.FC<PaymentRequestProps> = ({
           {isMarkingAsPaid ? "Confirmation en cours..." : "J'ai payé"}
         </Button>
         <p className="text-note">Cliquez uniquement après avoir effectué le paiement</p>
+        {hasMarkingAsPaidFailed && (
+          <Banner variant="alert" tag="ERREUR">
+            Le paiement n'a pas pu être enregistré. Réessayez.
+          </Banner>
+        )}
       </div>
       {isConfirmationOpen && (
         <ConfirmationModal

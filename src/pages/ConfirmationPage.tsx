@@ -35,6 +35,7 @@ export const ConfirmationPage = (userId: any) => {
     hasJustPaid,
     isMarkingAsPaid,
     markAsPaid,
+    hasMarkingAsPaidFailed,
     sessionData,
   } = useConfirmationPageLogic(userId);
 
@@ -222,6 +223,7 @@ export const ConfirmationPage = (userId: any) => {
                     amount={amount}
                     paymentReference={paymentReference}
                     isMarkingAsPaid={isMarkingAsPaid}
+                    hasMarkingAsPaidFailed={hasMarkingAsPaidFailed}
                     onPaymentConfirmed={markAsPaid}
                   />
                 )
