@@ -1,55 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
+import { parseSession } from "../api/parseSession";
+import { Item, Session } from "../types/session";
 import { setRefund } from "../api/orders";
 import { getServiceFee } from "../config/serviceFee";
-
-interface Item {
-  id: number;
-  uuid_fritzy: string;
-  name: string;
-  price: number;
-  number: number;
-  comment: string;
-  price_total: number;
-  extras: ItemExtra[];
-}
-
-interface ItemExtra {
-  group_uuid: string;
-  group_name: { [lang: string]: string };
-  option_uuid: string;
-  selection_id: number;
-  choice_name: { [lang: string]: string };
-  qty: number;
-  price_unit: number;
-  price_total: number;
-}
-
-interface SessionData {
-  code: string;
-  created_at: string;
-  is_ordered: boolean;
-  is_paid_by_company: boolean;
-  owner_name: string;
-  owner_iban: string;
-  owner_email: string;
-  beneficiary_name: string | null;
-  user_command: {
-    user_id: string;
-    user_email: string;
-    user_name: string;
-    has_refund: boolean;
-    items: Item[];
-  };
-  users_command: Array<{
-    user_id: string;
-    user_email: string;
-    user_name: string;
-    has_refund: boolean;
-    items: Item[];
-  }>;
-}
 
 export const useConfirmationPageLogic = (userId: any) => {
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
@@ -64,7 +19,7 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [userTotal, setUserTotal] = useState<number>(0);
   const [hasRefunded, setHasRefunded] = useState<boolean>(false);
   const [isSubmittingRefund, setIsSubmittingRefund] = useState<boolean>(false);
-  const [sessionData, setSessionData] = useState<SessionData | null>(null);
+  const [sessionData, setSessionData] = useState<Session | null>(null);
 
   const { sessionCode } = useParams();
 
@@ -90,13 +45,9 @@ export const useConfirmationPageLogic = (userId: any) => {
         setIsLoading(true);
         
         // Récupérer toutes les données de session en une seule fois
-        const response = await getSession(sessionCode as string);
-        const session: SessionData = response.session;
+        const session = parseSession(await getSession(sessionCode as string));
         setSessionData(session);
-
-        // Déterminer si l'utilisateur est le main user
-        const isUserMainUser = session.users_command && session.users_command.length > 0;
-        setIsMainUser(isUserMainUser);
+        setIsMainUser(session.isMainUser);
         
         // Récupérer les informations du propriétaire
         setIban(session.owner_iban);
@@ -107,7 +58,7 @@ export const useConfirmationPageLogic = (userId: any) => {
         
         // Récupérer les items de l'utilisateur et son statut de remboursement
         if (session.user_command) {
-          const items = session.user_command.items || [];
+          const items = session.user_command.items;
           setUserItems(items);
           setHasRefunded(session.user_command.has_refund);
           
@@ -116,7 +67,7 @@ export const useConfirmationPageLogic = (userId: any) => {
           const fee =
             items.length === 0
               ? 0
-              : getServiceFee({ isOwner: isUserMainUser, isPaidByCompany: session.is_paid_by_company });
+              : getServiceFee({ isOwner: session.isMainUser, isPaidByCompany: session.is_paid_by_company });
           setUserTotal(total);
           setServiceFee(fee);
           setAmount(total + fee);
@@ -146,8 +97,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     if (!sessionCode || !userId?.userId) return false;
     
     try {
-      const response = await getSession(sessionCode);
-      const session: SessionData = response.session;
+      const session = parseSession(await getSession(sessionCode));
       const ordered = session.is_ordered || false;
       setIsOrdered(ordered);
       return ordered;

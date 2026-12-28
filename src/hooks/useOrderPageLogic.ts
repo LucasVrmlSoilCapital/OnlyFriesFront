@@ -1,31 +1,11 @@
 import { useEffect, useState } from "react";
 import { MenuItemT, SelectedOption } from "../types/menu";
 import { getSession } from "../api/sessions";
+import { parseSession } from "../api/parseSession";
+import { Item } from "../types/session";
 import { useParams } from "react-router-dom";
 import { useCart, useMenu, CartItem } from "../hooks";
 import { getServiceFee } from "../config/serviceFee";
-
-interface FetchedItem {
-  id: number;
-  uuid_fritzy: string;
-  name: string;
-  price: number;
-  number: number;
-  comment: string;
-  price_total: number;
-  extras: FetchedExtra[];
-}
-
-interface FetchedExtra {
-  group_uuid: string;
-  group_name: { [lang: string]: string };
-  option_uuid: string;
-  selection_id: number;
-  choice_name: { [lang: string]: string };
-  qty: number;
-  price_unit: number;
-  price_total: number;
-}
 
 export const useOrderPageLogic = (user: any) => {
   const { sessionCode } = useParams();
@@ -44,17 +24,15 @@ export const useOrderPageLogic = (user: any) => {
 
       try {
         setIsLoading(true);
-        const response = await getSession(sessionCode);
-        const session = response.session;
+        const session = parseSession(await getSession(sessionCode));
 
-        // Seul le créateur de la session reçoit users_command
-        setIsMainUser(session.users_command?.length > 0);
+        setIsMainUser(session.isMainUser);
         setIsPaidByCompany(session.is_paid_by_company);
 
         // Récupérer les items de l'utilisateur actuel depuis user_command
-        const items: FetchedItem[] = session.user_command?.items || [];
+        const items: Item[] = session.user_command?.items ?? [];
 
-        if (items && items.length > 0) {
+        if (items.length > 0) {
           const cartItems: CartItem[] = [];
           
           items.forEach((item) => {

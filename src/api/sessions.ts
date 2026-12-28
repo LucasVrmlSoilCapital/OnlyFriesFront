@@ -1,9 +1,10 @@
 import { supabase } from './supabase';
+import { SessionResponse } from '../types/session';
 
 /**
  * Endpoint unifié pour récupérer toutes les informations d'une session
  */
-export const getSession = async (sessionCode: string) => {
+export const getSession = async (sessionCode: string): Promise<SessionResponse> => {
   const { data, error } = await supabase.functions.invoke("get_session", {
     body: { code: sessionCode },
   });

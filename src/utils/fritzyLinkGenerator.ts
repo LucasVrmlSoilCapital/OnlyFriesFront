@@ -1,26 +1,5 @@
 import { MenuItemT, MenuItemOptionT, OptionChoiceT } from '../types/menu';
-
-interface Item {
-  id: number;
-  uuid_fritzy: string;
-  name: string;
-  price: number;
-  number: number;
-  comment: string;
-  price_total: number;
-  extras: ItemExtra[];
-}
-
-interface ItemExtra {
-  group_uuid: string;
-  group_name: { [lang: string]: string };
-  option_uuid: string;
-  selection_id: number;
-  choice_name: { [lang: string]: string };
-  qty: number;
-  price_unit: number;
-  price_total: number;
-}
+import { Item } from '../types/session';
 
 interface UserWithItems {
   user: {

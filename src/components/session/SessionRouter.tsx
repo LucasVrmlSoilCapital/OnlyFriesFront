@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getSession, joinSession } from '../../api/sessions';
+import { parseSession } from '../../api/parseSession';
 import { Button, LoadingSpinner } from '../ui';
 import { OrderPage } from '../../pages/OrderPage';
 
@@ -22,8 +23,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
       try {
         setIsLoading(true);
         setHasSessionLoadFailed(false);
-        const response = await getSession(sessionCode);
-        const session = response.session;
+        const session = parseSession(await getSession(sessionCode));
 
         // Une commande payée est verrouillée : pas de retour au menu
         if (session.user_command?.has_refund) {

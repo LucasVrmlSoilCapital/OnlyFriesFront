@@ -1,0 +1,62 @@
+export interface ItemExtra {
+  group_uuid: string;
+  group_name: { [lang: string]: string };
+  option_uuid: string;
+  selection_id: number;
+  choice_name: { [lang: string]: string };
+  qty: number;
+  price_unit: number;
+  price_total: number;
+}
+
+export interface Item {
+  id: number;
+  uuid_fritzy: string;
+  name: string;
+  price: number;
+  number: number;
+  comment: string;
+  price_total: number;
+  extras: ItemExtra[];
+}
+
+export interface UserCommand {
+  user_id: string;
+  user_email: string;
+  user_name: string | null;
+  has_refund: boolean;
+  items: Item[];
+}
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  name: string | null;
+  has_ordered: boolean;
+  has_refund: boolean;
+}
+
+export interface ReceivedSession {
+  code: string;
+  created_at: string;
+  is_ordered: boolean;
+  is_paid_by_company: boolean;
+  owner_name: string | null;
+  owner_iban: string;
+  owner_email: string;
+  beneficiary_name: string | null;
+  user_command: UserCommand | null;
+  // Vide sauf pour le créateur de la session
+  users_command: UserCommand[];
+}
+
+export interface SessionResponse {
+  session: ReceivedSession;
+}
+
+export interface Session extends ReceivedSession {
+  isMainUser: boolean;
+  users: SessionUser[];
+  // Commandes avec des articles : toutes pour le créateur de la session, seulement la sienne pour un participant
+  visibleCommandsWithItems: UserCommand[];
+}

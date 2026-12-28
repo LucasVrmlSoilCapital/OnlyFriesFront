@@ -1,18 +1,11 @@
 import React from 'react';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  has_ordered: boolean;
-  has_refund: boolean;
-}
+import { SessionUser } from '../../types/session';
 
 interface UserStatusListProps {
-  orderedUsers: User[];
-  pendingUsers: User[];
-  refundedUsers: User[];
-  notRefundedUsers: User[];
+  orderedUsers: SessionUser[];
+  pendingUsers: SessionUser[];
+  refundedUsers: SessionUser[];
+  notRefundedUsers: SessionUser[];
 }
 
 export const UserStatusList: React.FC<UserStatusListProps> = ({
@@ -21,7 +14,7 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
   refundedUsers,
   notRefundedUsers
 }) => {
-  const getUserDisplayName = (user: User) => {
+  const getUserDisplayName = (user: SessionUser) => {
     return user.name || user.email;
   };
 
