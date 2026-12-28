@@ -26,9 +26,15 @@ const authBlock = (title: string) => within(screen.getByRole("region", { name: t
 
 const switchToSignUp = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte ? S'inscrire" }));
 
-const submitAs = (buttonName: "Se connecter" | "S'inscrire") => {
-  fireEvent.change(screen.getByLabelText("Adresse email"), { target: { value: "camille@example.com" } });
-  fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "frites" } });
+const camille = { email: "camille@example.com", password: "frites" };
+
+const wrongCredentials = new AuthApiError("Invalid login credentials", 400, "invalid_credentials");
+
+const emailAlreadyUsed = new AuthApiError("User already registered", 422, "user_already_exists");
+
+const submitAs = (buttonName: "Se connecter" | "S'inscrire", { email, password }: typeof camille) => {
+  fireEvent.change(screen.getByLabelText("Adresse email"), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: buttonName }));
 };
 
@@ -78,10 +84,10 @@ describe("AuthPage", () => {
     mockSignIn.mockResolvedValue({ error: null });
     render(<AuthPage />);
 
-    submitAs("Se connecter");
+    submitAs("Se connecter", camille);
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
-    expect(mockSignIn).toHaveBeenCalledWith("camille@example.com", "frites");
+    expect(mockSignIn).toHaveBeenCalledWith(camille.email, camille.password);
   });
 
   test("a person who creates an account is signed in and lands on the page first asked for", async () => {
@@ -91,37 +97,37 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
-    expect(mockSignUp).toHaveBeenCalledWith("camille@example.com", "frites");
-    expect(mockSignIn).toHaveBeenCalledWith("camille@example.com", "frites");
+    expect(mockSignUp).toHaveBeenCalledWith(camille.email, camille.password);
+    expect(mockSignIn).toHaveBeenCalledWith(camille.email, camille.password);
   });
 
   test("a failed sign-in shows a red banner in the block, never the message of Supabase", async () => {
-    mockSignIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    mockSignIn.mockResolvedValue({ error: wrongCredentials });
     render(<AuthPage />);
 
-    submitAs("Se connecter");
+    submitAs("Se connecter", camille);
 
     const banner = await authBlock("Connexion").findByRole("alert");
     expect(banner).toHaveTextContent("Email ou mot de passe incorrect.");
-    expect(screen.queryByText("Invalid login credentials")).not.toBeInTheDocument();
+    expect(screen.queryByText(wrongCredentials.message)).not.toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test("an email already used shows its error under the email field", async () => {
-    mockSignUp.mockResolvedValue({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    mockSignUp.mockResolvedValue({ error: emailAlreadyUsed });
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     await waitFor(() =>
       expect(screen.getByLabelText("Adresse email")).toHaveAccessibleDescription("Un compte existe déjà avec cet email.")
     );
     expect(screen.getByLabelText("Mot de passe")).not.toHaveAccessibleDescription();
-    expect(screen.queryByText("User already registered")).not.toBeInTheDocument();
+    expect(screen.queryByText(emailAlreadyUsed.message)).not.toBeInTheDocument();
     expect(mockSignIn).not.toHaveBeenCalled();
   });
 
@@ -132,7 +138,7 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     await waitFor(() =>
       expect(screen.getByLabelText("Mot de passe")).toHaveAccessibleDescription(
@@ -148,7 +154,7 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     const banner = await authBlock("Créer un compte").findByRole("alert");
     expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
@@ -160,7 +166,7 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     const banner = await authBlock("Créer un compte").findByRole("alert");
     expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
@@ -173,7 +179,7 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     expect(await authBlock("Créer un compte").findByText(emailToConfirmMessage)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -182,10 +188,10 @@ describe("AuthPage", () => {
   });
 
   test("the banner of a failed sign-in leaves at the next try", async () => {
-    mockSignIn.mockResolvedValueOnce({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    mockSignIn.mockResolvedValueOnce({ error: wrongCredentials });
     mockSignIn.mockImplementation(noAnswer);
     render(<AuthPage />);
-    submitAs("Se connecter");
+    submitAs("Se connecter", camille);
     await screen.findByRole("alert");
 
     fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
@@ -194,11 +200,11 @@ describe("AuthPage", () => {
   });
 
   test("a field error leaves at the next try", async () => {
-    mockSignUp.mockResolvedValueOnce({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    mockSignUp.mockResolvedValueOnce({ error: emailAlreadyUsed });
     mockSignUp.mockImplementation(noAnswer);
     render(<AuthPage />);
     switchToSignUp();
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
     await screen.findByRole("alert");
 
     fireEvent.click(screen.getByRole("button", { name: "S'inscrire" }));
@@ -208,9 +214,9 @@ describe("AuthPage", () => {
   });
 
   test("a banner leaves when the person switches mode", async () => {
-    mockSignIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    mockSignIn.mockResolvedValue({ error: wrongCredentials });
     render(<AuthPage />);
-    submitAs("Se connecter");
+    submitAs("Se connecter", camille);
     await screen.findByRole("alert");
 
     switchToSignUp();
@@ -219,10 +225,10 @@ describe("AuthPage", () => {
   });
 
   test("a field error leaves when the person switches mode", async () => {
-    mockSignUp.mockResolvedValue({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    mockSignUp.mockResolvedValue({ error: emailAlreadyUsed });
     render(<AuthPage />);
     switchToSignUp();
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
     await screen.findByRole("alert");
 
     fireEvent.click(screen.getByRole("button", { name: "Déjà un compte ? Se connecter" }));
@@ -232,35 +238,37 @@ describe("AuthPage", () => {
   });
 
   test("the block shakes when a sign-in fails, only when motion is not reduced", async () => {
-    mockSignIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    mockSignIn.mockResolvedValue({ error: wrongCredentials });
     render(<AuthPage />);
     const block = screen.getByRole("region", { name: "Connexion" });
     expect(block).not.toHaveClass("motion-safe:animate-shake");
 
-    submitAs("Se connecter");
+    submitAs("Se connecter", camille);
 
     await screen.findByRole("alert");
     expect(block).toHaveClass("motion-safe:animate-shake");
   });
 
   test("the block shakes again at each failed sign-in", async () => {
-    mockSignIn.mockResolvedValueOnce({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
-    mockSignIn.mockImplementation(noAnswer);
+    mockSignIn.mockResolvedValue({ error: wrongCredentials });
     render(<AuthPage />);
-    submitAs("Se connecter");
+    const block = screen.getByRole("region", { name: "Connexion" });
+    submitAs("Se connecter", camille);
     await screen.findByRole("alert");
 
     fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
 
-    expect(screen.getByRole("region", { name: "Connexion" })).not.toHaveClass("motion-safe:animate-shake");
+    expect(block).not.toHaveClass("motion-safe:animate-shake");
+    await screen.findByRole("alert");
+    expect(block).toHaveClass("motion-safe:animate-shake");
   });
 
   test("the block does not shake when a sign-up fails", async () => {
-    mockSignUp.mockResolvedValue({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    mockSignUp.mockResolvedValue({ error: emailAlreadyUsed });
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire");
+    submitAs("S'inscrire", camille);
 
     await screen.findByRole("alert");
     expect(screen.getByRole("region", { name: "Créer un compte" })).not.toHaveClass("motion-safe:animate-shake");

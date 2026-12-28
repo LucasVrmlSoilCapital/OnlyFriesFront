@@ -49,6 +49,7 @@ const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
   "top-bar-session", "top-bar-no-session", "top-bar-copied", "top-bar-account-open",
   "category-chips",
   "text-link",
+  "block-shake",
   "tile-picture", "tile-no-picture", "tile-options",
   "receipt-paid",
   "modal-confirmation", "modal-message", "modal-options",
@@ -593,12 +594,12 @@ describe("DesignPage", () => {
   test("a button replays the shake by drawing the block again", () => {
     render(<DesignPage />);
     const shakeItem = screen.getByRole("listitem", { name: "block-shake" });
-    const blockBeforeReplay = within(shakeItem).getByText("Un bloc refusé");
+    const blockBeforeReplay = within(shakeItem).getByText("Le bloc de connexion");
     expect(blockBeforeReplay).toHaveClass("motion-safe:animate-shake");
 
     fireEvent.click(within(shakeItem).getByRole("button", { name: "Rejouer l'animation" }));
 
-    const blockAfterReplay = within(shakeItem).getByText("Un bloc refusé");
+    const blockAfterReplay = within(shakeItem).getByText("Le bloc de connexion");
     expect(blockAfterReplay).not.toBe(blockBeforeReplay);
     expect(blockAfterReplay).toHaveClass("motion-safe:animate-shake");
   });

@@ -490,7 +490,7 @@ const ShakeExample: React.FC = () => {
       demoControl={<DemoControl onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</DemoControl>}
     >
       <p key={replayCount} className={`p-between ${BLOCK_CLASSES} ${SHAKE_CLASSES}`}>
-        Un bloc refusé
+        Le bloc de connexion
       </p>
     </ComponentStateCard>
   );

@@ -136,7 +136,7 @@ const mascotAnimations = {
   'zzz-rise': `zzz-rise ${ZZZ_RISE_DURATION} ease-out infinite`,
 };
 
-// La secousse de gauche à droite d'un bloc après un refus : la connexion qui échoue.
+// La secousse d'un bloc, de gauche à droite, quand une connexion échoue.
 const SHAKE_DURATION = '400ms';
 const shakeKeyframes = {
   shake: {
