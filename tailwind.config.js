@@ -103,15 +103,23 @@ const cartAnimations = {
 // Les mascottes de la page de départ : l'accueil salue deux fois du bras, puis reste immobile.
 const ARM_WAVE_DURATION = '700ms';
 const ARM_WAVE_COUNT = 2;
+// La friterie fermée : les « z z z » montent et s'effacent, sans fin.
+const ZZZ_RISE_DURATION = '3s';
 const mascotKeyframes = {
   'arm-wave': {
     '0%, 100%': { rotate: '0deg' },
     '30%': { rotate: '-24deg' },
     '70%': { rotate: '10deg' },
   },
+  'zzz-rise': {
+    '0%': { translate: '0 8px', opacity: '0' },
+    '30%': { opacity: '1' },
+    '100%': { translate: '-4px -14px', opacity: '0' },
+  },
 };
 const mascotAnimations = {
   'arm-wave': `arm-wave ${ARM_WAVE_DURATION} ease-in-out ${ARM_WAVE_COUNT}`,
+  'zzz-rise': `zzz-rise ${ZZZ_RISE_DURATION} ease-out infinite`,
 };
 
 /** @type {import('tailwindcss').Config} */

@@ -131,6 +131,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: arm-wave 700ms ease-in-out 2;/);
   });
 
+  test("the z z z of the asleep mascot rise and fade in a loop of 3 seconds, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-zzz-rise");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes zzz-rise\s*{\s*0%\s*{\s*translate: 0 8px;\s*opacity: 0;?\s*}\s*30%\s*{\s*opacity: 1;?\s*}\s*100%\s*{\s*translate: -4px -14px;\s*opacity: 0/);
+    expect(css).toMatch(/animation: zzz-rise 3s ease-out infinite/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],
