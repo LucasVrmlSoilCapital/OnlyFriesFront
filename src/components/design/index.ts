@@ -9,6 +9,7 @@ export { LoadingSpinner } from './LoadingSpinner';
 export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
 export { PaidSticker } from './PaidSticker';
 export { Receipt } from './Receipt';
+export { TextLink } from './TextLink';
 export { Tile } from './Tile';
 export { TopBar } from './TopBar';
 export { WelcomeMascot } from './WelcomeMascot';
