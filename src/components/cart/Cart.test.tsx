@@ -212,4 +212,15 @@ describe("Cart", () => {
     expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });
 
+  test("an add that raises the quantity of a line makes that line bounce", () => {
+    const { rerender } = render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
+    const raisedFries = { ...friesAt3Euros, quantity: 2, addRank: 1 };
+
+    rerender(<Cart user={{ id: "ada" }} cart={[raisedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
+
+    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    expect(receiptLine).toHaveTextContent("2×Moyen ravier");
+    expect(receiptLine).toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
 });
