@@ -59,4 +59,14 @@ describe("TooLatePage", () => {
 
     expect(await screen.findByText(/^owner@example.com a clôturé les commandes/)).toBeInTheDocument();
   });
+
+  test("while the session loads, the jumping fries show and no message", () => {
+    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+
+    render(<TooLatePage />);
+
+    expect(screen.getByTestId("too-late-loading-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
+    expect(screen.getAllByTestId("fry")).toHaveLength(3);
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
 });
