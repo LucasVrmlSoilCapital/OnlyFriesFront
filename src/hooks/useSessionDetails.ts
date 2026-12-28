@@ -32,7 +32,7 @@ export const useSessionDetails = (userId: string) => {
   const [allUsers, setAllUsers] = useState<SessionUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [hasLoadFailed, setHasLoadFailed] = useState<boolean>(false);
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
   const [isPaidByCompany, setIsPaidByCompany] = useState<boolean>(false);
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
@@ -60,7 +60,7 @@ export const useSessionDetails = (userId: string) => {
     const callData = async () => {
       try {
         setIsLoading(true);
-        setError(null);
+        setHasLoadFailed(false);
 
         // Récupérer toutes les données de session en une seule fois
         const session = parseSession(await getSession(sessionCode as string));
@@ -84,11 +84,7 @@ export const useSessionDetails = (userId: string) => {
         setAllUsers(session.users);
 
       } catch (error) {
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : "Erreur lors de la récupération des données";
-        setError(errorMessage);
+        setHasLoadFailed(true);
         console.error("❌ Erreur lors de la récupération des données:", error);
       } finally {
         setIsLoading(false);
@@ -176,7 +172,7 @@ export const useSessionDetails = (userId: string) => {
     allUsers,
     participants,
     isLoading,
-    error,
+    hasLoadFailed,
     fritzyLink,
     grandTotal,
     collectedServiceFees,

@@ -3,7 +3,7 @@ import { useSessionDetails } from "../hooks/useSessionDetails";
 import { SessionSummary } from "../components/session/SessionSummary";
 import { ParticipantList } from "../components/session/ParticipantList";
 import { SessionOrders } from "../components/session/SessionOrders";
-import { LoadingSpinner } from "../components/ui";
+import { Banner, FriesLoader } from "../components/design";
 
 interface SessionDetailsPageProps {
   userId: string;
@@ -16,7 +16,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     usersWithItems,
     participants,
     isLoading,
-    error,
+    hasLoadFailed,
     fritzyLink,
     grandTotal,
     collectedServiceFees,
@@ -31,58 +31,43 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-4 bg-cream-300 flex-1 flex justify-start items-center flex-col">
-        <LoadingSpinner size="lg" />
-        <p className="mt-4 text-neutral-600">
-          Chargement des données de session...
-        </p>
+      <div className="flex justify-center py-section">
+        <FriesLoader />
       </div>
     );
   }
 
-  if (error) {
+  if (hasLoadFailed) {
     return (
-      <div className="p-4 bg-cream-300 flex-1 flex justify-center items-center flex-col">
-        <div className="bg-error-50 border border-error-200 rounded-lg p-6 max-w-md text-center">
-          <h3 className="text-lg font-bold text-error-800 mb-2">Erreur</h3>
-          <p className="text-error-700">{error}</p>
-        </div>
-      </div>
+      <Banner variant="alert" tag="ERREUR">
+        La session n'a pas pu être chargée. Rechargez la page.
+      </Banner>
     );
   }
 
   return (
-    <div className="bg-cream-300 flex-1">
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-warm-800">
-            Récapitulatif de la session
-          </h1>
+    <div className="space-y-between text-left">
+      <h2 className="text-center font-display text-heading uppercase">La session</h2>
+
+      <div data-testid="session-columns" className="grid grid-cols-1 items-start gap-between lg:grid-cols-[2fr_1fr]">
+        {/* Sur téléphone ces deux blocs passent avant les commandes ; sur grand écran, ils sont à droite. */}
+        <div data-testid="session-blocks" className="space-y-between lg:order-last">
+          <SessionSummary
+            grandTotal={grandTotal}
+            collectedServiceFees={collectedServiceFees}
+            orderCount={orderCount}
+            fritzyLink={fritzyLink}
+            isMainUser={isMainUser}
+            orderingInProgress={orderingInProgress}
+            orderConfirmed={orderConfirmed}
+            hasConfirmationFailed={hasConfirmationFailed}
+            markAsOrdered={markAsOrdered}
+          />
+
+          <ParticipantList participants={participants} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* Colonne principale - Commandes par utilisateur */}
-          <div className="lg:col-span-2 space-y-6">
-            <SessionOrders orders={usersWithItems} ownerId={userId} isPaidByCompany={isPaidByCompany} />
-          </div>
-
-          {/* Colonne latérale - Résumé et statuts */}
-          <div className="space-y-6">
-            <SessionSummary
-              grandTotal={grandTotal}
-              collectedServiceFees={collectedServiceFees}
-              orderCount={orderCount}
-              fritzyLink={fritzyLink}
-              isMainUser={isMainUser}
-              orderingInProgress={orderingInProgress}
-              orderConfirmed={orderConfirmed}
-              hasConfirmationFailed={hasConfirmationFailed}
-              markAsOrdered={markAsOrdered}
-            />
-
-            <ParticipantList participants={participants} />
-          </div>
-        </div>
+        <SessionOrders orders={usersWithItems} ownerId={userId} isPaidByCompany={isPaidByCompany} />
       </div>
     </div>
   );

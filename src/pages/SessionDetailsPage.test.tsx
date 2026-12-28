@@ -49,6 +49,9 @@ const participantLines = () =>
     .getAllByRole("listitem")
     .map((line) => line.textContent);
 
+// Les classes et les signes de l'ancien style : dégradés, couleurs hors des tokens, emojis.
+const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|warm|secondary|neutral|success|error|warning)-|\p{Extended_Pictographic}/u;
+
 const confirmButtonName = "Confirmer que la commande est passée";
 
 const confirmationFailureMessage = "La confirmation n'a pas pu être enregistrée. Réessayez.";
@@ -358,5 +361,66 @@ describe("SessionDetailsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: confirmButtonName }));
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("on a phone the total block comes first, then the participants and the orders, under the title La session", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const title = await screen.findByRole("heading", { level: 2, name: "La session" });
+    const totalBlock = screen.getByRole("region", { name: "Résumé total" });
+    const participantsBlock = screen.getByRole("region", { name: "Statut des participants" });
+    const [receipt] = await findReceipts();
+    expect(title.compareDocumentPosition(totalBlock)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(totalBlock.compareDocumentPosition(participantsBlock)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(participantsBlock.compareDocumentPosition(receipt)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("on desktop the orders are in the left column, the total and participants blocks in the right one", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByTestId("session-blocks")).toHaveClass("lg:order-last");
+    expect(screen.getByTestId("session-columns")).toHaveClass("lg:grid-cols-[2fr_1fr]");
+  });
+
+  test("the session details show nothing of the old style", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+      ])
+    );
+
+    const { container } = render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
+  });
+
+  test("the fries jump while the session details load", () => {
+    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(screen.getAllByTestId("fry")).toHaveLength(3);
+    expect(screen.queryByText(/Chargement des données/)).not.toBeInTheDocument();
+  });
+
+  test("details that cannot be loaded show a red banner that asks to reload the page", async () => {
+    (getSession as jest.Mock).mockRejectedValue(new Error("Error fetching session"));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const banner = await screen.findByRole("alert");
+    expect(banner).toHaveTextContent("La session n'a pas pu être chargée. Rechargez la page.");
+    expect(screen.queryByText("Error fetching session")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Résumé total" })).not.toBeInTheDocument();
   });
 });
