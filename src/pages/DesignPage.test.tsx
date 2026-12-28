@@ -441,12 +441,22 @@ describe("DesignPage", () => {
     }
   });
 
-  test("the component of an example is centred in its card", () => {
+  test("the component of a mascot or button example is centred in its card", () => {
     render(<DesignPage />);
 
     const mascot = within(screen.getByRole("listitem", { name: "mascot-asleep-animated" })).getByRole("img");
     expect(mascot).toHaveClass("mx-auto");
     const buttonComponentZone = within(screen.getByRole("listitem", { name: "button-main" })).getByTestId("component-zone");
     expect(buttonComponentZone).toHaveClass("justify-center", "text-center");
+  });
+
+  test("the receipts of a row are aligned at the top of their cards", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of ["receipt-filled", "receipt-empty", "receipt-bounce"]) {
+      const componentZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("component-zone");
+      expect(componentZone).toHaveClass("justify-start");
+      expect(componentZone).not.toHaveClass("justify-center");
+    }
   });
 });

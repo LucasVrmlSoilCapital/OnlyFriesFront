@@ -170,6 +170,11 @@ const OPTIONS_SAMPLE_ITEM: MenuItemT = {
 const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onSignOut: () => {} };
 const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont" };
 
+const VERTICAL_ALIGNMENT_CLASSES = {
+  center: "justify-center",
+  top: "justify-start",
+};
+
 const STATE_LIST_LAYOUT_CLASSES = {
   columns: "sm:grid-cols-3",
   rows: "",
@@ -547,10 +552,10 @@ const TileStates: React.FC = () => (
 // Sur cette page, « × » ne retire rien.
 const ReceiptStates: React.FC = () => (
   <ComponentStateList title="Ticket">
-    <ComponentStateCard name="receipt-filled" state="Rempli">
+    <ComponentStateCard name="receipt-filled" state="Rempli" verticalAlignment="top">
       <Receipt title="Mon panier" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} onRemoveLine={() => {}} />
     </ComponentStateCard>
-    <ComponentStateCard name="receipt-empty" state="Vide">
+    <ComponentStateCard name="receipt-empty" state="Vide" verticalAlignment="top">
       <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
     </ComponentStateCard>
     <ReceiptBounceExample />
@@ -569,6 +574,7 @@ const ReceiptBounceExample: React.FC = () => {
     <ComponentStateCard
       name="receipt-bounce"
       state="Après un ajout : la ligne ajoutée rebondit"
+      verticalAlignment="top"
       replayButton={<ReplayButton onClick={() => setAddRank((rank) => rank + 1)}>Rejouer le rebond</ReplayButton>}
     >
       <Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={13.4} onRemoveLine={() => {}} />
@@ -710,12 +716,16 @@ const ComponentState: React.FC<{ name: string; state: string; children: React.Re
 const ComponentStateCard: React.FC<{
   name: string;
   state: string;
+  verticalAlignment?: keyof typeof VERTICAL_ALIGNMENT_CLASSES;
   replayButton?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ name, state, replayButton, children }) => (
+}> = ({ name, state, verticalAlignment = "center", replayButton, children }) => (
   <li aria-label={name} className={`row-span-3 grid grid-rows-subgrid gap-y-0 ${BLOCK_CLASSES}`}>
     <p className="px-inside pt-inside text-center text-note font-bold">{state}</p>
-    <div data-testid="component-zone" className="flex flex-col justify-center p-inside text-center">
+    <div
+      data-testid="component-zone"
+      className={`flex flex-col p-inside text-center ${VERTICAL_ALIGNMENT_CLASSES[verticalAlignment]}`}
+    >
       <div>{children}</div>
     </div>
     {replayButton && (
