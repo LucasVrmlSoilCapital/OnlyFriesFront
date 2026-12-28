@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
 import { FriesLoader, LoadingSpinner } from "../components/design";
@@ -42,8 +42,17 @@ export const ConfirmationPage = (userId: any) => {
   const { user } = useAuth();
   // Faux quand la page s'ouvre sur une commande déjà passée : la mascotte ne rebondit pas.
   const [hasJustConfirmedOrder, setHasJustConfirmedOrder] = useState(false);
+  const navigate = useNavigate();
+  // Sans panier, une session clôturée ou commandée n'a plus rien à montrer ici
+  const isTooLateToOrder = initialLoadDone && (isClosed || isOrdered) && userItems.length === 0;
 
-  if (isLoading) {
+  useEffect(() => {
+    if (isTooLateToOrder) {
+      navigate(`/session/${sessionCode}/too-late`, { replace: true });
+    }
+  }, [isTooLateToOrder, sessionCode, navigate]);
+
+  if (isLoading || isTooLateToOrder) {
     return (
       <div
         data-testid="confirmation-loading-screen"
@@ -147,7 +156,7 @@ export const ConfirmationPage = (userId: any) => {
       };
     }
 
-    if (isParticipantInClosedSession && userItems.length > 0) {
+    if (isParticipantInClosedSession) {
       return { title: "Commande payée !", text: `Les commandes sont clôturées. ${ownerName} passe la commande.` };
     }
 

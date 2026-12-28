@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
 import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { setOrderIsPaid } from "../api/orders";
@@ -13,6 +13,7 @@ jest.mock("../contexts/AuthContext", () => ({
 }));
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
+const mockNavigate = jest.fn();
 jest.mock(
   "react-router-dom",
   () => ({
@@ -22,7 +23,7 @@ jest.mock(
       </a>
     ),
     useParams: () => ({ sessionCode: "OPEN01" }),
-    useNavigate: () => () => {},
+    useNavigate: () => mockNavigate,
   }),
   { virtual: true }
 );
@@ -759,27 +760,16 @@ describe("ConfirmationPage", () => {
     ).toBeInTheDocument();
   });
 
-  test("a participant with no cart in a closed session reads that it is too late", async () => {
+  test("a participant with no cart in a closed session is sent to the too late page", async () => {
     const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
     (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, user_command: emptyCommand } });
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(
-      await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" })
-    ).toBeInTheDocument();
-  });
-
-  test("in a closed session the company pays for, a participant with no cart is not told their order is paid", async () => {
-    const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
-      session: { ...closedSession, is_paid_by_company: true, user_command: emptyCommand },
-    });
-
-    render(<ConfirmationPage userId="ada" />);
-
-    await screen.findByTestId("confirmation-page");
-    expect(screen.queryByRole("heading", { name: "Commande payée !" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/too-late", { replace: true })
+    );
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
   test("an unpaid order from before pay-first can still be paid once its closed session is ordered", async () => {
