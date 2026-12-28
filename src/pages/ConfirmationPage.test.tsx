@@ -525,6 +525,26 @@ describe("ConfirmationPage", () => {
     expect(sessionSection).not.toContainElement(screen.getByRole("heading", { level: 1 }));
   });
 
+  test("on the owner's page, the link back to the menu starts on the left edge of the session section", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "La session" });
+    // Même largeur, même marge et même centrage que la section : les deux bords gauches coïncident.
+    expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-6xl", "px-edge");
+    expect(screen.getByTestId("back-to-menu")).toContainElement(screen.getByRole("link", { name: "Retour au menu" }));
+  });
+
+  test("on a participant's page, the link back to the menu starts on the left edge of the column", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("link", { name: "Retour au menu" });
+    expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-xl", "px-edge");
+  });
+
   test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
     (setSessionIsOrdered as jest.Mock).mockResolvedValue({});

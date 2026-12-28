@@ -10,6 +10,10 @@ import { useAuth } from "../contexts/AuthContext";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
 import { formatPrice } from "../utils/formatPrice";
 
+// La colonne du haut de la page, et la section plus large de la session sous elle, sur la page du propriétaire.
+const TOP_COLUMN_CLASSES = "mx-auto w-full max-w-xl px-edge";
+const SESSION_SECTION_CLASSES = "mx-auto w-full max-w-6xl px-edge";
+
 // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
 const YELLOW_AREA_CLASSES = "-mt-6 bg-page pt-6 font-body text-body text-ink";
 
@@ -152,58 +156,65 @@ export const ConfirmationPage = (userId: any) => {
 
   return (
     <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
-      <div className="mx-auto w-full max-w-xl space-y-between px-edge pb-section pt-inside text-center">
+      <div className="space-y-between pb-section pt-inside">
         {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
-        {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && <BackToMenuLink sessionCode={sessionCode} />}
-
-        <img
-          src={heroMascot.src}
-          alt={heroMascot.alt}
-          className={`mx-auto h-48 w-48 ${hasJustPaid || hasJustConfirmedOrder ? "motion-safe:animate-mascot-bounce" : ""}`}
-        />
-
-        <PageTitle {...getPageTitle()} />
-
-        {!mustPayToBeIncluded && orderSummary}
-
-        {isMainUser && !isOwnerOfPlacedGroupOrder && (
-          <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
-            <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
-            <p>
-              Attendez que tous les participants aient passé leur commande avant de finaliser la commande groupée.
-              Vous pourrez voir le récapitulatif complet en bas de page.
-            </p>
+        {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
+          // Son bord gauche suit celui de ce qu'il surplombe : la section de la session, ou la colonne sans elle.
+          <div data-testid="back-to-menu" className={isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}>
+            <BackToMenuLink sessionCode={sessionCode} />
           </div>
         )}
 
-        {!isMainUser && !isOrderLeftOut && (
-          /* Bloc unifié pour les non-main users : statut + paiement */
-          <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
-            {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
+        <div className={`space-y-between text-center ${TOP_COLUMN_CLASSES}`}>
+          <img
+            src={heroMascot.src}
+            alt={heroMascot.alt}
+            className={`mx-auto h-48 w-48 ${hasJustPaid || hasJustConfirmedOrder ? "motion-safe:animate-mascot-bounce" : ""}`}
+          />
 
-            {userTotal > 0 && !sessionData?.is_paid_by_company && (
-              hasPaid ? (
-                <PaymentDone amount={amount} />
-              ) : (
-                <PaymentRequest
-                  iban={iban}
-                  beneficiaryName={beneficiaryName}
-                  amount={amount}
-                  paymentReference={paymentReference}
-                  isMarkingAsPaid={isMarkingAsPaid}
-                  onPaymentConfirmed={markAsPaid}
-                />
-              )
-            )}
-          </div>
-        )}
+          <PageTitle {...getPageTitle()} />
 
-        {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
-        {mustPayToBeIncluded && orderSummary}
+          {!mustPayToBeIncluded && orderSummary}
+
+          {isMainUser && !isOwnerOfPlacedGroupOrder && (
+            <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
+              <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
+              <p>
+                Attendez que tous les participants aient passé leur commande avant de finaliser la commande groupée.
+                Vous pourrez voir le récapitulatif complet en bas de page.
+              </p>
+            </div>
+          )}
+
+          {!isMainUser && !isOrderLeftOut && (
+            /* Bloc unifié pour les non-main users : statut + paiement */
+            <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
+              {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
+
+              {userTotal > 0 && !sessionData?.is_paid_by_company && (
+                hasPaid ? (
+                  <PaymentDone amount={amount} />
+                ) : (
+                  <PaymentRequest
+                    iban={iban}
+                    beneficiaryName={beneficiaryName}
+                    amount={amount}
+                    paymentReference={paymentReference}
+                    isMarkingAsPaid={isMarkingAsPaid}
+                    onPaymentConfirmed={markAsPaid}
+                  />
+                )
+              )}
+            </div>
+          )}
+
+          {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
+          {mustPayToBeIncluded && orderSummary}
+        </div>
       </div>
 
       {isMainUser && (
-        <div data-testid="session-section" className="mx-auto w-full max-w-6xl px-edge pb-section">
+        <div data-testid="session-section" className={`pb-section ${SESSION_SECTION_CLASSES}`}>
           <SessionDetailsPage userId={userId.userId} onOrderConfirmed={() => setHasJustConfirmedOrder(true)} />
         </div>
       )}
@@ -212,7 +223,7 @@ export const ConfirmationPage = (userId: any) => {
 };
 
 const BackToMenuLink: React.FC<{ sessionCode: string | undefined }> = ({ sessionCode }) => (
-  <div className="text-left">
+  <div>
     <Link
       to={`/session/${sessionCode}`}
       className={`inline-flex items-center gap-tight px-inside py-tight font-display ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
