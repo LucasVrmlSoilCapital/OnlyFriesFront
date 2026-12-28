@@ -434,4 +434,17 @@ describe("OrderPage", () => {
     expect(within(cart).getByRole("listitem")).toHaveClass("motion-safe:animate-cart-bounce");
   });
 
+  test("nothing bounces when the page opens with a saved order", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    const savedCornet = { id: 1, uuid_fritzy: "cornet", number: 1, extras: [] };
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { items: [savedCornet] }, users_command: [] } });
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    expect(within(cart).getByRole("listitem")).not.toHaveClass("motion-safe:animate-cart-bounce");
+    expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
 });

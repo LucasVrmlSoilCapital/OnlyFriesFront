@@ -223,4 +223,22 @@ describe("Cart", () => {
     expect(receiptLine).toHaveClass("motion-safe:animate-cart-bounce");
   });
 
+  test("removing a line makes nothing bounce", () => {
+    jest.useFakeTimers();
+    const addedFries = { ...friesAt3Euros, addRank: 1 };
+    const addedMayonnaise = { ...friesAt3Euros, uniqueId: "mayonnaise-1", addRank: 2 };
+    const { rerender } = render(
+      <Cart user={{ id: "ada" }} cart={[addedFries, addedMayonnaise]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />
+    );
+    act(() => {
+      jest.advanceTimersByTime(400);
+    });
+
+    rerender(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
+
+    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    expect(receiptLine).not.toHaveClass("motion-safe:animate-cart-bounce");
+    expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
 });
