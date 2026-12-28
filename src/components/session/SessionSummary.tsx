@@ -15,11 +15,11 @@ interface SessionSummaryProps {
   collectedServiceFees: number;
   orderCount: number;
   fritzyLink?: string;
-  // Props pour la confirmation de commande
+  // Props des étapes du propriétaire : clôture, réouverture et confirmation
   isMainUser: boolean;
   isClosed: boolean;
   orderingInProgress: boolean;
-  isChangingClosing: boolean;
+  isClosingOrReopening: boolean;
   orderConfirmed: boolean;
   failedAction: FailedAction | null;
   markAsOrdered: () => void;
@@ -35,7 +35,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   isMainUser,
   isClosed,
   orderingInProgress,
-  isChangingClosing,
+  isClosingOrReopening,
   orderConfirmed,
   failedAction,
   markAsOrdered,
@@ -57,7 +57,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
     }
 
     if (!isClosed) {
-      return <Button onClick={closeOrders} busy={isChangingClosing}>Clôturer les commandes</Button>;
+      return <Button onClick={closeOrders} busy={isClosingOrReopening}>Clôturer les commandes</Button>;
     }
 
     return (
@@ -65,7 +65,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         <Button variant="secondary" onClick={markAsOrdered} busy={orderingInProgress} disabled={orderCount === 0}>
           {orderingInProgress ? "Confirmation en cours..." : "Confirmer que la commande est passée"}
         </Button>
-        <Button variant="secondary" onClick={reopenOrders} busy={isChangingClosing}>Rouvrir les commandes</Button>
+        <Button variant="secondary" onClick={reopenOrders} busy={isClosingOrReopening}>Rouvrir les commandes</Button>
       </>
     );
   };

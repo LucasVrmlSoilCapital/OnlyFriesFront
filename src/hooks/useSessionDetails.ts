@@ -46,7 +46,7 @@ export const useSessionDetails = (
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
-  const [isChangingClosing, setIsChangingClosing] = useState<boolean>(false);
+  const [isClosingOrReopening, setIsClosingOrReopening] = useState<boolean>(false);
   const [failedAction, setFailedAction] = useState<FailedAction | null>(null);
 
   const markAsOrdered = useCallback(async () => {
@@ -70,7 +70,7 @@ export const useSessionDetails = (
     if (!sessionCode) return;
 
     try {
-      setIsChangingClosing(true);
+      setIsClosingOrReopening(true);
       setFailedAction(null);
       await closeSession(sessionCode);
       setIsClosed(true);
@@ -78,7 +78,7 @@ export const useSessionDetails = (
       console.error("❌ Erreur lors de la clôture des commandes:", error);
       setFailedAction("closing");
     } finally {
-      setIsChangingClosing(false);
+      setIsClosingOrReopening(false);
     }
   }, [sessionCode]);
 
@@ -86,7 +86,7 @@ export const useSessionDetails = (
     if (!sessionCode) return;
 
     try {
-      setIsChangingClosing(true);
+      setIsClosingOrReopening(true);
       setFailedAction(null);
       await reopenSession(sessionCode);
       setIsClosed(false);
@@ -94,7 +94,7 @@ export const useSessionDetails = (
       console.error("❌ Erreur lors de la réouverture des commandes:", error);
       setFailedAction("reopening");
     } finally {
-      setIsChangingClosing(false);
+      setIsClosingOrReopening(false);
     }
   }, [sessionCode]);
 
@@ -240,7 +240,7 @@ export const useSessionDetails = (
     isPaidByCompany,
     isClosed,
     orderingInProgress,
-    isChangingClosing,
+    isClosingOrReopening,
     orderConfirmed,
     failedAction,
     markAsOrdered,
