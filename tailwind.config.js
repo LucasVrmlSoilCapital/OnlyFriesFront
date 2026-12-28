@@ -10,7 +10,7 @@ const fontSize = Object.fromEntries(
 );
 
 // La hauteur de la barre du haut sur une page de session, mesurée à l'écran : le panier fixe commence juste dessous.
-const TOP_BAR_HEIGHT = '102px';
+const TOP_BAR_HEIGHT = '98px';
 
 // La marge au bord de la page est plus petite sur téléphone : une variable CSS la fait changer partout.
 const addPageEdge = ({ addBase, theme }) => {

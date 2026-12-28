@@ -82,7 +82,7 @@ describe("Tailwind design tokens", () => {
   });
 
   test("the height of the top bar is available as a spacing under the name top-bar", () => {
-    expect(theme.extend.spacing).toMatchObject({ "top-bar": "102px" });
+    expect(theme.extend.spacing).toMatchObject({ "top-bar": "98px" });
   });
 
   test("the page edge is 16px under 640px wide and 24px from there", async () => {
