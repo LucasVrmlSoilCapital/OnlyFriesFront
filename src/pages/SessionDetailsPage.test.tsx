@@ -417,6 +417,16 @@ describe("SessionDetailsPage", () => {
     expect(totalBlock.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  test("a session ordered without a closing offers neither the closing nor the reopening", async () => {
+    const { session } = sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...session, is_closed: false, is_ordered: true } });
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const totalBlock = within(await screen.findByRole("region", { name: "Résumé total" }));
+    expect(totalBlock.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   test("a failed confirmation shows a red banner under the button and keeps the rest of the page", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
