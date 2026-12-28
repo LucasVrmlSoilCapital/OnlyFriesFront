@@ -123,6 +123,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: cart-bounce 400ms ease-out/);
   });
 
+  test("the welcome mascot waves its arm twice, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-arm-wave");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes arm-wave\s*{\s*0%, 100%\s*{\s*rotate: 0deg;?\s*}\s*30%\s*{\s*rotate: -24deg;?\s*}\s*70%\s*{\s*rotate: 10deg/);
+    expect(css).toMatch(/animation: arm-wave 700ms ease-in-out 2;/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],

@@ -100,6 +100,20 @@ const cartAnimations = {
   'cart-bounce': `cart-bounce ${motion.cartBounceDurationMs}ms ease-out`,
 };
 
+// Les mascottes de la page de départ : l'accueil salue deux fois du bras, puis reste immobile.
+const ARM_WAVE_DURATION = '700ms';
+const ARM_WAVE_COUNT = 2;
+const mascotKeyframes = {
+  'arm-wave': {
+    '0%, 100%': { rotate: '0deg' },
+    '30%': { rotate: '-24deg' },
+    '70%': { rotate: '10deg' },
+  },
+};
+const mascotAnimations = {
+  'arm-wave': `arm-wave ${ARM_WAVE_DURATION} ease-in-out ${ARM_WAVE_COUNT}`,
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -244,3 +258,7 @@ module.exports = {
   },
   plugins: [addPageEdge, addTornEdge],
 };
+
+// Ajoutées après coup, pour compléter les animations déjà déclarées sans les remplacer.
+Object.assign(module.exports.theme.extend.keyframes, mascotKeyframes);
+Object.assign(module.exports.theme.extend.animation, mascotAnimations);

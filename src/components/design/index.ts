@@ -9,3 +9,4 @@ export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
 export { Receipt } from './Receipt';
 export { Tile } from './Tile';
 export { TopBar } from './TopBar';
+export { WelcomeMascot } from './WelcomeMascot';
