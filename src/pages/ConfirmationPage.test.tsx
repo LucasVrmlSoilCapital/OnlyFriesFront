@@ -622,4 +622,22 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
     expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toHaveAttribute("src", "/mascot/hug.svg");
   });
+
+  test("a participant who did not mark their order as paid reads that it is too late, with no way to pay", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez Grace Hopper tout de suite."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByAltText("La mascotte pleure, ses frites sont ramollies")).toHaveAttribute("src", "/mascot/sad.svg");
+    expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+  });
 });

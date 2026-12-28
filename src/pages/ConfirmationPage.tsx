@@ -75,8 +75,11 @@ export const ConfirmationPage = (userId: any) => {
     userItems.length > 0 &&
     !hasPaid &&
     !isSessionFromBeforePayFirst(sessionData?.created_at);
+  // La session n'est pas encore commandée, mais il est déjà trop tard pour payer
+  const isUnpaidInClosedSession =
+    isParticipantInClosedSession && isPayingParticipant && userItems.length > 0 && !hasPaid;
 
-  const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasPaid;
+  const mustPayToBeIncluded = isPayingParticipant && !isClosed && !isOrdered && userTotal > 0 && !hasPaid;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
 
   const isOwnerOfPlacedGroupOrder = isMainUser && (isOrdered || hasJustConfirmedOrder);
@@ -86,7 +89,7 @@ export const ConfirmationPage = (userId: any) => {
       return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
     }
 
-    if (isOrderLeftOut) {
+    if (isOrderLeftOut || isUnpaidInClosedSession) {
       return { src: "/mascot/sad.svg", alt: "La mascotte pleure, ses frites sont ramollies" };
     }
 
@@ -115,6 +118,13 @@ export const ConfirmationPage = (userId: any) => {
       return {
         title: "Commande non incluse",
         text: "Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée.",
+      };
+    }
+
+    if (isUnpaidInClosedSession) {
+      return {
+        title: "Trop tard, les commandes sont clôturées",
+        text: `Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez ${ownerName} tout de suite.`,
       };
     }
 
@@ -196,7 +206,7 @@ export const ConfirmationPage = (userId: any) => {
             </div>
           )}
 
-          {!isMainUser && !isOrderLeftOut && (
+          {!isMainUser && !isOrderLeftOut && !isUnpaidInClosedSession && (
             /* Bloc unifié pour les non-main users : statut + paiement */
             <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
               {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
