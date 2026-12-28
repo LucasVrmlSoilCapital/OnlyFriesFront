@@ -544,4 +544,13 @@ describe("DesignPage", () => {
     const paidItem = screen.getByRole("listitem", { name: "receipt-paid" });
     expect(within(paidItem).getByTestId("receipt-with-sticker")).toHaveClass("mt-tight");
   });
+
+  test("the fields of a row are aligned at the top of their cards", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of ["field", "field-hint", "field-error", "field-disabled"]) {
+      const componentZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("component-zone");
+      expect(componentZone).toHaveClass("justify-start");
+    }
+  });
 });

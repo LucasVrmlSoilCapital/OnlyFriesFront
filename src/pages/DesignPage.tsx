@@ -410,16 +410,16 @@ const ButtonStates: React.FC = () => (
 
 const FieldStates: React.FC = () => (
   <ComponentStateList title="Champ">
-    <ComponentStateCard name="field" componentWidth="full" state="Normal">
+    <ComponentStateCard name="field" componentWidth="full" verticalAlignment="top" state="Normal">
       <Field label="Code de session" />
     </ComponentStateCard>
-    <ComponentStateCard name="field-hint" componentWidth="full" state="Avec une indication">
+    <ComponentStateCard name="field-hint" componentWidth="full" verticalAlignment="top" state="Avec une indication">
       <Field label="Code de session" hint="Le code reçu de la personne qui a créé la session." />
     </ComponentStateCard>
-    <ComponentStateCard name="field-error" componentWidth="full" state="En erreur">
+    <ComponentStateCard name="field-error" componentWidth="full" verticalAlignment="top" state="En erreur">
       <Field label="Code de session" defaultValue="FRITE0" error="Aucune session avec ce code." />
     </ComponentStateCard>
-    <ComponentStateCard name="field-disabled" componentWidth="full" state="Désactivé">
+    <ComponentStateCard name="field-disabled" componentWidth="full" verticalAlignment="top" state="Désactivé">
       <Field label="Code de session" defaultValue="VIDE24" disabled />
     </ComponentStateCard>
   </ComponentStateList>
