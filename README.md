@@ -60,17 +60,17 @@ npx supabase db dump --remote=hpgkbynnponcwemtvtpz --schema public -f supabase/s
 
 A function deploy changes the live backend at once. There is no preview for the backend.
 
-### Closing a session
-
-This change needs one migration and four function deploys, in this order:
-
-1. Run `supabase/migrations/20261228000000_add_session_is_closed.sql`.
-2. Deploy `get_session`, `set_session_is_closed`, `set_items` and `set_has_refund`.
-
-The functions read the new column `session.is_closed`, so they fail when they are deployed before the migration.
-
 Docker creates the downloaded function files as `root`, and git then cannot switch branch. After a download, give them back to your user:
 
 ```sh
 sudo chown -R $USER supabase/functions
 ```
+
+### Closing a session
+
+Closing a session needs one migration and four function deploys, in this order:
+
+1. Run `supabase/migrations/20261228000000_add_session_is_closed.sql`.
+2. Deploy `get_session`, `set_session_is_closed`, `set_items` and `set_has_refund`.
+
+The four functions use the column `session.is_closed`, so they fail when they are deployed before the migration.
