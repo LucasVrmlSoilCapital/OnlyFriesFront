@@ -155,6 +155,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: sticker-pop 300ms ease-out;/);
   });
 
+  test("the shake moves the block left and right then back in place, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-shake");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes shake\s*{\s*0%, 100%\s*{\s*translate: 0;?\s*}\s*20%\s*{\s*translate: -8px;?\s*}\s*40%\s*{\s*translate: 8px;?\s*}\s*60%\s*{\s*translate: -4px;?\s*}\s*80%\s*{\s*translate: 4px/);
+    expect(css).toMatch(/animation: shake 400ms ease-in-out;/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],

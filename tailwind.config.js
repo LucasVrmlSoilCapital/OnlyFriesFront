@@ -136,6 +136,21 @@ const mascotAnimations = {
   'zzz-rise': `zzz-rise ${ZZZ_RISE_DURATION} ease-out infinite`,
 };
 
+// La secousse de gauche à droite d'un bloc après un refus : la connexion qui échoue.
+const SHAKE_DURATION = '400ms';
+const shakeKeyframes = {
+  shake: {
+    '0%, 100%': { translate: '0' },
+    '20%': { translate: '-8px' },
+    '40%': { translate: '8px' },
+    '60%': { translate: '-4px' },
+    '80%': { translate: '4px' },
+  },
+};
+const shakeAnimations = {
+  shake: `shake ${SHAKE_DURATION} ease-in-out`,
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -237,8 +252,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,

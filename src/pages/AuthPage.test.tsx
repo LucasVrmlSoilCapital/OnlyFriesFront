@@ -230,4 +230,39 @@ describe("AuthPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
   });
+
+  test("the block shakes when a sign-in fails, only when motion is not reduced", async () => {
+    mockSignIn.mockResolvedValue({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    render(<AuthPage />);
+    const block = screen.getByRole("region", { name: "Connexion" });
+    expect(block).not.toHaveClass("motion-safe:animate-shake");
+
+    submitAs("Se connecter");
+
+    await screen.findByRole("alert");
+    expect(block).toHaveClass("motion-safe:animate-shake");
+  });
+
+  test("the block shakes again at each failed sign-in", async () => {
+    mockSignIn.mockResolvedValueOnce({ error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials") });
+    mockSignIn.mockImplementation(noAnswer);
+    render(<AuthPage />);
+    submitAs("Se connecter");
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+
+    expect(screen.getByRole("region", { name: "Connexion" })).not.toHaveClass("motion-safe:animate-shake");
+  });
+
+  test("the block does not shake when a sign-up fails", async () => {
+    mockSignUp.mockResolvedValue({ error: new AuthApiError("User already registered", 422, "user_already_exists") });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("S'inscrire");
+
+    await screen.findByRole("alert");
+    expect(screen.getByRole("region", { name: "Créer un compte" })).not.toHaveClass("motion-safe:animate-shake");
+  });
 });

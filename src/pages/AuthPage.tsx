@@ -1,6 +1,7 @@
 import React from "react";
 import { Banner, Button, Field, TextLink } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
+import { SHAKE_CLASSES } from "../components/design/shakeClasses";
 import { useAuthPageLogic } from "../hooks";
 
 // La longueur minimale réglée dans Supabase, lue sur le projet en ligne le 2026-12-28 : la changer ici si le réglage change.
@@ -19,12 +20,14 @@ const AuthPage: React.FC = () => {
     toggleMode,
   } = useAuthPageLogic();
   const title = isSignUp ? "Créer un compte" : "Connexion";
+  // La classe part à l'essai suivant avec le bandeau : le bloc tremble à nouveau à chaque échec.
+  const shakeClasses = failure === "signInFailed" ? SHAKE_CLASSES : "";
 
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
     <div className="-mt-6 flex flex-1 items-center justify-center bg-page px-edge pb-section pt-6 text-left font-body text-body text-ink">
       <div className="w-full max-w-md pt-between">
-        <section aria-label={title} className={`flex flex-col gap-between p-between ${BLOCK_CLASSES}`}>
+        <section aria-label={title} className={`flex flex-col gap-between p-between ${BLOCK_CLASSES} ${shakeClasses}`}>
           <div className="space-y-tight text-center">
             <img src="/mascot/hungry.svg" alt="" data-testid="auth-mascot" className="mx-auto h-40" />
             <h1 className="font-display text-title">{title}</h1>
