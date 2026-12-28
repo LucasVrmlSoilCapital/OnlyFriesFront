@@ -2,9 +2,9 @@ import React from "react";
 import { Banner, Button, ButtonLink } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { formatPrice } from "../../utils/formatPrice";
-import type { FailedAction } from "../../hooks/useSessionDetails";
+import type { FailedOwnerStep } from "../../hooks/useSessionDetails";
 
-const FAILURE_MESSAGES: Record<FailedAction, string> = {
+const FAILURE_MESSAGES: Record<FailedOwnerStep, string> = {
   closing: "La clôture n'a pas pu être enregistrée. Réessayez.",
   reopening: "La réouverture n'a pas pu être enregistrée. Réessayez.",
   confirmation: "La confirmation n'a pas pu être enregistrée. Réessayez.",
@@ -21,7 +21,7 @@ interface SessionSummaryProps {
   orderingInProgress: boolean;
   isClosingOrReopening: boolean;
   orderConfirmed: boolean;
-  failedAction: FailedAction | null;
+  failedOwnerStep: FailedOwnerStep | null;
   markAsOrdered: () => void;
   closeOrders: () => void;
   reopenOrders: () => void;
@@ -37,7 +37,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   orderingInProgress,
   isClosingOrReopening,
   orderConfirmed,
-  failedAction,
+  failedOwnerStep,
   markAsOrdered,
   closeOrders,
   reopenOrders,
@@ -91,9 +91,9 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
 
       {isMainUser && renderOwnerStep()}
 
-      {failedAction && (
+      {failedOwnerStep && (
         <Banner variant="alert" tag="ERREUR">
-          {FAILURE_MESSAGES[failedAction]}
+          {FAILURE_MESSAGES[failedOwnerStep]}
         </Banner>
       )}
     </section>

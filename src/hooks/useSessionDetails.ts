@@ -26,8 +26,19 @@ export interface Participant {
   status: ParticipantStatus;
 }
 
-// L'action du bloc « Résumé total » dont la demande a échoué
-export type FailedAction = "closing" | "reopening" | "confirmation";
+// L'étape du propriétaire dont la demande a échoué
+export type FailedOwnerStep = "closing" | "reopening" | "confirmation";
+
+interface ClosedStateChange {
+  sendRequest: (sessionCode: string) => Promise<unknown>;
+  isClosedOnSuccess: boolean;
+  failedStep: "closing" | "reopening";
+}
+
+const FAILED_CHANGE_NAMES: Record<ClosedStateChange["failedStep"], string> = {
+  closing: "clôture",
+  reopening: "réouverture",
+};
 
 export const useSessionDetails = (
   userId: string,
@@ -47,56 +58,49 @@ export const useSessionDetails = (
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
   const [isClosingOrReopening, setIsClosingOrReopening] = useState<boolean>(false);
-  const [failedAction, setFailedAction] = useState<FailedAction | null>(null);
+  const [failedOwnerStep, setFailedOwnerStep] = useState<FailedOwnerStep | null>(null);
 
   const markAsOrdered = useCallback(async () => {
     if (!sessionCode || !userId || !isMainUser) return;
     
     try {
       setOrderingInProgress(true);
-      setFailedAction(null);
+      setFailedOwnerStep(null);
       await setSessionIsOrdered(sessionCode);
       setOrderConfirmed(true);
       onOrderConfirmed?.();
     } catch (error) {
       console.error("❌ Erreur lors de la confirmation de commande:", error);
-      setFailedAction("confirmation");
+      setFailedOwnerStep("confirmation");
     } finally {
       setOrderingInProgress(false);
     }
   }, [sessionCode, userId, isMainUser, onOrderConfirmed]);
 
-  const closeOrders = useCallback(async () => {
-    if (!sessionCode) return;
+  const sendClosedState = useCallback(
+    async ({ sendRequest, isClosedOnSuccess, failedStep }: ClosedStateChange) => {
+      if (!sessionCode) return;
 
-    try {
-      setIsClosingOrReopening(true);
-      setFailedAction(null);
-      await closeSession(sessionCode);
-      setIsClosed(true);
-    } catch (error) {
-      console.error("❌ Erreur lors de la clôture des commandes:", error);
-      setFailedAction("closing");
-    } finally {
-      setIsClosingOrReopening(false);
-    }
-  }, [sessionCode]);
+      try {
+        setIsClosingOrReopening(true);
+        setFailedOwnerStep(null);
+        await sendRequest(sessionCode);
+        setIsClosed(isClosedOnSuccess);
+      } catch (error) {
+        console.error(`❌ Erreur lors de la ${FAILED_CHANGE_NAMES[failedStep]} des commandes:`, error);
+        setFailedOwnerStep(failedStep);
+      } finally {
+        setIsClosingOrReopening(false);
+      }
+    },
+    [sessionCode]
+  );
 
-  const reopenOrders = useCallback(async () => {
-    if (!sessionCode) return;
+  const closeOrders = () =>
+    sendClosedState({ sendRequest: closeSession, isClosedOnSuccess: true, failedStep: "closing" });
 
-    try {
-      setIsClosingOrReopening(true);
-      setFailedAction(null);
-      await reopenSession(sessionCode);
-      setIsClosed(false);
-    } catch (error) {
-      console.error("❌ Erreur lors de la réouverture des commandes:", error);
-      setFailedAction("reopening");
-    } finally {
-      setIsClosingOrReopening(false);
-    }
-  }, [sessionCode]);
+  const reopenOrders = () =>
+    sendClosedState({ sendRequest: reopenSession, isClosedOnSuccess: false, failedStep: "reopening" });
 
   useEffect(() => {
     const callData = async () => {
@@ -242,7 +246,7 @@ export const useSessionDetails = (
     orderingInProgress,
     isClosingOrReopening,
     orderConfirmed,
-    failedAction,
+    failedOwnerStep,
     markAsOrdered,
     closeOrders,
     reopenOrders,
