@@ -80,9 +80,8 @@ describe("TopBar", () => {
     act(() => {
       jest.advanceTimersByTime(1000);
     });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
-    });
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    await act(() => Promise.resolve());
     act(() => {
       jest.advanceTimersByTime(1000);
     });
@@ -120,12 +119,10 @@ describe("TopBar", () => {
     const firstSticker = await screen.findByText("Copié !");
     const firstBlock = screen.getByTestId("session-block");
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
-    });
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
 
     // Une animation CSS ne repart que sur un nouvel élément.
-    expect(screen.getByText("Copié !")).not.toBe(firstSticker);
+    await waitFor(() => expect(screen.getByText("Copié !")).not.toBe(firstSticker));
     expect(screen.getByTestId("session-block")).not.toBe(firstBlock);
   });
 
