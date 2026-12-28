@@ -24,7 +24,7 @@ export const Menu = ({
   return (
     <div className="w-full px-edge pb-24 pt-inside text-left font-body text-body text-ink lg:max-w-[calc(100%*2/3)] lg:pb-section">
       {isLoading ? (
-        <div className="flex h-[85vh] flex-col items-center justify-center gap-tight">
+        <div data-testid="menu-loading" className="flex h-[85vh] flex-col items-center justify-center gap-tight">
           <LoadingSpinner />
           <p className="text-note">Chargement du menu...</p>
         </div>

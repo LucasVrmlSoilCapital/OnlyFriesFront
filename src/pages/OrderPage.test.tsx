@@ -81,8 +81,10 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
-    expect(screen.getByText("Chargement du menu...")).toBeInTheDocument();
+    // Le panier a aussi son indicateur : on cherche celui du menu.
+    const menuLoading = screen.getByTestId("menu-loading");
+    expect(within(menuLoading).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(within(menuLoading).getByText("Chargement du menu...")).toBeInTheDocument();
   });
 
   test("when the menu cannot load, the page says it is unavailable", async () => {
@@ -132,7 +134,7 @@ describe("OrderPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
 
     const cart = screen.getByRole("region", { name: "Mon panier" });
-    expect(await within(cart).findByRole("heading", { name: "Grand cornet" })).toBeInTheDocument();
+    expect(await within(cart).findByRole("listitem")).toHaveTextContent("Grand cornet");
   });
 
   test("Ajouter opens the options window for an item with options", async () => {
@@ -144,7 +146,7 @@ describe("OrderPage", () => {
 
     expect(screen.getByText("Andalouse")).toBeInTheDocument();
     const cart = screen.getByRole("region", { name: "Mon panier" });
-    expect(within(cart).queryByRole("heading", { name: "Chicken burger" })).not.toBeInTheDocument();
+    expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
   });
 
   test("an item with no picture keeps the placeholder of the tile", async () => {

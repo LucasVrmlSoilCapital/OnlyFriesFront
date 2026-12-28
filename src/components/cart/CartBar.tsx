@@ -1,4 +1,6 @@
-import React from 'react';
+import React from "react";
+import { FOCUS_CLASSES } from "../design/focusClasses";
+import { formatPrice } from "../../utils/formatPrice";
 
 interface CartBarProps {
   totalQuantity: number;
@@ -13,14 +15,14 @@ export const CartBar: React.FC<CartBarProps> = ({ totalQuantity, totalWithServic
       type="button"
       onClick={onOpen}
       aria-expanded={isCartOpen}
-      className="fixed bottom-0 inset-x-0 z-40 flex justify-between items-center px-4 py-4 bg-primary-500 text-white font-bold shadow-strong lg:hidden"
+      className={`fixed bottom-0 inset-x-0 z-40 flex justify-between items-center gap-tight border-t-line border-ink bg-action px-edge py-between font-display text-body text-white lg:hidden ${FOCUS_CLASSES}`}
     >
       <span>Voir le panier</span>
-      <span className="flex gap-3">
+      <span className="flex gap-inside">
         <span>
           {totalQuantity} article{totalQuantity > 1 ? "s" : ""}
         </span>
-        <span>{totalWithServiceFee.toFixed(2)}€</span>
+        <span>{formatPrice(totalWithServiceFee)}</span>
       </span>
     </button>
   );
