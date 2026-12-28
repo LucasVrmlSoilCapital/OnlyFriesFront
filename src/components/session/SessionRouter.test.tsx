@@ -103,8 +103,9 @@ describe("SessionRouter", () => {
 
     expect(await screen.findByRole("heading", { name: "Impossible d'ouvrir la session WRONG1" })).toBeInTheDocument();
     expect(screen.getByText("Vérifiez le code ou réessayez plus tard.")).toBeInTheDocument();
-    expect(screen.getByAltText("La mascotte est perdue")).toHaveAttribute("src", "/mascot/lost.svg");
-    expect(screen.getByTestId("session-error-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
+    expect(screen.getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
+    expect(screen.getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-tilt");
+    expect(screen.getByTestId("message-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
   });
 
   test("the button of a session that cannot be opened goes back to the start page", async () => {

@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getSession, joinSession } from '../../api/sessions';
 import { parseSession } from '../../api/parseSession';
-import { Button, FriesLoader } from '../design';
-import { BLOCK_CLASSES } from '../design/blockClasses';
+import { FriesLoader, LostMascot, MessageScreen } from '../design';
+import { YELLOW_SCREEN_CLASSES } from '../design/yellowScreenClasses';
 import { OrderPage } from '../../pages/OrderPage';
 
 interface SessionRouterProps {
@@ -79,9 +79,6 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
   return <LoadingScreen />;
 };
 
-// La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
-const YELLOW_SCREEN_CLASSES = "-mt-6 flex flex-1 items-center justify-center bg-page px-edge pb-section pt-6";
-
 const LoadingScreen: React.FC = () => (
   <div data-testid="session-loading-screen" className={YELLOW_SCREEN_CLASSES}>
     <FriesLoader />
@@ -92,14 +89,10 @@ const SessionErrorScreen: React.FC<{ sessionCode: string | undefined; onGoToStar
   sessionCode,
   onGoToStartPage,
 }) => (
-  <div data-testid="session-error-screen" className={`font-body text-body text-ink ${YELLOW_SCREEN_CLASSES}`}>
-    <div className={`w-full max-w-md space-y-between p-between text-center ${BLOCK_CLASSES}`}>
-      <img src="/mascot/lost.svg" alt="La mascotte est perdue" className="mx-auto h-40" />
-      <div className="space-y-tight">
-        <h1 className="break-words font-display text-title">Impossible d'ouvrir la session {sessionCode}</h1>
-        <p>Vérifiez le code ou réessayez plus tard.</p>
-      </div>
-      <Button onClick={onGoToStartPage}>Retour à l'accueil</Button>
-    </div>
-  </div>
+  <MessageScreen
+    mascot={<LostMascot className="mx-auto h-40" />}
+    title={`Impossible d'ouvrir la session ${sessionCode}`}
+    text="Vérifiez le code ou réessayez plus tard."
+    onGoToStartPage={onGoToStartPage}
+  />
 );
