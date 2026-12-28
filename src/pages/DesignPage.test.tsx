@@ -407,4 +407,12 @@ describe("DesignPage", () => {
     const button = within(buttonItem).getByRole("button");
     expect(buttonStateName.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
+
+  test("an example of the animated mascots, the receipt and the button is a framed block", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of ["mascot-asleep-animated", "receipt-filled", "button-main"]) {
+      expect(screen.getByRole("listitem", { name: exampleName })).toHaveClass("rounded-block", "border-line", "bg-block");
+    }
+  });
 });

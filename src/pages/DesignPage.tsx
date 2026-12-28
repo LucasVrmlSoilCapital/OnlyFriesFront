@@ -707,13 +707,16 @@ const ComponentState: React.FC<{ name: string; state: string; children: React.Re
   </li>
 );
 
+// La carte prend les lignes de la grille de la liste : les zones des cartes d'une rangée s'alignent.
 const ComponentStateCard: React.FC<{ name: string; state: string; children: React.ReactNode }> = ({
   name,
   state,
   children,
 }) => (
-  <li aria-label={name} className="space-y-tight">
-    <p className="text-note font-bold">{state}</p>
-    <div>{children}</div>
+  <li aria-label={name} className={`row-span-2 grid grid-rows-subgrid gap-y-0 ${BLOCK_CLASSES}`}>
+    <p className="px-inside pt-inside text-center text-note font-bold">{state}</p>
+    <div className="flex flex-col justify-center p-inside text-center">
+      <div>{children}</div>
+    </div>
   </li>
 );
