@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
 import { useFriterieStatus } from "./useFriterieStatus";
-import { formatFriterieClosedMessage } from "../utils/friterieStatus";
+import { formatReopening } from "../utils/friterieStatus";
 
 // Fonction pour valider un IBAN belge ou français
 const validateIban = (iban: string): { isValid: boolean; error?: string } => {
@@ -52,6 +52,12 @@ const validateIban = (iban: string): { isValid: boolean; error?: string } => {
   return { isValid: true };
 };
 
+const formatClosedConfirmation = (reopensAt: Date | null): string => {
+  const question = "Créer la session quand même ?";
+
+  return reopensAt === null ? question : `${formatReopening(reopensAt)} ${question}`;
+};
+
 const IBAN_STORAGE_KEY = "onlyfries.iban";
 const BENEFICIARY_NAME_STORAGE_KEY = "onlyfries.beneficiary_name";
 
@@ -65,6 +71,8 @@ export const useStartPageLogic = (userId: any) => {
   const [isPaidByCompany, setIsPaidByCompany] = React.useState<boolean>(false);
   const [isCreatingSession, setIsCreatingSession] = React.useState<boolean>(false);
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
+  // Le texte de la confirmation demandée quand la friterie est fermée, null quand rien n'est demandé.
+  const [closedConfirmationText, setClosedConfirmationText] = React.useState<string | null>(null);
 
   const navigate = useNavigate();
   const friterieStatus = useFriterieStatus();
@@ -90,13 +98,21 @@ export const useStartPageLogic = (userId: any) => {
     }
 
     if (friterieStatus !== null && !friterieStatus.isOrderableToday) {
-      const closedMessage = formatFriterieClosedMessage(friterieStatus.reopensAt);
-      const isCreationConfirmed = window.confirm(`${closedMessage} Créer la session quand même ?`);
-      if (!isCreationConfirmed) {
-        return;
-      }
+      setClosedConfirmationText(formatClosedConfirmation(friterieStatus.reopensAt));
+      return;
     }
 
+    await createNewSession();
+  };
+
+  const confirmClosedCreation = async () => {
+    setClosedConfirmationText(null);
+    await createNewSession();
+  };
+
+  const cancelClosedCreation = () => setClosedConfirmationText(null);
+
+  const createNewSession = async () => {
     setIsCreatingSession(true);
     try {
       const user = await getUser();
@@ -154,9 +170,12 @@ export const useStartPageLogic = (userId: any) => {
     isCreatingSession,
     isJoiningSession,
     friterieStatus,
+    closedConfirmationText,
     
     // Actions
     handleCreateSession,
+    confirmClosedCreation,
+    cancelClosedCreation,
     handleJoinSession,
   };
 }; 

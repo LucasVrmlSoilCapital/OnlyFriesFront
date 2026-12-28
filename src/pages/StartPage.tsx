@@ -1,5 +1,5 @@
 import React from "react";
-import { AsleepMascot, Banner, Button, Checkbox, Field, WelcomeMascot } from "../components/design";
+import { AsleepMascot, Banner, Button, Checkbox, ConfirmationModal, Field, WelcomeMascot } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { useStartPageLogic } from "../hooks";
 import { SEPA_BENEFICIARY_NAME_MAX_LENGTH } from "../hooks/useSepaQrLogic";
@@ -20,6 +20,16 @@ export const StartPage = (userId: any) => {
           <CreateSessionBlock {...startPage} />
           <JoinSessionBlock {...startPage} />
         </div>
+        {startPage.closedConfirmationText && (
+          <ConfirmationModal
+            question="La friterie est fermée"
+            detail={startPage.closedConfirmationText}
+            confirmLabel="Créer la session"
+            cancelLabel="Annuler"
+            onConfirm={startPage.confirmClosedCreation}
+            onCancel={startPage.cancelClosedCreation}
+          />
+        )}
       </div>
     </div>
   );

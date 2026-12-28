@@ -27,10 +27,14 @@ export const formatFriterieClosedMessage = (reopensAt: Date | null): string => {
     return "La friterie est fermée pour le moment.";
   }
 
+  return `La friterie est fermée. ${formatReopening(reopensAt)}`;
+};
+
+export const formatReopening = (reopensAt: Date): string => {
   const day = reopensAt.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long" });
   const minutes = String(reopensAt.getMinutes()).padStart(2, "0");
 
-  return `La friterie est fermée. Elle rouvre ${day} à ${reopensAt.getHours()}h${minutes}.`;
+  return `Elle rouvre ${day} à ${reopensAt.getHours()}h${minutes}.`;
 };
 
 const findNextOrderablePeriodStart = (restaurant: RestaurantT, now: Date): Date | null => {
