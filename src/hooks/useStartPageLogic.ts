@@ -74,6 +74,9 @@ export const useStartPageLogic = (userId: any) => {
   // Le texte de la confirmation demandée quand la friterie est fermée, null quand rien n'est demandé.
   const [closedConfirmationText, setClosedConfirmationText] = React.useState<string | null>(null);
 
+  const [hasCreationFailed, setHasCreationFailed] = React.useState<boolean>(false);
+  const [hasJoinFailed, setHasJoinFailed] = React.useState<boolean>(false);
+
   const navigate = useNavigate();
   const friterieStatus = useFriterieStatus();
 
@@ -90,6 +93,8 @@ export const useStartPageLogic = (userId: any) => {
   };
 
   const handleCreateSession = async () => {
+    setHasCreationFailed(false);
+
     // Valider l'IBAN avant de créer la session
     const validation = validateIban(iban);
     if (!validation.isValid) {
@@ -126,31 +131,27 @@ export const useStartPageLogic = (userId: any) => {
       if (session.data.code) {
         navigate(`/session/${session.data.code}`);
       } else {
-        alert("Erreur lors de la création de la session.");
+        setHasCreationFailed(true);
       }
     } catch (error) {
-      alert("Erreur lors de la création de la session.");
+      setHasCreationFailed(true);
     } finally {
       setIsCreatingSession(false);
     }
   };
 
   const handleJoinSession = async () => {
-    if (!sessionCode) {
-      alert("Veuillez entrer un ID de session valide.");
-      return;
-    }
-
+    setHasJoinFailed(false);
     setIsJoiningSession(true);
     try {
       const { data } = await joinSession(sessionCode);
       if (data) {
         navigate(`/session/${sessionCode}`);
       } else {
-        alert("Erreur lors de la connexion à la session.");
+        setHasJoinFailed(true);
       }
     } catch (error) {
-      alert("Erreur lors de la connexion à la session.");
+      setHasJoinFailed(true);
     } finally {
       setIsJoiningSession(false);
     }
@@ -171,6 +172,8 @@ export const useStartPageLogic = (userId: any) => {
     isJoiningSession,
     friterieStatus,
     closedConfirmationText,
+    hasCreationFailed,
+    hasJoinFailed,
     
     // Actions
     handleCreateSession,

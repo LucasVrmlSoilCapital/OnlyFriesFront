@@ -66,6 +66,7 @@ const CreateSessionBlock: React.FC<StartPageLogic> = ({
   isPaidByCompany,
   setIsPaidByCompany,
   isCreatingSession,
+  hasCreationFailed,
   handleCreateSession,
 }) => (
   <SessionBlock title="Créer une session" detail="Démarrez une nouvelle session de commande">
@@ -95,6 +96,7 @@ const CreateSessionBlock: React.FC<StartPageLogic> = ({
     >
       {isCreatingSession ? "Création en cours..." : "Créer la session"}
     </Button>
+    {hasCreationFailed && <ErrorBanner>La session n'a pas pu être créée. Réessayez.</ErrorBanner>}
   </SessionBlock>
 );
 
@@ -102,6 +104,7 @@ const JoinSessionBlock: React.FC<StartPageLogic> = ({
   sessionCode,
   setSessionCode,
   isJoiningSession,
+  hasJoinFailed,
   handleJoinSession,
 }) => (
   <SessionBlock title="Rejoindre une session" detail="Entrez le code pour participer">
@@ -111,9 +114,12 @@ const JoinSessionBlock: React.FC<StartPageLogic> = ({
       value={sessionCode}
       onChange={(event) => setSessionCode(event.target.value)}
     />
-    <Button variant="secondary" onClick={handleJoinSession} busy={isJoiningSession}>
+    <Button variant="secondary" onClick={handleJoinSession} busy={isJoiningSession} disabled={!sessionCode}>
       {isJoiningSession ? "Connexion en cours..." : "Rejoindre la session"}
     </Button>
+    {hasJoinFailed && (
+      <ErrorBanner>Impossible de rejoindre cette session. Vérifiez le code, puis réessayez.</ErrorBanner>
+    )}
   </SessionBlock>
 );
 
@@ -129,4 +135,10 @@ const SessionBlock: React.FC<{ title: string; detail: string; children: React.Re
     </div>
     {children}
   </section>
+);
+
+const ErrorBanner: React.FC<{ children: string }> = ({ children }) => (
+  <Banner variant="alert" tag="ERREUR">
+    {children}
+  </Banner>
 );

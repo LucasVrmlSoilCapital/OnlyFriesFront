@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StartPage } from "./StartPage";
 import { getUser } from "../api/auth";
-import { createSession } from "../api/sessions";
+import { createSession, joinSession } from "../api/sessions";
 import { useFriterieStatus } from "../hooks/useFriterieStatus";
 
 jest.mock("../api/auth");
@@ -9,10 +9,12 @@ jest.mock("../api/sessions");
 jest.mock("../hooks/useFriterieStatus");
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
+const mockNavigate = jest.fn();
+
 jest.mock(
   "react-router-dom",
   () => ({
-    useNavigate: () => () => {},
+    useNavigate: () => mockNavigate,
   }),
   { virtual: true }
 );
@@ -25,6 +27,17 @@ const closedWithUnknownReopening = { isOrderableToday: false, reopensAt: null };
 const fillInNewSession = () => {
   fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
   fireEvent.change(screen.getByLabelText("Nom du bénéficiaire"), { target: { value: "Ada Lovelace" } });
+};
+
+const noAnswer = () => new Promise(() => {});
+
+const createBlock = () => within(screen.getByRole("region", { name: "Créer une session" }));
+
+const joinBlock = () => within(screen.getByRole("region", { name: "Rejoindre une session" }));
+
+const askToJoinSession = (code: string) => {
+  fireEvent.change(screen.getByLabelText("Code de session"), { target: { value: code } });
+  fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
 };
 
 const askToCreateSession = () => {
@@ -173,6 +186,96 @@ describe("StartPage", () => {
         isPaidByCompany: false,
       })
     );
+  });
+
+
+  test("a failed creation shows a banner in the create block, not a browser dialog", async () => {
+    const browserAlert = jest.spyOn(window, "alert").mockImplementation(() => {});
+    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as jest.Mock).mockRejectedValue(new Error("Error creating session"));
+    render(<StartPage userId="owner" />);
+
+    askToCreateSession();
+
+    const banner = await createBlock().findByRole("alert");
+    expect(banner).toHaveTextContent("La session n'a pas pu être créée. Réessayez.");
+    expect(joinBlock().queryByRole("alert")).not.toBeInTheDocument();
+    expect(browserAlert).not.toHaveBeenCalled();
+  });
+
+  test("an answer with no session code counts as a failed creation", async () => {
+    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as jest.Mock).mockResolvedValue({ data: {} });
+    render(<StartPage userId="owner" />);
+
+    askToCreateSession();
+
+    expect(await createBlock().findByRole("alert")).toHaveTextContent("La session n'a pas pu être créée. Réessayez.");
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  test("the creation banner leaves at the next try", async () => {
+    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as jest.Mock).mockRejectedValueOnce(new Error("Error creating session")).mockImplementation(noAnswer);
+    render(<StartPage userId="owner" />);
+    askToCreateSession();
+    await createBlock().findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+
+    expect(createBlock().queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("a person can join a session with its code", async () => {
+    (joinSession as jest.Mock).mockResolvedValue({ data: {} });
+    render(<StartPage userId="owner" />);
+
+    askToJoinSession("FRITE7");
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
+    expect(joinSession).toHaveBeenCalledWith("FRITE7");
+  });
+
+  test("a session cannot be joined while the code field is empty", () => {
+    render(<StartPage userId="owner" />);
+
+    expect(screen.getByRole("button", { name: "Rejoindre la session" })).toBeDisabled();
+  });
+
+  test("a failed join shows a banner in the join block, not a browser dialog", async () => {
+    const browserAlert = jest.spyOn(window, "alert").mockImplementation(() => {});
+    (joinSession as jest.Mock).mockRejectedValue(new Error("Error joining session"));
+    render(<StartPage userId="owner" />);
+
+    askToJoinSession("FRITE0");
+
+    const banner = await joinBlock().findByRole("alert");
+    expect(banner).toHaveTextContent(
+      "Impossible de rejoindre cette session. Vérifiez le code, puis réessayez."
+    );
+    expect(createBlock().queryByRole("alert")).not.toBeInTheDocument();
+    expect(browserAlert).not.toHaveBeenCalled();
+  });
+
+  test("an answer with no data counts as a failed join", async () => {
+    (joinSession as jest.Mock).mockResolvedValue({ data: null });
+    render(<StartPage userId="owner" />);
+
+    askToJoinSession("FRITE0");
+
+    expect(await joinBlock().findByRole("alert")).toHaveTextContent("Impossible de rejoindre cette session.");
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  test("the join banner leaves at the next try", async () => {
+    (joinSession as jest.Mock).mockRejectedValueOnce(new Error("Error joining session")).mockImplementation(noAnswer);
+    render(<StartPage userId="owner" />);
+    askToJoinSession("FRITE0");
+    await joinBlock().findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
+
+    expect(joinBlock().queryByRole("alert")).not.toBeInTheDocument();
   });
 
 });
