@@ -29,6 +29,7 @@ export const Cart: React.FC<CartProps> = ({
     (sum, item) => sum + item.quantity * calculateItemPrice(item),
     0
   );
+  const totalWithServiceFee = itemsTotal + serviceFee;
 
   const handleOrder = async () => {
     if (sessionCode && user) {
@@ -77,7 +78,7 @@ export const Cart: React.FC<CartProps> = ({
           </div>
 
           <CartSummary
-            itemsTotal={itemsTotal}
+            totalWithServiceFee={totalWithServiceFee}
             serviceFee={serviceFee}
             onOrder={handleOrder}
             isLoadingOrder={isLoadingOrder}

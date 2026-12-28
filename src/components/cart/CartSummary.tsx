@@ -2,14 +2,14 @@ import React from 'react';
 import { Button, Card } from '../ui';
 
 interface CartSummaryProps {
-  itemsTotal: number;
+  totalWithServiceFee: number;
   serviceFee: number;
   onOrder: () => void;
   isLoadingOrder: boolean;
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
-  itemsTotal,
+  totalWithServiceFee,
   serviceFee,
   onOrder,
   isLoadingOrder
@@ -31,7 +31,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         )}
         <div className="flex justify-between items-center">
           <span className="text-lg font-bold text-neutral-700">Total</span>
-          <span className="text-2xl font-bold text-primary-600">{(itemsTotal + serviceFee).toFixed(2)}€</span>
+          <span className="text-2xl font-bold text-primary-600">{totalWithServiceFee.toFixed(2)}€</span>
         </div>
       </Card>
 
