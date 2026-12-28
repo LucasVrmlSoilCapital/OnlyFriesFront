@@ -99,6 +99,17 @@ describe("OrderPage", () => {
     expect(block).toHaveClass("bg-block", "border-line", "border-ink", "shadow-hard");
   });
 
+  test("when the menu cannot load, the cart stops loading", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    await screen.findByTestId("menu-unavailable");
+    expect(screen.getByRole("region", { name: "Mon panier" })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+  });
+
   test("each active, visible item of the menu is a tile with its picture, name and price", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, discountedPrice: 2.5, category: friesCategory, image: "cornet.png" });
     const hiddenItem = menuItem({ id: "secret", name: "Frite secrète", price: 1, category: friesCategory, hidden: true });

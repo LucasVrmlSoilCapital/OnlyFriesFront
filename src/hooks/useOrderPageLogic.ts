@@ -86,6 +86,9 @@ export const useOrderPageLogic = (user: any) => {
     fetchInitialData();
   }, [user, sessionCode, menuData, setCart]);
 
+  // Le panier ne se charge qu'à partir du menu : sans menu, il n'a plus rien à attendre.
+  const isMenuLoadingOrLoaded = isMenuLoading || Boolean(menuData);
+
   const handleAddToCart = (item: MenuItemT) => {
     // Vérifier si l'item a des options
     if (item.options && item.options.length > 0) {
@@ -110,7 +113,7 @@ export const useOrderPageLogic = (user: any) => {
     // State
     modalItem,
     isModalOpen,
-    isLoading,
+    isLoading: isLoading && isMenuLoadingOrLoaded,
     menuData,
     isMenuLoading,
     cart,
