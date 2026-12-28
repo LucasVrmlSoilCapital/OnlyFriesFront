@@ -1,3 +1,4 @@
+import React from "react";
 import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
@@ -80,10 +81,46 @@ export const ConfirmationPage = (userId: any) => {
 
   const heroMascot = getHeroMascot();
 
-  const getRegisteredOrderTitle = () => {
-    if (isOrdered) return "Commande confirmée !";
-    if (isPaidOrderAwaitingGroupOrder) return "Commande payée !";
-    return "Commande ajoutée !";
+  const getPageTitle = () => {
+    if (isMainUser) {
+      return {
+        title: "Commande ajoutée !",
+        text: "Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès.",
+      };
+    }
+
+    if (isOrderLeftOut) {
+      return {
+        title: "Commande non incluse",
+        text: "Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée.",
+      };
+    }
+
+    if (mustPayToBeIncluded) {
+      return {
+        title: "Plus qu'une étape : payez votre commande",
+        text: "Votre commande ne sera envoyée à la friterie qu'une fois payée.",
+      };
+    }
+
+    return getRegisteredOrderPageTitle();
+  };
+
+  const getRegisteredOrderPageTitle = () => {
+    const thanks = "Merci d'avoir commandé sur OnlyFries ! Votre commande a été ajoutée à la session.";
+
+    if (isOrdered) {
+      return {
+        title: "Commande confirmée !",
+        text: "Excellente nouvelle ! La commande groupée a été confirmée et envoyée !",
+      };
+    }
+
+    if (isPaidOrderAwaitingGroupOrder) {
+      return { title: "Commande payée !", text: thanks };
+    }
+
+    return { title: "Commande ajoutée !", text: thanks };
   };
 
   const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
@@ -114,31 +151,7 @@ export const ConfirmationPage = (userId: any) => {
             className={`mx-auto h-48 w-48 ${hasJustPaid ? "motion-safe:animate-mascot-bounce" : ""}`}
           />
 
-          {isMainUser ? (
-            <PageTitle
-              title="Commande ajoutée !"
-              text="Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès."
-            />
-          ) : isOrderLeftOut ? (
-            <PageTitle
-              title="Commande non incluse"
-              text="Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée."
-            />
-          ) : mustPayToBeIncluded ? (
-            <PageTitle
-              title="Plus qu'une étape : payez votre commande"
-              text="Votre commande ne sera envoyée à la friterie qu'une fois payée."
-            />
-          ) : (
-            <PageTitle
-              title={getRegisteredOrderTitle()}
-              text={
-                isOrdered
-                  ? "Excellente nouvelle ! La commande groupée a été confirmée et envoyée !"
-                  : "Merci d'avoir commandé sur OnlyFries ! Votre commande a été ajoutée à la session."
-              }
-            />
-          )}
+          <PageTitle {...getPageTitle()} />
 
           {!mustPayToBeIncluded && orderSummary}
 

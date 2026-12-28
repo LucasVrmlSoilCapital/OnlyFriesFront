@@ -15,6 +15,10 @@ const paidStickerVariants = cva(
   }
 );
 
-export const PaidSticker: React.FC<{ animation: "played" | "none" }> = ({ animation }) => (
+interface PaidStickerProps {
+  animation: "played" | "none";
+}
+
+export const PaidSticker: React.FC<PaidStickerProps> = ({ animation }) => (
   <span className={paidStickerVariants({ animation })}>Payé</span>
 );

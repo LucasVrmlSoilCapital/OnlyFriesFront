@@ -89,6 +89,7 @@ const copyAnimations = {
 };
 
 // La confirmation d'un paiement : la mascotte grandit un peu trop puis se pose, et la pastille « Payé » surgit puis reste.
+const MASCOT_BOUNCE_DURATION = '400ms';
 const paymentKeyframes = {
   'mascot-bounce': {
     '0%': { scale: '0.85' },
@@ -97,7 +98,7 @@ const paymentKeyframes = {
   },
 };
 const paymentAnimations = {
-  'mascot-bounce': 'mascot-bounce 400ms ease-out',
+  'mascot-bounce': `mascot-bounce ${MASCOT_BOUNCE_DURATION} ease-out`,
   'sticker-pop': `sticker-pop ${STICKER_POP_DURATION} ease-out`,
 };
 
