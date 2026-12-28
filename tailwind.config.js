@@ -223,8 +223,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,
@@ -266,7 +266,3 @@ module.exports = {
   },
   plugins: [addPageEdge, addTornEdge],
 };
-
-// Les animations des mascottes s'ajoutent à celles de la copie, sans les remplacer.
-Object.assign(module.exports.theme.extend.keyframes, mascotKeyframes);
-Object.assign(module.exports.theme.extend.animation, mascotAnimations);
