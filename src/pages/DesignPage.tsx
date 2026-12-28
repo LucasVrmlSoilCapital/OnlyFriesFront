@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge, Button, Field, LoadingSpinner } from "../components/design";
+import { Badge, Banner, Button, Field, LoadingSpinner, TopBar } from "../components/design";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
@@ -85,6 +85,11 @@ const MASCOT_VERSIONS = [
   { name: "lost", situation: "La page introuvable" },
   { name: "carrying", situation: "La session fermée, pour son propriétaire" },
 ];
+
+const STATE_LIST_LAYOUT_CLASSES = {
+  columns: "sm:grid-cols-3",
+  rows: "",
+};
 
 export const DesignPage: React.FC = () => {
   // pt-[8vh] est la hauteur de la NavBar, qui recouvre le haut de la page.
@@ -259,6 +264,8 @@ const ComponentSection: React.FC = () => (
       <ButtonStates />
       <FieldStates />
       <BadgeStates />
+      <BannerStates />
+      <TopBarStates />
       <ComponentStateList title="Indicateur de chargement">
         <ComponentState name="loading-spinner" state="Seul">
           <LoadingSpinner />
@@ -326,10 +333,41 @@ const BadgeStates: React.FC = () => (
   </ComponentStateList>
 );
 
-const ComponentStateList: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+const BannerStates: React.FC = () => (
+  <ComponentStateList title="Bandeau" layout="rows">
+    <ComponentState name="banner-alert" state="alert : annoncé par un lecteur d'écran">
+      <Banner variant="alert" tag="FERMÉ">
+        La friterie est fermée. Elle rouvre mercredi à 11h30.
+      </Banner>
+    </ComponentState>
+    <ComponentState name="banner-neutral" state="neutral : une information">
+      <Banner variant="neutral" tag="INFO">
+        Les commandes partent à la friterie à 11h30.
+      </Banner>
+    </ComponentState>
+  </ComponentStateList>
+);
+
+// La page est publique : la personne et le code sont des exemples, et « Copier » ne copie rien.
+const TopBarStates: React.FC = () => (
+  <ComponentStateList title="Barre du haut" layout="rows">
+    <ComponentState name="top-bar-session" state="Avec un code de session">
+      <TopBar fullName="Camille Dupont" email="camille.dupont@example.com" session={{ code: "FRITE7", onCopy: () => {} }} />
+    </ComponentState>
+    <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
+      <TopBar email="camille.dupont@example.com" />
+    </ComponentState>
+  </ComponentStateList>
+);
+
+const ComponentStateList: React.FC<{
+  title: string;
+  layout?: keyof typeof STATE_LIST_LAYOUT_CLASSES;
+  children: React.ReactNode;
+}> = ({ title, layout = "columns", children }) => (
   <div>
     <h3 className="mb-tight font-bold">{title}</h3>
-    <ul className="grid grid-cols-1 gap-between sm:grid-cols-3">{children}</ul>
+    <ul className={`grid grid-cols-1 gap-between ${STATE_LIST_LAYOUT_CLASSES[layout]}`}>{children}</ul>
   </div>
 );
 

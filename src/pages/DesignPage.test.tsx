@@ -173,4 +173,30 @@ describe("DesignPage", () => {
     expect(spinnerItem).toHaveTextContent("Seul");
     expect(within(spinnerItem).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
   });
+
+  test("the top bar is shown with and without a session code", () => {
+    render(<DesignPage />);
+
+    const sessionItem = screen.getByRole("listitem", { name: "top-bar-session" });
+    expect(sessionItem).toHaveTextContent("Avec un code de session");
+    expect(sessionItem).toHaveTextContent("FRITE7");
+    expect(within(sessionItem).getByRole("button", { name: "Copier" })).toBeInTheDocument();
+    expect(within(sessionItem).getByRole("img", { name: "Camille Dupont" })).toHaveTextContent("CD");
+    const noSessionItem = screen.getByRole("listitem", { name: "top-bar-no-session" });
+    expect(noSessionItem).toHaveTextContent("Sans code de session");
+    expect(within(noSessionItem).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(noSessionItem).getByRole("img", { name: "camille.dupont@example.com" })).toHaveTextContent("C");
+  });
+
+  test("each kind of banner is shown with its name", () => {
+    render(<DesignPage />);
+
+    const alertItem = screen.getByRole("listitem", { name: "banner-alert" });
+    expect(alertItem).toHaveTextContent("alert : annoncé par un lecteur d'écran");
+    expect(within(alertItem).getByRole("alert")).toHaveTextContent("FERMÉ");
+    const neutralItem = screen.getByRole("listitem", { name: "banner-neutral" });
+    expect(neutralItem).toHaveTextContent("neutral : une information");
+    expect(neutralItem).toHaveTextContent("INFO");
+    expect(within(neutralItem).queryByRole("alert")).not.toBeInTheDocument();
+  });
 });
