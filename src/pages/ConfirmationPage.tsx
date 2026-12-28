@@ -26,6 +26,7 @@ export const ConfirmationPage = (userId: any) => {
     serviceFee,
     isLoading,
     sessionCode,
+    isClosed,
     isOrdered,
     initialLoadDone,
     userItems,
@@ -64,6 +65,9 @@ export const ConfirmationPage = (userId: any) => {
   const beneficiaryName = sessionData?.beneficiary_name || email;
 
   const isPayingParticipant = !isMainUser && !sessionData?.is_paid_by_company;
+  const ownerName = sessionData?.owner_name;
+  // Une session commandée n'est plus « clôturée » pour la page : la commande est passée
+  const isParticipantInClosedSession = !isMainUser && isClosed && !isOrdered;
   // Le lien Fritzy omet les commandes non payées, sauf celle du propriétaire et celles d'une session payée par la société
   const isOrderLeftOut =
     isPayingParticipant &&
@@ -132,6 +136,10 @@ export const ConfirmationPage = (userId: any) => {
         title: "Commande confirmée !",
         text: "Excellente nouvelle ! La commande groupée a été confirmée et envoyée !",
       };
+    }
+
+    if (isParticipantInClosedSession) {
+      return { title: "Commande payée !", text: `Les commandes sont clôturées. ${ownerName} passe la commande.` };
     }
 
     if (isPaidOrderAwaitingGroupOrder) {

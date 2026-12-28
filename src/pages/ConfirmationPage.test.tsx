@@ -49,6 +49,7 @@ const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|w
 const sessionNotOrderedYet = {
   code: "OPEN01",
   created_at: "2027-01-08T11:00:00+00:00",
+  is_closed: false,
   is_ordered: false,
   owner_iban: "BE68539007547034",
   owner_email: "owner@example.com",
@@ -64,6 +65,8 @@ const sessionNotOrderedYet = {
 
 // Ada crée la session : sa commande est aussi dans celles que seul le propriétaire reçoit.
 const ownerSession = { ...sessionNotOrderedYet, users_command: [sessionNotOrderedYet.user_command] };
+
+const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "Grace Hopper" };
 
 const confirmTheGroupOrder = async () =>
   fireEvent.click(await screen.findByRole("button", { name: "Confirmer que la commande est passée" }));
@@ -607,5 +610,16 @@ describe("ConfirmationPage", () => {
     await screen.findByRole("alert");
     expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande ajoutée !");
+  });
+
+  test("a participant who paid reads that the orders are closed and that the owner places the order", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, user_command: paidCommand } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
+    expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
+    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toHaveAttribute("src", "/mascot/hug.svg");
   });
 });

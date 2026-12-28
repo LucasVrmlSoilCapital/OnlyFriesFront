@@ -13,6 +13,7 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [amount, setAmount] = useState<number>(0);
   const [serviceFee, setServiceFee] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isClosed, setIsClosed] = useState<boolean>(false);
   const [isOrdered, setIsOrdered] = useState<boolean>(false);
   const [initialLoadDone, setInitialLoadDone] = useState<boolean>(false);
   const [userItems, setUserItems] = useState<Item[]>([]);
@@ -55,6 +56,7 @@ export const useConfirmationPageLogic = (userId: any) => {
         setEmail(session.owner_email);
         
         // Récupérer le statut de commande
+        setIsClosed(session.is_closed);
         setIsOrdered(session.is_ordered);
         
         // Récupérer les items de l'utilisateur et son statut de paiement
@@ -135,6 +137,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     serviceFee,
     isLoading,
     sessionCode,
+    isClosed,
     isOrdered,
     initialLoadDone,
     userItems,
