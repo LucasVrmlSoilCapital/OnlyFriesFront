@@ -1,5 +1,5 @@
 import React from "react";
-import { Menu, MenuItemModal } from "../components/menu";
+import { Menu, OptionsModal } from "../components/menu";
 import { Cart } from "../components/cart";
 import { Banner } from "../components/design";
 import { useOrderPageLogic, useFriterieStatus } from "../hooks";
@@ -8,7 +8,6 @@ import { formatFriterieClosedMessage } from "../utils/friterieStatus";
 export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
   const {
     modalItem,
-    isModalOpen,
     isLoading,
     menuData,
     isMenuLoading,
@@ -46,9 +45,8 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
         />
       
         {modalItem && (
-          <MenuItemModal
+          <OptionsModal
             item={modalItem}
-            isOpen={isModalOpen}
             onClose={closeModal}
             onAddToCart={handleAddToCartWithOptions}
           />

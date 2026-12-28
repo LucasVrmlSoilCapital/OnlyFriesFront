@@ -4,7 +4,7 @@ export { Button } from './Button';
 export { CategoryChips } from './CategoryChips';
 export { Field } from './Field';
 export { LoadingSpinner } from './LoadingSpinner';
-export { ConfirmationModal, MessageModal } from './Modal';
+export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
 export { Receipt } from './Receipt';
 export { Tile } from './Tile';
 export { TopBar } from './TopBar';

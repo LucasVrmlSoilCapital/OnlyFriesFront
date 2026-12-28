@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { OrderPage } from "./OrderPage";
 import { getMenu } from "../api/menu";
 import { getRestaurant } from "../api/restaurant";
@@ -37,6 +38,26 @@ const sauceOption = {
   shorten: false,
 };
 
+// Groupe obligatoire, deux choix au plus. Il propose un choix gratuit, deux payants et un inactif.
+const extrasOption = {
+  id: "extras",
+  restaurant: "friterie",
+  name: { fr: "Suppléments" },
+  description: { fr: "Dans le pain" },
+  type: 1,
+  options: [
+    { id: 1, name: { fr: "Salade" }, price: {}, active: true },
+    { id: 2, name: { fr: "Fromage" }, price: { regular: "0.50" }, active: true },
+    { id: 3, name: { fr: "Bacon" }, price: { regular: "2" }, active: true },
+    { id: 4, name: { fr: "Ananas" }, price: {}, active: false },
+  ],
+  active: true,
+  sort: 2,
+  max: 2,
+  required: true,
+  shorten: false,
+};
+
 interface TestMenuItem {
   id: string;
   name: string;
@@ -47,9 +68,10 @@ interface TestMenuItem {
   options?: MenuItemOptionT[];
   hidden?: boolean;
   active?: boolean;
+  description?: string;
 }
 
-const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", options = [], hidden = false, active = true }: TestMenuItem): MenuItemT => ({
+const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", options = [], hidden = false, active = true, description = "" }: TestMenuItem): MenuItemT => ({
   id,
   name: { fr: name },
   price: { regular: price, discounted: discountedPrice },
@@ -59,7 +81,7 @@ const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", 
   hidden,
   active,
   category_sort: "1",
-  description: {},
+  description: { fr: description },
   sort: "1",
 });
 
@@ -158,6 +180,167 @@ describe("OrderPage", () => {
     expect(screen.getByText("Andalouse")).toBeInTheDocument();
     const cart = screen.getByRole("region", { name: "Mon panier" });
     expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
+  });
+
+  test("the options window is a dialog with the name and description of the item and its groups of options", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", description: "Poulet pané", price: 4, category: friesCategory, options: [sauceOption, extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Chicken burger" });
+    expect(dialog).toHaveTextContent("Poulet pané");
+    const sauces = within(dialog).getByRole("group", { name: "Sauce" });
+    expect(within(sauces).getByRole("checkbox", { name: "Andalouse" })).not.toBeChecked();
+    const extras = within(dialog).getByRole("group", { name: "Suppléments *" });
+    expect(extras).toHaveTextContent("Dans le pain");
+    expect(extras).toHaveTextContent("Maximum 2 choix");
+    expect(within(extras).getByRole("checkbox", { name: /^Fromage \+0,50\s€$/ })).toBeInTheDocument();
+    expect(within(extras).queryByRole("checkbox", { name: /Ananas/ })).not.toBeInTheDocument();
+  });
+
+  test("the options window starts with a quantity of 1 and the price of the item as its total", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("status", { name: "Quantité" })).toHaveTextContent("1");
+    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total4,00 €");
+  });
+
+  test("the total of the options window follows the chosen options and the quantity", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    const dialog = screen.getByRole("dialog");
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Fromage/ }));
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Bacon/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Augmenter la quantité" }));
+
+    // (4 + 0,50 + 2) × 2
+    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total13,00 €");
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Bacon/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Diminuer la quantité" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Diminuer la quantité" }));
+
+    expect(within(dialog).getByRole("status", { name: "Quantité" })).toHaveTextContent("1");
+    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total4,50 €");
+  });
+
+  test("Ajouter is disabled until each required group has a choice", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption, extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    const dialog = screen.getByRole("dialog");
+    const addButton = within(dialog).getByRole("button", { name: "Ajouter" });
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Andalouse" }));
+    expect(addButton).toBeDisabled();
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Salade" }));
+
+    expect(addButton).toBeEnabled();
+  });
+
+  test("a group at its maximum disables the choices not taken, until a chosen one is removed", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    const dialog = screen.getByRole("dialog");
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Salade" }));
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Fromage/ }));
+
+    expect(within(dialog).getByRole("checkbox", { name: /Bacon/ })).toBeDisabled();
+    expect(within(dialog).getByRole("checkbox", { name: /Fromage/ })).toBeEnabled();
+
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Salade" }));
+
+    expect(within(dialog).getByRole("checkbox", { name: /Bacon/ })).toBeEnabled();
+  });
+
+  test("Ajouter adds one cart line per unit with the chosen options and closes the options window", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Fromage/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Augmenter la quantité" }));
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const [firstLine, secondLine, ...otherLines] = within(cart).getAllByRole("listitem");
+    expect(firstLine).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(secondLine).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(otherLines).toHaveLength(0);
+  });
+
+  test("Annuler adds nothing, and the next opening starts with no choice and a quantity of 1", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Fromage/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Augmenter la quantité" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter Chicken burger" }));
+
+    expect(screen.getByRole("checkbox", { name: /Fromage/ })).not.toBeChecked();
+    expect(screen.getByRole("status", { name: "Quantité" })).toHaveTextContent("1");
+  });
+
+  test("Escape closes the options window without adding", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
+  });
+
+  test("a click on the dimmed page closes the options window without adding", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+
+    userEvent.click(screen.getByTestId("modal-backdrop"));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
+  });
+
+  test("a choice of the options window has the ink outline on keyboard focus", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+
+    expect(screen.getByRole("checkbox", { name: "Andalouse" })).toHaveClass("focus-visible:outline-ink");
   });
 
   test("an item with no picture keeps the placeholder of the tile", async () => {
