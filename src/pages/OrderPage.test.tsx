@@ -463,4 +463,36 @@ describe("OrderPage", () => {
     expect(secondSummary).toHaveClass("motion-safe:animate-cart-bounce");
   });
 
+  test("adding two units from the options window makes both new lines bounce", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Augmenter la quantité" }));
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const [firstLine, secondLine] = within(cart).getAllByRole("listitem");
+    expect(firstLine).toHaveClass("motion-safe:animate-cart-bounce");
+    expect(secondLine).toHaveClass("motion-safe:animate-cart-bounce");
+  });
+
+  test("with reduced motion, nothing of the cart moves after an add", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
+
+    // Jest ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
+    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    const summary = screen.getByTestId("cart-bar-summary");
+    const animationsWithReducedMotion = [...Array.from(receiptLine.classList), ...Array.from(summary.classList)].filter(
+      (className) => className.startsWith("animate-")
+    );
+    expect(animationsWithReducedMotion).toEqual([]);
+  });
+
 });
