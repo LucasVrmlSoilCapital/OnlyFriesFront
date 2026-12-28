@@ -52,22 +52,6 @@ export const joinSession = async (sessionCode: string) => {
 };
 
 /**
- * Récupère les utilisateurs d'une session
- * @deprecated Utiliser getSession à la place
- */
-export const getSessionUsers = async (sessionCode: string) => {
-  const { data, error } = await supabase.functions.invoke("get_session_users", {
-    body: { code: sessionCode },
-  });
-
-  if (error) {
-    throw new Error(`Error fetching session users: ${error.message}`);
-  }
-
-  return data;
-};
-
-/**
  * Marque une session comme commandée (pour les admins)
  */
 export const setSessionIsOrdered = async (sessionCode: string) => {

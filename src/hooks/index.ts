@@ -1,6 +1,5 @@
 export { useCart, type CartItem } from './useCart';
 export { useMenu } from './useMenu';
-export { useSession } from './useSession';
 export { useOrder } from './useOrder';
 export { useSessionDetails } from './useSessionDetails';
 export { useMenuItemModal } from './useMenuItemModal';
