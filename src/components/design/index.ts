@@ -8,6 +8,7 @@ export { Field } from './Field';
 export { FriesLoader } from './FriesLoader';
 export { LoadingSpinner } from './LoadingSpinner';
 export { LostMascot } from './LostMascot';
+export { MessageScreen } from './MessageScreen';
 export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
 export { PaidSticker } from './PaidSticker';
 export { Receipt } from './Receipt';
