@@ -3,9 +3,21 @@ import { Banner, Button, Field, TextLink } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { SHAKE_CLASSES } from "../components/design/shakeClasses";
 import { useAuthPageLogic } from "../hooks";
+import type { AuthFailure } from "../hooks/useAuthPageLogic";
 
 // La longueur minimale réglée dans Supabase, lue sur le projet en ligne le 2026-12-28 : la changer ici si le réglage change.
 const MIN_PASSWORD_LENGTH = 6;
+
+// Les échecs sans champ précis ; les autres s'affichent sous leur champ.
+const BANNERS_BY_FAILURE: Partial<Record<AuthFailure, { variant: "alert" | "neutral"; tag: string; text: string }>> = {
+  signInFailed: { variant: "alert", tag: "ERREUR", text: "Email ou mot de passe incorrect." },
+  signUpFailed: { variant: "alert", tag: "ERREUR", text: "Le compte n'a pas pu être créé. Réessayez." },
+  emailToConfirm: {
+    variant: "neutral",
+    tag: "INFO",
+    text: "Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.",
+  },
+};
 
 const AuthPage: React.FC = () => {
   const {
@@ -59,21 +71,7 @@ const AuthPage: React.FC = () => {
                   : undefined
               }
             />
-            {failure === "signInFailed" && (
-              <Banner variant="alert" tag="ERREUR">
-                Email ou mot de passe incorrect.
-              </Banner>
-            )}
-            {failure === "signUpFailed" && (
-              <Banner variant="alert" tag="ERREUR">
-                Le compte n'a pas pu être créé. Réessayez.
-              </Banner>
-            )}
-            {failure === "emailToConfirm" && (
-              <Banner variant="neutral" tag="INFO">
-                Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.
-              </Banner>
-            )}
+            <FailureBanner failure={failure} />
             <Button type="submit" busy={loading}>
               {loading ? "Chargement..." : isSignUp ? "S'inscrire" : "Se connecter"}
             </Button>
@@ -87,6 +85,19 @@ const AuthPage: React.FC = () => {
         </section>
       </div>
     </div>
+  );
+};
+
+const FailureBanner: React.FC<{ failure: AuthFailure | null }> = ({ failure }) => {
+  const banner = failure && BANNERS_BY_FAILURE[failure];
+  if (!banner) {
+    return null;
+  }
+
+  return (
+    <Banner variant={banner.variant} tag={banner.tag}>
+      {banner.text}
+    </Banner>
   );
 };
 
