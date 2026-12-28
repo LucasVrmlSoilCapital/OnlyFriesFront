@@ -19,7 +19,7 @@ const FONT_TOKENS = [
     name: "display",
     familyAndWeights: "Lilita One 400",
     role: "Les titres, les prix, les boutons",
-    samples: [{ text: "Une grande mitraillette 22,40 €", sampleClass: "font-display text-3xl" }],
+    samples: [{ text: "Une grande mitraillette 22,40 €", sampleClass: "font-display text-title" }],
   },
   {
     name: "body",
@@ -57,10 +57,11 @@ const WHITE_TEXT_SAMPLES = [
 ];
 
 export const DesignPage: React.FC = () => {
+  // pt-[8vh] est la hauteur de la NavBar, qui recouvre le haut de la page.
   return (
-    <main className="min-h-screen bg-page px-4 pt-24 pb-12 text-left font-body text-ink">
-      <div className="mx-auto max-w-4xl space-y-10">
-        <h1 className="font-display text-4xl uppercase">Les styles d'OnlyFries</h1>
+    <main className="min-h-screen bg-page px-edge pt-[8vh] pb-section text-left font-body text-body text-ink">
+      <div className="mx-auto max-w-4xl space-y-section pt-section">
+        <h1 className="font-display text-title uppercase">Les styles d'OnlyFries</h1>
         <ColorSection />
         <ColorRuleSection />
         <FontSection />
@@ -72,7 +73,7 @@ export const DesignPage: React.FC = () => {
 
 const ColorSection: React.FC = () => (
   <DesignSection title="Couleurs">
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-between sm:grid-cols-3">
       {COLOR_TOKENS.map(({ name, role, swatchClass }) => (
         <li
           key={name}
@@ -80,10 +81,10 @@ const ColorSection: React.FC = () => (
           className="overflow-hidden rounded-block border-line border-ink bg-block shadow-hard"
         >
           <div className={`h-16 border-b-line border-ink ${swatchClass}`}></div>
-          <div className="p-3">
+          <div className="space-y-tight p-inside">
             <p className="font-bold">{name}</p>
-            <p className="text-sm">{role}</p>
-            <p className="text-sm font-medium">{colors[name]}</p>
+            <p className="text-note">{role}</p>
+            <p className="text-note font-medium">{colors[name]}</p>
           </div>
         </li>
       ))}
@@ -93,20 +94,22 @@ const ColorSection: React.FC = () => (
 
 const DesignSection: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section>
-    <h2 className="mb-4 font-display text-2xl uppercase">{title}</h2>
+    <h2 className="mb-between font-display text-heading uppercase">{title}</h2>
     {children}
   </section>
 );
 
 const ColorRuleSection: React.FC = () => (
   <DesignSection title="Règles de couleur">
-    <p>Texte blanc sur action, alert et ok.</p>
-    <p>Jamais action ni alert comme couleur de texte sur page.</p>
-    <div className="mt-4 flex flex-wrap gap-4">
+    <div className="space-y-tight">
+      <p>Texte blanc sur action, alert et ok.</p>
+      <p>Jamais action ni alert comme couleur de texte sur page.</p>
+    </div>
+    <div className="mt-between flex flex-wrap gap-tight">
       {WHITE_TEXT_SAMPLES.map(({ name, sampleClass }) => (
         <span
           key={name}
-          className={`rounded-block border-line border-ink px-4 py-2 font-display text-white shadow-hard-sm ${sampleClass}`}
+          className={`rounded-block border-line border-ink px-inside py-tight font-display text-white shadow-hard-sm ${sampleClass}`}
         >
           {name}
         </span>
@@ -117,10 +120,10 @@ const ColorRuleSection: React.FC = () => (
 
 const FontSection: React.FC = () => (
   <DesignSection title="Polices">
-    <ul className="space-y-4">
+    <ul className="space-y-between">
       {FONT_TOKENS.map(({ name, familyAndWeights, role, samples }) => (
-        <li key={name} aria-label={name} className="rounded-block border-line border-ink bg-block p-4 shadow-hard">
-          <p className="text-sm">
+        <li key={name} aria-label={name} className="rounded-block border-line border-ink bg-block p-inside shadow-hard">
+          <p className="text-note">
             <span className="font-bold">{name}</span> : {familyAndWeights}. {role}.
           </p>
           <FontSamples samples={samples} />
@@ -133,7 +136,7 @@ const FontSection: React.FC = () => (
 const FontSamples: React.FC<{ samples: { text: string; sampleClass: string }[] }> = ({ samples }) => (
   <>
     {samples.map(({ text, sampleClass }) => (
-      <p key={text} className={`mt-2 ${sampleClass}`}>
+      <p key={text} className={`mt-tight ${sampleClass}`}>
         {text}
       </p>
     ))}
@@ -142,12 +145,14 @@ const FontSamples: React.FC<{ samples: { text: string; sampleClass: string }[] }
 
 const ShapeSection: React.FC = () => (
   <DesignSection title="Contour, ombres et arrondis">
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-between sm:grid-cols-3">
       {SHAPE_TOKENS.map(({ name, role, sampleClass }) => (
         <li key={name} aria-label={name}>
           <div className={`h-16 border-line border-ink bg-block ${sampleClass}`}></div>
-          <p className="mt-2 font-bold">{name}</p>
-          <p className="text-sm">{role}</p>
+          <div className="mt-tight space-y-tight">
+            <p className="font-bold">{name}</p>
+            <p className="text-note">{role}</p>
+          </div>
         </li>
       ))}
     </ul>
