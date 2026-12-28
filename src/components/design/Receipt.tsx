@@ -24,7 +24,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ title, lines, serviceFee, tota
       <h2 className="mb-inside text-center font-display text-heading uppercase">{title}</h2>
       <div className="border-t-line border-dashed border-ink">
         {lines.length === 0 ? (
-          <NoLine />
+          <EmptyReceipt />
         ) : (
           <FilledReceipt lines={lines} serviceFee={serviceFee} total={total} onRemoveLine={onRemoveLine} />
         )}
@@ -33,7 +33,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ title, lines, serviceFee, tota
   </section>
 );
 
-const NoLine: React.FC = () => (
+const EmptyReceipt: React.FC = () => (
   <div className="space-y-tight pt-between text-center">
     <img src="/mascot/hungry.svg" alt="" data-testid="receipt-mascot" className="mx-auto h-40" />
     <p>Votre panier est vide.</p>
