@@ -67,6 +67,20 @@ export const ConfirmationPage = (userId: any) => {
   const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasPaid;
   const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
 
+  const getHeroMascot = () => {
+    if (isOrderLeftOut) {
+      return { src: "/mascot/sad.svg", alt: "La mascotte pleure, ses frites sont ramollies" };
+    }
+
+    if (mustPayToBeIncluded) {
+      return { src: "/mascot/to-pay.svg", alt: "La mascotte tend la main, un euro dans chaque œil" };
+    }
+
+    return { src: "/mascot/hug.svg", alt: "La mascotte serre un cœur dans ses bras" };
+  };
+
+  const heroMascot = getHeroMascot();
+
   const getRegisteredOrderTitle = () => {
     if (isOrdered) return "Commande confirmée !";
     if (isPaidOrderAwaitingGroupOrder) return "Commande payée !";
@@ -135,9 +149,9 @@ export const ConfirmationPage = (userId: any) => {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.1 }}
-              src="/hug-fries.png"
+              src={heroMascot.src}
               className="w-48 mx-auto"
-              alt="Frites qui se font un câlin"
+              alt={heroMascot.alt}
             />
             
             <motion.div

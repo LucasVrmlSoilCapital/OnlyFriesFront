@@ -73,6 +73,18 @@ const TEXT_SIZE_TOKENS: { name: keyof typeof textSizes; role: string; sampleClas
   { name: "note", role: "Un détail sous une ligne : options, rôle, indication", sampleClass: "text-note" },
 ];
 
+const MASCOT_VERSIONS = [
+  { name: "rest", situation: "Le logo de la barre du haut" },
+  { name: "welcome", situation: "L'accueil : connexion et page de départ" },
+  { name: "hungry", situation: "Le panier vide" },
+  { name: "to-pay", situation: "La commande envoyée, à payer" },
+  { name: "hug", situation: "La commande payée" },
+  { name: "sad", situation: "Trop tard, ou commande non incluse" },
+  { name: "asleep", situation: "La friterie fermée" },
+  { name: "lost", situation: "La page introuvable" },
+  { name: "carrying", situation: "La session fermée, pour son propriétaire" },
+];
+
 export const DesignPage: React.FC = () => {
   // pt-[8vh] est la hauteur de la NavBar, qui recouvre le haut de la page.
   return (
@@ -84,6 +96,7 @@ export const DesignPage: React.FC = () => {
         <FontSection />
         <ShapeSection />
         <SpacingAndTextSizeSection />
+        <MascotSection />
       </div>
     </main>
   );
@@ -219,4 +232,21 @@ const TextSizeList: React.FC = () => (
       </li>
     ))}
   </ul>
+);
+
+const MascotSection: React.FC = () => (
+  <DesignSection title="Mascotte">
+    <p className="mb-between">Jamais sur ink : son contour y disparaît.</p>
+    <ul className="grid grid-cols-2 gap-between sm:grid-cols-3">
+      {MASCOT_VERSIONS.map(({ name, situation }) => (
+        <li key={name} aria-label={`mascot-${name}`}>
+          <img src={`/mascot/${name}.svg`} alt={`La mascotte, version ${name}`} className="mx-auto h-40" />
+          <div className="mt-tight space-y-tight">
+            <p className="font-bold">{name}</p>
+            <p className="text-note">{situation}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </DesignSection>
 );

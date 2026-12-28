@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { DesignPage } from "./DesignPage";
 
 const colorTokens = [
@@ -26,6 +26,18 @@ const textSizeTokens = [
   { name: "text-heading", role: "Un titre de section, en display", value: "24px, interligne 1.1" },
   { name: "text-body", role: "Le texte par défaut", value: "16px, interligne 1.5" },
   { name: "text-note", role: "Un détail sous une ligne : options, rôle, indication", value: "13px, interligne 1.4" },
+];
+
+const mascotVersions = [
+  { name: "rest", situation: "Le logo de la barre du haut" },
+  { name: "welcome", situation: "L'accueil : connexion et page de départ" },
+  { name: "hungry", situation: "Le panier vide" },
+  { name: "to-pay", situation: "La commande envoyée, à payer" },
+  { name: "hug", situation: "La commande payée" },
+  { name: "sad", situation: "Trop tard, ou commande non incluse" },
+  { name: "asleep", situation: "La friterie fermée" },
+  { name: "lost", situation: "La page introuvable" },
+  { name: "carrying", situation: "La session fermée, pour son propriétaire" },
 ];
 
 describe("DesignPage", () => {
@@ -85,6 +97,17 @@ describe("DesignPage", () => {
       expect(textSizeItem).toHaveTextContent(role);
       expect(textSizeItem).toHaveTextContent(value);
       expect(textSizeItem).toHaveTextContent("Une grande mitraillette");
+    }
+  });
+
+  test("each version of the mascot is shown with its name and its situation", () => {
+    render(<DesignPage />);
+
+    for (const { name, situation } of mascotVersions) {
+      const versionItem = screen.getByRole("listitem", { name: `mascot-${name}` });
+      expect(versionItem).toHaveTextContent(name);
+      expect(versionItem).toHaveTextContent(situation);
+      expect(within(versionItem).getByRole("img")).toHaveAttribute("src", `/mascot/${name}.svg`);
     }
   });
 });

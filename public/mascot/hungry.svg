@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 0 320 300" fill="none" stroke="#34190A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<ellipse id="shadow" cx="130" cy="290" rx="52" ry="7" fill="#34190A" fill-opacity=".16" stroke="none"/>
+<path id="cone-inside" d="M48 136Q130 108 212 136Q130 160 48 136Z" fill="#C4955A"/>
+<g id="fries">
+<g transform="translate(162 150) rotate(16)"><rect x="-13.0" y="-34" width="26" height="54" rx="9" fill="#FFB627"/><path d="M-5 -19v8" stroke="#FFDB80" stroke-width="5"/></g>
+</g>
+<path id="cone" d="M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z" fill="#E8BE86"/>
+<path id="fold" d="M176 148Q160 216 124 280" stroke-width="5" stroke-opacity=".55"/>
+<g id="face"><g id="eye-left"><circle cx="99" cy="187" r="9.5" fill="#34190A" stroke="none"/><circle cx="95.8" cy="181.8" r="3.4" fill="#fff" stroke="none"/><circle cx="102.0" cy="188.6" r="1.6" fill="#fff" stroke="none"/></g><g id="eye-right"><circle cx="149" cy="187" r="9.5" fill="#34190A" stroke="none"/><circle cx="145.8" cy="181.8" r="3.4" fill="#fff" stroke="none"/><circle cx="152.0" cy="188.6" r="1.6" fill="#fff" stroke="none"/></g><ellipse cx="82" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><ellipse cx="166" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><ellipse id="mouth" cx="124" cy="206" rx="6" ry="7" fill="#D42E17" stroke-width="5"/></g>
+<g id="arm-left"><path d="M90 228Q98 241 111 238" stroke-width="31"/><path d="M90 228Q98 241 111 238" stroke="#F2941C" stroke-width="17"/></g>
+<g id="arm-right"><path d="M170 228Q162 241 149 238" stroke-width="31"/><path d="M170 228Q162 241 149 238" stroke="#F2941C" stroke-width="17"/></g>
+</svg>

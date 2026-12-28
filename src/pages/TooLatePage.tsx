@@ -41,9 +41,9 @@ export const TooLatePage = () => {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.1 }}
-              src="/empty-order.png"
-              className="w-48 mx-auto opacity-75"
-              alt="Frites déçues"
+              src="/mascot/sad.svg"
+              className="w-48 mx-auto"
+              alt="La mascotte pleure, ses frites sont ramollies"
             />
             
             <motion.div

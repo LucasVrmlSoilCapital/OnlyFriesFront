@@ -15,9 +15,9 @@ export const NavBar = () => {
   return (
     <header className="bg-warm-500 text-cream-10 h-[8vh] px-2 py-4 sm:px-4 flex gap-2 sm:gap-4 items-center fixed w-full z-50 shadow-soft border-b border-warm-600">
       <img
-        src="/logo.png"
-        className="w-12 h-12 rounded-2xl cursor-pointer transition-transform hover:scale-105 shadow-soft"
-        alt="happy fries"
+        src="/mascot/rest.svg"
+        className="w-12 h-12 cursor-pointer transition-transform hover:scale-105"
+        alt="OnlyFries"
         onClick={navigateToHome}
       />
       

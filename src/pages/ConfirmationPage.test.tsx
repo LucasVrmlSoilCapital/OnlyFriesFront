@@ -210,6 +210,36 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByText(/que si vous la payez/)).not.toBeInTheDocument();
   });
 
+  test("an unpaid order shows the mascot that asks for the payment", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const mascot = await screen.findByAltText("La mascotte tend la main, un euro dans chaque œil");
+    expect(mascot).toHaveAttribute("src", "/mascot/to-pay.svg");
+  });
+
+  test("a paid order shows the mascot that hugs a heart", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: paidCommand },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
+    expect(mascot).toHaveAttribute("src", "/mascot/hug.svg");
+  });
+
+  test("an order left out shows the sad mascot", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const mascot = await screen.findByAltText("La mascotte pleure, ses frites sont ramollies");
+    expect(mascot).toHaveAttribute("src", "/mascot/sad.svg");
+  });
+
   test("the payment of an unpaid order comes before the order summary", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
