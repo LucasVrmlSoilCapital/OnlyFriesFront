@@ -1,4 +1,18 @@
-const { theme } = require("../../tailwind.config");
+/**
+ * @jest-environment node
+ */
+const postcss = require("postcss");
+const tailwindcss = require("tailwindcss");
+const config = require("../../tailwind.config");
+
+const { theme } = config;
+
+const compileCssFor = async (classNames: string) => {
+  const compiler = postcss([tailwindcss({ ...config, content: [{ raw: classNames }] })]);
+  const { css } = await compiler.process("@tailwind base; @tailwind utilities;", { from: undefined });
+
+  return css;
+};
 
 describe("Tailwind design tokens", () => {
   test("each color of the design is available under the name of its role", () => {
@@ -30,6 +44,32 @@ describe("Tailwind design tokens", () => {
       "hard-sm": "2px 2px 0 #34190A",
     });
     expect(theme.extend.borderRadius).toMatchObject({ block: "12px", sticker: "8px" });
+  });
+
+  test("the spacing steps are available under their names", () => {
+    expect(theme.extend.spacing).toMatchObject({
+      tight: "8px",
+      inside: "12px",
+      between: "16px",
+      section: "40px",
+    });
+  });
+
+  test("the page edge is 16px under 640px wide and 24px from there", async () => {
+    const css = await compileCssFor("px-edge");
+
+    expect(css).toMatch(/\.px-edge\s*{\s*padding-left: var\(--spacing-edge\)/);
+    expect(css).toMatch(/:root\s*{\s*--spacing-edge: 16px/);
+    expect(css).toMatch(/@media \(min-width: 640px\)\s*{\s*:root\s*{\s*--spacing-edge: 24px/);
+  });
+
+  test("the four text sizes are available with their line height", () => {
+    expect(theme.extend.fontSize).toEqual({
+      title: ["32px", { lineHeight: "1.1" }],
+      heading: ["24px", { lineHeight: "1.1" }],
+      body: ["16px", { lineHeight: "1.5" }],
+      note: ["13px", { lineHeight: "1.4" }],
+    });
   });
 });
 

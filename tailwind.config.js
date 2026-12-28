@@ -1,5 +1,21 @@
-// Les couleurs sont dans un fichier à part : la page /design les lit aussi.
+// Les couleurs, les espacements et les tailles de texte sont dans des fichiers à part : la page /design les lit aussi.
 const colors = require('./src/config/colors.json');
+const spacing = require('./src/config/spacing.json');
+const textSizes = require('./src/config/textSizes.json');
+
+const fontSize = Object.fromEntries(
+  Object.entries(textSizes).map(([name, { size, lineHeight }]) => [name, [size, { lineHeight }]])
+);
+
+// La marge au bord de la page est plus petite sur téléphone : une variable CSS la fait changer partout.
+const addPageEdge = ({ addBase, theme }) => {
+  addBase({
+    ':root': { '--spacing-edge': spacing.edgeOnPhone },
+    [`@media (min-width: ${theme('screens.sm')})`]: {
+      ':root': { '--spacing-edge': spacing.steps.edge },
+    },
+  });
+};
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -101,6 +117,7 @@ module.exports = {
         body: ['Rubik', 'sans-serif'],
         till: ['"IBM Plex Mono"', 'monospace'],
       },
+      fontSize,
       borderWidth: {
         line: '2.5px',
       },
@@ -122,10 +139,12 @@ module.exports = {
         '4xl': '32px',
       },
       spacing: {
+        ...spacing.steps,
+        'edge': 'var(--spacing-edge)',
         '18': '4.5rem',
         '88': '22rem',
       }
     },
   },
-  plugins: [],
+  plugins: [addPageEdge],
 };

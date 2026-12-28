@@ -1,0 +1,10 @@
+{
+  "steps": {
+    "tight": "8px",
+    "inside": "12px",
+    "between": "16px",
+    "edge": "24px",
+    "section": "40px"
+  },
+  "edgeOnPhone": "16px"
+}
