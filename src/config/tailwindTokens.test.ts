@@ -66,18 +66,19 @@ describe("Tailwind design tokens", () => {
     });
   });
 
-  test("a torn bottom edge is available, cut in teeth 16px wide and 8px high", async () => {
+  test("a torn bottom edge is available, cut in teeth 16px wide", async () => {
     const css = await compileCssFor("torn-bottom");
 
-    expect(css).toMatch(/\.torn-bottom\s*{\s*-webkit-mask: conic-gradient\(from -45deg at bottom[^;]*bottom \/ 16px 8px repeat-x/);
-    expect(css).toMatch(/[^-]mask: conic-gradient\(from -45deg at bottom[^;]*bottom \/ 16px 8px repeat-x/);
+    expect(css).toMatch(/\.torn-bottom\s*{[^}]*-webkit-mask: conic-gradient\(from -45deg at bottom[^;]*50% top \/ 16px calc\(100% - 1px\) repeat-x/);
+    expect(css).toMatch(/[^-]mask: conic-gradient\(from -45deg at bottom[^;]*50% top \/ 16px calc\(100% - 1px\) repeat-x/);
   });
 
-  // Une dent aussi haute que le ticket, à une fraction de pixel près, laisse sous Chromium des lignes sous la déchirure.
-  test("above the teeth the paper is kept whole, by a layer of its own", async () => {
+  // La dernière rangée d'un ticket dont le bas tombe entre deux pixels échappe au masque sous Chromium,
+  // et le contour la redessine en lignes.
+  test("a torn paper is not painted on the last pixel of its box, below the teeth", async () => {
     const css = await compileCssFor("torn-bottom");
 
-    expect(css).toMatch(/[^-]mask: [^;]*linear-gradient\(#000 0 0\) top \/ 100% calc\(100% - 8px\) no-repeat;/);
+    expect(css).toMatch(/\.torn-bottom\s*{\s*border-bottom: 1px solid transparent;\s*background-clip: padding-box;/);
   });
 
   test("the spacing steps are available under their names", () => {

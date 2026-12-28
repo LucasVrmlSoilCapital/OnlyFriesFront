@@ -56,16 +56,18 @@ const receiptOutlineAndShadow = [
 
 // Le bord déchiré : des dents découpées en bas par un masque.
 const TOOTH_WIDTH = 16;
-// Une dent à angle droit est deux fois moins haute que large.
-const TOOTH_HEIGHT = TOOTH_WIDTH / 2;
-// Les dents ont leur propre bande, de hauteur entière. Une dent aussi haute que le ticket, à une fraction de pixel près,
-// laisse sous Chromium une rangée à demi peinte en travers de la déchirure, que le contour redessine en lignes.
-const teeth = `conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / ${TOOTH_WIDTH}px ${TOOTH_HEIGHT}px repeat-x`;
-const paperAboveTeeth = `linear-gradient(#000 0 0) top / 100% calc(100% - ${TOOTH_HEIGHT}px) no-repeat`;
-const tornEdgeMask = `${teeth}, ${paperAboveTeeth}`;
+// Le dernier pixel de la boîte reste sans peinture et les dents finissent au-dessus : sinon, quand le bas du ticket
+// tombe entre deux pixels, Chromium laisse sous les dents une rangée que le contour redessine en lignes.
+const UNPAINTED_HEIGHT = 1;
+const tornEdgeMask = `conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% top / ${TOOTH_WIDTH}px calc(100% - ${UNPAINTED_HEIGHT}px) repeat-x`;
 const addTornEdge = ({ addUtilities }) => {
   addUtilities({
-    '.torn-bottom': { '-webkit-mask': tornEdgeMask, mask: tornEdgeMask },
+    '.torn-bottom': {
+      'border-bottom': `${UNPAINTED_HEIGHT}px solid transparent`,
+      'background-clip': 'padding-box',
+      '-webkit-mask': tornEdgeMask,
+      mask: tornEdgeMask,
+    },
   });
 };
 
