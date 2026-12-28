@@ -8,8 +8,8 @@ interface OrderReceiptProps {
   items: Item[];
   serviceFee: number;
   total: number;
-  isPaid: boolean;
-  isJustPaid: boolean;
+  hasPaid: boolean;
+  hasJustPaid: boolean;
 }
 
 export const OrderReceipt: React.FC<OrderReceiptProps> = ({
@@ -17,8 +17,8 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({
   items,
   serviceFee,
   total,
-  isPaid,
-  isJustPaid,
+  hasPaid,
+  hasJustPaid,
 }) => (
   <div className="relative">
     <Receipt
@@ -28,7 +28,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({
       serviceFee={serviceFee}
       total={total}
     />
-    {isPaid && <PaidSticker animation={isJustPaid ? "played" : "none"} />}
+    {hasPaid && <PaidSticker animation={hasJustPaid ? "played" : "none"} />}
   </div>
 );
 

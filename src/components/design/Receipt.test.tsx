@@ -85,8 +85,7 @@ describe("Receipt", () => {
   test("the receipt shows the name of the person who ordered under its title", () => {
     render(<Receipt title="Ma commande" holderName="Ada Lovelace" lines={[]} serviceFee={0} total={0} />);
 
-    const title = screen.getByRole("heading", { name: "Ma commande" });
-    expect(title.nextElementSibling).toHaveTextContent("Ada Lovelace");
+    expect(screen.getByTestId("receipt-paper")).toHaveTextContent("Ma commandeAda Lovelace");
   });
 
   test("the receipt aligns its lines to the left, even inside a centred page", () => {

@@ -95,8 +95,8 @@ export const ConfirmationPage = (userId: any) => {
       items={userItems}
       serviceFee={serviceFee}
       total={userTotal + serviceFee}
-      isPaid={hasPaid}
-      isJustPaid={hasJustPaid}
+      hasPaid={hasPaid}
+      hasJustPaid={hasJustPaid}
     />
   );
 
