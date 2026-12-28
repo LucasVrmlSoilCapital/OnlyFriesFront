@@ -102,6 +102,7 @@ export const useConfirmationPageLogic = (userId: any) => {
     try {
       const session = parseSession(await getSession(sessionCode));
       const ordered = session.is_ordered || false;
+      setIsClosed(session.is_closed);
       setIsOrdered(ordered);
       return ordered;
     } catch (error) {

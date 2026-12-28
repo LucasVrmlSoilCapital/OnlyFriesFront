@@ -667,4 +667,20 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByText(/prévenez owner@example.com tout de suite/)).toBeInTheDocument();
   });
+
+  test("a participant waiting on the page sees the session closing", async () => {
+    jest.useFakeTimers();
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByAltText("QR Code SEPA");
+
+    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+    await act(async () => {
+      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+    });
+
+    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
+    expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
+    jest.useRealTimers();
+  });
 });
