@@ -1,5 +1,6 @@
 import { setItems, setOrderIsPaid } from "./orders";
 import { PaidOrderLockedError } from "./paidOrderLockedError";
+import { SessionClosedError } from "./sessionClosedError";
 import { supabase } from "./supabase";
 
 jest.mock("./supabase", () => ({ supabase: { functions: { invoke: jest.fn() } } }));
@@ -20,6 +21,12 @@ describe("setItems", () => {
     (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(500));
 
     await expect(setItems("OPEN01", [])).rejects.not.toThrow(PaidOrderLockedError);
+  });
+
+  test("a cart refused because the session is closed is told apart from other failures", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(423));
+
+    await expect(setItems("OPEN01", [])).rejects.toThrow(SessionClosedError);
   });
 });
 

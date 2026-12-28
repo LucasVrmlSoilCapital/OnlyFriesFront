@@ -1,5 +1,9 @@
 import { supabase } from './supabase';
 import { PaidOrderLockedError } from './paidOrderLockedError';
+import { SessionClosedError } from './sessionClosedError';
+
+// set_items et set_has_refund répondent 423 pour une session clôturée ou commandée
+const SESSION_CLOSED_STATUS = 423;
 
 /**
  * Définit les articles d'un utilisateur dans une session
@@ -16,6 +20,10 @@ export const setItems = async (
   // set_items ne répond 409 que pour une commande déjà payée
   if (error?.context?.status === 409) {
     throw new PaidOrderLockedError();
+  }
+
+  if (error?.context?.status === SESSION_CLOSED_STATUS) {
+    throw new SessionClosedError();
   }
 
   if (error) {
