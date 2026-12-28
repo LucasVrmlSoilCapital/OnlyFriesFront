@@ -117,7 +117,7 @@ export const useSessionDetails = (userId: string) => {
     };
   }, [isMainUser, sessionCode, userId, refreshSessionData]);
 
-  const paidUsers = allUsers.filter((user) => user.has_refund);
+  const paidUsers = allUsers.filter((user) => user.has_paid);
   const paidUserIds = new Set(paidUsers.map((user) => user.id));
   const includesUnpaidOrders = isPaidByCompany || isSessionFromBeforePayFirst(sessionData?.created_at);
   // Le propriétaire passe la commande : il n'a rien à se payer
@@ -142,16 +142,16 @@ export const useSessionDetails = (userId: string) => {
   const orderedUsers = allUsers.filter((user) => user.has_ordered);
   const pendingUsers = allUsers.filter((user) => !user.has_ordered);
   const usersWithPaymentStatus = isPaidByCompany ? [] : allUsers;
-  const refundedUsers = usersWithPaymentStatus.filter((user) => user.has_refund);
-  const notRefundedUsers = usersWithPaymentStatus.filter((user) => !user.has_refund && user.id !== userId && user.has_ordered);
+  const listedPaidUsers = usersWithPaymentStatus.filter((user) => user.has_paid);
+  const listedUnpaidUsers = usersWithPaymentStatus.filter((user) => !user.has_paid && user.id !== userId && user.has_ordered);
 
   return {
     usersWithItems,
     allUsers,
     orderedUsers,
     pendingUsers,
-    refundedUsers,
-    notRefundedUsers,
+    listedPaidUsers,
+    listedUnpaidUsers,
     isLoading,
     error,
     fritzyLink,

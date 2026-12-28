@@ -4,15 +4,15 @@ import { SessionUser } from '../../types/session';
 interface UserStatusListProps {
   orderedUsers: SessionUser[];
   pendingUsers: SessionUser[];
-  refundedUsers: SessionUser[];
-  notRefundedUsers: SessionUser[];
+  paidUsers: SessionUser[];
+  unpaidUsers: SessionUser[];
 }
 
 export const UserStatusList: React.FC<UserStatusListProps> = ({
   orderedUsers,
   pendingUsers,
-  refundedUsers,
-  notRefundedUsers
+  paidUsers,
+  unpaidUsers
 }) => {
   const getUserDisplayName = (user: SessionUser) => {
     return user.name || user.email;
@@ -38,14 +38,14 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
       </div>
 
       {/* Utilisateurs qui ont payé */}
-      {refundedUsers.length > 0 && (
+      {paidUsers.length > 0 && (
         <section aria-label="Ont payé" className="mb-4">
           <h4 className="font-semibold text-blue-700 mb-2 flex items-center">
             <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
-            Ont payé ({refundedUsers.length})
+            Ont payé ({paidUsers.length})
           </h4>
           <div className="space-y-1">
-            {refundedUsers.map(user => (
+            {paidUsers.map(user => (
               <div key={user.id} className="text-sm text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200">
                 {getUserDisplayName(user)}
               </div>
@@ -55,14 +55,14 @@ export const UserStatusList: React.FC<UserStatusListProps> = ({
       )}
 
       {/* Utilisateurs qui n'ont pas payé */}
-      {notRefundedUsers.length > 0 && (
+      {unpaidUsers.length > 0 && (
         <section aria-label="N'ont pas payé" className="mb-4">
           <h4 className="font-semibold text-red-700 mb-2 flex items-center">
             <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
-            N'ont pas payé ({notRefundedUsers.length})
+            N'ont pas payé ({unpaidUsers.length})
           </h4>
           <div className="space-y-1">
-            {notRefundedUsers.map(user => (
+            {unpaidUsers.map(user => (
               <div key={user.id} className="text-sm text-red-800 bg-red-50 px-2 py-1 rounded border border-red-200">
                 {getUserDisplayName(user)}
               </div>

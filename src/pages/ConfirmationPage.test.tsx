@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
 import { getSession } from "../api/sessions";
-import { setRefund } from "../api/orders";
+import { setOrderIsPaid } from "../api/orders";
 import { toDataURL } from "qrcode";
 
 jest.mock("../api/sessions");
@@ -64,7 +64,7 @@ describe("ConfirmationPage", () => {
 
   test("a person can pay by QR code and mark their order as paid before the session is ordered", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setRefund as jest.Mock).mockResolvedValue({});
+    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe("ConfirmationPage", () => {
     expect(window.confirm).toHaveBeenCalledWith("Après ce clic, votre commande n'est plus modifiable.");
 
     expect(await screen.findByText("Vous avez confirmé avoir payé 3.10€")).toBeInTheDocument();
-    expect(setRefund).toHaveBeenCalledWith("OPEN01");
+    expect(setOrderIsPaid).toHaveBeenCalledWith("OPEN01");
   });
 
   test("the QR code carries the session code and the person as payment reference", async () => {
@@ -178,7 +178,7 @@ describe("ConfirmationPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
 
-    expect(setRefund).not.toHaveBeenCalled();
+    expect(setOrderIsPaid).not.toHaveBeenCalled();
     expect(screen.getByText("Retour au menu")).toBeInTheDocument();
   });
 

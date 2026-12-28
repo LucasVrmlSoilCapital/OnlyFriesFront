@@ -30,15 +30,15 @@ export const setItems = async (
 };
 
 /**
- * Marque qu'un utilisateur a été remboursé
+ * Marque qu'un utilisateur a payé
  */
-export const setRefund = async (sessionCode: string) => {
+export const setOrderIsPaid = async (sessionCode: string) => {
   const { data, error } = await supabase.functions.invoke("set_has_refund", {
     body: { code: sessionCode },
   });
 
   if (error) {
-    throw new Error(`Error setting refund: ${error.message}`);
+    throw new Error(`Error marking the order as paid: ${error.message}`);
   }
 
   return data;

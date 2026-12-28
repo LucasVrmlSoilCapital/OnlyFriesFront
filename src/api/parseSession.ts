@@ -21,7 +21,7 @@ const toSessionUser = (command: UserCommand): SessionUser => ({
   email: command.user_email,
   name: command.user_name,
   has_ordered: hasItems(command),
-  has_refund: command.has_refund,
+  has_paid: command.has_refund,
 });
 
 const hasItems = (command: UserCommand): boolean => command.items.length > 0;

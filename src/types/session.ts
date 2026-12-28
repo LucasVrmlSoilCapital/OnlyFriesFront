@@ -33,7 +33,7 @@ export interface SessionUser {
   email: string;
   name: string | null;
   has_ordered: boolean;
-  has_refund: boolean;
+  has_paid: boolean;
 }
 
 export interface ReceivedSession {

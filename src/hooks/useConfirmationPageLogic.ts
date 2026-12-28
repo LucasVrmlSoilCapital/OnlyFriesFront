@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { getSession } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
 import { Item, Session } from "../types/session";
-import { setRefund } from "../api/orders";
+import { setOrderIsPaid } from "../api/orders";
 import { getServiceFee } from "../config/serviceFee";
 
 export const useConfirmationPageLogic = (userId: any) => {
@@ -17,27 +17,27 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [initialLoadDone, setInitialLoadDone] = useState<boolean>(false);
   const [userItems, setUserItems] = useState<Item[]>([]);
   const [userTotal, setUserTotal] = useState<number>(0);
-  const [hasRefunded, setHasRefunded] = useState<boolean>(false);
-  const [isSubmittingRefund, setIsSubmittingRefund] = useState<boolean>(false);
+  const [hasPaid, setHasPaid] = useState<boolean>(false);
+  const [isMarkingAsPaid, setIsMarkingAsPaid] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
 
   const { sessionCode } = useParams();
 
-  const markAsRefunded = useCallback(async () => {
-    if (!sessionCode || !userId?.userId || isSubmittingRefund) return;
+  const markAsPaid = useCallback(async () => {
+    if (!sessionCode || !userId?.userId || isMarkingAsPaid) return;
 
     if (!window.confirm("Après ce clic, votre commande n'est plus modifiable.")) return;
     
     try {
-      setIsSubmittingRefund(true);
-      await setRefund(sessionCode);
-      setHasRefunded(true);
+      setIsMarkingAsPaid(true);
+      await setOrderIsPaid(sessionCode);
+      setHasPaid(true);
     } catch (error) {
-      console.error("❌ Erreur lors du marquage du remboursement:", error);
+      console.error("❌ Erreur lors du marquage du paiement:", error);
     } finally {
-      setIsSubmittingRefund(false);
+      setIsMarkingAsPaid(false);
     }
-  }, [sessionCode, userId?.userId, isSubmittingRefund]);
+  }, [sessionCode, userId?.userId, isMarkingAsPaid]);
 
   useEffect(() => {
     const loadSessionData = async () => {
@@ -56,11 +56,11 @@ export const useConfirmationPageLogic = (userId: any) => {
         // Récupérer le statut de commande
         setIsOrdered(session.is_ordered);
         
-        // Récupérer les items de l'utilisateur et son statut de remboursement
+        // Récupérer les items de l'utilisateur et son statut de paiement
         if (session.user_command) {
           const items = session.user_command.items;
           setUserItems(items);
-          setHasRefunded(session.user_command.has_refund);
+          setHasPaid(session.user_command.has_refund);
           
           // Calculer le total à partir des items
           const total = items.reduce((sum: number, item: Item) => sum + item.price_total, 0);
@@ -76,7 +76,7 @@ export const useConfirmationPageLogic = (userId: any) => {
           setUserTotal(0);
           setServiceFee(0);
           setAmount(0);
-          setHasRefunded(false);
+          setHasPaid(false);
         }
 
         setInitialLoadDone(true);
@@ -138,9 +138,9 @@ export const useConfirmationPageLogic = (userId: any) => {
     initialLoadDone,
     userItems,
     userTotal,
-    hasRefunded,
-    isSubmittingRefund,
-    markAsRefunded,
+    hasPaid,
+    isMarkingAsPaid,
+    markAsPaid,
     sessionData,
   };
 }; 

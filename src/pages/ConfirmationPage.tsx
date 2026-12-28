@@ -21,9 +21,9 @@ export const ConfirmationPage = (userId: any) => {
     initialLoadDone,
     userItems,
     userTotal,
-    hasRefunded,
-    isSubmittingRefund,
-    markAsRefunded,
+    hasPaid,
+    isMarkingAsPaid,
+    markAsPaid,
     sessionData,
   } = useConfirmationPageLogic(userId);
 
@@ -61,11 +61,11 @@ export const ConfirmationPage = (userId: any) => {
     isPayingParticipant &&
     isOrdered &&
     userItems.length > 0 &&
-    !hasRefunded &&
+    !hasPaid &&
     !isSessionFromBeforePayFirst(sessionData?.created_at);
 
-  const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasRefunded;
-  const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasRefunded;
+  const mustPayToBeIncluded = isPayingParticipant && !isOrdered && userTotal > 0 && !hasPaid;
+  const isPaidOrderAwaitingGroupOrder = isPayingParticipant && !isOrdered && hasPaid;
 
   const getRegisteredOrderTitle = () => {
     if (isOrdered) return "Commande confirmée !";
@@ -98,7 +98,7 @@ export const ConfirmationPage = (userId: any) => {
   return (
     <div className="bg-cream-300 min-h-screen relative">
       {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
-      {!isOrdered && !hasRefunded && (
+      {!isOrdered && !hasPaid && (
         <Link
           to={`/session/${sessionCode}`}
           className="absolute top-[10vh] left-8 z-10 inline-flex items-center gap-2 px-4 py-2 text-brand-700 hover:text-brand-800 hover:bg-cream-400/60 rounded-xl transition-all duration-200 backdrop-blur-sm"
@@ -285,7 +285,7 @@ export const ConfirmationPage = (userId: any) => {
                     <div className=" border-cream-300">
                       {/* <div className="flex items-center gap-3 mb-4">
                         <div className="w-8 h-8 rounded-lg flex items-center justify-center">
-                          {hasRefunded ? (
+                          {hasPaid ? (
                             <svg className="w-5 h-5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/>
                             </svg>
@@ -296,12 +296,12 @@ export const ConfirmationPage = (userId: any) => {
                           )}
                         </div>
                         <h3 className="text-lg font-semibold text-brand-800">
-                          {hasRefunded ? "Remboursement effectué !" : (isOrdered ? "Paiement requis" : "Paiement en attente")}
+                          {hasPaid ? "Remboursement effectué !" : (isOrdered ? "Paiement requis" : "Paiement en attente")}
                         </h3>
                       </div> */}
                       
                       <div className="bg-cream-100 rounded-lg p-6">
-                        {hasRefunded ? (
+                        {hasPaid ? (
                           <div className="text-center space-y-4">
                             <div className="flex items-center justify-center gap-3">
                               <div>
@@ -335,11 +335,11 @@ export const ConfirmationPage = (userId: any) => {
                             </div>
                             <div className="pt-2 border-t border-cream-200">
                               <button
-                                onClick={markAsRefunded}
-                                disabled={isSubmittingRefund}
+                                onClick={markAsPaid}
+                                disabled={isMarkingAsPaid}
                                 className="inline-flex items-center gap-2 px-6 py-3 bg-success-600 hover:bg-success-700 disabled:bg-success-300 text-white font-medium rounded-lg transition-colors duration-200"
                               >
-                                {isSubmittingRefund ? (
+                                {isMarkingAsPaid ? (
                                   <>
                                     <LoadingSpinner size="sm" />
                                     Confirmation en cours...
