@@ -23,7 +23,7 @@ interface ReceiptProps {
 
 export const Receipt: React.FC<ReceiptProps> = ({ title, holderName, lines, serviceFee, total, onRemoveLine }) => (
   <section aria-label={title} className="text-ink drop-shadow-receipt">
-    <div data-testid="receipt-paper" className="torn-bottom bg-paper px-inside pt-between pb-section font-till text-note">
+    <div data-testid="receipt-paper" className="torn-bottom bg-paper px-inside pt-between pb-section text-left font-till text-note">
       <h2 className="mb-inside text-center font-display text-heading uppercase">{title}</h2>
       {holderName && <p className="mb-inside break-words text-center">{holderName}</p>}
       <div className="border-t-line border-dashed border-ink">

@@ -88,4 +88,10 @@ describe("Receipt", () => {
     const title = screen.getByRole("heading", { name: "Ma commande" });
     expect(title.nextElementSibling).toHaveTextContent("Ada Lovelace");
   });
+
+  test("the receipt aligns its lines to the left, even inside a centred page", () => {
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />);
+
+    expect(screen.getByTestId("receipt-paper")).toHaveClass("text-left");
+  });
 });
