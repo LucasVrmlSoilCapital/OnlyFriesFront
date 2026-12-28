@@ -59,10 +59,16 @@ function createAdminClient() {
     }, 401);
     const requesterId = auth.user.id;
     /* 2) Supabase -------------------------------------------------------- */ const supabase = createAdminClient();
-    /* 3) Session --------------------------------------------------------- */ const { data: session, error: sErr } = await supabase.from("session").select("id").eq("code", body.code).single();
+    /* 3) Session --------------------------------------------------------- */ const { data: session, error: sErr } = await supabase.from("session").select("id, is_closed, is_ordered").eq("code", body.code).single();
     if (sErr || !session) return respond(req, {
       message: "Invalid code"
     }, 404);
+    // Le front reconnaît ce refus à son statut 423
+    if (session.is_closed || session.is_ordered) {
+      return respond(req, {
+        message: "The session is closed"
+      }, 423);
+    }
     /* 4) Commande -------------------------------------------------------- */ const { data: command, error: cErr } = await supabase.from("command").select("id, has_refund").eq("session_id", session.id).eq("user_id", requesterId).single();
     if (cErr || !command) {
       return respond(req, {
