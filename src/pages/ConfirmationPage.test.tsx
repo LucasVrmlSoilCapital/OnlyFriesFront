@@ -741,8 +741,7 @@ describe("ConfirmationPage", () => {
     await screen.findByRole("alert");
 
     (setOrderIsPaid as jest.Mock).mockReturnValue(new Promise(() => {}));
-    fireEvent.click(screen.getByRole("button", { name: "J'ai payé" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+    await payAndConfirm();
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

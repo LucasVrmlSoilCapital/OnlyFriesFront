@@ -103,19 +103,16 @@ export const useConfirmationPageLogic = (userId: any) => {
     }
   }, [userId?.userId, sessionCode]);
 
-  // Fonction pour vérifier le statut de commande (pour non-main-users)
-  const checkOrderStatus = useCallback(async () => {
-    if (!sessionCode || !userId?.userId) return false;
+  // Fonction pour vérifier si la session est clôturée ou commandée (pour non-main-users)
+  const checkSessionState = useCallback(async () => {
+    if (!sessionCode || !userId?.userId) return;
     
     try {
       const session = parseSession(await getSession(sessionCode));
-      const ordered = session.is_ordered || false;
       setIsClosed(session.is_closed);
-      setIsOrdered(ordered);
-      return ordered;
+      setIsOrdered(session.is_ordered || false);
     } catch (error) {
-      console.error("❌ Erreur lors de la vérification du statut de commande:", error);
-      return false;
+      console.error("❌ Erreur lors de la vérification de l'état de la session:", error);
     }
   }, [sessionCode, userId?.userId]);
 
@@ -125,18 +122,13 @@ export const useConfirmationPageLogic = (userId: any) => {
     const shouldStartPollingForUser = initialLoadDone && !isMainUser && !isOrdered && sessionCode && userId?.userId && !isLoading;
 
     if (shouldStartPollingForUser) {
-      const interval = setInterval(async () => {
-        const ordered = await checkOrderStatus();
-        if (ordered) {
-          // Le polling s'arrêtera automatiquement car isOrdered va changer
-        }
-      }, 5000); // 5 secondes
+      const interval = setInterval(checkSessionState, 5000); // 5 secondes
       
       return () => {
         clearInterval(interval);
       };
     }
-  }, [initialLoadDone, isMainUser, isOrdered, sessionCode, userId?.userId, isLoading, checkOrderStatus]);
+  }, [initialLoadDone, isMainUser, isOrdered, sessionCode, userId?.userId, isLoading, checkSessionState]);
 
   return {
     isMainUser,
