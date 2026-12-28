@@ -132,6 +132,14 @@ describe("DesignPage", () => {
     }
   });
 
+  test("the round button is shown among the states of the button", () => {
+    render(<DesignPage />);
+
+    const roundItem = screen.getByRole("listitem", { name: "button-round" });
+    expect(roundItem).toHaveTextContent("Rond : ajouter un article");
+    expect(within(roundItem).getByRole("button", { name: "Ajouter Grand cornet" })).toHaveClass("rounded-full");
+  });
+
   test("each state of the field is shown with its name", () => {
     render(<DesignPage />);
 

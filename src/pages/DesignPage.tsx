@@ -308,6 +308,11 @@ const ButtonStates: React.FC = () => (
         Rejoindre
       </Button>
     </ComponentState>
+    <ComponentState name="button-round" state="Rond : ajouter un article">
+      <Button shape="round" aria-label="Ajouter Grand cornet">
+        +
+      </Button>
+    </ComponentState>
   </ComponentStateList>
 );
 
