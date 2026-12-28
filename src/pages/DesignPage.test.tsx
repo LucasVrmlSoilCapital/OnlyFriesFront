@@ -52,6 +52,7 @@ const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
   "category-chips",
   "text-link",
   "block-shake",
+  "message-screen",
   "tile-picture", "tile-no-picture", "tile-options",
   "receipt-paid",
   "modal-confirmation", "modal-message", "modal-options",
@@ -367,6 +368,26 @@ describe("DesignPage", () => {
     const asleepItem = screen.getByRole("listitem", { name: "mascot-asleep-animated" });
     expect(asleepItem).toHaveTextContent("Friterie fermée : les « z z z » montent en boucle");
     expect(within(asleepItem).getByRole("img", { name: "La mascotte dort" })).toBeInTheDocument();
+  });
+
+  test("the lost mascot is shown with its question mark tilting", () => {
+    render(<DesignPage />);
+
+    const lostItem = screen.getByRole("listitem", { name: "mascot-lost-animated" });
+    expect(lostItem).toHaveTextContent("Perdu : le point d'interrogation penche en boucle");
+    expect(within(lostItem).getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
+    expect(within(lostItem).getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-tilt");
+  });
+
+  test("the message screen is shown with its mascot, title, text and button", () => {
+    render(<DesignPage />);
+
+    const screenItem = screen.getByRole("listitem", { name: "message-screen" });
+    expect(screenItem).toHaveTextContent("Un message et le retour à l'accueil");
+    expect(within(screenItem).getByRole("img", { name: "La mascotte pleure, ses frites sont ramollies" })).toBeInTheDocument();
+    expect(within(screenItem).getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
+    expect(screenItem).toHaveTextContent("La commande de cette session est déjà passée.");
+    expect(within(screenItem).getByRole("button", { name: "Retour à l'accueil" })).toBeInTheDocument();
   });
 
   test("a button replays the wave by drawing the welcome mascot again", () => {

@@ -12,7 +12,9 @@ import {
   Field,
   FriesLoader,
   LoadingSpinner,
+  LostMascot,
   MessageModal,
+  MessageScreen,
   PaidSticker,
   Receipt,
   TextLink,
@@ -374,6 +376,7 @@ const ComponentSection: React.FC = () => (
       <PaidReceiptStates />
       <ModalStates />
       <ShakeStates />
+      <MessageScreenStates />
       <ComponentStateList title="Indicateur de chargement">
         <ComponentStateCard name="loading-spinner" state="Seul">
           <LoadingSpinner />
@@ -466,6 +469,9 @@ const AnimatedMascotStates: React.FC = () => (
     <ComponentStateCard name="mascot-asleep-animated" state="Friterie fermée : les « z z z » montent en boucle">
       <AsleepMascot className="mx-auto h-40" />
     </ComponentStateCard>
+    <ComponentStateCard name="mascot-lost-animated" state="Perdu : le point d'interrogation penche en boucle">
+      <LostMascot className="mx-auto h-40" />
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -506,6 +512,23 @@ const ShakeExample: React.FC = () => {
     </ComponentStateCard>
   );
 };
+
+// Sur cette page, « Retour à l'accueil » ne mène nulle part.
+const MessageScreenStates: React.FC = () => (
+  <ComponentStateList title="Écran de message" layout="rows">
+    <ComponentStateCard name="message-screen" componentWidth="full" state="Un message et le retour à l'accueil">
+      {/* La marge annule celle de l'écran, qui remonte sous la barre du haut. */}
+      <div className="pt-6">
+        <MessageScreen
+          mascot={<img src="/mascot/sad.svg" alt="La mascotte pleure, ses frites sont ramollies" className="mx-auto h-40" />}
+          title="Trop tard, les commandes sont clôturées"
+          text="La commande de cette session est déjà passée. Rejoignez la prochaine un peu plus tôt !"
+          onGoToStartPage={() => {}}
+        />
+      </div>
+    </ComponentStateCard>
+  </ComponentStateList>
+);
 
 const BadgeStates: React.FC = () => (
   <ComponentStateList title="Badge">
