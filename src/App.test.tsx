@@ -116,14 +116,15 @@ describe("App", () => {
     expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "OnlyFries" })]);
   });
 
-  test("while the app checks the sign-in, a yellow page shows the loading spinner in its centre and no route", () => {
+  test("while the app checks the sign-in, a yellow page shows the jumping fries in its centre and no route", () => {
     mockIsAuthLoading = true;
     mockPath = "/design";
 
     render(<App />);
 
-    expect(screen.getByTestId("loading-screen")).toHaveClass("min-h-screen", "items-center", "justify-center", "bg-page", "text-ink");
+    expect(screen.getByTestId("loading-screen")).toHaveClass("min-h-screen", "items-center", "justify-center", "bg-page");
     expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.getAllByTestId("fry")).toHaveLength(3);
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 });
