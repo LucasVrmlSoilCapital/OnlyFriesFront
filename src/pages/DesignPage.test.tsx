@@ -40,6 +40,19 @@ const mascotVersions = [
   { name: "carrying", situation: "La session fermée, pour son propriétaire" },
 ];
 
+const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
+  "loading-spinner",
+  "field", "field-hint", "field-error", "field-disabled",
+  "checkbox", "checkbox-checked",
+  "badge-ok", "badge-alert", "badge-neutral",
+  "banner-alert", "banner-neutral",
+  "top-bar-session", "top-bar-no-session", "top-bar-copied", "top-bar-account-open",
+  "category-chips",
+  "tile-picture", "tile-no-picture", "tile-options",
+  "receipt-paid",
+  "modal-confirmation", "modal-message", "modal-options",
+];
+
 describe("DesignPage", () => {
   test("each color is listed with its name, role and hex value", () => {
     render(<DesignPage />);
@@ -408,7 +421,7 @@ describe("DesignPage", () => {
     expect(buttonStateName.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  test("an example of the animated mascots, the receipt and the button is a framed block", () => {
+  test("an example of the animated mascots, the receipt and the button is a framed card", () => {
     render(<DesignPage />);
 
     for (const exampleName of ["mascot-asleep-animated", "receipt-filled", "button-main"]) {
@@ -424,13 +437,17 @@ describe("DesignPage", () => {
     const waveReplayButton = within(mascotItem).getByRole("button", { name: "Rejouer l'animation" });
     expect(mascot.compareDocumentPosition(waveReplayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(waveReplayButton).toHaveClass("text-note", "underline");
-    expect(within(mascotItem).getByTestId("replay-zone")).toHaveClass("border-t-line");
+    const waveDemoZone = within(mascotItem).getByTestId("demo-zone");
+    expect(waveDemoZone).toHaveClass("border-t-line");
+    expect(waveDemoZone).toContainElement(waveReplayButton);
     const receiptItem = screen.getByRole("listitem", { name: "receipt-bounce" });
     const receipt = within(receiptItem).getByRole("region", { name: "Mon panier" });
     const bounceReplayButton = within(receiptItem).getByRole("button", { name: "Rejouer le rebond" });
     expect(receipt.compareDocumentPosition(bounceReplayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(bounceReplayButton).toHaveClass("text-note", "underline");
-    expect(within(receiptItem).getByTestId("replay-zone")).toHaveClass("border-t-line");
+    const bounceDemoZone = within(receiptItem).getByTestId("demo-zone");
+    expect(bounceDemoZone).toHaveClass("border-t-line");
+    expect(bounceDemoZone).toContainElement(bounceReplayButton);
   });
 
   test("the cards of a row get the same height, with or without a replay button", () => {
@@ -446,8 +463,25 @@ describe("DesignPage", () => {
 
     const mascot = within(screen.getByRole("listitem", { name: "mascot-asleep-animated" })).getByRole("img");
     expect(mascot).toHaveClass("mx-auto");
-    const buttonComponentZone = within(screen.getByRole("listitem", { name: "button-main" })).getByTestId("component-zone");
-    expect(buttonComponentZone).toHaveClass("justify-center", "text-center");
+    const buttonItem = screen.getByRole("listitem", { name: "button-main" });
+    expect(within(buttonItem).getByTestId("component-zone")).toHaveClass("justify-center");
+    expect(within(buttonItem).getByTestId("component-wrapper")).toHaveClass("mx-auto", "w-fit");
+  });
+
+  test("the text of a component is not centred by its card", () => {
+    render(<DesignPage />);
+
+    const tileItem = screen.getByRole("listitem", { name: "tile-options" });
+    expect(within(tileItem).getByTestId("component-zone")).not.toHaveClass("text-center");
+  });
+
+  test("a field, a banner, a top bar, a tile and a receipt take the full width of their card", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of ["field", "banner-alert", "top-bar-session", "tile-options", "receipt-filled", "receipt-paid"]) {
+      const componentWrapper = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("component-wrapper");
+      expect(componentWrapper).toHaveClass("w-full");
+    }
   });
 
   test("the receipts of a row are aligned at the top of their cards", () => {
@@ -464,5 +498,50 @@ describe("DesignPage", () => {
     render(<DesignPage />);
 
     expect(screen.getByRole("main")).toHaveClass("-mt-6", "pt-6", "bg-page");
+  });
+
+  test("every component example outside the « Bouton », « Mascottes animées » and « Ticket » sections is a framed card", () => {
+    render(<DesignPage />);
+
+    for (const exampleName of exampleNamesOutsideButtonAnimatedMascotAndReceiptSections) {
+      expect(screen.getByRole("listitem", { name: exampleName })).toHaveClass("row-span-3", "border-line", "bg-block");
+    }
+  });
+
+  test("every demo control is small and sits in the demo zone under the line", () => {
+    render(<DesignPage />);
+
+    const demoControls = [
+      { exampleName: "top-bar-session", controlName: "Rejouer l'animation" },
+      { exampleName: "receipt-paid", controlName: "Rejouer l'animation" },
+      { exampleName: "modal-confirmation", controlName: "Ouvrir la confirmation" },
+      { exampleName: "modal-message", controlName: "Ouvrir le message" },
+      { exampleName: "modal-options", controlName: "Ouvrir les options" },
+    ];
+    for (const { exampleName, controlName } of demoControls) {
+      const demoZone = within(screen.getByRole("listitem", { name: exampleName })).getByTestId("demo-zone");
+      expect(demoZone).toHaveClass("border-t-line");
+      expect(within(demoZone).getByRole("button", { name: controlName })).toHaveClass("text-note", "underline");
+    }
+  });
+
+  test("a card without a demo control has no demo zone", () => {
+    render(<DesignPage />);
+
+    const buttonItem = screen.getByRole("listitem", { name: "button-main" });
+    expect(within(buttonItem).queryByTestId("demo-zone")).not.toBeInTheDocument();
+  });
+
+  test("a component wider than its card does not widen the card", () => {
+    render(<DesignPage />);
+
+    expect(screen.getByRole("listitem", { name: "category-chips" })).toHaveClass("grid-cols-1");
+  });
+
+  test("the « Payé » sticker of the paid receipt does not cover the title of its card", () => {
+    render(<DesignPage />);
+
+    const paidItem = screen.getByRole("listitem", { name: "receipt-paid" });
+    expect(within(paidItem).getByTestId("receipt-with-sticker")).toHaveClass("mt-tight");
   });
 });

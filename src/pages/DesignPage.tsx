@@ -175,6 +175,11 @@ const VERTICAL_ALIGNMENT_CLASSES = {
   top: "justify-start",
 };
 
+const COMPONENT_WIDTH_CLASSES = {
+  own: "mx-auto w-fit max-w-full",
+  full: "w-full",
+};
+
 const STATE_LIST_LAYOUT_CLASSES = {
   columns: "sm:grid-cols-3",
   rows: "",
@@ -363,9 +368,9 @@ const ComponentSection: React.FC = () => (
       <PaidReceiptStates />
       <ModalStates />
       <ComponentStateList title="Indicateur de chargement">
-        <ComponentState name="loading-spinner" state="Seul">
+        <ComponentStateCard name="loading-spinner" state="Seul">
           <LoadingSpinner />
-        </ComponentState>
+        </ComponentStateCard>
       </ComponentStateList>
     </div>
   </DesignSection>
@@ -405,29 +410,29 @@ const ButtonStates: React.FC = () => (
 
 const FieldStates: React.FC = () => (
   <ComponentStateList title="Champ">
-    <ComponentState name="field" state="Normal">
+    <ComponentStateCard name="field" componentWidth="full" state="Normal">
       <Field label="Code de session" />
-    </ComponentState>
-    <ComponentState name="field-hint" state="Avec une indication">
+    </ComponentStateCard>
+    <ComponentStateCard name="field-hint" componentWidth="full" state="Avec une indication">
       <Field label="Code de session" hint="Le code reçu de la personne qui a créé la session." />
-    </ComponentState>
-    <ComponentState name="field-error" state="En erreur">
+    </ComponentStateCard>
+    <ComponentStateCard name="field-error" componentWidth="full" state="En erreur">
       <Field label="Code de session" defaultValue="FRITE0" error="Aucune session avec ce code." />
-    </ComponentState>
-    <ComponentState name="field-disabled" state="Désactivé">
+    </ComponentStateCard>
+    <ComponentStateCard name="field-disabled" componentWidth="full" state="Désactivé">
       <Field label="Code de session" defaultValue="VIDE24" disabled />
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
 const CheckboxStates: React.FC = () => (
   <ComponentStateList title="Case à cocher">
-    <ComponentState name="checkbox" state="Non cochée">
+    <ComponentStateCard name="checkbox" state="Non cochée">
       <Checkbox label="C'est la maison qui offre" />
-    </ComponentState>
-    <ComponentState name="checkbox-checked" state="Cochée">
+    </ComponentStateCard>
+    <ComponentStateCard name="checkbox-checked" state="Cochée">
       <Checkbox label="C'est la maison qui offre" defaultChecked />
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -448,7 +453,7 @@ const WaveExample: React.FC = () => {
     <ComponentStateCard
       name="mascot-welcome-animated"
       state="Accueil : le bras salue deux fois"
-      replayButton={<ReplayButton onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</ReplayButton>}
+      demoControl={<DemoControl onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</DemoControl>}
     >
       <WelcomeMascot key={replayCount} className="mx-auto h-40" />
     </ComponentStateCard>
@@ -457,30 +462,30 @@ const WaveExample: React.FC = () => {
 
 const BadgeStates: React.FC = () => (
   <ComponentStateList title="Badge">
-    <ComponentState name="badge-ok" state="ok : payé, ouvert">
+    <ComponentStateCard name="badge-ok" state="ok : payé, ouvert">
       <Badge variant="ok">A payé</Badge>
-    </ComponentState>
-    <ComponentState name="badge-alert" state="alert : pas payé, fermé">
+    </ComponentStateCard>
+    <ComponentStateCard name="badge-alert" state="alert : pas payé, fermé">
       <Badge variant="alert">N'a pas payé</Badge>
-    </ComponentState>
-    <ComponentState name="badge-neutral" state="neutral : le reste">
+    </ComponentStateCard>
+    <ComponentStateCard name="badge-neutral" state="neutral : le reste">
       <Badge variant="neutral">En attente</Badge>
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
 const BannerStates: React.FC = () => (
   <ComponentStateList title="Bandeau" layout="rows">
-    <ComponentState name="banner-alert" state="alert : annoncé par un lecteur d'écran">
+    <ComponentStateCard name="banner-alert" componentWidth="full" state="alert : annoncé par un lecteur d'écran">
       <Banner variant="alert" tag="FERMÉ">
         La friterie est fermée. Elle rouvre mercredi à 11h30.
       </Banner>
-    </ComponentState>
-    <ComponentState name="banner-neutral" state="neutral : une information">
+    </ComponentStateCard>
+    <ComponentStateCard name="banner-neutral" componentWidth="full" state="neutral : une information">
       <Banner variant="neutral" tag="INFO">
         Les commandes partent à la friterie à 11h30.
       </Banner>
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -488,25 +493,23 @@ const BannerStates: React.FC = () => (
 // « Se déconnecter » ne déconnecte personne et la mascotte ne mène nulle part.
 const TopBarStates: React.FC = () => (
   <ComponentStateList title="Barre du haut" layout="rows">
-    <ComponentState name="top-bar-session" state="Avec un code de session">
-      <SessionCopyExample />
-    </ComponentState>
-    <ComponentState name="top-bar-no-session" state="Sans code de session, pour une personne sans nom">
+    <SessionCopyExample />
+    <ComponentStateCard name="top-bar-no-session" componentWidth="full" state="Sans code de session, pour une personne sans nom">
       <TopBar person={PERSON_WITHOUT_NAME} onGoToStartPage={() => {}} />
-    </ComponentState>
-    <ComponentState name="top-bar-copied" state="Après un clic sur le code de la session">
+    </ComponentStateCard>
+    <ComponentStateCard name="top-bar-copied" componentWidth="full" state="Après un clic sur le code de la session">
       <TopBar
         person={NAMED_PERSON}
         session={{ code: "FRITE7", onCopy: () => {}, isLinkInitiallyCopied: true }}
         onGoToStartPage={() => {}}
       />
-    </ComponentState>
-    <ComponentState name="top-bar-account-open" state="Le bloc « Mon compte » ouvert">
+    </ComponentStateCard>
+    <ComponentStateCard name="top-bar-account-open" componentWidth="full" state="Le bloc « Mon compte » ouvert">
       {/* La marge laisse la place au bloc, qui déborde sous la barre. */}
       <div className="pb-32">
         <TopBar person={{ ...NAMED_PERSON, isBlockInitiallyOpen: true }} onGoToStartPage={() => {}} />
       </div>
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
@@ -517,46 +520,50 @@ const SessionCopyExample: React.FC = () => {
   const replayCopy = () => exampleRef.current?.querySelector<HTMLButtonElement>(`[aria-label="${getCopyLinkButtonName(sessionCode)}"]`)?.click();
 
   return (
-    <div ref={exampleRef} className="space-y-tight">
-      <TopBar person={NAMED_PERSON} session={{ code: sessionCode, onCopy: () => {} }} onGoToStartPage={() => {}} />
-      <Button variant="secondary" onClick={replayCopy}>
-        Rejouer l'animation
-      </Button>
-    </div>
+    <ComponentStateCard
+      name="top-bar-session"
+      componentWidth="full"
+      state="Avec un code de session"
+      demoControl={<DemoControl onClick={replayCopy}>Rejouer l'animation</DemoControl>}
+    >
+      <div ref={exampleRef}>
+        <TopBar person={NAMED_PERSON} session={{ code: sessionCode, onCopy: () => {} }} onGoToStartPage={() => {}} />
+      </div>
+    </ComponentStateCard>
   );
 };
 
 // Sur cette page, un clic sur une catégorie ne change rien.
 const CategoryChipsStates: React.FC = () => (
   <ComponentStateList title="Catégories" layout="rows">
-    <ComponentState name="category-chips" state="Une catégorie choisie, les autres non">
+    <ComponentStateCard name="category-chips" state="Une catégorie choisie, les autres non">
       <CategoryChips categories={CATEGORY_SAMPLES} selectedCategoryId="fries" onSelect={() => {}} />
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
 // Sur cette page, « Ajouter » n'ajoute rien.
 const TileStates: React.FC = () => (
   <ComponentStateList title="Tuile">
-    <ComponentState name="tile-picture" state="Avec une image">
+    <ComponentStateCard name="tile-picture" componentWidth="full" state="Avec une image">
       <Tile name="Grand cornet" price={3.3} imageUrl="/food-cornet.webp" onAdd={() => {}} />
-    </ComponentState>
-    <ComponentState name="tile-no-picture" state="Sans image">
+    </ComponentStateCard>
+    <ComponentStateCard name="tile-no-picture" componentWidth="full" state="Sans image">
       <Tile name="Fricandelle" price={2.2} onAdd={() => {}} />
-    </ComponentState>
-    <ComponentState name="tile-options" state="Avec des options">
+    </ComponentStateCard>
+    <ComponentStateCard name="tile-options" componentWidth="full" state="Avec des options">
       <Tile name="Mitraillette" options="Viande et sauce au choix" price={4.5} onAdd={() => {}} />
-    </ComponentState>
+    </ComponentStateCard>
   </ComponentStateList>
 );
 
 // Sur cette page, « × » ne retire rien.
 const ReceiptStates: React.FC = () => (
   <ComponentStateList title="Ticket">
-    <ComponentStateCard name="receipt-filled" state="Rempli" verticalAlignment="top">
+    <ComponentStateCard name="receipt-filled" componentWidth="full" state="Rempli" verticalAlignment="top">
       <Receipt title="Mon panier" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} onRemoveLine={() => {}} />
     </ComponentStateCard>
-    <ComponentStateCard name="receipt-empty" state="Vide" verticalAlignment="top">
+    <ComponentStateCard name="receipt-empty" componentWidth="full" state="Vide" verticalAlignment="top">
       <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
     </ComponentStateCard>
     <ReceiptBounceExample />
@@ -574,9 +581,10 @@ const ReceiptBounceExample: React.FC = () => {
   return (
     <ComponentStateCard
       name="receipt-bounce"
+      componentWidth="full"
       state="Après un ajout : la ligne ajoutée rebondit"
       verticalAlignment="top"
-      replayButton={<ReplayButton onClick={() => setAddRank((rank) => rank + 1)}>Rejouer le rebond</ReplayButton>}
+      demoControl={<DemoControl onClick={() => setAddRank((rank) => rank + 1)}>Rejouer le rebond</DemoControl>}
     >
       <Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={13.4} onRemoveLine={() => {}} />
     </ComponentStateCard>
@@ -585,9 +593,7 @@ const ReceiptBounceExample: React.FC = () => {
 
 const PaidReceiptStates: React.FC = () => (
   <ComponentStateList title="Ticket payé">
-    <ComponentState name="receipt-paid" state="Payé : sans bouton pour retirer une ligne">
-      <PaidReceiptExample />
-    </ComponentState>
+    <PaidReceiptExample />
   </ComponentStateList>
 );
 
@@ -596,30 +602,27 @@ const PaidReceiptExample: React.FC = () => {
   const [replayCount, setReplayCount] = useState(0);
 
   return (
-    <div className="space-y-between">
-      <div className="relative">
+    <ComponentStateCard
+      name="receipt-paid"
+      componentWidth="full"
+      state="Payé : sans bouton pour retirer une ligne"
+      demoControl={<DemoControl onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</DemoControl>}
+    >
+      {/* La marge laisse la place à la pastille, qui dépasse au-dessus du ticket. */}
+      <div data-testid="receipt-with-sticker" className="relative mt-tight">
         <Receipt title="Ma commande" personName="Camille Dupont" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} />
         {/* La clé recrée la pastille à chaque clic : son animation repart du début. */}
         <PaidSticker key={replayCount} animation={replayCount > 0 ? "played" : "none"} />
       </div>
-      <Button variant="secondary" onClick={() => setReplayCount((count) => count + 1)}>
-        Rejouer l'animation
-      </Button>
-    </div>
+    </ComponentStateCard>
   );
 };
 
 const ModalStates: React.FC = () => (
   <ComponentStateList title="Modale">
-    <ComponentState name="modal-confirmation" state="Confirmation : avant « J'ai payé »">
-      <ConfirmationExample />
-    </ComponentState>
-    <ComponentState name="modal-message" state="Message : une action pour fermer">
-      <MessageExample />
-    </ComponentState>
-    <ComponentState name="modal-options" state="Les options d'un article">
-      <OptionsExample />
-    </ComponentState>
+    <ConfirmationExample />
+    <MessageExample />
+    <OptionsExample />
   </ComponentStateList>
 );
 
@@ -632,10 +635,11 @@ const ConfirmationExample: React.FC = () => {
   };
 
   return (
-    <div className="space-y-tight">
-      <Button variant="secondary" onClick={() => setIsOpen(true)}>
-        Ouvrir la confirmation
-      </Button>
+    <ComponentStateCard
+      name="modal-confirmation"
+      state="Confirmation : avant « J'ai payé »"
+      demoControl={<DemoControl onClick={() => setIsOpen(true)}>Ouvrir la confirmation</DemoControl>}
+    >
       {answer && <p>Réponse : {answer}</p>}
       {isOpen && (
         <ConfirmationModal
@@ -647,7 +651,7 @@ const ConfirmationExample: React.FC = () => {
           onCancel={() => close("Annuler")}
         />
       )}
-    </div>
+    </ComponentStateCard>
   );
 };
 
@@ -660,10 +664,11 @@ const MessageExample: React.FC = () => {
   };
 
   return (
-    <div className="space-y-tight">
-      <Button variant="secondary" onClick={() => setIsOpen(true)}>
-        Ouvrir le message
-      </Button>
+    <ComponentStateCard
+      name="modal-message"
+      state="Message : une action pour fermer"
+      demoControl={<DemoControl onClick={() => setIsOpen(true)}>Ouvrir le message</DemoControl>}
+    >
       {answer && <p>Réponse : {answer}</p>}
       {isOpen && (
         <MessageModal
@@ -673,7 +678,7 @@ const MessageExample: React.FC = () => {
           onClose={close}
         />
       )}
-    </div>
+    </ComponentStateCard>
   );
 };
 
@@ -682,12 +687,13 @@ const OptionsExample: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <>
-      <Button variant="secondary" onClick={() => setIsOpen(true)}>
-        Ouvrir les options
-      </Button>
+    <ComponentStateCard
+      name="modal-options"
+      state="Les options d'un article"
+      demoControl={<DemoControl onClick={() => setIsOpen(true)}>Ouvrir les options</DemoControl>}
+    >
       {isOpen && <OptionsModal item={OPTIONS_SAMPLE_ITEM} onClose={() => setIsOpen(false)} onAddToCart={() => {}} />}
-    </>
+    </ComponentStateCard>
   );
 };
 
@@ -702,43 +708,35 @@ const ComponentStateList: React.FC<{
   </div>
 );
 
-const ComponentState: React.FC<{ name: string; state: string; children: React.ReactNode }> = ({
-  name,
-  state,
-  children,
-}) => (
-  <li aria-label={name} className="space-y-tight">
-    <div>{children}</div>
-    <p className="text-note">{state}</p>
-  </li>
-);
-
 // La carte prend trois lignes de la grille de la liste : les zones des cartes d'une rangée s'alignent.
 const ComponentStateCard: React.FC<{
   name: string;
   state: string;
   verticalAlignment?: keyof typeof VERTICAL_ALIGNMENT_CLASSES;
-  replayButton?: React.ReactNode;
+  componentWidth?: keyof typeof COMPONENT_WIDTH_CLASSES;
+  demoControl?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ name, state, verticalAlignment = "center", replayButton, children }) => (
-  <li aria-label={name} className={`row-span-3 grid grid-rows-subgrid gap-y-0 ${BLOCK_CLASSES}`}>
+}> = ({ name, state, verticalAlignment = "center", componentWidth = "own", demoControl, children }) => (
+  <li aria-label={name} className={`row-span-3 grid grid-cols-1 grid-rows-subgrid gap-y-0 ${BLOCK_CLASSES}`}>
     <p className="px-inside pt-inside text-center text-note font-bold">{state}</p>
     <div
       data-testid="component-zone"
-      className={`flex flex-col p-inside text-center ${VERTICAL_ALIGNMENT_CLASSES[verticalAlignment]}`}
+      className={`flex flex-col p-inside ${VERTICAL_ALIGNMENT_CLASSES[verticalAlignment]}`}
     >
-      <div>{children}</div>
+      <div data-testid="component-wrapper" className={COMPONENT_WIDTH_CLASSES[componentWidth]}>
+        {children}
+      </div>
     </div>
-    {replayButton && (
-      <div data-testid="replay-zone" className="border-t-line border-ink p-tight text-center">
-        {replayButton}
+    {demoControl && (
+      <div data-testid="demo-zone" className="border-t-line border-ink p-tight text-center">
+        {demoControl}
       </div>
     )}
   </li>
 );
 
 // Plus petit que `Button` et sans cadre, pour ne pas passer pour une partie du composant montré.
-const ReplayButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+const DemoControl: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
   <button type="button" onClick={onClick} className={`text-note underline ${FOCUS_CLASSES}`}>
     {children}
   </button>
