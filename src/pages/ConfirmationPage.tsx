@@ -200,8 +200,8 @@ export const ConfirmationPage = (userId: any) => {
             <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
               <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
               <p>
-                Attendez que tous les participants aient passé leur commande avant de finaliser la commande groupée.
-                Vous pourrez voir le récapitulatif complet en bas de page.
+                Quand tout le monde a commandé et payé, clôturez les commandes en bas de page. Le lien Fritzy apparaît
+                ensuite.
               </p>
             </div>
           )}

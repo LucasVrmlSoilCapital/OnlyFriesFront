@@ -70,6 +70,8 @@ const ownerSession = { ...sessionNotOrderedYet, users_command: [sessionNotOrdere
 
 const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "Grace Hopper" };
 
+const closedOwnerSession = { ...ownerSession, is_closed: true };
+
 const confirmThePayment = async () => {
   fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
@@ -413,7 +415,11 @@ describe("ConfirmationPage", () => {
     const { container } = render(<ConfirmationPage userId="ada" />);
 
     expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
-    expect(screen.getByText(/Attendez que tous les participants/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Quand tout le monde a commandé et payé, clôturez les commandes en bas de page. Le lien Fritzy apparaît ensuite."
+      )
+    ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Récapitulatif de votre commande" })).not.toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "La session" })).toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
@@ -558,7 +564,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
     expect(await screen.findByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
@@ -573,7 +579,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("when the owner confirms, the instructions and the link back to the menu leave the page", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
     expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
@@ -608,7 +614,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a failed confirmation leaves the mascot and the title as they were", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as jest.Mock).mockRejectedValue(new Error("Error setting session as ordered"));
     render(<ConfirmationPage userId="ada" />);
 
