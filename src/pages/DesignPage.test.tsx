@@ -13,6 +13,21 @@ const colorTokens = [
   { name: "disabled-ink", role: "Le texte d'un contrôle désactivé", hex: "#6B5B47" },
 ];
 
+const spacingTokens = [
+  { name: "tight", role: "Entre deux lignes ou deux petits contrôles d'un bloc", value: "8px" },
+  { name: "inside", role: "La marge intérieure d'un bloc", value: "12px" },
+  { name: "between", role: "Entre deux blocs, et entre un titre et son contenu", value: "16px" },
+  { name: "edge", role: "Entre le contenu et le bord de la page", value: "24px (16px sous 640px de large)" },
+  { name: "section", role: "Au-dessus d'un titre de section, et entre la barre du haut et le titre de la page", value: "40px" },
+];
+
+const textSizeTokens = [
+  { name: "text-title", role: "Le titre de la page, en display", value: "32px, interligne 1.1" },
+  { name: "text-heading", role: "Un titre de section, en display", value: "24px, interligne 1.1" },
+  { name: "text-body", role: "Le texte par défaut", value: "16px, interligne 1.5" },
+  { name: "text-note", role: "Un détail sous une ligne : options, rôle, indication", value: "13px, interligne 1.4" },
+];
+
 describe("DesignPage", () => {
   test("each color is listed with its name, role and hex value", () => {
     render(<DesignPage />);
@@ -48,5 +63,28 @@ describe("DesignPage", () => {
 
     expect(screen.getByText("Texte blanc sur action, alert et ok.")).toBeInTheDocument();
     expect(screen.getByText("Jamais action ni alert comme couleur de texte sur page.")).toBeInTheDocument();
+  });
+
+  test("each spacing step is listed with its name, role and value", () => {
+    render(<DesignPage />);
+
+    for (const { name, role, value } of spacingTokens) {
+      const spacingItem = screen.getByRole("listitem", { name });
+      expect(spacingItem).toHaveTextContent(name);
+      expect(spacingItem).toHaveTextContent(role);
+      expect(spacingItem).toHaveTextContent(value);
+    }
+  });
+
+  test("each text size is listed with its name, role, value and a sample", () => {
+    render(<DesignPage />);
+
+    for (const { name, role, value } of textSizeTokens) {
+      const textSizeItem = screen.getByRole("listitem", { name });
+      expect(textSizeItem).toHaveTextContent(name);
+      expect(textSizeItem).toHaveTextContent(role);
+      expect(textSizeItem).toHaveTextContent(value);
+      expect(textSizeItem).toHaveTextContent("Une grande mitraillette");
+    }
   });
 });

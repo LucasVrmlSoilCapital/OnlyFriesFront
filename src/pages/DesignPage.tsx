@@ -1,5 +1,7 @@
 import React from "react";
 import colors from "../config/colors.json";
+import spacing from "../config/spacing.json";
+import textSizes from "../config/textSizes.json";
 
 // Les classes sont écrites en entier : Tailwind ne génère pas une classe composée à l'exécution.
 const COLOR_TOKENS: { name: keyof typeof colors; role: string; swatchClass: string }[] = [
@@ -56,6 +58,21 @@ const WHITE_TEXT_SAMPLES = [
   { name: "ok", sampleClass: "bg-ok" },
 ];
 
+const SPACING_TOKENS: { name: keyof typeof spacing.steps; role: string; barClass: string }[] = [
+  { name: "tight", role: "Entre deux lignes ou deux petits contrôles d'un bloc", barClass: "w-tight" },
+  { name: "inside", role: "La marge intérieure d'un bloc", barClass: "w-inside" },
+  { name: "between", role: "Entre deux blocs, et entre un titre et son contenu", barClass: "w-between" },
+  { name: "edge", role: "Entre le contenu et le bord de la page", barClass: "w-edge" },
+  { name: "section", role: "Au-dessus d'un titre de section, et entre la barre du haut et le titre de la page", barClass: "w-section" },
+];
+
+const TEXT_SIZE_TOKENS: { name: keyof typeof textSizes; role: string; sampleClass: string }[] = [
+  { name: "title", role: "Le titre de la page, en display", sampleClass: "font-display text-title" },
+  { name: "heading", role: "Un titre de section, en display", sampleClass: "font-display text-heading" },
+  { name: "body", role: "Le texte par défaut", sampleClass: "text-body" },
+  { name: "note", role: "Un détail sous une ligne : options, rôle, indication", sampleClass: "text-note" },
+];
+
 export const DesignPage: React.FC = () => {
   // pt-[8vh] est la hauteur de la NavBar, qui recouvre le haut de la page.
   return (
@@ -66,6 +83,7 @@ export const DesignPage: React.FC = () => {
         <ColorRuleSection />
         <FontSection />
         <ShapeSection />
+        <SpacingAndTextSizeSection />
       </div>
     </main>
   );
@@ -157,4 +175,48 @@ const ShapeSection: React.FC = () => (
       ))}
     </ul>
   </DesignSection>
+);
+
+const SpacingAndTextSizeSection: React.FC = () => (
+  <DesignSection title="Espacements et tailles de texte">
+    <div className="space-y-between">
+      <SpacingList />
+      <TextSizeList />
+    </div>
+  </DesignSection>
+);
+
+const SpacingList: React.FC = () => (
+  <ul className="space-y-between rounded-block border-line border-ink bg-block p-inside shadow-hard">
+    {SPACING_TOKENS.map(({ name, role, barClass }) => (
+      <li key={name} aria-label={name} className="space-y-tight">
+        <p className="text-note">
+          <span className="font-bold">{name}</span> : {getSpacingValue(name)}. {role}.
+        </p>
+        <div className={`h-inside bg-ink ${barClass}`}></div>
+      </li>
+    ))}
+  </ul>
+);
+
+const getSpacingValue = (name: keyof typeof spacing.steps) => {
+  if (name === "edge") {
+    return `${spacing.steps.edge} (${spacing.edgeOnPhone} sous 640px de large)`;
+  }
+
+  return spacing.steps[name];
+};
+
+const TextSizeList: React.FC = () => (
+  <ul className="space-y-between rounded-block border-line border-ink bg-block p-inside shadow-hard">
+    {TEXT_SIZE_TOKENS.map(({ name, role, sampleClass }) => (
+      <li key={name} aria-label={`text-${name}`} className="space-y-tight">
+        <p className="text-note">
+          <span className="font-bold">text-{name}</span> : {textSizes[name].size}, interligne{" "}
+          {textSizes[name].lineHeight}. {role}.
+        </p>
+        <p className={sampleClass}>Une grande mitraillette</p>
+      </li>
+    ))}
+  </ul>
 );
