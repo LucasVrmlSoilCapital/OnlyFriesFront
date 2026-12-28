@@ -201,7 +201,7 @@ export const ConfirmationPage = (userId: any) => {
       </div>
 
       {isMainUser && (
-        <div className="mx-auto w-full max-w-4xl px-edge pb-section">
+        <div data-testid="session-section" className="mx-auto w-full max-w-6xl px-edge pb-section">
           <SessionDetailsPage userId={userId.userId} onOrderConfirmed={() => setHasJustConfirmedOrder(true)} />
         </div>
       )}

@@ -379,7 +379,7 @@ describe("SessionDetailsPage", () => {
     expect(participantsBlock.compareDocumentPosition(receipt)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  test("on desktop the orders are in the left column, the total and participants blocks in the right one", async () => {
+  test("on desktop the orders are on the left, and the right column keeps the same width whatever it holds", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
@@ -387,7 +387,40 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     expect(await screen.findByTestId("session-blocks")).toHaveClass("lg:order-last");
-    expect(screen.getByTestId("session-columns")).toHaveClass("lg:grid-cols-[2fr_1fr]");
+    expect(screen.getByTestId("session-columns")).toHaveClass("lg:grid-cols-[minmax(0,1fr)_26rem]");
+  });
+
+  test("the receipts fill as many columns as fit, without stretching a lone one, and align at the top", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const receipts = await screen.findByTestId("session-receipts");
+    expect(receipts).toHaveClass("grid", "items-start", "grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]");
+  });
+
+  test("on desktop the outline of the first receipt lines up with the blocks and the edges of the section", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const receipts = await screen.findByTestId("session-receipts");
+    expect(receipts).toHaveClass("lg:pt-[2px]", "lg:pl-[2px]");
+    expect(screen.getByTestId("session-columns")).toHaveClass("lg:pr-[3px]");
+  });
+
+  test("on desktop the rows of receipts are far enough apart for the Payé sticker", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByTestId("session-receipts")).toHaveClass("lg:gap-y-[28px]");
   });
 
   test("the session details show nothing of the old style", async () => {

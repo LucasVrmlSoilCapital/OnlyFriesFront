@@ -10,14 +10,20 @@ interface SessionOrdersProps {
   isPaidByCompany: boolean;
 }
 
+// Une colonne de plus dès que 20rem tiennent. Un ticket seul ne s'étire pas sur les colonnes vides.
+// Sur grand écran, les marges de 2px sont l'épaisseur à l'écran du contour dessiné autour du ticket : il s'aligne sur les blocs.
+// La pastille « Payé » dépasse au-dessus de son ticket : la marge du haut sur téléphone et les 28px entre les rangées
+// sur grand écran lui laissent la place.
+const RECEIPT_GRID_CLASSES =
+  "grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] items-start gap-between pt-tight lg:gap-y-[28px] lg:pl-[2px] lg:pt-[2px]";
+
 export const SessionOrders: React.FC<SessionOrdersProps> = ({ orders, ownerId, isPaidByCompany }) => {
   if (orders.length === 0) {
     return <p className={`p-between text-center ${BLOCK_CLASSES}`}>Aucune commande pour le moment</p>;
   }
 
-  // La marge du haut laisse la place à la pastille « Payé » du premier ticket.
   return (
-    <div className="space-y-between pt-tight">
+    <div data-testid="session-receipts" className={RECEIPT_GRID_CLASSES}>
       {orders.map((order) => (
         <SessionOrder
           key={order.user.id}

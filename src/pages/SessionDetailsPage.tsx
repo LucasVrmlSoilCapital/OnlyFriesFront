@@ -51,7 +51,8 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     <div className="space-y-between text-left">
       <h2 className="text-center font-display text-heading uppercase">La session</h2>
 
-      <div data-testid="session-columns" className="grid grid-cols-1 items-start gap-between lg:grid-cols-[2fr_1fr]">
+      <div data-testid="session-columns" className="grid grid-cols-1 items-start gap-between lg:grid-cols-[minmax(0,1fr)_26rem] lg:pr-[3px]">
+        {/* La marge droite de 3px, sur grand écran, est l'ombre des blocs : les deux bords de la section sont à la même distance. */}
         {/* Sur téléphone ces deux blocs passent avant les commandes ; sur grand écran, ils sont à droite. */}
         <div data-testid="session-blocks" className="space-y-between lg:order-last">
           <SessionSummary
