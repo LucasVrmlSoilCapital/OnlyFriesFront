@@ -294,4 +294,17 @@ describe("DesignPage", () => {
 
     expect(confirmationItem).toHaveTextContent("Réponse : Annuler");
   });
+
+  test("a button opens one example of the options window, and Annuler closes it", () => {
+    render(<DesignPage />);
+    const optionsItem = screen.getByRole("listitem", { name: "modal-options" });
+    expect(optionsItem).toHaveTextContent("Les options d'un article");
+
+    fireEvent.click(within(optionsItem).getByRole("button", { name: "Ouvrir les options" }));
+    const dialog = screen.getByRole("dialog", { name: "Mitraillette" });
+    expect(within(dialog).getByRole("group", { name: "Sauce *" })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Annuler" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });

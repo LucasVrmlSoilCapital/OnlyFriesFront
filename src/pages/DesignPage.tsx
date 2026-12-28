@@ -13,9 +13,11 @@ import {
   Tile,
   TopBar,
 } from "../components/design";
+import { OptionsModal } from "../components/menu/OptionsModal";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
+import { MenuItemT } from "../types/menu";
 
 // Les classes sont écrites en entier : Tailwind ne génère pas une classe composée à l'exécution.
 const COLOR_TOKENS: { name: keyof typeof colors; role: string; swatchClass: string }[] = [
@@ -110,6 +112,53 @@ const CATEGORY_SAMPLES = [
   { id: "snacks", name: "Snacks" },
   { id: "sauces", name: "Sauces" },
 ];
+
+// Un exemple d'article : un groupe obligatoire à un choix, et un groupe à deux choix au plus.
+const OPTIONS_SAMPLE_ITEM: MenuItemT = {
+  id: "mitraillette",
+  name: { fr: "Mitraillette" },
+  description: { fr: "Une demi-baguette, des frites, une viande et une sauce." },
+  price: { regular: 4.5, discounted: 0 },
+  category: { id: "snacks", name: { fr: "Snacks" }, shorten: false },
+  category_sort: "1",
+  sort: "1",
+  image: "",
+  active: true,
+  hidden: false,
+  options: [
+    {
+      id: "sauce",
+      restaurant: "friterie",
+      name: { fr: "Sauce" },
+      type: 1,
+      options: [
+        { id: 1, name: { fr: "Andalouse" }, price: {}, active: true },
+        { id: 2, name: { fr: "Algérienne" }, price: {}, active: true },
+      ],
+      active: true,
+      sort: 1,
+      max: 1,
+      required: true,
+      shorten: false,
+    },
+    {
+      id: "extras",
+      restaurant: "friterie",
+      name: { fr: "Suppléments" },
+      type: 1,
+      options: [
+        { id: 3, name: { fr: "Fromage" }, price: { regular: "0.50" }, active: true },
+        { id: 4, name: { fr: "Bacon" }, price: { regular: "1" }, active: true },
+        { id: 5, name: { fr: "Deuxième viande" }, price: { regular: "2.60" }, active: true },
+      ],
+      active: true,
+      sort: 2,
+      max: 2,
+      required: false,
+      shorten: false,
+    },
+  ],
+};
 
 const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onSignOut: () => {} };
 const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont" };
@@ -454,6 +503,9 @@ const ModalStates: React.FC = () => (
     <ComponentState name="modal-message" state="Message : une action pour fermer">
       <MessageExample />
     </ComponentState>
+    <ComponentState name="modal-options" state="Les options d'un article">
+      <OptionsExample />
+    </ComponentState>
   </ComponentStateList>
 );
 
@@ -508,6 +560,20 @@ const MessageExample: React.FC = () => {
         />
       )}
     </div>
+  );
+};
+
+// Sur cette page, « Ajouter » n'ajoute rien.
+const OptionsExample: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        Ouvrir les options
+      </Button>
+      {isOpen && <OptionsModal item={OPTIONS_SAMPLE_ITEM} onClose={() => setIsOpen(false)} onAddToCart={() => {}} />}
+    </>
   );
 };
 
