@@ -2,6 +2,7 @@ export { Badge } from './Badge';
 export { Banner } from './Banner';
 export { Button } from './Button';
 export { CategoryChips } from './CategoryChips';
+export { Checkbox } from './Checkbox';
 export { Field } from './Field';
 export { LoadingSpinner } from './LoadingSpinner';
 export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
