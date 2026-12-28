@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { cva } from "class-variance-authority";
 import { Initials } from "./AccountButton";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
 import { FOCUS_CLASSES } from "./focusClasses";
+
+const COPIED_LABEL_DURATION_MS = 2000;
 
 const brandNameVariants = cva("font-display text-heading", {
   variants: {
@@ -18,7 +20,7 @@ interface TopBarProps {
   onGoToStartPage: () => void;
   fullName?: string;
   email: string;
-  session?: { code: string; onCopy: () => void };
+  session?: { code: string; onCopy: () => Promise<void> | void };
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ fullName, email, session, onGoToStartPage }) => (
@@ -40,14 +42,33 @@ const Brand: React.FC<{ hasSession: boolean; onClick: () => void }> = ({ hasSess
   </button>
 );
 
-const SessionCode: React.FC<{ code: string; onCopy: () => void }> = ({ code, onCopy }) => (
-  <div className="flex items-stretch gap-tight">
-    <p className={`flex flex-col justify-center px-inside ${BLOCK_CLASSES}`}>
-      <span className="text-note">Session</span>
-      <span className="font-display">{code}</span>
-    </p>
-    <Button variant="secondary" onClick={onCopy}>
-      Copier
-    </Button>
-  </div>
-);
+const SessionCode: React.FC<{ code: string; onCopy: () => Promise<void> | void }> = ({ code, onCopy }) => {
+  const [isLinkCopied, setIsLinkCopied] = useState(false);
+  const labelResetTimer = useRef<number>(undefined);
+
+  const handleCopy = async () => {
+    try {
+      await onCopy();
+    } catch (error) {
+      console.error("Erreur lors de la copie:", error);
+      return;
+    }
+
+    setIsLinkCopied(true);
+    // Un nouveau clic relance les 2 secondes.
+    window.clearTimeout(labelResetTimer.current);
+    labelResetTimer.current = window.setTimeout(() => setIsLinkCopied(false), COPIED_LABEL_DURATION_MS);
+  };
+
+  return (
+    <div className="flex items-stretch gap-tight">
+      <p className={`flex flex-col justify-center px-inside ${BLOCK_CLASSES}`}>
+        <span className="text-note">Session</span>
+        <span className="font-display">{code}</span>
+      </p>
+      <Button variant="secondary" onClick={handleCopy}>
+        {isLinkCopied ? "Copié" : "Copier"}
+      </Button>
+    </div>
+  );
+};
