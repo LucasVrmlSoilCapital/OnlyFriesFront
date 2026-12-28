@@ -8,13 +8,14 @@ import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
 import { getServiceFee } from "../config/serviceFee";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
 
-interface UserWithItems {
+export interface UserWithItems {
   user: {
     id: string;
     email: string;
     name: string | null;
   };
   items: Item[];
+  hasPaid: boolean;
 }
 
 export type ParticipantStatus = "paid" | "unpaid" | "ordered" | "noOrder";
@@ -196,4 +197,5 @@ const toUserWithItems = (command: UserCommand): UserWithItems => ({
     name: command.user_name,
   },
   items: command.items,
+  hasPaid: command.has_refund,
 });

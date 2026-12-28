@@ -4,6 +4,7 @@ import { Item, ItemExtra } from "../../types/session";
 import { formatPrice } from "../../utils/formatPrice";
 
 interface OrderReceiptProps {
+  title: string;
   personName: string;
   items: Item[];
   serviceFee: number;
@@ -13,6 +14,7 @@ interface OrderReceiptProps {
 }
 
 export const OrderReceipt: React.FC<OrderReceiptProps> = ({
+  title,
   personName,
   items,
   serviceFee,
@@ -22,7 +24,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({
 }) => (
   <div className="relative">
     <Receipt
-      title="Récapitulatif de votre commande"
+      title={title}
       personName={personName}
       lines={items.map(toReceiptLine)}
       serviceFee={serviceFee}

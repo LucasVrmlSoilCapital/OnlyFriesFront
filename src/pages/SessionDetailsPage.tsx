@@ -2,9 +2,8 @@ import React from "react";
 import { useSessionDetails } from "../hooks/useSessionDetails";
 import { SessionSummary } from "../components/session/SessionSummary";
 import { ParticipantList } from "../components/session/ParticipantList";
-import { UserOrderCard } from "../components/session/UserOrderCard";
+import { SessionOrders } from "../components/session/SessionOrders";
 import { LoadingSpinner } from "../components/ui";
-import { getServiceFee } from "../config/serviceFee";
 
 interface SessionDetailsPageProps {
   userId: string;
@@ -64,24 +63,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Colonne principale - Commandes par utilisateur */}
           <div className="lg:col-span-2 space-y-6">
-            {usersWithItems.length === 0 ? (
-              <div className="bg-cream-200 p-6 rounded-lg shadow border border-cream-400 text-center">
-                <p className="text-neutral-800">
-                  Aucune commande pour le moment
-                </p>
-              </div>
-            ) : (
-              usersWithItems.map((userWithItems) => (
-                <UserOrderCard
-                  key={userWithItems.user.id}
-                  userEmail={userWithItems.user.email}
-                  userName={userWithItems.user.name}
-                  userId={userWithItems.user.id}
-                  items={userWithItems.items}
-                  serviceFee={getServiceFee({ isOwner: userWithItems.user.id === userId, isPaidByCompany })}
-                />
-              ))
-            )}
+            <SessionOrders orders={usersWithItems} ownerId={userId} isPaidByCompany={isPaidByCompany} />
           </div>
 
           {/* Colonne latérale - Résumé et statuts */}

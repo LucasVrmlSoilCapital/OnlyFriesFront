@@ -1,6 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { getSession } from "../api/sessions";
+import { UserCommand } from "../types/session";
 
 jest.mock("../api/sessions");
 
@@ -21,7 +22,7 @@ interface TestOrder {
 
 const POLLING_INTERVAL_MS = 5000;
 
-const orderOf = ({ userId, hasPaid, fritzyItemId }: TestOrder) => ({
+const orderOf = ({ userId, hasPaid, fritzyItemId }: TestOrder): UserCommand => ({
   user_id: userId,
   user_email: `${userId}@example.com`,
   user_name: userId,
@@ -31,7 +32,7 @@ const orderOf = ({ userId, hasPaid, fritzyItemId }: TestOrder) => ({
   ],
 });
 
-const sessionWith = (orders: ReturnType<typeof orderOf>[]) => ({
+const sessionWith = (orders: UserCommand[]) => ({
   session: { code: "OPEN01", is_ordered: false, users_command: orders },
 });
 
@@ -47,6 +48,8 @@ const participantLines = () =>
   within(screen.getByRole("region", { name: "Statut des participants" }))
     .getAllByRole("listitem")
     .map((line) => line.textContent);
+
+const findReceipts = () => screen.findAllByRole("region", { name: "Commande" });
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
@@ -158,7 +161,9 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "ada" })).toBeInTheDocument();
+    const receipts = await findReceipts();
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toHaveTextContent("ada");
     expect(screen.getByText("1 commande")).toBeInTheDocument();
   });
 
@@ -185,7 +190,7 @@ describe("SessionDetailsPage", () => {
 
     await screen.findByRole("region", { name: "Statut des participants" });
     expect(participantLines()).toEqual(["ownerA commandé", "bobPas de commande"]);
-    expect(screen.queryByRole("heading", { name: "bob" })).not.toBeInTheDocument();
+    expect(await findReceipts()).toHaveLength(1);
   });
 
   test("a session from before pay-first counts every order, paid or not", async () => {
@@ -204,5 +209,60 @@ describe("SessionDetailsPage", () => {
     expect(screen.getByText("9.00€")).toBeInTheDocument();
     expect(screen.getByText("+ 0.20€ de frais de service Fritzy collectés")).toBeInTheDocument();
     expect(participantLines()).toContain("bobPas payé");
+  });
+
+  test("each order is a receipt with the person's name, its lines with options and comment, the fee and the total", async () => {
+    const chickenBurger = {
+      id: 2,
+      uuid_fritzy: "burger",
+      name: "Chicken burger",
+      price: 4,
+      number: 2,
+      comment: "Bien cuit",
+      price_total: 9,
+      extras: [
+        { group_uuid: "extras", group_name: { fr: "Suppléments" }, option_uuid: "extras", selection_id: 2, choice_name: { fr: "Fromage" }, qty: 1, price_unit: 0.5, price_total: 1 },
+      ],
+    };
+    const adaOrder = { ...orderOf({ userId: "ada", hasPaid: false, fritzyItemId: "ada-fries" }), items: [chickenBurger] };
+    (getSession as jest.Mock).mockResolvedValue(sessionWith([adaOrder]));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const [receipt] = await findReceipts();
+    expect(receipt).toHaveTextContent("ada");
+    const line = within(receipt).getByRole("listitem");
+    expect(line).toHaveTextContent("2×Chicken burger");
+    expect(within(line).getByText("Fromage (Suppléments) +1,00 €")).toBeInTheDocument();
+    expect(within(line).getByText("Note : Bien cuit")).toBeInTheDocument();
+    expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("0,10 €");
+    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("9,10 €");
+  });
+
+  test("the owner's order has no service fee, and a person without a name is shown by email", async () => {
+    const ownOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), user_name: null };
+    (getSession as jest.Mock).mockResolvedValue(sessionWith([ownOrder]));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const [receipt] = await findReceipts();
+    expect(receipt).toHaveTextContent("owner@example.com");
+    expect(within(receipt).queryByTestId("receipt-fee")).not.toBeInTheDocument();
+    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("3,00 €");
+  });
+
+  test("only a paid order carries the Payé sticker", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+      ])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const [adaReceipt, bobReceipt] = await screen.findAllByTestId("session-order");
+    expect(within(adaReceipt).getByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
+    expect(within(bobReceipt).queryByText("Payé")).not.toBeInTheDocument();
   });
 });

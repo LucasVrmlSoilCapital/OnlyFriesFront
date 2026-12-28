@@ -128,6 +128,7 @@ export const ConfirmationPage = (userId: any) => {
   // Récapitulatif de commande pour les non-main users
   const orderSummary = !isMainUser && userItems.length > 0 && (
     <OrderReceipt
+      title="Récapitulatif de votre commande"
       personName={getUserName()}
       items={userItems}
       serviceFee={serviceFee}
