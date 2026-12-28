@@ -1,12 +1,16 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { LostMascot, MessageScreen } from '../components/design';
 
 export const NotFoundPage: React.FC = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="flex-1 flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-6xl font-bold text-gray-900">404</h1>
-        <p className="text-xl text-gray-600 mt-4">Page non trouvée</p>
-      </div>
-    </div>
+    <MessageScreen
+      mascot={<LostMascot className="mx-auto h-40" />}
+      title="Cette page n'existe pas"
+      text="Vérifiez l'adresse ou repartez de l'accueil."
+      onGoToStartPage={() => navigate("/")}
+    />
   );
-}; 
+};
