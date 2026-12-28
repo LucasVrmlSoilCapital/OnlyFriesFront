@@ -25,6 +25,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
     orderCount,
     isMainUser,
     isPaidByCompany,
+    isClosed,
     orderingInProgress,
     orderConfirmed,
     hasConfirmationFailed,
@@ -61,6 +62,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
             orderCount={orderCount}
             fritzyLink={fritzyLink}
             isMainUser={isMainUser}
+            isClosed={isClosed}
             orderingInProgress={orderingInProgress}
             orderConfirmed={orderConfirmed}
             hasConfirmationFailed={hasConfirmationFailed}

@@ -35,6 +35,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
   const [hasLoadFailed, setHasLoadFailed] = useState<boolean>(false);
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
   const [isPaidByCompany, setIsPaidByCompany] = useState<boolean>(false);
+  const [isClosed, setIsClosed] = useState<boolean>(false);
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
@@ -68,6 +69,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
         setSessionData(session);
         setIsMainUser(session.isMainUser);
         setIsPaidByCompany(session.is_paid_by_company);
+        setIsClosed(session.is_closed);
         setOrderConfirmed(session.is_ordered);
 
         // Récupérer les données du menu
@@ -104,6 +106,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     try {
       const session = parseSession(await getSession(sessionCode));
       setSessionData(session);
+      setIsClosed(session.is_closed);
       setOrderConfirmed(session.is_ordered);
       setUsersWithItems(session.visibleCommandsWithItems.map(toUserWithItems));
       setAllUsers(session.users);
@@ -188,6 +191,7 @@ export const useSessionDetails = (userId: string, onOrderConfirmed?: () => void)
     sessionData,
     isMainUser,
     isPaidByCompany,
+    isClosed,
     orderingInProgress,
     orderConfirmed,
     hasConfirmationFailed,

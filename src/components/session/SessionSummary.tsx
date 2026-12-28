@@ -10,6 +10,7 @@ interface SessionSummaryProps {
   fritzyLink?: string;
   // Props pour la confirmation de commande
   isMainUser: boolean;
+  isClosed: boolean;
   orderingInProgress: boolean;
   orderConfirmed: boolean;
   hasConfirmationFailed: boolean;
@@ -22,6 +23,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   orderCount,
   fritzyLink,
   isMainUser,
+  isClosed,
   orderingInProgress,
   orderConfirmed,
   hasConfirmationFailed,
@@ -36,6 +38,22 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   //   });
   // };
 
+  const renderOwnerStep = () => {
+    if (orderConfirmed) {
+      return <p className="font-medium">Commande confirmée ! Les participants le voient sur leur page.</p>;
+    }
+
+    if (!isClosed) {
+      return <Button>Clôturer les commandes</Button>;
+    }
+
+    return (
+      <Button variant="secondary" onClick={markAsOrdered} busy={orderingInProgress} disabled={orderCount === 0}>
+        {orderingInProgress ? "Confirmation en cours..." : "Confirmer que la commande est passée"}
+      </Button>
+    );
+  };
+
   return (
     <section aria-label="Résumé total" className={`flex flex-col gap-between p-between text-center ${BLOCK_CLASSES}`}>
       <h3 className="font-display text-heading">Résumé total</h3>
@@ -49,20 +67,13 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
       </div>
 
-      {fritzyLink && !orderConfirmed && (
+      {fritzyLink && isClosed && !orderConfirmed && (
         <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
           Commander sur Fritzy
         </ButtonLink>
       )}
 
-      {isMainUser &&
-        (orderConfirmed ? (
-          <p className="font-medium">Commande confirmée ! Les participants le voient sur leur page.</p>
-        ) : (
-          <Button variant="secondary" onClick={markAsOrdered} busy={orderingInProgress} disabled={orderCount === 0}>
-            {orderingInProgress ? "Confirmation en cours..." : "Confirmer que la commande est passée"}
-          </Button>
-        ))}
+      {isMainUser && renderOwnerStep()}
 
       {hasConfirmationFailed && (
         <Banner variant="alert" tag="ERREUR">
