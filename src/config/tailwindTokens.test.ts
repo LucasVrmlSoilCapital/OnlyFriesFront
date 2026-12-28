@@ -148,6 +148,14 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: zzz-rise 3s ease-out infinite/);
   });
 
+  test("the question mark of the lost mascot tilts left and right in a loop of 3 seconds, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-question-tilt");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes question-tilt\s*{\s*0%, 100%\s*{\s*rotate: -12deg;?\s*}\s*50%\s*{\s*rotate: 12deg/);
+    expect(css).toMatch(/animation: question-tilt 3s ease-in-out infinite;/);
+  });
+
   test("the mascot bounce grows the mascot then settles it, only when motion is not reduced", async () => {
     const css = await compileCssFor("motion-safe:animate-mascot-bounce");
 

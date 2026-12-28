@@ -127,6 +127,8 @@ const ARM_WAVE_DURATION = '700ms';
 const ARM_WAVE_COUNT = 2;
 // Les « z z z » de la mascotte endormie (asleep) montent et s'effacent, sans fin.
 const ZZZ_RISE_DURATION = '3s';
+// Le point d'interrogation de la mascotte perdue (lost) penche à gauche puis à droite, sans fin.
+const QUESTION_TILT_DURATION = '3s';
 const mascotKeyframes = {
   'arm-wave': {
     '0%, 100%': { rotate: '0deg' },
@@ -138,10 +140,15 @@ const mascotKeyframes = {
     '30%': { opacity: '1' },
     '100%': { translate: '-4px -14px', opacity: '0' },
   },
+  'question-tilt': {
+    '0%, 100%': { rotate: '-12deg' },
+    '50%': { rotate: '12deg' },
+  },
 };
 const mascotAnimations = {
   'arm-wave': `arm-wave ${ARM_WAVE_DURATION} ease-in-out ${ARM_WAVE_COUNT}`,
   'zzz-rise': `zzz-rise ${ZZZ_RISE_DURATION} ease-out infinite`,
+  'question-tilt': `question-tilt ${QUESTION_TILT_DURATION} ease-in-out infinite`,
 };
 
 // La secousse d'un bloc, de gauche à droite, quand une connexion échoue.
