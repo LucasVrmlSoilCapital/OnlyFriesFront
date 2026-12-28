@@ -72,6 +72,10 @@ describe("OrderPage", () => {
     (getSession as jest.Mock).mockResolvedValue({ session: { user_command: null, users_command: [] } });
   });
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   test("while the menu loads, the page shows the loading spinner", () => {
     (getMenu as jest.Mock).mockImplementation(noAnswer);
 
@@ -204,5 +208,23 @@ describe("OrderPage", () => {
     await screen.findByRole("article", { name: "Grand cornet" });
     expect(screen.queryByRole("button", { name: "Sauces" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Sauces" })).not.toBeInTheDocument();
+  });
+
+  test("when the friterie is closed, the banner shows the tag FERMÉ and the reopening message", async () => {
+    // Le mardi 5 janvier 2027 à midi : la friterie n'ouvre que le mercredi.
+    jest.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
+    (getRestaurant as jest.Mock).mockResolvedValue({
+      days: [{ id: 3, hours: [{ from: 11.5, until: 13.5 }] }],
+      off_times: [],
+      isOnVacation: false,
+      isTemporarilyClosed: false,
+    });
+    (getMenu as jest.Mock).mockImplementation(noAnswer);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const banner = await screen.findByRole("alert");
+    expect(within(banner).getByText("FERMÉ")).toHaveClass("bg-alert");
+    expect(banner).toHaveTextContent("La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30.");
   });
 });
