@@ -377,6 +377,19 @@ describe("SessionDetailsPage", () => {
     expect(totalBlock.getByRole("button", { name: confirmButtonName })).toHaveClass("bg-block");
   });
 
+  test("closing the orders is a main button, reopening them a secondary one", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (closeSession as jest.Mock).mockResolvedValue({});
+    render(<SessionDetailsPage userId="owner" />);
+    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toHaveClass("bg-action");
+
+    await clickCloseButton();
+
+    expect(await screen.findByRole("button", { name: "Rouvrir les commandes" })).toHaveClass("bg-block");
+  });
+
   test("the order cannot be confirmed while the session has no order", async () => {
     const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
     (getSession as jest.Mock).mockResolvedValue(closedSessionWith([emptyOrder]));
