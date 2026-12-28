@@ -4,12 +4,13 @@ import App from "./App";
 jest.mock("./api/supabase", () => ({ supabase: {} }));
 jest.mock("./contexts/AuthContext", () => ({
   AuthProvider: ({ children }: { children: unknown }) => children,
-  useAuth: () => ({ user: mockUser, loading: false, signOut: mockSignOut }),
+  useAuth: () => ({ user: mockUser, loading: mockIsAuthLoading, signOut: mockSignOut }),
 }));
 
 const camille = { id: "u-camille", email: "camille@example.com", user_metadata: { full_name: "Camille Dupont" } };
 let mockUser: typeof camille | null;
 let mockPath: string;
+let mockIsAuthLoading: boolean;
 const mockNavigate = jest.fn();
 const mockSignOut = jest.fn();
 
@@ -33,6 +34,7 @@ const sessionPath = "/session/FRITE7";
 describe("App", () => {
   beforeEach(() => {
     mockUser = null;
+    mockIsAuthLoading = false;
   });
 
   test("a person who is not signed in can open the /design page", () => {
@@ -112,5 +114,16 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "OnlyFries" })]);
+  });
+
+  test("while the app checks the sign-in, a yellow page shows the loading spinner in its centre and no route", () => {
+    mockIsAuthLoading = true;
+    mockPath = "/design";
+
+    const { container } = render(<App />);
+
+    expect(container.firstChild).toHaveClass("min-h-screen", "items-center", "justify-center", "bg-page", "text-ink");
+    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 });

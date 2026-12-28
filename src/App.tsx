@@ -2,6 +2,7 @@ import React from "react";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { ProtectedRoute, AppTopBar } from "./components/layout";
 import { SessionRouter } from "./components/session";
+import { LoadingSpinner } from "./components/design";
 import "./App.css";
 import { Route, Routes } from "react-router-dom";
 import { 
@@ -23,8 +24,8 @@ const AppContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex justify-center items-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+      <div className="flex min-h-screen items-center justify-center bg-page text-ink">
+        <LoadingSpinner />
       </div>
     );
   }
