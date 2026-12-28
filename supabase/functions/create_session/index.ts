@@ -1,6 +1,8 @@
 // ➜ deno-fn/users/get.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
+const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
 // 0) En-têtes CORS partagés
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,7 +31,7 @@ Deno.serve(async (req)=>{
     }, 400);
   }
   // 3) Utilisateur issu du JWT
-  const callerClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
+  const callerClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", publishableKey, {
     global: {
       headers: {
         Authorization: req.headers.get("Authorization") ?? ""
@@ -42,7 +44,7 @@ Deno.serve(async (req)=>{
       message: "Unauthorized"
     }, 401);
   }
-  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", secretKey);
   // 4) Génération du code + insertion dans la table `session`
   const code = generateCode(6);
   const { data, error } = await supabase.from("session") // ou "sessions" selon votre table

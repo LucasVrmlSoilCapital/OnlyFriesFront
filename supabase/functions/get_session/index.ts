@@ -1,6 +1,8 @@
 // deno-fn/session/get_session.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
+const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
 /* ---------- Helpers génériques ----------------------------------- */ const STD_ALLOWED = "authorization, x-client-info, apikey, content-type";
 const cors = (req)=>({
     "Access-Control-Allow-Origin": "*",
@@ -21,14 +23,14 @@ const safeJson = async (req)=>{
     return null;
   }
 };
-const callerClient = (req)=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_ANON_KEY"), {
+const callerClient = (req)=>createClient(Deno.env.get("SUPABASE_URL"), publishableKey, {
     global: {
       headers: {
         Authorization: req.headers.get("Authorization") ?? ""
       }
     }
   });
-const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
+const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
 /* ---------- Endpoint --------------------------------------------- */ Deno.serve(async (req)=>{
   /* Pré-vol CORS */ if (req.method === "OPTIONS") return new Response(null, {
     status: 204,

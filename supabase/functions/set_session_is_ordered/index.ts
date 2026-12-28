@@ -1,6 +1,8 @@
 // ➜ deno-fn/command/set_done.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
+const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
 /* ---------------- CORS commun ---------------- */ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -51,7 +53,7 @@ Deno.serve(async (req)=>{
   }
 }
 function createCallerClient(req) {
-  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", publishableKey, {
     global: {
       headers: {
         Authorization: req.headers.get("Authorization") ?? ""
@@ -60,7 +62,7 @@ function createCallerClient(req) {
   });
 }
 function createAdminClient() {
-  return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  return createClient(Deno.env.get("SUPABASE_URL") ?? "", secretKey);
 }
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
