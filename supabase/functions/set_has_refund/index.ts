@@ -30,9 +30,10 @@ Deno.serve(async (req)=>{
   if (sErr || !session) return json({
     message: "Invalid code"
   }, 404);
-  /* 4) Session clôturée ou commandée -------------------------- */ const isOldSession = new Date(session.created_at) < OLD_SESSIONS_CREATED_BEFORE;
+  /* 4) Session clôturée ou commandée -------------------------- */ const isSessionFromBeforePayFirst = new Date(session.created_at) < OLD_SESSIONS_CREATED_BEFORE;
+  const keepsPaymentAfterOrder = isSessionFromBeforePayFirst && session.is_ordered;
   // Le front reconnaît ce refus à son statut 423
-  if (!isOldSession && (session.is_closed || session.is_ordered)) return json({
+  if ((session.is_closed || session.is_ordered) && !keepsPaymentAfterOrder) return json({
     message: "The session is closed"
   }, 423);
   /* 5) Mise à jour de la commande (is_done = true) ------------ */ const { data: command, error: cErr } = await supabase.from("command") // ou "orders"
