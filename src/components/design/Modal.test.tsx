@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ConfirmationModal, MessageModal } from "./Modal";
+import { ConfirmationModal, MessageModal, ModalWindow } from "./Modal";
 
 const paymentConfirmationTexts = {
   question: "Vous avez bien payé ?",
@@ -285,5 +285,55 @@ describe("MessageModal", () => {
     userEvent.click(screen.getByTestId("modal-backdrop"));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ModalWindow", () => {
+  test("opening a window moves the keyboard focus to its first control, a checkbox included", () => {
+    render(
+      <ModalWindow title="Chicken burger" onCancel={() => {}} actions={<button>Ajouter</button>}>
+        <input type="checkbox" aria-label="Andalouse" />
+      </ModalWindow>
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Andalouse" })).toHaveFocus();
+  });
+
+  test("Shift+Tab from the first enabled control of a window with a disabled field stays inside it", () => {
+    render(
+      <>
+        <button>Devant la fenêtre</button>
+        <ModalWindow title="Chicken burger" onCancel={() => {}} actions={<button>Ajouter</button>}>
+          <input type="checkbox" aria-label="Andalouse" disabled />
+          <input type="checkbox" aria-label="Algérienne" />
+        </ModalWindow>
+      </>
+    );
+    screen.getByRole("checkbox", { name: "Algérienne" }).focus();
+
+    userEvent.tab({ shift: true });
+
+    expect(screen.getByRole("button", { name: "Ajouter" })).toHaveFocus();
+  });
+
+  test("the content of a window scrolls, and its summary and actions stay below it", () => {
+    render(
+      <ModalWindow
+        title="Chicken burger"
+        onCancel={() => {}}
+        summary={<p>Total</p>}
+        actions={<button>Ajouter</button>}
+      >
+        <p>Les options</p>
+      </ModalWindow>
+    );
+
+    // Jest ne charge pas Tailwind : les classes sont le seul signe de la mise en page.
+    const content = screen.getByTestId("modal-content");
+    expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col", "max-h-full");
+    expect(content).toHaveClass("min-h-0", "overflow-y-auto");
+    expect(content).toHaveTextContent("Les options");
+    expect(content).not.toContainElement(screen.getByText("Total"));
+    expect(content).not.toContainElement(screen.getByRole("button", { name: "Ajouter" }));
   });
 });

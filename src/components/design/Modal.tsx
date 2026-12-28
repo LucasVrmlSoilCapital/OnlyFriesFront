@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
 
-const FOCUSABLE_SELECTOR = "button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
+const FOCUSABLE_SELECTOR =
+  "button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
 
 interface ConfirmationModalProps {
   question: string;
@@ -34,7 +35,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       </>
     }
   >
-    {detail}
+    <p>{detail}</p>
   </ModalWindow>
 );
 
@@ -47,18 +48,20 @@ interface MessageModalProps {
 
 export const MessageModal: React.FC<MessageModalProps> = ({ title, text, closeLabel, onClose }) => (
   <ModalWindow title={title} onCancel={onClose} actions={<Button onClick={onClose}>{closeLabel}</Button>}>
-    {text}
+    <p>{text}</p>
   </ModalWindow>
 );
 
 interface ModalWindowProps {
   title: string;
+  summary?: React.ReactNode;
   actions: React.ReactNode;
   children: React.ReactNode;
   onCancel: () => void;
 }
 
-const ModalWindow: React.FC<ModalWindowProps> = ({ title, actions, children, onCancel }) => {
+/** Le cadre d'une fenêtre : la page est assombrie, le focus reste dedans, Échap et un clic sur le fond annulent. */
+export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, actions, children, onCancel }) => {
   const titleId = useId();
   const windowRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +69,7 @@ const ModalWindow: React.FC<ModalWindowProps> = ({ title, actions, children, onC
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    windowRef.current?.querySelector("button")?.focus();
+    windowRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
 
     return () => opener?.focus();
   }, []);
@@ -113,12 +116,16 @@ const ModalWindow: React.FC<ModalWindowProps> = ({ title, actions, children, onC
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className={`m-auto w-full max-w-sm p-inside text-left font-body text-body text-ink ${BLOCK_CLASSES}`}
+        className={`m-auto flex max-h-full w-full max-w-sm flex-col p-inside text-left font-body text-body text-ink ${BLOCK_CLASSES}`}
       >
         <h2 id={titleId} className="mb-between font-display text-heading">
           {title}
         </h2>
-        <p>{children}</p>
+        {/* La marge intérieure laisse voir le contour du focus, que le défilement couperait. */}
+        <div data-testid="modal-content" className="-m-1 min-h-0 overflow-y-auto p-1">
+          {children}
+        </div>
+        {summary && <div className="mt-between">{summary}</div>}
         <div className="mt-between grid auto-cols-fr grid-flow-col gap-tight">{actions}</div>
       </div>
     </div>,
