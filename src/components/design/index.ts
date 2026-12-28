@@ -5,6 +5,7 @@ export { Button } from './Button';
 export { CategoryChips } from './CategoryChips';
 export { Checkbox } from './Checkbox';
 export { Field } from './Field';
+export { FriesLoader } from './FriesLoader';
 export { LoadingSpinner } from './LoadingSpinner';
 export { ConfirmationModal, MessageModal, ModalWindow } from './Modal';
 export { PaidSticker } from './PaidSticker';

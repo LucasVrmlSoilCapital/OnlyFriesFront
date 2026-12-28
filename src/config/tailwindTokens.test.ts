@@ -163,6 +163,20 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: shake 400ms ease-in-out;/);
   });
 
+  test("a fry jumps and lands in a loop, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-fry-jump");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes fry-jump\s*{\s*0%, 60%, 100%\s*{\s*translate: 0;?\s*}\s*30%\s*{\s*translate: 0 -12px/);
+    expect(css).toMatch(/animation: fry-jump 900ms ease-in-out infinite;/);
+  });
+
+  test("the delay of a fry comes after its jump in the CSS, so the jump does not reset it", async () => {
+    const css = await compileCssFor("motion-safe:[animation-delay:150ms] motion-safe:animate-fry-jump");
+
+    expect(css).toMatch(/animation: fry-jump[\s\S]*animation-delay: 150ms/);
+  });
+
   test("the four text sizes are available with their line height", () => {
     expect(theme.extend.fontSize).toEqual({
       title: ["32px", { lineHeight: "1.1" }],

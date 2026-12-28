@@ -151,6 +151,18 @@ const shakeAnimations = {
   shake: `shake ${SHAKE_DURATION} ease-in-out`,
 };
 
+// Les frites du chargement sautent l'une après l'autre, sans fin : le délai de chacune est dans le composant.
+const FRY_JUMP_DURATION = '900ms';
+const loaderKeyframes = {
+  'fry-jump': {
+    '0%, 60%, 100%': { translate: '0' },
+    '30%': { translate: '0 -12px' },
+  },
+};
+const loaderAnimations = {
+  'fry-jump': `fry-jump ${FRY_JUMP_DURATION} ease-in-out infinite`,
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -252,8 +264,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,
