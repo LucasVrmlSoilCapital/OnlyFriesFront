@@ -16,7 +16,11 @@ jest.mock("../contexts/AuthContext", () => ({
 jest.mock(
   "react-router-dom",
   () => ({
-    Link: ({ children }: { children: React.ReactNode }) => <a href="/">{children}</a>,
+    Link: ({ children, className }: { children: React.ReactNode; className?: string }) => (
+      <a href="/" className={className}>
+        {children}
+      </a>
+    ),
     useParams: () => ({ sessionCode: "OPEN01" }),
     useNavigate: () => () => {},
   }),
@@ -39,6 +43,9 @@ const friesAt3Euros = {
   price_total: 3,
   extras: [],
 };
+
+// Les classes et les signes de l'ancien style : dégradés, couleurs hors des tokens, emojis.
+const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|warm|secondary|neutral|success|error|warning)-|\p{Extended_Pictographic}/u;
 
 const sessionNotOrderedYet = {
   code: "OPEN01",
@@ -71,7 +78,7 @@ describe("ConfirmationPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "J'ai payé" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
 
-    expect(await screen.findByText("Vous avez confirmé avoir payé 3.10€")).toBeInTheDocument();
+    expect(await screen.findByText("Vous avez confirmé avoir payé 3,10 €")).toBeInTheDocument();
     expect(setOrderIsPaid).toHaveBeenCalledWith("OPEN01");
   });
 
@@ -332,5 +339,105 @@ describe("ConfirmationPage", () => {
     expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
+  });
+
+  test("the order summary is a receipt with the person's name, each item with its choices, and the total", async () => {
+    const chickenBurger = {
+      id: 2,
+      uuid_fritzy: "burger",
+      name: "Chicken burger",
+      price: 4,
+      number: 2,
+      comment: "Bien cuit",
+      price_total: 9,
+      extras: [
+        { group_uuid: "sauce", group_name: { fr: "Sauce" }, option_uuid: "sauce", selection_id: 1, choice_name: { fr: "Algérienne" }, qty: 1, price_unit: 0, price_total: 0 },
+        { group_uuid: "extras", group_name: { fr: "Suppléments" }, option_uuid: "extras", selection_id: 2, choice_name: { fr: "Fromage" }, qty: 1, price_unit: 0.5, price_total: 1 },
+      ],
+    };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: { ...sessionNotOrderedYet.user_command, items: [chickenBurger] } },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const receipt = await screen.findByRole("region", { name: "Récapitulatif de votre commande" });
+    expect(receipt).toHaveTextContent("Ada Lovelace");
+    const line = within(receipt).getByRole("listitem");
+    expect(line).toHaveTextContent("2×Chicken burger");
+    expect(line).toHaveTextContent("4,00 € pièce");
+    expect(within(line).getByText("Algérienne (Sauce)")).toBeInTheDocument();
+    expect(within(line).getByText("Fromage (Suppléments) +1,00 €")).toBeInTheDocument();
+    expect(within(line).getByText("Note : Bien cuit")).toBeInTheDocument();
+    expect(line).toHaveTextContent("9,00 €");
+    expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("0,10 €");
+    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("9,10 €");
+    expect(within(receipt).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  test("an order to pay shows nothing of the old style", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    const { container } = render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByAltText("QR Code SEPA");
+    expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
+  });
+
+  test("a paid order that is sent shows nothing of the old style", async () => {
+    const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
+    });
+
+    const { container } = render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Commande confirmée !" });
+    expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
+  });
+
+  test("the top of the owner's view shows nothing of the old style and keeps the instructions", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, users_command: [sessionNotOrderedYet.user_command] },
+    });
+
+    const { container } = render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
+    expect(screen.getByText(/Attendez que tous les participants/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Récapitulatif de votre commande" })).not.toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
+  });
+
+  test("the page shows that the session is loading", () => {
+    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+
+    const { container } = render(<ConfirmationPage userId="ada" />);
+
+    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.getByText("Chargement des détails de la session...")).toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
+  });
+
+  test("the link back to the menu has its own place above the mascot, not over it", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const mascot = await screen.findByAltText("La mascotte tend la main, un euro dans chaque œil");
+    const backLink = screen.getByRole("link", { name: "Retour au menu" });
+    expect(backLink.compareDocumentPosition(mascot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(backLink).not.toHaveClass("absolute");
+  });
+
+  test("while the payment is being marked, the button says so and cannot be clicked again", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockReturnValue(new Promise(() => {}));
+    render(<ConfirmationPage userId="ada" />);
+    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+
+    expect(screen.getByRole("button", { name: /Confirmation en cours/ })).toBeDisabled();
   });
 });
