@@ -1,4 +1,4 @@
-import { setItems } from "./orders";
+import { setItems, setOrderIsPaid } from "./orders";
 import { PaidOrderLockedError } from "./paidOrderLockedError";
 import { supabase } from "./supabase";
 
@@ -20,5 +20,15 @@ describe("setItems", () => {
     (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(500));
 
     await expect(setItems("OPEN01", [])).rejects.not.toThrow(PaidOrderLockedError);
+  });
+});
+
+describe("setOrderIsPaid", () => {
+  test("the backend is asked to mark the person's order in the given session as paid", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: {}, error: null });
+
+    await setOrderIsPaid("OPEN01");
+
+    expect(supabase.functions.invoke).toHaveBeenCalledWith("set_has_refund", { body: { code: "OPEN01" } });
   });
 });
