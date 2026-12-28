@@ -12,6 +12,3 @@ export * from './session';
 
 // Composants de paiement
 export * from './payment';
-
-// Composants UI de base
-export * from './ui'; 
