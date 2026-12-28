@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/rubik": "^6.0.0",
     "@supabase/auth-js": "^2.70.0",
     "@supabase/auth-ui-react": "^0.4.7",
     "@supabase/auth-ui-shared": "^0.1.8",
