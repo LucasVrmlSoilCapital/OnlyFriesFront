@@ -90,6 +90,52 @@ describe("TopBar", () => {
     expect(screen.getByText("Copié !")).toBeInTheDocument();
   });
 
+  test("a copy presses the block down and pops the sticker, which fades out when it leaves", async () => {
+    render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
+    expect(screen.getByTestId("session-block")).not.toHaveClass("motion-safe:animate-block-press");
+
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    const sticker = await screen.findByText("Copié !");
+
+    expect(screen.getByTestId("session-block")).toHaveClass("motion-safe:animate-block-press");
+    expect(sticker).toHaveClass("motion-safe:animate-sticker-pop-and-fade");
+  });
+
+  test("with reduced motion, the block stays still and the sticker only fades", async () => {
+    render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
+
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    const sticker = await screen.findByText("Copié !");
+
+    // Jest ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
+    const animationsWithReducedMotion = [...Array.from(screen.getByTestId("session-block").classList), ...Array.from(sticker.classList)].filter(
+      (className) => className.startsWith("animate-")
+    );
+    expect(animationsWithReducedMotion).toEqual(["animate-sticker-fade"]);
+  });
+
+  test("a second click plays the animation again", async () => {
+    render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
+    fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    const firstSticker = await screen.findByText("Copié !");
+    const firstBlock = screen.getByTestId("session-block");
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: copyLinkName }));
+    });
+
+    // Une animation CSS ne repart que sur un nouvel élément.
+    expect(screen.getByText("Copié !")).not.toBe(firstSticker);
+    expect(screen.getByTestId("session-block")).not.toBe(firstBlock);
+  });
+
+  test("a sticker shown from the start does not move", () => {
+    render(<TopBar person={jeanWithoutName} session={{ ...sessionWithWorkingCopy, isLinkInitiallyCopied: true }} onGoToStartPage={doNothing} />);
+
+    expect(screen.getByText("Copié !")).not.toHaveClass("animate-sticker-fade", "motion-safe:animate-sticker-pop-and-fade");
+    expect(screen.getByTestId("session-block")).not.toHaveClass("motion-safe:animate-block-press");
+  });
+
   test("when the copy fails, no sticker shows", async () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
     const session = { code: "FRITE7", onCopy: () => Promise.reject(new Error("clipboard refused")) };

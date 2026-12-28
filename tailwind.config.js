@@ -1,7 +1,9 @@
 // Les couleurs, les espacements et les tailles de texte sont dans des fichiers à part : la page /design les lit aussi.
+// Les durées des animations aussi : un composant retire ce qu'il montre quand son animation finit.
 const colors = require('./src/config/colors.json');
 const spacing = require('./src/config/spacing.json');
 const textSizes = require('./src/config/textSizes.json');
+const motion = require('./src/config/motion.json');
 
 const fontSize = Object.fromEntries(
   Object.entries(textSizes).map(([name, { size, lineHeight }]) => [name, [size, { lineHeight }]])
@@ -59,6 +61,31 @@ const addTornEdge = ({ addUtilities }) => {
   addUtilities({
     '.torn-bottom': { '-webkit-mask': tornEdgeMask, mask: tornEdgeMask },
   });
+};
+
+// La confirmation d'une copie : le bloc s'enfonce, la pastille surgit un peu trop grande puis se pose, et s'efface avant de partir.
+// Les animations bougent avec translate et scale, qui laissent à la pastille son inclinaison (transform).
+const BLOCK_PRESS_DURATION = '250ms';
+const STICKER_POP_DURATION = '300ms';
+const stickerFade = `sticker-fade ${motion.stickerDurationMs}ms forwards`;
+const copyKeyframes = {
+  'block-press': {
+    '40%': { translate: `${HARD_SHADOW_OFFSET}px ${HARD_SHADOW_OFFSET}px`, boxShadow: `0 0 0 ${colors.ink}` },
+  },
+  'sticker-pop': {
+    '0%': { scale: '0.3' },
+    '70%': { scale: '1.15' },
+    '100%': { scale: '1' },
+  },
+  'sticker-fade': {
+    '0%, 80%': { opacity: '1' },
+    '100%': { opacity: '0' },
+  },
+};
+const copyAnimations = {
+  'block-press': `block-press ${BLOCK_PRESS_DURATION} ease-out`,
+  'sticker-fade': stickerFade,
+  'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
 };
 
 /** @type {import('tailwindcss').Config} */
@@ -162,6 +189,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
+      keyframes: copyKeyframes,
+      animation: copyAnimations,
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,

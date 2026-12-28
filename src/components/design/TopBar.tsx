@@ -1,11 +1,10 @@
-import React, { useRef, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import { cva } from "class-variance-authority";
+import motion from "../../config/motion.json";
 import { AccountButton, type AccountButtonProps } from "./AccountButton";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { FOCUS_CLASSES } from "./focusClasses";
 import { STICKER_CLASSES } from "./stickerClasses";
-
-const STICKER_DURATION_MS = 1500;
 
 const brandNameVariants = cva("font-display text-heading", {
   variants: {
@@ -49,7 +48,10 @@ const Brand: React.FC<{ hasSession: boolean; onClick: () => void }> = ({ hasSess
 
 const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCopied = false }) => {
   const [isStickerShown, setIsStickerShown] = useState(isLinkInitiallyCopied);
+  // Reste à 0 tant que rien n'est copié : un bloc et une pastille montrés d'emblée ne bougent pas.
+  const [copyCount, setCopyCount] = useState(0);
   const stickerTimer = useRef<number>(undefined);
+  const isAnimated = copyCount > 0;
 
   const handleCopy = async () => {
     try {
@@ -60,9 +62,10 @@ const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCop
     }
 
     setIsStickerShown(true);
+    setCopyCount((count) => count + 1);
     // Un nouveau clic relance le délai.
     window.clearTimeout(stickerTimer.current);
-    stickerTimer.current = window.setTimeout(() => setIsStickerShown(false), STICKER_DURATION_MS);
+    stickerTimer.current = window.setTimeout(() => setIsStickerShown(false), motion.stickerDurationMs);
   };
 
   return (
@@ -73,14 +76,20 @@ const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCop
         onClick={handleCopy}
         className={`relative flex rounded-block ${FOCUS_CLASSES}`}
       >
-        <span className={`flex items-center gap-tight px-inside text-left ${BLOCK_CLASSES}`}>
-          <span className="flex flex-col">
-            <span className="text-note">Session</span>
-            <span className="font-display">{code}</span>
+        {/* La clé recrée le bloc et la pastille à chaque copie : leurs animations repartent du début. */}
+        <Fragment key={copyCount}>
+          <span
+            data-testid="session-block"
+            className={`flex items-center gap-tight px-inside text-left ${BLOCK_CLASSES} ${isAnimated ? "motion-safe:animate-block-press" : ""}`}
+          >
+            <span className="flex flex-col">
+              <span className="text-note">Session</span>
+              <span className="font-display">{code}</span>
+            </span>
+            <CopyIcon />
           </span>
-          <CopyIcon />
-        </span>
-        {isStickerShown && <CopiedSticker />}
+          {isStickerShown && <CopiedSticker isAnimated={isAnimated} />}
+        </Fragment>
       </button>
       {/* La zone reste dans la page : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
       <span role="status" className="sr-only">
@@ -98,8 +107,14 @@ const CopyIcon: React.FC = () => (
 );
 
 // Posée de travers sur le coin du bloc. Cachée au lecteur d'écran, qui entend « Copié » par la zone voisine.
-const CopiedSticker: React.FC = () => (
-  <span aria-hidden="true" className={`absolute -bottom-3 -right-4 whitespace-nowrap shadow-hard-sm ${STICKER_CLASSES}`}>
+// Sans animation des mouvements, elle garde seulement le fondu de son départ.
+const CopiedSticker: React.FC<{ isAnimated: boolean }> = ({ isAnimated }) => (
+  <span
+    aria-hidden="true"
+    className={`absolute -bottom-3 -right-4 whitespace-nowrap shadow-hard-sm ${STICKER_CLASSES} ${
+      isAnimated ? "animate-sticker-fade motion-safe:animate-sticker-pop-and-fade" : ""
+    }`}
+  >
     Copié !
   </span>
 );
