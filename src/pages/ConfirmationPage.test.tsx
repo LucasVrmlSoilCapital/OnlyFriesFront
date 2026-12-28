@@ -746,4 +746,17 @@ describe("ConfirmationPage", () => {
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  test("an order left out says to ask the owner for the money back", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...closedSession, is_ordered: true },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { name: "Commande non incluse" })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Si vous avez déjà envoyé l'argent, demandez à Grace Hopper de vous rembourser\./)
+    ).toBeInTheDocument();
+  });
 });

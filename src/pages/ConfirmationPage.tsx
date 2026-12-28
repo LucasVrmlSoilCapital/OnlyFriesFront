@@ -119,7 +119,7 @@ export const ConfirmationPage = (userId: any) => {
     if (isOrderLeftOut) {
       return {
         title: "Commande non incluse",
-        text: "Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée.",
+        text: `Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée. Si vous avez déjà envoyé l'argent, demandez à ${ownerName} de vous rembourser.`,
       };
     }
 
