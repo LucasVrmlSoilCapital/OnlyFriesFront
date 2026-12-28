@@ -434,13 +434,14 @@ const TileStates: React.FC = () => (
   </ComponentStateList>
 );
 
+// Sur cette page, « × » ne retire rien.
 const ReceiptStates: React.FC = () => (
   <ComponentStateList title="Ticket">
     <ComponentState name="receipt-filled" state="Rempli">
-      <Receipt title="Mon panier" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} />
+      <Receipt title="Mon panier" lines={RECEIPT_SAMPLE_LINES} serviceFee={0.1} total={22.4} onRemoveLine={() => {}} />
     </ComponentState>
     <ComponentState name="receipt-empty" state="Vide">
-      <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />
+      <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
     </ComponentState>
   </ComponentStateList>
 );

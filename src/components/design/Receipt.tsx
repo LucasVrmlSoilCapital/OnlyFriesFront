@@ -1,5 +1,6 @@
 import React from "react";
 import { formatPrice } from "../../utils/formatPrice";
+import { FOCUS_CLASSES } from "./focusClasses";
 
 interface ReceiptLine {
   id: string;
@@ -14,14 +15,19 @@ interface ReceiptProps {
   lines: ReceiptLine[];
   serviceFee: number;
   total: number;
+  onRemoveLine: (lineId: string) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ title, lines, serviceFee, total }) => (
+export const Receipt: React.FC<ReceiptProps> = ({ title, lines, serviceFee, total, onRemoveLine }) => (
   <section aria-label={title} className="text-ink drop-shadow-receipt">
     <div data-testid="receipt-paper" className="torn-bottom bg-paper px-inside pt-between pb-section font-till text-note">
       <h2 className="mb-inside text-center font-display text-heading uppercase">{title}</h2>
       <div className="border-t-line border-dashed border-ink">
-        {lines.length === 0 ? <NoLine /> : <FilledReceipt lines={lines} serviceFee={serviceFee} total={total} />}
+        {lines.length === 0 ? (
+          <NoLine />
+        ) : (
+          <FilledReceipt lines={lines} serviceFee={serviceFee} total={total} onRemoveLine={onRemoveLine} />
+        )}
       </div>
     </div>
   </section>
@@ -34,21 +40,25 @@ const NoLine: React.FC = () => (
   </div>
 );
 
-const FilledReceipt: React.FC<{ lines: ReceiptLine[]; serviceFee: number; total: number }> = ({
-  lines,
-  serviceFee,
-  total,
-}) => (
+const FilledReceipt: React.FC<Omit<ReceiptProps, "title">> = ({ lines, serviceFee, total, onRemoveLine }) => (
   <>
     <ul className="py-tight">
       {lines.map(({ id, quantity, name, options, linePrice }) => (
-        <li key={id} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-tight py-tight">
+        <li key={id} className="grid grid-cols-[auto_1fr_auto_auto] items-baseline gap-tight py-tight">
           <span className="font-medium">{quantity}×</span>
           <span>
             {name}
             {options && <span className="block">{options}</span>}
           </span>
           <span className="font-medium">{formatPrice(linePrice)}</span>
+          <button
+            type="button"
+            aria-label={`Retirer ${name}`}
+            onClick={() => onRemoveLine(id)}
+            className={`px-tight font-medium ${FOCUS_CLASSES}`}
+          >
+            ×
+          </button>
         </li>
       ))}
     </ul>

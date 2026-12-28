@@ -252,6 +252,7 @@ describe("DesignPage", () => {
     expect(filledItem).toHaveTextContent("Rempli");
     expect(within(filledItem).getAllByRole("listitem")).toHaveLength(3);
     expect(within(filledItem).getByTestId("receipt-total")).toHaveTextContent("22,40 €");
+    expect(within(filledItem).getByRole("button", { name: "Retirer Grand cornet" })).toBeInTheDocument();
     const emptyItem = screen.getByRole("listitem", { name: "receipt-empty" });
     expect(emptyItem).toHaveTextContent("Vide");
     expect(within(emptyItem).getByTestId("receipt-mascot")).toBeInTheDocument();

@@ -1,9 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Receipt } from "./Receipt";
 
 describe("Receipt", () => {
   test("the receipt shows its title", () => {
-    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />);
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />);
 
     expect(screen.getByRole("heading", { name: "Mon panier" })).toHaveClass("font-display");
   });
@@ -14,7 +14,7 @@ describe("Receipt", () => {
       { id: "b", quantity: 2, name: "Brochette", linePrice: 9 },
     ];
 
-    render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={12.4} />);
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={12.4} onRemoveLine={() => {}} />);
 
     const [cornetLine, brochetteLine] = screen.getAllByRole("listitem");
     expect(cornetLine).toHaveTextContent("1×Grand cornetSans sel3,30 €");
@@ -25,7 +25,7 @@ describe("Receipt", () => {
   test("the receipt shows the line of the Fritzy fee and the total", () => {
     const lines = [{ id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 }];
 
-    render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={5} />);
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={5} onRemoveLine={() => {}} />);
 
     expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Frais de service Fritzy0,10 €");
     // Le total reçu diffère de la somme des lignes et des frais : le ticket ne le recalcule pas.
@@ -35,13 +35,13 @@ describe("Receipt", () => {
   test("with a fee of zero, the receipt has no fee line", () => {
     const lines = [{ id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 }];
 
-    render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={3.3} />);
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={3.3} onRemoveLine={() => {}} />);
 
     expect(screen.queryByTestId("receipt-fee")).not.toBeInTheDocument();
   });
 
   test("with no line, the hungry mascot and a short text replace the lines, the fee and the total", () => {
-    render(<Receipt title="Mon panier" lines={[]} serviceFee={0.1} total={0.1} />);
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0.1} total={0.1} onRemoveLine={() => {}} />);
 
     expect(screen.getByTestId("receipt-mascot")).toHaveAttribute("src", "/mascot/hungry.svg");
     expect(screen.getByText("Votre panier est vide.")).toBeInTheDocument();
@@ -51,9 +51,25 @@ describe("Receipt", () => {
   });
 
   test("the receipt is white paper in till type, with a torn bottom edge and the outline around it", () => {
-    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} />);
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />);
 
     expect(screen.getByTestId("receipt-paper")).toHaveClass("bg-paper", "font-till", "torn-bottom");
     expect(screen.getByRole("region", { name: "Mon panier" })).toHaveClass("drop-shadow-receipt");
+  });
+
+  test("each line ends with a × button, named after its item, that removes the line", () => {
+    const lines = [
+      { id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 },
+      { id: "b", quantity: 2, name: "Brochette", linePrice: 9 },
+    ];
+    const onRemoveLine = jest.fn();
+
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={12.3} onRemoveLine={onRemoveLine} />);
+
+    const removeButton = screen.getByRole("button", { name: "Retirer Brochette" });
+    fireEvent.click(removeButton);
+
+    expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/9,00 €×$/);
+    expect(onRemoveLine).toHaveBeenCalledWith("b");
   });
 });
