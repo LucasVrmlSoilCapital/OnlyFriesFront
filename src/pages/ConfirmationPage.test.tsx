@@ -640,4 +640,13 @@ describe("ConfirmationPage", () => {
     expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
   });
+
+  test("an unpaid participant of a closed session gets no link back to the menu", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" });
+    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+  });
 });

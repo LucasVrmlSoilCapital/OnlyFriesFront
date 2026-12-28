@@ -177,8 +177,8 @@ export const ConfirmationPage = (userId: any) => {
   return (
     <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
       <div className="space-y-between pb-section pt-inside">
-        {/* Bouton retour - caché si la commande groupée est passée ou si la commande de la personne est payée */}
-        {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
+        {/* Bouton retour - caché si la commande groupée est passée, si la commande de la personne est payée, ou pour un participant d'une session clôturée */}
+        {!isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && !isParticipantInClosedSession && (
           // Le lien s'aligne à gauche sur la section de la session pour le propriétaire, et sur la colonne du haut pour un participant.
           <div data-testid="back-to-menu" className={`text-left ${isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}`}>
             <BackToMenuLink sessionCode={sessionCode} />
