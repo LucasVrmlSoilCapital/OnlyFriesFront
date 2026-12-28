@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ConfirmationPage } from "./ConfirmationPage";
 import { getSession, setSessionIsOrdered } from "../api/sessions";
 import { setOrderIsPaid } from "../api/orders";
+import { SessionClosedError } from "../api/sessionClosedError";
 import { toDataURL } from "qrcode";
 
 jest.mock("../api/sessions");
@@ -67,6 +68,11 @@ const sessionNotOrderedYet = {
 const ownerSession = { ...sessionNotOrderedYet, users_command: [sessionNotOrderedYet.user_command] };
 
 const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "Grace Hopper" };
+
+const payAndConfirm = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+};
 
 const confirmTheGroupOrder = async () =>
   fireEvent.click(await screen.findByRole("button", { name: "Confirmer que la commande est passée" }));
@@ -698,5 +704,19 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
     jest.useRealTimers();
+  });
+
+  test("a refused J'ai payé shows at once that it is too late", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockRejectedValue(new SessionClosedError());
+    render(<ConfirmationPage userId="ada" />);
+
+    await payAndConfirm();
+
+    expect(
+      await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

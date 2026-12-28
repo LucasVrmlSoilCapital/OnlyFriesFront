@@ -4,6 +4,7 @@ import { getSession } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
 import { Item, Session } from "../types/session";
 import { setOrderIsPaid } from "../api/orders";
+import { SessionClosedError } from "../api/sessionClosedError";
 import { getServiceFee } from "../config/serviceFee";
 
 export const useConfirmationPageLogic = (userId: any) => {
@@ -36,6 +37,9 @@ export const useConfirmationPageLogic = (userId: any) => {
       setHasJustPaid(true);
     } catch (error) {
       console.error("❌ Erreur lors du marquage du paiement:", error);
+      if (error instanceof SessionClosedError) {
+        setIsClosed(true);
+      }
     } finally {
       setIsMarkingAsPaid(false);
     }
