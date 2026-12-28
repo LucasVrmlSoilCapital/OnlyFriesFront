@@ -659,4 +659,12 @@ describe("ConfirmationPage", () => {
     expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
     expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
   });
+
+  test("an owner without a name is named by their email in a closed session", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, owner_name: null } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByText(/prévenez owner@example.com tout de suite/)).toBeInTheDocument();
+  });
 });
