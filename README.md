@@ -38,6 +38,7 @@ Vercel fails the build on any lint warning, such as an unused variable. `CI=true
 ## Backend
 
 - `supabase/functions/<name>/index.ts`: the Edge Functions the front calls.
+- `supabase/functions/_shared/`: code that several functions use. The front's tests run it too.
 - `supabase/schema.sql`: a copy of the database schema, for reference. Changing this file does not change the database.
 - `supabase/migrations/`: the SQL files that change the database schema. Run a new one by hand, before you deploy the functions that need it.
 
@@ -74,3 +75,12 @@ The feature that closes a session goes live with one migration and four function
 2. Deploy `get_session`, `set_session_is_closed`, `set_items` and `set_has_refund`.
 
 The four functions use the column `session.is_closed`, so they fail when they are deployed before the migration.
+
+### Game scoreboard
+
+The scoreboard of the mini game goes live with one migration and two function deploys, in this order:
+
+1. Run `supabase/migrations/20261229000000_add_game_score.sql`.
+2. Deploy `start_game` and `end_game`.
+
+Until then, the game plays and shows the best score of the browser.
