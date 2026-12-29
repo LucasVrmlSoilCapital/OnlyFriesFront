@@ -60,7 +60,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   //   });
   // };
 
-  const renderFritzyLinkOrBanner = () => {
+  const renderFritzyLinkOrMenuFailure = () => {
     if (!isClosed || orderConfirmed) {
       return null;
     }
@@ -114,7 +114,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
       </div>
 
-      {renderFritzyLinkOrBanner()}
+      {renderFritzyLinkOrMenuFailure()}
 
       {isMainUser && renderOwnerStep()}
 
