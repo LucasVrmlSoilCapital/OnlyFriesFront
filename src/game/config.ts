@@ -141,6 +141,12 @@ export const WAVES = {
   boss: { everyWaves: 5, escortCarrots: 4, guardAtHealthShare: 0.5 },
 };
 
+// Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.
+export const UPGRADES = {
+  // Le temps de voir le boss tomber avant que la partie s'arrête pour le choix.
+  offerDelayTicks: 1.5 * TICKS_PER_SECOND,
+};
+
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.
 export const DROPS = {
   radius: 14,

@@ -25,7 +25,12 @@ export interface TickInput {
   throwAt: Point | null;
   /** La touche du sprint est tenue. */
   isSprintKeyHeld: boolean;
+  /** L'amélioration choisie, lue seulement quand la partie attend ce choix. */
+  chosenUpgrade: UpgradeKind | null;
 }
+
+/** Une amélioration proposée après un boss battu. */
+export type UpgradeKind = "multiShot" | "blast" | "sprint";
 
 export interface Player {
   position: Point;
@@ -199,6 +204,13 @@ export interface GameState {
   drops: Drop[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
+  /** Le nombre de fois que chaque amélioration a été choisie. */
+  upgrades: Record<UpgradeKind, number>;
+  /**
+   * Les ticks avant que la partie attende le choix d'une amélioration : zéro quand elle l'attend, `null` quand aucun
+   * choix n'est dû.
+   */
+  upgradeOfferTicks: number | null;
   cholesterolScore: number;
   isOver: boolean;
 }

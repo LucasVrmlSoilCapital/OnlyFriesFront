@@ -22,6 +22,7 @@ const INPUTS: TickInput[] = Array.from({ length: 3600 }, (_, tick) => ({
   isAutoShot: tick % 900 >= 600,
   isSprintKeyHeld: tick % 300 < 60,
   throwAt: tick % 600 === 599 ? { x: 500, y: 500 } : null,
+  chosenUpgrade: null,
 }));
 
 const playInputs = (seed: number) => INPUTS.reduce((state, input) => stepGame(state, input).state, createGame(seed));

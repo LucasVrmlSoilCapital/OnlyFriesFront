@@ -5,6 +5,7 @@ import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
 import { movePlayer } from "./player";
+import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades";
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
@@ -26,6 +27,8 @@ const TICK_PHASES: TickPhase[] = [
   moveEnemyShots,
   callGuard,
   unleashDefeatPowers,
+  // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
+  offerUpgrade,
   removeDefeatedEnemies,
   // Avant le ramassage : un bonus pris pendant ce tick garde toute sa durée pour les suivants.
   wearOffBoosts,
@@ -40,6 +43,11 @@ const TICK_PHASES: TickPhase[] = [
 export const stepGame = (state: GameState, input: TickInput): StepResult => {
   if (state.isOver) {
     return { state, events: [] };
+  }
+
+  // La partie est arrêtée tant que le joueur n'a pas choisi : seul son choix la fait repartir.
+  if (isAwaitingUpgrade(state)) {
+    return { state: applyChosenUpgrade(state, input.chosenUpgrade), events: [] };
   }
 
   let result: StepResult = { state: { ...state, tick: state.tick + 1 }, events: [] };

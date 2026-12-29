@@ -554,7 +554,7 @@ const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
   ctx.fillText(text, x, y + 1, 320);
 };
 
-// Plus large et par-dessus la bannière de la vague : le roi se présente.
+// Plus large et par-dessus la bannière de la vague : le boss se présente.
 const drawBossBanner = (ctx: Ctx, age: number, progress: number) =>
   drawRibbon(ctx, "Le Roi Chou arrive !", 230, age, progress);
 
