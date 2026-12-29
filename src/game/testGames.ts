@@ -12,6 +12,11 @@ export const gameWithPlayerAt = (position: Point): GameState => {
   return { ...game, player: { ...game.player, position } };
 };
 
+export const movePlayerTo = (game: GameState, position: Point): GameState => ({
+  ...game,
+  player: { ...game.player, position },
+});
+
 export const addEnemy = (game: GameState, kind: EnemyKind, position: Point): GameState => {
   const enemy = createEnemy({ id: game.nextId, kind, position });
 
