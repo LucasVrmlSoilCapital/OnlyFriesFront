@@ -42,6 +42,10 @@ export const play = (start: GameState, ticks: number, input: TickInput = IDLE): 
   return { state, events };
 };
 
+/** La partie à l'arrivée de cette vague, avec la mascotte en `position`. */
+export const playWaveAt = (position: Point, wave: number): StepResult =>
+  play({ ...gameWithPlayerAt(position), waveNumber: wave - 1 }, WAVES.pauseTicks);
+
 /** Les sortes d'ennemis qui arrivent à cette vague, sur une place vide. */
 export const kindsAtWave = (wave: number): EnemyKind[] => {
   const game = { ...createGame(1), waveNumber: wave - 1 };

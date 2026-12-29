@@ -1,15 +1,11 @@
 import { ENEMIES, KETCHUP, PLAYER, SPROUT_LEAF, SPROUT_RING, TICKS_PER_SECOND, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameEvent, GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, IDLE, play, playWaveAt } from "./testGames";
 
 const center = { x: 500, y: 500 };
 
-const playWave = (wave: number) => {
-  const game = { ...gameWithPlayerAt(center), waveNumber: wave - 1 };
-
-  return play(game, WAVES.pauseTicks);
-};
+const playWave = (wave: number) => playWaveAt(center, wave);
 
 const sproutOf = (game: GameState) => game.enemies.find((enemy) => enemy.kind === "sprout");
 

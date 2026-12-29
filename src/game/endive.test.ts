@@ -1,15 +1,14 @@
 import { ENEMIES, ENDIVE_CHARGE, ENDIVE_FAN, TICKS_PER_SECOND, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, kindsAtWave, movePlayerTo, play, playWaveAt } from "./testGames";
 
 const center = { x: 500, y: 850 };
 const east = { x: 850, y: 850 };
 
-const playWave = (wave: number) => play({ ...gameWithPlayerAt(center), waveNumber: wave - 1 }, WAVES.pauseTicks);
+const playWave = (wave: number) => playWaveAt(center, wave);
 
-const bossKindsAtWave = (wave: number) =>
-  playWave(wave).state.enemies.filter((enemy) => ENEMIES[enemy.kind].isBoss).map((enemy) => enemy.kind);
+const bossKindsAtWave = (wave: number) => kindsAtWave(wave).filter((kind) => ENEMIES[kind].isBoss);
 
 // Le Baron face à une mascotte qui ne craint rien.
 const gameWithBaron = (position: Point = east): GameState => {
