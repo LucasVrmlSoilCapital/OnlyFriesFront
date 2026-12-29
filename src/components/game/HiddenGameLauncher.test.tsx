@@ -171,6 +171,34 @@ const givenPageWithFocusedButton = () => {
   return button;
 };
 
+describe("the look of the command line", () => {
+  test("the title is in capitals in the display font, the typed text and the answers as typed in the receipt's font", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand("Frites");
+
+    expect(screen.getByText("Le passe-plat")).toHaveClass("uppercase");
+    expect(screen.getByRole("heading", { name: "Le passe-plat" })).toHaveClass("font-display");
+    const terminal = screen.getByTestId("command-line-screen");
+    expect(terminal).toHaveClass("font-till");
+    expect(terminal).toContainElement(commandField());
+    expect(terminal).toContainElement(screen.getByRole("status"));
+    expect(terminal).not.toHaveClass("uppercase");
+  });
+
+  test("the hint asked again is written anew, so that a screen reader announces it again", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+    enterCommand("aide");
+    const firstHint = screen.getByText(/^Indice/);
+
+    enterCommand("aide");
+
+    expect(screen.getByText(/^Indice/)).not.toBe(firstHint);
+  });
+});
+
 describe("closing", () => {
   test("Escape closes the command line and gives the focus back to where it was", () => {
     const button = givenPageWithFocusedButton();
