@@ -1,0 +1,57 @@
+import { supabase } from "./supabase";
+import { ScoreRefusedError } from "./scoreRefusedError";
+import { ScoreLine, Scoreboards } from "../types/gameScore";
+
+// end_game répond 422 pour un score qu'il refuse
+const SCORE_REFUSED_STATUS = 422;
+
+interface ReceivedScoreLine {
+  rank: number;
+  name: string | null;
+  score: number;
+  is_me: boolean;
+}
+
+/**
+ * Note le début d'une partie jouée en attendant une session
+ */
+export const startGameScore = async (sessionCode: string): Promise<string> => {
+  const { data, error } = await supabase.functions.invoke("start_game", {
+    body: { code: sessionCode },
+  });
+
+  if (error) {
+    throw new Error(`Error starting the game: ${error.message}`);
+  }
+
+  return data.token;
+};
+
+/**
+ * Enregistre le score d'une partie commencée et rend les classements
+ */
+export const endGameScore = async (game: { token: string; score: number; wave: number }): Promise<Scoreboards> => {
+  const { data, error } = await supabase.functions.invoke("end_game", {
+    body: game,
+  });
+
+  if (error?.context?.status === SCORE_REFUSED_STATUS) {
+    throw new ScoreRefusedError();
+  }
+
+  if (error) {
+    throw new Error(`Error ending the game: ${error.message}`);
+  }
+
+  return {
+    session: data.session_top.map(toScoreLine),
+    allTime: data.all_time_top.map(toScoreLine),
+  };
+};
+
+const toScoreLine = ({ rank, name, score, is_me }: ReceivedScoreLine): ScoreLine => ({
+  rank,
+  name,
+  score,
+  isMe: is_me,
+});
