@@ -145,6 +145,14 @@ export const WAVES = {
 export const UPGRADES = {
   // Le temps de voir le boss tomber avant que la partie s'arrête pour le choix.
   offerDelayTicks: 1.5 * TICKS_PER_SECOND,
+  // Une amélioration reprise devient plus forte, jusqu'à ce niveau.
+  highestLevel: 2,
+  // Chaque niveau ajoute une giclée de ketchup à chaque tir, à côté des autres.
+  multiShot: { spacing: 26 },
+  // Chaque niveau élargit le souffle des burgers. Les burgers offerts les font servir tout de suite.
+  blast: { addedRadius: 60, offeredBurgers: 2 },
+  // Chaque niveau ajoute ce temps de course à une jauge pleine.
+  sprint: { addedRunTicks: TICKS_PER_SECOND },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

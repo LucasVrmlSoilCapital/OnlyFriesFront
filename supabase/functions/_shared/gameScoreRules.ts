@@ -1,7 +1,7 @@
 // Règles des scores du jeu, en fonctions simples : les tests du front les lancent aussi.
 
 // Doit suivre les réglages du jeu (highestPointsPerSecond) : un test du front compare les deux.
-export const HIGHEST_POINTS_PER_SECOND = 180;
+export const HIGHEST_POINTS_PER_SECOND = 540;
 
 // Un jeton gardé des heures n'ouvre pas un score sans limite.
 const LONGEST_COUNTED_SECONDS = 30 * 60;

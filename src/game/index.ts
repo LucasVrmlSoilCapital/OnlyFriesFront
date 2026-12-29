@@ -8,3 +8,4 @@ export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";
 export * from "./state";
 export { stepGame } from "./stepGame";
+export { canChooseUpgrade, isAwaitingUpgrade, sprintRunTicks, UPGRADE_KINDS } from "./upgrades";

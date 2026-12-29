@@ -1,7 +1,8 @@
-import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP } from "./config";
+import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
-import { EnemyShot, GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
+import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
+import { ketchupPerShot } from "./upgrades";
 
 export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
@@ -14,14 +15,18 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
   }
 
   const velocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
-  const shot = { id: state.nextId, position: player.position, velocity };
+  const shots = muzzlesOf(player.position, velocity, ketchupPerShot(state.upgrades)).map((position, index) => ({
+    id: state.nextId + index,
+    position,
+    velocity,
+  }));
 
   return {
     state: {
       ...cooledState,
-      nextId: state.nextId + 1,
+      nextId: state.nextId + shots.length,
       player: { ...player, ketchupCooldownTicks: cooldownAfterShot(state, { isAutoShot }) + overdueTicks(ticksUntilNextShot) },
-      shots: [...state.shots, shot],
+      shots: [...state.shots, ...shots],
     },
     events: [{ type: "shotFired", shooter: "player", position: player.position }],
   };
@@ -58,6 +63,17 @@ export const moveEnemyShots = (state: GameState): StepResult => {
     .filter((shot) => shot.ticksLeft !== 0 && !isStopped(shot, AMMUNITION[shot.kind].radius));
 
   return { state: { ...state, enemyShots }, events: [] };
+};
+
+// Les départs de giclées côte à côte, de part et d'autre du joueur, en travers de leur direction.
+const muzzlesOf = (position: Point, velocity: Point, count: number): Point[] => {
+  const across = vectorTowards({ x: 0, y: 0 }, { x: -velocity.y, y: velocity.x }, UPGRADES.multiShot.spacing);
+
+  return Array.from({ length: count }, (_, index) => {
+    const place = index - (count - 1) / 2;
+
+    return addPoints(position, { x: across.x * place, y: across.y * place });
+  });
 };
 
 const cooldownAfterShot = ({ boostTicks }: GameState, { isAutoShot }: { isAutoShot: boolean }): number => {

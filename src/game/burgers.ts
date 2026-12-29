@@ -3,6 +3,7 @@ import { hurtEnemies, isHitBy } from "./enemyHits";
 import { keepInsideMap } from "./geometry";
 import { GameEvent, GameState, ThrownBurger, StepResult, TickInput } from "./state";
 import { tickDown } from "./tickDown";
+import { burgerBlastRadius } from "./upgrades";
 
 export const throwBurger = (state: GameState, { throwAt }: TickInput): StepResult => {
   const { player } = state;
@@ -13,7 +14,8 @@ export const throwBurger = (state: GameState, { throwAt }: TickInput): StepResul
   }
 
   const target = keepInsideMap(throwAt, 0);
-  const burger = { id: state.nextId, thrownFrom: player.position, target, ticksLeft: BURGER.flightTicks };
+  const blastRadius = burgerBlastRadius(state.upgrades);
+  const burger = { id: state.nextId, thrownFrom: player.position, target, ticksLeft: BURGER.flightTicks, blastRadius };
 
   return {
     state: {
@@ -47,11 +49,11 @@ export const flyBurgers = (state: GameState): StepResult => {
   return { state: { ...state, enemies, thrownBurgers }, events };
 };
 
-const explode = (enemies: GameState["enemies"], { target }: ThrownBurger) => {
-  const blast = { position: target, radius: BURGER.blastRadius };
+const explode = (enemies: GameState["enemies"], { target, blastRadius }: ThrownBurger) => {
+  const blast = { position: target, radius: blastRadius };
   const hitEnemies = enemies.filter((enemy) => isHitBy(enemy, blast));
   const hitResult = hurtEnemies(enemies, hitEnemies, BURGER.damage);
-  const explosion: GameEvent = { type: "explosion", position: target, radius: BURGER.blastRadius };
+  const explosion: GameEvent = { type: "explosion", position: target, radius: blastRadius };
 
   return { enemies: hitResult.enemies, events: [explosion, ...hitResult.events] };
 };

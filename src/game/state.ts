@@ -26,7 +26,7 @@ export interface TickInput {
   /** La touche du sprint est tenue. */
   isSprintKeyHeld: boolean;
   /** L'amélioration choisie, lue seulement quand la partie attend ce choix. */
-  chosenUpgrade: UpgradeKind | null;
+  chosenUpgrade?: UpgradeKind;
 }
 
 /** Une amélioration proposée après un boss battu. */
@@ -174,6 +174,7 @@ export interface ThrownBurger {
   thrownFrom: Point;
   target: Point;
   ticksLeft: number;
+  blastRadius: number;
 }
 
 /** Un bonus dont l'effet dure un temps. */

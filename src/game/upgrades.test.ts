@@ -1,6 +1,7 @@
-import { ENEMIES, KETCHUP, TICKS_PER_SECOND, UPGRADES } from "./config";
-import { GameState } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { BURGER, ENEMIES, KETCHUP, PLAYER, TICKS_PER_SECOND, UPGRADES, VITAMINS } from "./config";
+import { GameState, UpgradeKind } from "./state";
+import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
+import { isAwaitingUpgrade } from "./upgrades";
 
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
@@ -40,6 +41,17 @@ describe("after a boss is beaten", () => {
     expect(state.upgradeOfferTicks).toBeNull();
   });
 
+  test("a mascot that falls just as the choice is due gets no choice", () => {
+    const game = { ...gameWithPlayerAt(center), upgradeOfferTicks: 1 };
+    const player = { ...game.player, vitamins: VITAMINS.full - 1 };
+    const attacked = addEnemy({ ...game, player }, "carrot", center);
+
+    const { state } = play(attacked, 1);
+
+    expect(state.isOver).toBe(true);
+    expect(isAwaitingUpgrade(state)).toBe(false);
+  });
+
   test("no upgrade is offered for an ordinary enemy", () => {
     const game = addEnemy(gameWithPlayerAt(center), "carrot", east);
     const weakened = { ...game, enemies: [{ ...game.enemies[0], health: KETCHUP.damage }] };
@@ -54,5 +66,111 @@ describe("after a boss is beaten", () => {
     const { state } = play(gameWithPlayerAt(center), 1, { ...IDLE, chosenUpgrade: "blast" });
 
     expect(state.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 0 });
+  });
+});
+
+const gameWithUpgrade = (kind: UpgradeKind, level: number): GameState => {
+  const game = gameWithPlayerAt(center);
+
+  return { ...game, upgrades: { ...game.upgrades, [kind]: level } };
+};
+
+describe("the double shot", () => {
+  const shoot = { ...IDLE, shootAt: east };
+
+  test("sends two ketchup shots side by side", () => {
+    const { state } = play(gameWithUpgrade("multiShot", 1), 1, shoot);
+
+    const [first, second] = state.shots;
+    expect(state.shots).toHaveLength(2);
+    expect(first.velocity).toEqual(second.velocity);
+    expect(second.position.y - first.position.y).toBeCloseTo(UPGRADES.multiShot.spacing);
+    expect((first.position.y + second.position.y) / 2).toBeCloseTo(center.y);
+  });
+
+  test("sends three ketchup shots once picked twice", () => {
+    const { state } = play(gameWithUpgrade("multiShot", 2), 1, shoot);
+
+    expect(state.shots).toHaveLength(3);
+    expect(new Set(state.shots.map((shot) => shot.id)).size).toBe(3);
+  });
+});
+
+describe("the bigger burger blast", () => {
+  // À 180 du point de chute : hors du souffle de départ (120 et le rayon du brocoli), dans celui d'un cran.
+  const beside = { x: east.x, y: east.y + 180 };
+
+  const throwAtEast = (game: GameState) => {
+    const thrown = play(addEnemy(game, "broccoli", beside), 1, { ...IDLE, throwAt: east }).state;
+    const stillEnemies = { ...thrown, enemies: [{ ...thrown.enemies[0], position: beside }] };
+
+    return play({ ...stillEnemies, thrownBurgers: [{ ...thrown.thrownBurgers[0], ticksLeft: 1 }] }, 1);
+  };
+
+  test("reaches an enemy that a blast without the upgrade misses", () => {
+    const without = throwAtEast(gameWithPlayerAt(center));
+    const withUpgrade = throwAtEast(gameWithUpgrade("blast", 1));
+
+    expect(without.state.enemies[0].health).toBe(ENEMIES.broccoli.health);
+    expect(withUpgrade.state.enemies[0].health).toBe(ENEMIES.broccoli.health - BURGER.damage);
+    expect(withUpgrade.events).toContainEqual({
+      type: "explosion",
+      position: east,
+      radius: BURGER.blastRadius + UPGRADES.blast.addedRadius,
+    });
+  });
+
+  test("comes with two more burgers", () => {
+    const waiting: GameState = { ...gameWithPlayerAt(center), upgradeOfferTicks: 0 };
+
+    const { state } = play(waiting, 1, { ...IDLE, chosenUpgrade: "blast" });
+
+    expect(state.player.burgerCount).toBe(PLAYER.startingBurgers + 2);
+  });
+});
+
+describe("the longer sprint", () => {
+  const sprinting = { ...IDLE, move: { x: 1 as const, y: 0 as const }, isSprintKeyHeld: true };
+
+  // Les ticks de course d'une jauge pleine : la mascotte revient à sa place à chaque tick, loin des bords.
+  const runningTicks = (level: number) => {
+    let game = gameWithUpgrade("sprint", level);
+    let ticks = 0;
+    for (let tick = 0; tick < 10 * TICKS_PER_SECOND; tick++) {
+      const { state } = play(movePlayerTo(game, center), 1, sprinting);
+      if (state.player.position.x - center.x > PLAYER.speed) {
+        ticks++;
+      }
+      game = state;
+    }
+
+    return ticks;
+  };
+
+  test("holds three seconds of running", () => {
+    expect(runningTicks(1)).toBe(3 * TICKS_PER_SECOND);
+  });
+
+  test("holds four seconds once picked twice", () => {
+    expect(runningTicks(2)).toBe(4 * TICKS_PER_SECOND);
+  });
+});
+
+describe("the highest level of an upgrade", () => {
+  test("an upgrade picked twice cannot be picked again", () => {
+    const waiting: GameState = { ...gameWithUpgrade("sprint", 2), upgradeOfferTicks: 0 };
+
+    const { state } = play(waiting, 1, { ...IDLE, chosenUpgrade: "sprint" });
+
+    expect(state).toEqual(waiting);
+  });
+
+  test("no choice is offered once every upgrade is at its highest level", () => {
+    const game = { ...bossAboutToFall(), upgrades: { multiShot: 2, blast: 2, sprint: 2 } };
+
+    const { state } = play(game, 30, { ...IDLE, shootAt: east });
+
+    expect(state.cholesterolScore).toBe(ENEMIES.sprout.points);
+    expect(state.upgradeOfferTicks).toBeNull();
   });
 });

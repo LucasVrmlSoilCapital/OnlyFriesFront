@@ -105,7 +105,7 @@ export const createControls = (): Controls => {
       const move = moveOf(heldKeys);
       const isSprintKeyHeld = SPRINT_KEYS.some((code) => heldKeys.has(code));
       if (isAutoShootingOn) {
-        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld, chosenUpgrade: null };
+        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld };
       }
 
       const aimedPoint = drawingPointAt(cursor, cameraOrigin);
@@ -116,7 +116,6 @@ export const createControls = (): Controls => {
         isAutoShot: false,
         throwAt: isThrowing ? toMap(aimedPoint) : null,
         isSprintKeyHeld,
-        chosenUpgrade: null,
       };
     },
     cursor: () => cursor,
