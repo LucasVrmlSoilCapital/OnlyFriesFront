@@ -1,4 +1,4 @@
-import { requestGameToken, sendGameScore } from "./gameScores";
+import { getSessionPodium, requestGameToken, sendGameScore } from "./gameScores";
 import { ScoreRefusedError } from "./scoreRefusedError";
 import { supabase } from "./supabase";
 
@@ -51,5 +51,25 @@ describe("sendGameScore", () => {
     invoke.mockResolvedValue({ data: null, error: { message: "boom", context: { status: 500 } } });
 
     await expect(sendGameScore({ token: "token-1", score: 840, wave: 4 })).rejects.toThrow("Error ending the game: boom");
+  });
+});
+
+describe("getSessionPodium", () => {
+  test("the backend is asked for the podium of the session, and gives its lines", async () => {
+    invoke.mockResolvedValue({
+      data: { podium: [{ rank: 1, name: "Grace Hopper", score: 900, is_me: false }] },
+      error: null,
+    });
+
+    const podium = await getSessionPodium("OPEN01");
+
+    expect(invoke).toHaveBeenCalledWith("get_session_podium", { body: { code: "OPEN01" } });
+    expect(podium).toEqual([{ rank: 1, name: "Grace Hopper", score: 900, isMe: false }]);
+  });
+
+  test("a podium that the backend answers with an error is a failure", async () => {
+    invoke.mockResolvedValue({ data: null, error: { message: "not found" } });
+
+    await expect(getSessionPodium("OPEN01")).rejects.toThrow("Error reading the podium: not found");
   });
 });

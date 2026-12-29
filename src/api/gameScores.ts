@@ -49,6 +49,21 @@ export const sendGameScore = async (game: { token: string; score: number; wave: 
   };
 };
 
+/**
+ * Rend les trois meilleurs scores d'une session
+ */
+export const getSessionPodium = async (sessionCode: string): Promise<ScoreLine[]> => {
+  const { data, error } = await supabase.functions.invoke("get_session_podium", {
+    body: { code: sessionCode },
+  });
+
+  if (error) {
+    throw new Error(`Error reading the podium: ${error.message}`);
+  }
+
+  return data.podium.map(toScoreLine);
+};
+
 const toScoreLine = ({ rank, name, score, is_me }: ReceivedScoreLine): ScoreLine => ({
   rank,
   name,
