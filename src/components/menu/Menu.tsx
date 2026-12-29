@@ -1,5 +1,5 @@
 import React from "react";
-import { MenuItemT } from "../../types/menu";
+import { MenuFailure, MenuItemT } from "../../types/menu";
 import { CategoryChips, LoadingSpinner, Tile } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useMenuLogic } from "../../hooks";
@@ -10,14 +10,27 @@ const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
 // Une colonne de rangées sur téléphone, autant de colonnes de tuiles que la largeur en contient à partir de 640px.
 const ITEM_GRID_CLASSES = "grid gap-inside sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-between";
 
+const FAILURE_BLOCKS: Record<MenuFailure, { title: string; text: string }> = {
+  unreachable: {
+    title: "Menu indisponible",
+    text: "Fritzy ne répond pas. Rechargez la page dans quelques minutes.",
+  },
+  unreadable: {
+    title: "Menu illisible",
+    text: "Fritzy a changé son menu et OnlyFries ne sait plus le lire. Prévenez Max.",
+  },
+};
+
 export const Menu = ({
   onAddToCart,
   menuData,
   isLoading,
+  failure,
 }: {
   onAddToCart: (item: MenuItemT) => void;
   menuData: MenuItemT[] | null;
   isLoading: boolean;
+  failure: MenuFailure | null;
 }) => {
   const { selectedCategoryId, categoryGroups, shownCategoryGroups, handleCategorySelect } = useMenuLogic(menuData);
 
@@ -28,7 +41,12 @@ export const Menu = ({
           <LoadingSpinner />
           <p className="text-note">Chargement du menu...</p>
         </div>
-      ) : menuData ? (
+      ) : failure ? (
+        <div data-testid="menu-unavailable" className={`p-between text-center ${BLOCK_CLASSES}`}>
+          <h2 className="font-display text-heading">{FAILURE_BLOCKS[failure].title}</h2>
+          <p>{FAILURE_BLOCKS[failure].text}</p>
+        </div>
+      ) : (
         <>
           <CategoryChips
             categories={categoryGroups}
@@ -42,11 +60,6 @@ export const Menu = ({
             </section>
           ))}
         </>
-      ) : (
-        <div data-testid="menu-unavailable" className={`p-between text-center ${BLOCK_CLASSES}`}>
-          <h2 className="font-display text-heading">Menu indisponible</h2>
-          <p>Le menu n'a pas pu être chargé.</p>
-        </div>
       )}
     </div>
   );

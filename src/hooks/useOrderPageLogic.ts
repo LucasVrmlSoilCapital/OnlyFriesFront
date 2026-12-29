@@ -14,7 +14,7 @@ export const useOrderPageLogic = (user: any) => {
   const [isMainUser, setIsMainUser] = useState(false);
   const [isPaidByCompany, setIsPaidByCompany] = useState(false);
 
-  const { menuData, isLoading: isMenuLoading } = useMenu();
+  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu();
   const { cart, setCart, addToCart, removeFromCart } = useCart();
 
   useEffect(() => {
@@ -112,6 +112,7 @@ export const useOrderPageLogic = (user: any) => {
     isLoading: isLoading && isMenuLoadingOrLoaded,
     menuData,
     isMenuLoading,
+    menuFailure,
     cart,
     serviceFee: getServiceFee({ isOwner: isMainUser, isPaidByCompany }),
     

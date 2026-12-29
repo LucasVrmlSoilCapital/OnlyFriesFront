@@ -1,21 +1,22 @@
 import { useState, useEffect } from 'react';
-import { MenuItemT } from '../types/menu';
+import { MenuFailure, MenuItemT } from '../types/menu';
 import { getMenu } from '../api/menu';
+import { UnreadableMenuError } from '../api/unreadableMenuError';
 
 export const useMenu = () => {
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<MenuFailure | null>(null);
 
   useEffect(() => {
     const fetchMenu = async () => {
       try {
         setIsLoading(true);
-        setError(null);
+        setFailure(null);
         const data = await getMenu();
         setMenuData(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Erreur lors du chargement du menu');
+        setFailure(err instanceof UnreadableMenuError ? 'unreadable' : 'unreachable');
         console.error('Erreur lors de la récupération du menu:', err);
       } finally {
         setIsLoading(false);
@@ -48,14 +49,14 @@ export const useMenu = () => {
   return {
     menuData,
     isLoading,
-    error,
+    failure,
     getItemById,
     getItemsByCategory,
     searchItems,
     refetch: () => {
       setMenuData(null);
       setIsLoading(true);
-      setError(null);
+      setFailure(null);
     }
   };
 }; 

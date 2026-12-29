@@ -1,3 +1,6 @@
+// Pourquoi il n'y a pas de menu : l'appel à Fritzy a échoué, ou sa réponse ne se lit pas.
+export type MenuFailure = "unreachable" | "unreadable";
+
 export type MenuItemT = {
   active: boolean;
   category: MenuItemCategoryT;

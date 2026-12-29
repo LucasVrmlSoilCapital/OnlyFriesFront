@@ -11,6 +11,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     isLoading,
     menuData,
     isMenuLoading,
+    menuFailure,
     cart,
     serviceFee,
     handleAddToCart,
@@ -35,6 +36,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
           onAddToCart={handleAddToCart} 
           menuData={menuData} 
           isLoading={isMenuLoading} 
+          failure={menuFailure}
         />
         <Cart
           cart={cart}

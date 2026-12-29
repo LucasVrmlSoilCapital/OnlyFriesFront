@@ -6,6 +6,7 @@ import { getRestaurant } from "../api/restaurant";
 import { getSession } from "../api/sessions";
 import { setItems } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
+import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { MenuItemOptionT, MenuItemT } from "../types/menu";
 
 jest.mock("../api/menu");
@@ -112,7 +113,7 @@ describe("OrderPage", () => {
     expect(within(menuLoading).getByText("Chargement du menu...")).toBeInTheDocument();
   });
 
-  test("when the menu cannot load, the page says it is unavailable", async () => {
+  test("when the call to Fritzy fails, the page says the menu is unavailable", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
 
@@ -120,8 +121,19 @@ describe("OrderPage", () => {
 
     const block = await screen.findByTestId("menu-unavailable");
     expect(block).toHaveTextContent("Menu indisponible");
-    expect(block).toHaveTextContent("Le menu n'a pas pu être chargé.");
+    expect(block).toHaveTextContent("Fritzy ne répond pas. Rechargez la page dans quelques minutes.");
     expect(block).toHaveClass("bg-block", "border-line", "border-ink", "shadow-hard");
+  });
+
+  test("when the menu cannot be read, the page says Fritzy changed it and to tell Max", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new UnreadableMenuError());
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const block = await screen.findByTestId("menu-unavailable");
+    expect(block).toHaveTextContent("Menu illisible");
+    expect(block).toHaveTextContent("Fritzy a changé son menu et OnlyFries ne sait plus le lire. Prévenez Max.");
   });
 
   test("when the menu cannot load, the cart stops loading", async () => {
