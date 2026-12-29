@@ -143,8 +143,8 @@ export const SCORE_LIMIT = { burgerFactor: 2 };
 // Triés par score : le diagnostic d'une partie est le dernier dont la limite est atteinte.
 export const DIAGNOSIS_TIERS = [
   { minimumScore: 0, diagnosis: "Artères impeccables" },
-  { minimumScore: 600, diagnosis: "Petit gras sous surveillance" },
-  { minimumScore: 1500, diagnosis: "Sang légèrement mayonnaise" },
-  { minimumScore: 3000, diagnosis: "Artères bien tartinées" },
-  { minimumScore: 6000, diagnosis: "Appelez un cardiologue" },
+  { minimumScore: 500, diagnosis: "Petit gras sous surveillance" },
+  { minimumScore: 1200, diagnosis: "Sang légèrement mayonnaise" },
+  { minimumScore: 2400, diagnosis: "Artères bien tartinées" },
+  { minimumScore: 4500, diagnosis: "Appelez un cardiologue" },
 ];
