@@ -1,6 +1,7 @@
 // ➜ deno-fn/users/get.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { isFriterieIdOrAbsent } from "../_shared/friterieId.ts";
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
 // 0) En-têtes CORS partagés
@@ -30,6 +31,11 @@ Deno.serve(async (req)=>{
       message: "'iban' is required"
     }, 400);
   }
+  if (!isFriterieIdOrAbsent(body.friterie_id)) {
+    return json({
+      message: "'friterie_id' must be a UUID"
+    }, 400);
+  }
   // 3) Utilisateur issu du JWT
   const callerClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", publishableKey, {
     global: {
@@ -53,6 +59,7 @@ Deno.serve(async (req)=>{
     iban: body.iban,
     beneficiary_name: body.beneficiary_name,
     is_paid_by_company: body.is_paid_by_company === true,
+    friterie_id: body.friterie_id ?? null,
     code
   }).select().single(); // pour récupérer la ligne insérée
   // 5) Gestion des erreurs

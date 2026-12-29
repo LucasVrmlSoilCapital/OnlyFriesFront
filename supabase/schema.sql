@@ -170,7 +170,8 @@ CREATE TABLE IF NOT EXISTS "public"."session" (
     "is_ordered" boolean DEFAULT false NOT NULL,
     "is_paid_by_company" boolean DEFAULT false NOT NULL,
     "beneficiary_name" "text",
-    "is_closed" boolean DEFAULT false NOT NULL
+    "is_closed" boolean DEFAULT false NOT NULL,
+    "friterie_id" "uuid"
 );
 
 

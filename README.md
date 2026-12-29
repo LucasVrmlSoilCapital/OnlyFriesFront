@@ -84,3 +84,13 @@ The scoreboard of the mini game goes live with one migration and two function de
 2. Deploy `start_game` and `end_game`.
 
 Until then, the game plays and shows the best score of the browser.
+
+### Friterie of a session
+
+The choice of the friterie goes live with one migration, two function deploys and then the merge of the front, in this order:
+
+1. Run `supabase/migrations/20261230000000_add_session_friterie_id.sql`.
+2. Deploy `create_session` and `get_session`.
+3. Merge the front.
+
+The two functions use the column `session.friterie_id`, so they fail when they are deployed before the migration. A front merged before the deploys creates every session with the usual friterie. A session without `friterie_id` uses the usual friterie.
