@@ -3,6 +3,7 @@ import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { movePlayer } from "./player";
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
+import { separateEnemies } from "./separation";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
 import { advanceWaves } from "./waves";
 import { GameState, StepResult, TickInput } from "./state";
@@ -15,6 +16,7 @@ const TICK_PHASES: TickPhase[] = [
   shootKetchup,
   throwBurger,
   moveEnemies,
+  separateEnemies,
   fireGuns,
   moveShots,
   flyBurgers,

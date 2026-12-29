@@ -1,4 +1,4 @@
-import { CORN_GUN, CORN_KERNEL, ENEMIES, MAP } from "./config";
+import { CORN_GUN, CORN_KERNEL, ENEMIES, MAP, PLAYER } from "./config";
 import { distanceBetween } from "./geometry";
 import { addEnemy, gameWithPlayerAt, play } from "./testGames";
 
@@ -73,5 +73,36 @@ describe("enemies", () => {
     expect(fired.state.enemyShots).toHaveLength(1);
     expect(state.enemyShots).toEqual([]);
     expect(state.player.vitamins).toBe(0);
+  });
+
+  test("two enemies that overlap move apart", () => {
+    let game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 100, y: 500 });
+    game = addEnemy(game, "broccoli", { x: 100, y: 510 });
+
+    const { state } = play(game, 1);
+
+    const [first, second] = state.enemies;
+    expect(distanceBetween(first.position, second.position)).toBeCloseTo(2 * ENEMIES.broccoli.radius);
+  });
+
+  test("two enemies on the same spot move apart", () => {
+    let game = addEnemy(gameWithPlayerAt(center), "carrot", { x: 100, y: 500 });
+    game = addEnemy(game, "carrot", { x: 100, y: 500 });
+
+    const { state } = play(game, 1);
+
+    const [first, second] = state.enemies;
+    expect(distanceBetween(first.position, second.position)).toBeCloseTo(2 * ENEMIES.carrot.radius);
+  });
+
+  test("an enemy that reaches the player stops against it instead of walking over it", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "carrot", { x: 600, y: 500 });
+
+    const { state } = play(game, 120);
+
+    const distance = distanceBetween(center, state.enemies[0].position);
+    expect(distance).toBeGreaterThan(ENEMIES.carrot.radius + PLAYER.radius - 2);
+    expect(distance).toBeLessThanOrEqual(ENEMIES.carrot.radius + PLAYER.radius);
+    expect(state.player.vitamins).toBeGreaterThan(0);
   });
 });

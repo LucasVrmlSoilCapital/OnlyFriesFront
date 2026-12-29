@@ -1,7 +1,9 @@
-import { CORN_KERNEL, ENEMIES } from "./config";
+import { CORN_KERNEL, ENEMIES, PLAYER } from "./config";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { Enemy, GameEvent, GameState, Point, Shot, StepResult } from "./state";
 import { tickDown } from "./tickDown";
+
+const CONTACT_OVERLAP = 1;
 
 export const createEnemy = ({ id, kind, position }: Pick<Enemy, "id" | "kind" | "position">): Enemy => {
   const { health, gun } = ENEMIES[kind];
@@ -54,7 +56,9 @@ const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {
   const distance = distanceBetween(position, player);
 
   if (gun === null) {
-    return vectorTowards(position, player, Math.min(speed, distance));
+    // Un peu plus près que le contact : l'arrondi ne doit pas faire manquer le coup.
+    const stoppingDistance = ENEMIES[kind].radius + PLAYER.radius - CONTACT_OVERLAP;
+    return vectorTowards(position, player, Math.min(speed, Math.max(0, distance - stoppingDistance)));
   }
   if (distance > gun.keptDistance + gun.tolerance) {
     return vectorTowards(position, player, speed);
