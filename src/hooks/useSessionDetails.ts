@@ -4,7 +4,6 @@ import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "..
 import { parseSession } from "../api/parseSession";
 import { Item, Session, SessionState, SessionUser, UserCommand } from "../types/session";
 import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
-import { USUAL_FRITERIE } from "../config/friterie";
 import { getServiceFee } from "../config/serviceFee";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
 import { useMenu } from "./useMenu";
@@ -50,7 +49,6 @@ export const useSessionDetails = (
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
   const [allUsers, setAllUsers] = useState<SessionUser[]>([]);
   const [isSessionLoading, setIsSessionLoading] = useState(true);
-  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(USUAL_FRITERIE.id);
   const [hasLoadFailed, setHasLoadFailed] = useState<boolean>(false);
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
   const [isPaidByCompany, setIsPaidByCompany] = useState<boolean>(false);
@@ -58,6 +56,7 @@ export const useSessionDetails = (
   const [orderingInProgress, setOrderingInProgress] = useState<boolean>(false);
   const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
+  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(sessionData?.friterieId);
   const [isClosingOrReopening, setIsClosingOrReopening] = useState<boolean>(false);
   const [failedOwnerStep, setFailedOwnerStep] = useState<FailedOwnerStep | null>(null);
 
@@ -189,7 +188,10 @@ export const useSessionDetails = (
   const otherOrdersToPlace = ordersToPlace.filter((userWithItems) => userWithItems.user.id !== userId);
   const collectedServiceFees = otherOrdersToPlace.length * getServiceFee({ isOwner: false, isPaidByCompany });
 
-  const fritzyLink = menuData ? generateFritzyLink(ordersToPlace, menuData, USUAL_FRITERIE.id) ?? undefined : undefined;
+  const fritzyLink =
+    sessionData && menuData
+      ? generateFritzyLink(ordersToPlace, menuData, sessionData.friterieId) ?? undefined
+      : undefined;
 
   const getParticipantStatus = ({ id, has_ordered, has_paid }: SessionUser): ParticipantStatus => {
     // Le propriétaire n'a rien à payer, ni personne quand la société paie
@@ -221,7 +223,8 @@ export const useSessionDetails = (
     usersWithItems,
     allUsers,
     participants,
-    isLoading: isSessionLoading || isMenuLoading,
+    // Quand la session n'a pas pu être chargée, la friterie reste inconnue : aucun menu à attendre
+    isLoading: isSessionLoading || (!hasLoadFailed && isMenuLoading),
     hasLoadFailed,
     fritzyLink,
     menuFailure,

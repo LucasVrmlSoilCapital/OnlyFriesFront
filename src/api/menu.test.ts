@@ -40,6 +40,14 @@ const answerWithout = (path: string) => {
 };
 
 describe("getMenu", () => {
+  test("the menu asked is that of the given friterie", async () => {
+    fritzyAnswers({ data: [ravier] });
+
+    await getMenu("moustache-id");
+
+    expect(global.fetch).toHaveBeenCalledWith("https://api.fritzy.be/menu/moustache-id");
+  });
+
   test("today's item is read, its null description included", async () => {
     fritzyAnswers({ data: [ravier] });
 

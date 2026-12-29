@@ -1,3 +1,4 @@
+import { USUAL_FRITERIE } from "../config/friterie";
 import { Session, SessionResponse, SessionUser, UserCommand } from "../types/session";
 
 export const parseSession = (response: SessionResponse): Session => {
@@ -9,6 +10,7 @@ export const parseSession = (response: SessionResponse): Session => {
 
   return {
     ...session,
+    friterieId: session.friterie_id ?? USUAL_FRITERIE.id,
     users_command: usersCommand,
     isMainUser,
     users: usersCommand.map(toSessionUser),

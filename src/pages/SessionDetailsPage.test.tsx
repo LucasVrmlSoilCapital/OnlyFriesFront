@@ -43,13 +43,19 @@ const closedSessionWith = (orders: UserCommand[]) => ({
   session: { ...sessionWith(orders).session, is_closed: true },
 });
 
-const itemIdsInFritzyLink = () => {
+const fritzyLinkUrl = () => {
   const link = screen.getByRole("link", { name: /Commander sur Fritzy/ }) as HTMLAnchorElement;
-  const prefill = new URL(link.href).searchParams.get("prefill") as string;
-  const cart = JSON.parse(atob(prefill));
 
-  return cart.value[0].items.map((item: { id: string }) => item.id);
+  return new URL(link.href);
 };
+
+const cartInFritzyLink = () => {
+  const prefill = fritzyLinkUrl().searchParams.get("prefill") as string;
+
+  return JSON.parse(atob(prefill)).value[0];
+};
+
+const itemIdsInFritzyLink = () => cartInFritzyLink().items.map((item: { id: string }) => item.id);
 
 const participantLines = () =>
   within(screen.getByRole("region", { name: "Statut des participants" }))
@@ -153,6 +159,31 @@ describe("SessionDetailsPage", () => {
     expect(screen.getByText("6,00 €")).toBeInTheDocument();
     expect(screen.getByText("2 commandes")).toBeInTheDocument();
     expect(screen.getByText("+ 0,10 € de frais de service Fritzy collectés")).toBeInTheDocument();
+  });
+
+  test("a session of another friterie loads the menu of that friterie, and its Fritzy link orders from that friterie", async () => {
+    const closed = closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closed.session, friterie_id: "moustache-id" } });
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    expect(getMenu).toHaveBeenCalledWith("moustache-id");
+    expect(fritzyLinkUrl().searchParams.get("id")).toBe("moustache-id");
+    expect(cartInFritzyLink().id).toBe("moustache-id");
+  });
+
+  test("a session with no friterie, as those created before the choice, uses the usual one", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    expect(getMenu).toHaveBeenCalledWith("b5ce1d14-b4b4-493c-846b-eaab8a464240");
+    expect(fritzyLinkUrl().searchParams.get("id")).toBe("b5ce1d14-b4b4-493c-846b-eaab8a464240");
+    expect(cartInFritzyLink().id).toBe("b5ce1d14-b4b4-493c-846b-eaab8a464240");
   });
 
   test("an order paid while the owner watches is added to the Fritzy link", async () => {

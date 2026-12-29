@@ -48,6 +48,8 @@ export interface ReceivedSession {
   is_closed: boolean;
   is_ordered: boolean;
   is_paid_by_company: boolean;
+  // Absent ou null : la session utilise la friterie habituelle
+  friterie_id?: string | null;
   owner_name: string | null;
   owner_iban: string;
   owner_email: string;
@@ -62,6 +64,7 @@ export interface SessionResponse {
 }
 
 export interface Session extends ReceivedSession {
+  friterieId: string;
   isMainUser: boolean;
   users: SessionUser[];
   // Commandes avec des articles : toutes pour le créateur de la session, seulement la sienne pour un participant

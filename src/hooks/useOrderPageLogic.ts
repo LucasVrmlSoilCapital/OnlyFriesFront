@@ -5,7 +5,6 @@ import { parseSession } from "../api/parseSession";
 import { Item, Session } from "../types/session";
 import { useParams } from "react-router-dom";
 import { useCart, useMenu, CartItem } from "../hooks";
-import { USUAL_FRITERIE } from "../config/friterie";
 import { getServiceFee } from "../config/serviceFee";
 
 export const useOrderPageLogic = (user: any) => {
@@ -13,8 +12,9 @@ export const useOrderPageLogic = (user: any) => {
   const [modalItem, setModalItem] = useState<MenuItemT | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
+  const [hasSessionLoadFailed, setHasSessionLoadFailed] = useState(false);
 
-  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(USUAL_FRITERIE.id);
+  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(session?.friterieId);
   const { cart, setCart, addToCart, removeFromCart } = useCart();
   const isMainUser = session?.isMainUser ?? false;
 
@@ -25,9 +25,11 @@ export const useOrderPageLogic = (user: any) => {
 
       try {
         setIsLoading(true);
+        setHasSessionLoadFailed(false);
         setSession(parseSession(await getSession(sessionCode)));
       } catch (error) {
         console.error("Erreur lors de la récupération de la session:", error);
+        setHasSessionLoadFailed(true);
         setIsLoading(false);
       }
     };
@@ -89,8 +91,10 @@ export const useOrderPageLogic = (user: any) => {
     setIsLoading(false);
   }, [session, menuData, setCart]);
 
+  // Quand la session n'a pas pu être chargée, la friterie reste inconnue : aucun menu à attendre.
+  const isWaitingForMenu = isMenuLoading && !hasSessionLoadFailed;
   // Le panier ne se charge qu'à partir du menu : sans menu, il n'a plus rien à attendre.
-  const isMenuLoadingOrLoaded = isMenuLoading || Boolean(menuData);
+  const isMenuLoadingOrLoaded = isWaitingForMenu || Boolean(menuData);
 
   const handleAddToCart = (item: MenuItemT) => {
     // Vérifier si l'item a des options
@@ -117,8 +121,9 @@ export const useOrderPageLogic = (user: any) => {
     sessionCode,
     isLoading: isLoading && isMenuLoadingOrLoaded,
     menuData,
-    isMenuLoading,
+    isMenuLoading: isWaitingForMenu,
     menuFailure,
+    hasSessionLoadFailed,
     cart,
     serviceFee: getServiceFee({ isOwner: isMainUser, isPaidByCompany: session?.is_paid_by_company ?? false }),
     

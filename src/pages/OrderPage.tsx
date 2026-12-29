@@ -4,6 +4,7 @@ import { Menu, OptionsModal } from "../components/menu";
 import { Cart } from "../components/cart";
 import { Banner } from "../components/design";
 import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
+import { SessionLoadFailureBanner } from "../components/session/SessionLoadFailureBanner";
 import { useOrderPageLogic, useFriterie } from "../hooks";
 import { USUAL_FRITERIE } from "../config/friterie";
 import { formatFriterieClosedMessage } from "../utils/friterieStatus";
@@ -17,6 +18,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     menuData,
     isMenuLoading,
     menuFailure,
+    hasSessionLoadFailed,
     cart,
     serviceFee,
     handleAddToCart,
@@ -42,12 +44,18 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
         </div>
       )}
       <div className="flex w-full justify-between">
-        <Menu 
-          onAddToCart={handleAddToCart} 
-          menuData={menuData} 
-          isLoading={isMenuLoading} 
-          failure={menuFailure}
-        />
+        {hasSessionLoadFailed ? (
+          <div className="flex-1 px-edge pt-inside text-left">
+            <SessionLoadFailureBanner />
+          </div>
+        ) : (
+          <Menu 
+            onAddToCart={handleAddToCart} 
+            menuData={menuData} 
+            isLoading={isMenuLoading} 
+            failure={menuFailure}
+          />
+        )}
         <Cart
           cart={cart}
           onRemove={removeFromCart}

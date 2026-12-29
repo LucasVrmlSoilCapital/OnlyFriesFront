@@ -426,6 +426,28 @@ describe("OrderPage", () => {
     expect(screen.queryByRole("heading", { name: "Sauces" })).not.toBeInTheDocument();
   });
 
+  test("a session of another friterie shows the menu of that friterie", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { friterie_id: "moustache-id", user_command: null, users_command: [] },
+    });
+    (getMenu as jest.Mock).mockResolvedValue([]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    await waitFor(() => expect(getMenu).toHaveBeenCalledWith("moustache-id"));
+  });
+
+  test("when the session cannot load, the page says so, not that Fritzy does not answer", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("La session n'a pas pu être chargée. Rechargez la page.");
+    expect(screen.queryByTestId("menu-unavailable")).not.toBeInTheDocument();
+    expect(getMenu).not.toHaveBeenCalled();
+  });
+
   test("when the friterie is closed, the banner shows the tag FERMÉ and the reopening message", async () => {
     // Le mardi 5 janvier 2027 à midi : la friterie n'ouvre que le mercredi.
     jest.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));

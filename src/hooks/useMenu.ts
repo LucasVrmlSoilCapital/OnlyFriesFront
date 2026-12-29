@@ -3,12 +3,15 @@ import { MenuFailure, MenuItemT } from '../types/menu';
 import { getMenu } from '../api/menu';
 import { UnreadableMenuError } from '../api/unreadableMenuError';
 
-export const useMenu = (friterieId: string) => {
+/** Le menu reste en chargement tant que la friterie n'est pas connue. */
+export const useMenu = (friterieId: string | undefined) => {
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [failure, setFailure] = useState<MenuFailure | null>(null);
 
   useEffect(() => {
+    if (!friterieId) return;
+
     const fetchMenu = async () => {
       try {
         setIsLoading(true);
