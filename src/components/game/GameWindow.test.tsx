@@ -59,6 +59,9 @@ jest.mock("./GameStage", () => ({
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], boss: mockWoundedBoss })}>
         affronter le boss
       </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], boss: null, isAutoShootingOn: true })}>
+        allumer le tir automatique
+      </button>
       <button
         onClick={() => {
           onEvents([{ type: "gameOver", score: 840 }]);
@@ -160,6 +163,7 @@ describe("GameWindow", () => {
     expect(dialog).toHaveTextContent("Souris : viser");
     expect(dialog).toHaveTextContent("Clic : tirer du ketchup");
     expect(dialog).toHaveTextContent("Clic droit ou barre d'espace : lancer un burger");
+    expect(dialog).toHaveTextContent("E : tir automatique, pour jouer sans souris");
     expect(screen.getByText("partie en attente")).toBeInTheDocument();
   });
 
@@ -182,6 +186,16 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("game-score")).toHaveTextContent("Cholestérol 120");
     expect(screen.getByTestId("game-wave")).toHaveTextContent("Vague 3");
     expect(screen.getByTestId("game-burgers")).toHaveTextContent("Burgers 2");
+  });
+
+  test("the screen says when automatic shooting is on", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    expect(screen.queryByText("Tir auto (E)")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "allumer le tir automatique" }));
+
+    expect(screen.getByText("Tir auto (E)")).toBeInTheDocument();
   });
 
   test("an active sauce shows its effect and the seconds it has left", () => {

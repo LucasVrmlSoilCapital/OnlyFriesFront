@@ -3,7 +3,7 @@ import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
-import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
+import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
 import { drawArrow } from "./arrowBadge";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
@@ -17,10 +17,12 @@ interface Sprite {
   draw: () => void;
 }
 
-interface FrameView {
+export interface FrameView {
   /** Le décor fixe, déjà dessiné. */
   backdrop: HTMLCanvasElement;
   cursor: Point;
+  /** Le tir automatique vise à la place du curseur. */
+  isAutoShootingOn?: boolean;
   showsCrosshair: boolean;
 }
 
@@ -59,11 +61,13 @@ export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
   return canvas;
 };
 
-export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCrosshair }: FrameView) => {
+export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShootingOn, showsCrosshair }: FrameView) => {
   const { game, frame } = scene;
 
   const origin = cameraOrigin(scene.camera);
-  const aimedPoint = drawingPointAt(cursor, origin);
+  const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
+  // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
+  const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
 
   // Le navigateur peut vider le canvas du décor : redessiner le décor ne suffit donc pas à effacer l'image précédente.
   ctx.clearRect(0, 0, VIEW.width, VIEW.height);
@@ -101,8 +105,8 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCross
     offScreenArrows(game, origin).forEach((arrow) => drawArrow(ctx, arrow, frame));
   }
   scene.effects.filter(isBanner).forEach((effect) => drawEffect(ctx, effect, frame));
-  if (showsCrosshair) {
-    drawCrosshair(ctx, cursor, frame);
+  if (showsCrosshair && (!isAutoShootingOn || target)) {
+    drawCrosshair(ctx, { x: aimedPoint.x - origin.x, y: aimedPoint.y - origin.y }, frame);
   }
 };
 

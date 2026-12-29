@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Point } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, GAME_KEYS } from "../components/game/controls";
-import { createBackdrop, drawScene } from "../components/game/draw/drawScene";
+import { createBackdrop, drawScene, FrameView } from "../components/game/draw/drawScene";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
@@ -69,8 +68,9 @@ export const useGameLoop = (
         scene = playTicks(scene, clock.ticksAt(now), { isStarted, controls, onEvents });
       }
 
-      view.draw(scene, controls.cursor(), isStarted && !scene.game.isOver);
-      report(scene, { onStats, onGameOver });
+      const isPlaying = isStarted && !scene.game.isOver;
+      view.draw(scene, { cursor: controls.cursor(), isAutoShootingOn: controls.isAutoShootingOn(), showsCrosshair: isPlaying });
+      report(scene, controls.isAutoShootingOn(), { onStats, onGameOver });
       frameRequest = requestAnimationFrame(playFrame);
     };
 
@@ -99,9 +99,9 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) =
   });
 
   return {
-    draw: (scene: Scene, cursor: Point, showsCrosshair: boolean) => {
+    draw: (scene: Scene, aim: Omit<FrameView, "backdrop">) => {
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      drawScene(ctx, scene, { backdrop, cursor, showsCrosshair });
+      drawScene(ctx, scene, { backdrop, ...aim });
     },
   };
 };
@@ -111,8 +111,8 @@ const createReporter = () => {
   let previousStats = "";
   let hasReportedEnd = false;
 
-  return (scene: Scene, { onStats, onGameOver }: Pick<GameLoopOptions, "onStats" | "onGameOver">) => {
-    const stats = statsOf(scene.game);
+  return (scene: Scene, isAutoShootingOn: boolean, { onStats, onGameOver }: Pick<GameLoopOptions, "onStats" | "onGameOver">) => {
+    const stats = statsOf(scene.game, isAutoShootingOn);
     if (JSON.stringify(stats) !== previousStats) {
       previousStats = JSON.stringify(stats);
       onStats(stats);

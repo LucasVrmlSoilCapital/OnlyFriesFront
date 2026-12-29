@@ -161,7 +161,14 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
 
 /** Joue un tick avec l'entrée des commandes, visée avec la caméra que le joueur a sous les yeux. */
 export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scene =>
-  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera)));
+  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera), nearestEnemyPosition(scene.game)));
+
+export const nearestEnemyPosition = ({ player, enemies }: GameState): Point | null => {
+  const distanceTo = (enemy: Enemy) => distanceBetween(enemy.position, player.position);
+  const [nearest] = [...enemies].sort((one, other) => distanceTo(one) - distanceTo(other));
+
+  return nearest?.position ?? null;
+};
 
 export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
   if (game.isOver) {

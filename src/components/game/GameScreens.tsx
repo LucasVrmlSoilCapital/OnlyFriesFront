@@ -14,6 +14,7 @@ const CONTROLS = [
   "Souris : viser",
   "Clic : tirer du ketchup",
   "Clic droit ou barre d'espace : lancer un burger",
+  "E : tir automatique, pour jouer sans souris",
 ];
 
 export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => (

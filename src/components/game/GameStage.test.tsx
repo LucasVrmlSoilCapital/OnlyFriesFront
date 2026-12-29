@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 
 const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {}, onPauseChange: () => {} };
@@ -53,5 +54,28 @@ describe("GameStage", () => {
     fireEvent.blur(window);
 
     expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+  });
+});
+
+// La boucle tourne : le test donne les images une à une.
+describe("a running GameStage", () => {
+  let frameCallbacks: FrameRequestCallback[] = [];
+
+  beforeEach(() => {
+    frameCallbacks = [];
+    installFakeCanvas();
+    // jsdom n'a pas les polices que le décor attend.
+    Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => Promise.resolve([]) } });
+    jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
+  });
+
+  test("the E key turns automatic shooting on, and the game window is told", () => {
+    const onStats = jest.fn();
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
+
+    fireEvent.keyDown(window, { code: "KeyE" });
+    act(() => frameCallbacks[frameCallbacks.length - 1](16));
+
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: true }));
   });
 });

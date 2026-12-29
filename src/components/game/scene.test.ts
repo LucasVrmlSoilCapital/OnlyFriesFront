@@ -192,6 +192,20 @@ describe("a tick played with the controls", () => {
   });
 });
 
+describe("automatic shooting", () => {
+  test("shoots at the enemy nearest to the mascot", () => {
+    const gameWithFarEnemy = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 500, y: 900 });
+    const scene = sceneOf(addEnemy(gameWithFarEnemy, "broccoli", { x: 700, y: 500 }));
+    const controls = createControls();
+    controls.pressKey("KeyE");
+
+    const [shot] = advanceSceneWithControls(scene, controls).game.shots;
+
+    expect(shot.velocity.x).toBeCloseTo(KETCHUP.speed);
+    expect(shot.velocity.y).toBeCloseTo(0);
+  });
+});
+
 describe("what a tick did", () => {
   test("a scene carries the events of its last tick, for the sounds", () => {
     const scene = play(sceneOf(gameWithPlayerAt(center)), 1, { ...IDLE, shootAt: east });

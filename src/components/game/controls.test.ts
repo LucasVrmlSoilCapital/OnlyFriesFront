@@ -106,3 +106,81 @@ describe("game controls", () => {
     expect(controls.readTickInput(NO_SCROLL)).toEqual({ move: { x: 0, y: 0 }, shootAt: null, throwAt: null });
   });
 });
+
+describe("automatic shooting, for a player without a mouse", () => {
+  const nearestEnemy = { x: 900, y: 400 };
+
+  const controlsWithAutoShootingOn = () => {
+    const controls = createControls();
+    controls.pressKey("KeyE");
+    controls.releaseKey("KeyE");
+
+    return controls;
+  };
+
+  test("the E key turns it on: it shoots at the nearest enemy without a click", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    const { shootAt, throwAt } = controls.readTickInput(NO_SCROLL, nearestEnemy);
+
+    expect(controls.isAutoShootingOn()).toBe(true);
+    expect(shootAt).toEqual(nearestEnemy);
+    expect(throwAt).toBeNull();
+  });
+
+  test("the space bar throws the burger at the nearest enemy", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    controls.pressKey("Space");
+
+    expect(controls.readTickInput(NO_SCROLL, nearestEnemy).throwAt).toEqual(nearestEnemy);
+  });
+
+  test("with no enemy left, it does not shoot", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    expect(controls.readTickInput(NO_SCROLL, null).shootAt).toBeNull();
+  });
+
+  test("E pressed again turns it off", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    controls.pressKey("KeyE");
+
+    expect(controls.isAutoShootingOn()).toBe(false);
+    expect(controls.readTickInput(NO_SCROLL, nearestEnemy).shootAt).toBeNull();
+  });
+
+  test("E kept down does not switch it back and forth", () => {
+    const controls = createControls();
+
+    controls.pressKey("KeyE");
+    controls.pressKey("KeyE");
+
+    expect(controls.isAutoShootingOn()).toBe(true);
+  });
+
+  test("a left click turns it off", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    controls.pressTrigger();
+
+    expect(controls.isAutoShootingOn()).toBe(false);
+  });
+
+  test("a right click turns it off", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    controls.pressThrow();
+
+    expect(controls.isAutoShootingOn()).toBe(false);
+  });
+
+  test("it stays on when the game pauses", () => {
+    const controls = controlsWithAutoShootingOn();
+
+    controls.releaseAll();
+
+    expect(controls.isAutoShootingOn()).toBe(true);
+  });
+});

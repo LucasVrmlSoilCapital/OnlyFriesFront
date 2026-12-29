@@ -10,8 +10,10 @@ const DIRECTION_KEYS = {
   right: ["ArrowRight", "KeyD"],
 };
 const THROW_KEY = "Space";
+// Allume et éteint le tir automatique sur l'ennemi le plus proche, pour jouer sans souris.
+const AUTO_SHOOTING_KEY = "KeyE";
 
-export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY];
+export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY];
 
 export interface Controls {
   pressKey: (code: string) => void;
@@ -23,8 +25,13 @@ export interface Controls {
   pressThrow: () => void;
   releaseThrow: () => void;
   releaseAll: () => void;
-  /** L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois. */
-  readTickInput: (cameraOrigin: Point) => TickInput;
+  /** Vrai tant que le tir automatique est allumé. Un clic l'éteint. */
+  isAutoShootingOn: () => boolean;
+  /**
+   * L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois.
+   * Le tir automatique vise `nearestEnemy` au lieu du curseur.
+   */
+  readTickInput: (cameraOrigin: Point, nearestEnemy?: Point | null) => TickInput;
   cursor: () => Point;
 }
 
@@ -41,6 +48,7 @@ export const createControls = (): Controls => {
   let cursor = { x: VIEW.width, y: VIEW.height / 2 };
   let trigger = RELEASED;
   let burgerThrow = RELEASED;
+  let isAutoShootingOn = false;
 
   const pressThrow = () => {
     burgerThrow = { isHeld: true, wasPressed: true };
@@ -51,6 +59,10 @@ export const createControls = (): Controls => {
 
   return {
     pressKey: (code) => {
+      // Une touche tenue se répète : seul le premier appui bascule le tir automatique.
+      if (code === AUTO_SHOOTING_KEY && !heldKeys.has(code)) {
+        isAutoShootingOn = !isAutoShootingOn;
+      }
       heldKeys.add(code);
       if (code === THROW_KEY) {
         pressThrow();
@@ -66,28 +78,38 @@ export const createControls = (): Controls => {
       cursor = point;
     },
     pressTrigger: () => {
+      isAutoShootingOn = false;
       trigger = { isHeld: true, wasPressed: true };
     },
     releaseTrigger: () => {
       trigger = { ...trigger, isHeld: false };
     },
-    pressThrow,
+    pressThrow: () => {
+      isAutoShootingOn = false;
+      pressThrow();
+    },
     releaseThrow,
     releaseAll: () => {
       heldKeys.clear();
       trigger = RELEASED;
       burgerThrow = RELEASED;
     },
-    readTickInput: (cameraOrigin) => {
+    isAutoShootingOn: () => isAutoShootingOn,
+    readTickInput: (cameraOrigin, nearestEnemy = null) => {
       const isShooting = trigger.isHeld || trigger.wasPressed;
       const isThrowing = burgerThrow.isHeld || burgerThrow.wasPressed;
       trigger = { ...trigger, wasPressed: false };
       burgerThrow = { ...burgerThrow, wasPressed: false };
 
+      const move = moveOf(heldKeys);
+      if (isAutoShootingOn) {
+        return { move, shootAt: nearestEnemy, throwAt: isThrowing ? nearestEnemy : null };
+      }
+
       const aimedPoint = drawingPointAt(cursor, cameraOrigin);
 
       return {
-        move: moveOf(heldKeys),
+        move,
         shootAt: isShooting ? toMap(aimedPoint, SHOT_HEIGHT) : null,
         throwAt: isThrowing ? toMap(aimedPoint) : null,
       };

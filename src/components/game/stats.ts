@@ -18,15 +18,21 @@ export interface GameStats {
   burgers: number;
   boosts: ActiveBoost[];
   boss: BossLife | null;
+  isAutoShootingOn: boolean;
 }
 
-export const statsOf = ({ player, cholesterolScore, waveNumber, boostTicks, enemies }: GameState): GameStats => ({
+/** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */
+export const statsOf = (
+  { player, cholesterolScore, waveNumber, boostTicks, enemies }: GameState,
+  isAutoShootingOn = false,
+): GameStats => ({
   vitamins: player.vitamins,
   score: cholesterolScore,
   wave: waveNumber,
   burgers: player.burgerCount,
   boosts: activeBoostsOf(boostTicks),
   boss: bossLifeOf(enemies),
+  isAutoShootingOn,
 });
 
 const bossLifeOf = (enemies: GameState["enemies"]): BossLife | null => {
