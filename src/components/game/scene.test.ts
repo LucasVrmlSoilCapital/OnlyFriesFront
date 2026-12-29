@@ -34,10 +34,10 @@ const facesOverTime = (start: Scene, ticks: number) => {
 
 describe("the mascot's face", () => {
   test("an idle mascot blinks and looks around", () => {
-    // Un ennemi trop loin pour arriver à temps : tant qu'il reste un ennemi, la vague suivante attend son heure.
+    // Un ennemi trop loin pour arriver à temps, qui retient la vague suivante.
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 1900, y: 1900 });
 
-    const faces = facesOverTime(sceneOf({ ...game, ticksBeforeNextWave: 10_000 }), 600);
+    const faces = facesOverTime(sceneOf(game), 600);
 
     expect(faces).toEqual(new Set(["idle", "blink", "glance"]));
   });

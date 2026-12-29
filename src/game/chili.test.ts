@@ -6,9 +6,7 @@ const center = { x: 500, y: 500 };
 const inRange = { x: 500 + CHILI_DASH.range - 20, y: 500 };
 const { windupTicks, dashTicks, dashSpeed, restTicks } = CHILI_DASH;
 
-// La vague suivante est loin : seul le piment de l'arrangement bouge.
-const chiliFacingMascot = (): GameState =>
-  addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "chili", inRange);
+const chiliFacingMascot = (): GameState => addEnemy(gameWithPlayerAt(center), "chili", inRange);
 
 const chiliPosition = (game: GameState) => game.enemies[0].position;
 
