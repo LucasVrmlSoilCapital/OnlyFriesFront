@@ -48,6 +48,14 @@ export const useGameLoop = (
     canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
   }, [canvasRef]);
 
+  const togglePause = useCallback(() => {
+    if (latest.current.isPaused) {
+      resume();
+    } else {
+      pause();
+    }
+  }, [pause, resume]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -82,7 +90,10 @@ export const useGameLoop = (
 
   useEffect(() => latest.current.onPauseChange(isPaused), [isPaused]);
 
-  useEffect(() => listenToPlayer(canvasRef, controls, () => latest.current.isStarted, pause), [canvasRef, controls, pause]);
+  useEffect(
+    () => listenToPlayer(canvasRef, controls, () => latest.current.isStarted && !latest.current.isPaused, { pause, togglePause }),
+    [canvasRef, controls, pause, togglePause],
+  );
 
   return { isPaused, resume };
 };
@@ -149,8 +160,14 @@ const listenToPlayer = (
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   controls: Controls,
   isPlaying: () => boolean,
-  pause: () => void,
+  { pause, togglePause }: { pause: () => void; togglePause: () => void },
 ) => {
+  const onPauseKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && !event.repeat) {
+      togglePause();
+    }
+  };
+
   const onKey = (event: KeyboardEvent) => {
     if (!isPlaying() || !GAME_KEYS.includes(event.code)) {
       return;
@@ -212,6 +229,7 @@ const listenToPlayer = (
     }
   };
 
+  window.addEventListener("keydown", onPauseKey);
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKey);
   window.addEventListener("mousemove", aimAt);
@@ -222,6 +240,7 @@ const listenToPlayer = (
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return () => {
+    window.removeEventListener("keydown", onPauseKey);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("keyup", onKey);
     window.removeEventListener("mousemove", aimAt);

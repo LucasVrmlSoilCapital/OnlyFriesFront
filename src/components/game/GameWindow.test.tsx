@@ -40,7 +40,9 @@ jest.mock("./GameStage", () => ({
     onStats,
     onGameOver,
     onEvents,
+    onQuit,
   }: {
+    onQuit: () => void;
     onEvents: (events: object[]) => void;
     isStarted: boolean;
     onStats: (stats: object) => void;
@@ -73,6 +75,7 @@ jest.mock("./GameStage", () => ({
         perdre à 840
       </button>
       <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
+      <button onClick={onQuit}>quitter depuis la pause</button>
     </div>
     );
   },
@@ -199,6 +202,7 @@ describe("GameWindow", () => {
     expect(dialog).toHaveTextContent("Clic droit ou barre d'espace : lancer un burger");
     expect(dialog).toHaveTextContent("E : tir automatique, pour jouer sans souris");
     expect(dialog).toHaveTextContent("Maj (Shift) tenue : sprinter");
+    expect(dialog).toHaveTextContent("Échap : mettre en pause");
     expect(screen.getByText("partie en attente")).toBeInTheDocument();
   });
 
@@ -262,6 +266,36 @@ describe("GameWindow", () => {
     const bar = screen.getByRole("meter", { name: "Le Roi Chou" });
     expect(bar).toHaveAttribute("aria-valuenow", "45");
     expect(bar).toHaveAttribute("aria-valuemax", "60");
+  });
+
+  test("during a game, Escape leaves the window open", () => {
+    const onClose = jest.fn();
+    render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("on the end screen, Escape closes the window", () => {
+    const onClose = jest.fn();
+    render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
+    loseAt840();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  test("quitting the game from the pause screen closes the window", () => {
+    const onClose = jest.fn();
+    render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "quitter depuis la pause" }));
+
+    expect(onClose).toHaveBeenCalled();
   });
 
   test("the end screen shows the score, its diagnosis and the best score of this browser", () => {

@@ -12,6 +12,7 @@ interface GameStageProps {
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
+  onQuit: () => void;
 }
 
 export const GameStage: React.FC<GameStageProps> = (props) => {
@@ -31,6 +32,9 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-between bg-ink/60">
           <p className="font-display text-title uppercase text-paper">Jeu en pause</p>
           <Button onClick={resume}>Reprendre</Button>
+          <Button variant="secondary" onClick={props.onQuit}>
+            Quitter le jeu
+          </Button>
         </div>
       )}
     </div>

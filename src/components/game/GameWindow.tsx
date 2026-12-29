@@ -36,17 +36,20 @@ export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> 
   useFocusOnOpen(windowRef);
   useEffect(() => sound.close, [sound]);
 
+  const isGameInProgress = isStarted && !result;
+
   // Sur la fenêtre du navigateur : un clic dans la marge sort le focus de la fenêtre de jeu.
+  // Pendant une partie, la boucle du jeu écoute Échap, pour la pause et la reprise.
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !isGameInProgress) {
         onClose();
       }
     };
     window.addEventListener("keydown", closeOnEscape);
 
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  }, [onClose, isGameInProgress]);
 
   // Le focus va à la fenêtre : la barre d'espace ne doit presser aucun bouton pendant la partie.
   const start = () => {
@@ -74,7 +77,7 @@ export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> 
     sound.setMuted(!isMuted);
     setIsMuted(!isMuted);
     // En pleine partie, la barre d'espace ne doit pas presser ce bouton à nouveau.
-    if (isStarted && !result) {
+    if (isGameInProgress) {
       windowRef.current?.focus();
     }
   };
@@ -111,9 +114,10 @@ export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> 
             onEvents={sound.playEvents}
             onPauseChange={sound.setPaused}
             onGameOver={endGame}
+            onQuit={onClose}
           />
-          {isStarted && !result && <GameBoosts boosts={stats.boosts} />}
-          {isStarted && !result && stats.boss && <BossBar {...stats.boss} />}
+          {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
+          {isGameInProgress && stats.boss && <BossBar {...stats.boss} />}
           {!isStarted && <StartScreen onStart={start} />}
           {result && <EndScreen {...result} scoreboard={scoreboard} onReplay={replay} />}
         </div>

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 
-const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {}, onPauseChange: () => {} };
+const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {}, onPauseChange: () => {}, onQuit: () => {} };
 const startedStage = <GameStage isStarted isEndScreenShown={false} {...callbacks} />;
 
 describe("GameStage", () => {
@@ -19,6 +19,35 @@ describe("GameStage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reprendre" }));
 
     expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+  });
+
+  test("Escape pauses a game, and Escape again resumes it", () => {
+    render(startedStage);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+  });
+
+  test("holding Escape down does not pause and resume in turn", () => {
+    render(startedStage);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { key: "Escape", repeat: true });
+
+    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+  });
+
+  test("the pause screen has a button to quit the game", () => {
+    const onQuit = jest.fn();
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onQuit={onQuit} />);
+
+    fireEvent.blur(window);
+    fireEvent.click(screen.getByRole("button", { name: "Quitter le jeu" }));
+
+    expect(onQuit).toHaveBeenCalled();
   });
 
   test("the game window is told when the game pauses and when it resumes", () => {
@@ -77,5 +106,17 @@ describe("a running GameStage", () => {
     act(() => frameCallbacks[frameCallbacks.length - 1](16));
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: true }));
+  });
+
+  test("a key pressed during the pause does not count once the game resumes", () => {
+    const onStats = jest.fn();
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { code: "KeyE" });
+    fireEvent.keyDown(window, { key: "Escape" });
+    act(() => frameCallbacks[frameCallbacks.length - 1](16));
+
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: false }));
   });
 });
