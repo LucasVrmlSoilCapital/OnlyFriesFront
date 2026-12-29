@@ -1,4 +1,6 @@
 import { MenuItemT } from '../types/menu';
+import { parseMenu } from './parseMenu';
+import { UnreadableMenuError } from './unreadableMenuError';
 
 const FRITZY_MENU_URL = "https://api.fritzy.be/menu/b5ce1d14-b4b4-493c-846b-eaab8a464240";
 
@@ -11,10 +13,10 @@ export const getMenu = async (): Promise<MenuItemT[]> => {
     if (!response.ok) {
       throw new Error(`Erreur HTTP: ${response.status}`);
     }
-    const menuJson = await response.json();
-    return menuJson.data;
+    return parseMenu(await response.json());
   } catch (error) {
     console.error('Erreur lors de la récupération du menu:', error);
+    if (error instanceof UnreadableMenuError) throw error;
     throw new Error('Impossible de charger le menu');
   }
 };
