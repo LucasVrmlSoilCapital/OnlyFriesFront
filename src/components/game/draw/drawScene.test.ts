@@ -1,4 +1,9 @@
+import { Point, sightCenter } from "../../../game";
+import { createEnemy } from "../../../game/enemies";
+import { offScreenArrows } from "../arrows";
 import { gameWithPlayerAt } from "../../../game/testGames";
+import { BACKDROP_AREA, cameraOrigin, SHAKE_REACH } from "../camera";
+import { VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
@@ -21,6 +26,14 @@ const pictureAfter = (...scenes: Scene[]) => {
 
   const { ctx } = canvases.contextOf(canvas);
   scenes.forEach((scene) => drawScene(ctx, scene, { backdrop: lostBackdrop, cursor: center, showsCrosshair: false }));
+
+  return canvases.contextOf(canvas).picture();
+};
+
+const pictureOfFrame = (scene: Scene, backdrop: HTMLCanvasElement) => {
+  const canvas = document.createElement("canvas");
+  const { ctx } = canvases.contextOf(canvas);
+  drawScene(ctx, scene, { backdrop, cursor: center, showsCrosshair: false });
 
   return canvases.contextOf(canvas).picture();
 };
@@ -50,4 +63,87 @@ test("a backdrop whose picture the browser dropped is drawn again once restored"
   backdrop.dispatchEvent(new Event("contextrestored"));
 
   expect(context.picture()).toEqual(pictureBeforeLoss);
+});
+
+describe("the backdrop of the larger map", () => {
+  test("reaches past every view the camera can take, a shake included", () => {
+    const coordinates = [0, 500, 1000, 1500, 2000];
+    const cameras = coordinates.flatMap((x) => coordinates.map((y) => sightCenter({ x, y })));
+
+    const uncovered = cameras.map(cameraOrigin).filter(
+      ({ x, y }) =>
+        x - SHAKE_REACH < BACKDROP_AREA.x ||
+        y - SHAKE_REACH < BACKDROP_AREA.y ||
+        x + VIEW.width + SHAKE_REACH > BACKDROP_AREA.x + BACKDROP_AREA.width ||
+        y + VIEW.height + SHAKE_REACH > BACKDROP_AREA.y + BACKDROP_AREA.height,
+    );
+
+    expect(uncovered).toEqual([]);
+  });
+
+  // Le décor couvre près de six écrans : à la densité 2, il prendrait 90 Mo de mémoire.
+  test("is drawn at a lower pixel ratio than a dense screen", () => {
+    const backdrop = createBackdrop(2);
+
+    expect(backdrop.width).toBe(Math.floor(BACKDROP_AREA.width * 1.5));
+    expect(backdrop.height).toBe(Math.floor(BACKDROP_AREA.height * 1.5));
+  });
+});
+
+// Ce que la scène écrit, les lignes d'un panneau mises bout à bout.
+const writtenIn = (picture: string[]) =>
+  picture
+    .map((mark) => JSON.parse(mark))
+    .filter(([method]) => method === "fillText")
+    .map(([, text]) => text)
+    .join(" ");
+
+describe("the signs on the map", () => {
+  test("say the four jokes of the square, beside the price board", () => {
+    const written = writtenIn(pictureAfter(sceneWithoutShot));
+
+    expect(written).toContain("LÉGUME DU JOUR : LA POMME DE TERRE");
+    expect(written).toContain("GARANTI SANS VITAMINES DEPUIS 1987");
+    expect(written).toContain("5 FRUITS ET LÉGUMES PAR JOUR ? PAS ICI.");
+    expect(written).toContain("SALADE : EN RUPTURE DEPUIS L'OUVERTURE");
+    expect(written).toContain("FRITES 3,00 SAUCE 0,90 SALADE 0,00");
+  });
+
+  test("no longer protest against vegetables", () => {
+    const written = writtenIn(pictureAfter(sceneWithoutShot));
+
+    expect(written).not.toContain("NON AUX");
+  });
+});
+
+// Le décalage sous lequel chaque trait d'une image est peint.
+const shiftsIn = (picture: string[], method: string) =>
+  picture
+    .map((mark) => JSON.parse(mark))
+    .filter(([painted]) => painted === method)
+    .map((mark) => mark[mark.length - 1].shift);
+
+const sceneWithEnemyAt = (position: Point): Scene => ({
+  ...sceneWithoutShot,
+  game: { ...gameWithPlayerAt(center), tick: 1, enemies: [createEnemy({ id: 1, kind: "carrot", position })] },
+});
+
+describe("what a frame shows of the larger map", () => {
+  test("is the part where the camera is", () => {
+    const camera = { x: 1400, y: 600 };
+
+    const picture = pictureOfFrame({ ...sceneWithoutShot, camera }, createBackdrop(1));
+
+    const { x, y } = cameraOrigin(camera);
+    expect(shiftsIn(picture, "drawImage")).toEqual([{ x: -x, y: -y }]);
+  });
+
+  test("has an arrow at the edge for an enemy out of view", () => {
+    const scene = sceneWithEnemyAt({ x: 1900, y: 1900 });
+
+    const picture = pictureOfFrame(scene, document.createElement("canvas"));
+
+    const [{ x, y }] = offScreenArrows(scene.game, cameraOrigin(scene.camera));
+    expect(shiftsIn(picture, "fill")).toContainEqual({ x, y });
+  });
 });

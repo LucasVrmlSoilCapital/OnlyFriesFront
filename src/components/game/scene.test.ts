@@ -1,7 +1,10 @@
 import { createEnemy } from "../../game/enemies";
-import { CORN_GUN, DROPS, ENEMIES, GameState, TickInput } from "../../game";
+import { CORN_GUN, DROPS, ENEMIES, GameState, KETCHUP, sightCenter, TickInput } from "../../game";
 import { addDrop, addEnemy, gameWithPlayerAt, IDLE } from "../../game/testGames";
-import { advanceScene, createScene, enemyFace, mascotFace, Scene } from "./scene";
+import { cameraOrigin } from "./camera";
+import { createControls } from "./controls";
+import { SHOT_HEIGHT, toView } from "./projection";
+import { advanceScene, advanceSceneWithControls, createScene, enemyFace, mascotFace, Scene } from "./scene";
 
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
@@ -125,6 +128,42 @@ describe("the boss on screen", () => {
     const scene = play(sceneOf(game), 1);
 
     expect(scene.effects.map((effect) => effect.type)).toContain("boss");
+  });
+});
+
+describe("the camera of a scene", () => {
+  test("starts on the mascot", () => {
+    const scene = createScene(1);
+
+    expect(scene.camera).toEqual(scene.game.player.position);
+  });
+
+  test("follows the mascot that walks away", () => {
+    const start = createScene(1);
+
+    const scene = play(start, 30, { ...IDLE, move: { x: 1, y: 0 } });
+
+    expect(scene.camera.x).toBeGreaterThan(start.camera.x);
+    expect(scene.camera.x).toBeLessThan(scene.game.player.position.x);
+  });
+});
+
+describe("a tick played with the controls", () => {
+  test("shoots at the point under the cursor, far from where the game started", () => {
+    const start = createScene(1);
+    const player = { x: 1900, y: 300 };
+    const scene = { ...start, camera: sightCenter(player), game: gameWithPlayerAt(player) };
+    const target = { x: 1600, y: 500 };
+    const onMap = toView(target, SHOT_HEIGHT);
+    const origin = cameraOrigin(scene.camera);
+    const controls = createControls();
+    controls.aimAt({ x: onMap.x - origin.x, y: onMap.y - origin.y });
+    controls.pressTrigger();
+
+    const [shot] = advanceSceneWithControls(scene, controls).game.shots;
+
+    expect(shot.velocity.x).toBeCloseTo((-3 / Math.sqrt(13)) * KETCHUP.speed);
+    expect(shot.velocity.y).toBeCloseTo((2 / Math.sqrt(13)) * KETCHUP.speed);
   });
 });
 

@@ -5,7 +5,7 @@ import { Controls, createControls, GAME_KEYS } from "../components/game/controls
 import { createBackdrop, drawScene } from "../components/game/draw/drawScene";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
-import { advanceIdleScene, advanceScene, createScene, Scene } from "../components/game/scene";
+import { advanceIdleScene, advanceSceneWithControls, createScene, Scene } from "../components/game/scene";
 
 // Le temps de voir la mascotte tomber avant l'écran de fin.
 const TICKS_BEFORE_END_SCREEN = 110;
@@ -134,7 +134,7 @@ const playTicks = (start: Scene, ticks: number, { isStarted, controls, onEvents 
       continue;
     }
 
-    scene = advanceScene(scene, controls.readTickInput());
+    scene = advanceSceneWithControls(scene, controls);
     onEvents(scene.events);
   }
 

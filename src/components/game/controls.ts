@@ -1,4 +1,5 @@
 import { MoveDirection, Point, TickInput } from "../../game";
+import { drawingPointAt } from "./camera";
 import { SHOT_HEIGHT, toMap, VIEW } from "./projection";
 
 // Les codes désignent la place de la touche : KeyW, KeyA, KeyS et KeyD sont Z, Q, S et D sur un clavier français.
@@ -15,15 +16,15 @@ export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY];
 export interface Controls {
   pressKey: (code: string) => void;
   releaseKey: (code: string) => void;
-  /** Vise un point du dessin. */
+  /** Vise un point de l'écran. */
   aimAt: (point: Point) => void;
   pressTrigger: () => void;
   releaseTrigger: () => void;
   pressThrow: () => void;
   releaseThrow: () => void;
   releaseAll: () => void;
-  /** L'entrée du prochain tick. Un clic plus court qu'un tick compte une fois. */
-  readTickInput: () => TickInput;
+  /** L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois. */
+  readTickInput: (cameraOrigin: Point) => TickInput;
   cursor: () => Point;
 }
 
@@ -77,16 +78,18 @@ export const createControls = (): Controls => {
       trigger = RELEASED;
       burgerThrow = RELEASED;
     },
-    readTickInput: () => {
+    readTickInput: (cameraOrigin) => {
       const isShooting = trigger.isHeld || trigger.wasPressed;
       const isThrowing = burgerThrow.isHeld || burgerThrow.wasPressed;
       trigger = { ...trigger, wasPressed: false };
       burgerThrow = { ...burgerThrow, wasPressed: false };
 
+      const aimedPoint = drawingPointAt(cursor, cameraOrigin);
+
       return {
         move: moveOf(heldKeys),
-        shootAt: isShooting ? toMap(cursor, SHOT_HEIGHT) : null,
-        throwAt: isThrowing ? toMap(cursor) : null,
+        shootAt: isShooting ? toMap(aimedPoint, SHOT_HEIGHT) : null,
+        throwAt: isThrowing ? toMap(aimedPoint) : null,
       };
     },
     cursor: () => cursor,

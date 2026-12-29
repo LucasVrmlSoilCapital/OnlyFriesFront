@@ -1,7 +1,10 @@
 import { EnemyKind, MAP, Point } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
+import { offScreenArrows } from "../arrows";
+import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, enemyFace, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
+import { drawArrow } from "./arrowBadge";
 import { drawCrosshair, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
@@ -23,26 +26,29 @@ interface FrameView {
 
 // Avant la partie, trois légumes guettent la mascotte.
 const LURKERS: { kind: EnemyKind; position: Point }[] = [
-  { kind: "broccoli", position: { x: 180, y: 520 } },
-  { kind: "carrot", position: { x: 420, y: 800 } },
-  { kind: "corn", position: { x: 150, y: 250 } },
+  { kind: "broccoli", position: { x: 680, y: 1020 } },
+  { kind: "carrot", position: { x: 920, y: 1300 } },
+  { kind: "corn", position: { x: 650, y: 750 } },
 ];
 
-const SHAKE_REACH = 9;
 const RECOIL_TICKS = 6;
 const ARROW_HEIGHT = 138;
 const SHOT_HIDDEN_DISTANCE = 45;
+// Le décor est bien plus grand que l'écran : sa mémoire est bornée sur les écrans denses.
+const HIGHEST_BACKDROP_PIXEL_RATIO = 1.5;
 
 /** Le décor fixe, à dessiner une fois avec la même densité de pixels que la scène. */
 export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
   const canvas = document.createElement("canvas");
-  canvas.width = VIEW.width * pixelRatio;
-  canvas.height = VIEW.height * pixelRatio;
+  const backdropRatio = Math.min(pixelRatio, HIGHEST_BACKDROP_PIXEL_RATIO);
+  canvas.width = BACKDROP_AREA.width * backdropRatio;
+  canvas.height = BACKDROP_AREA.height * backdropRatio;
 
   const ctx = canvas.getContext("2d");
   if (ctx) {
     const paint = () => {
-      ctx.scale(pixelRatio, pixelRatio);
+      ctx.scale(backdropRatio, backdropRatio);
+      ctx.translate(-BACKDROP_AREA.x, -BACKDROP_AREA.y);
       drawBackdrop(ctx);
     };
     paint();
@@ -56,21 +62,27 @@ export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
 export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCrosshair }: FrameView) => {
   const { game, frame } = scene;
 
+  const origin = cameraOrigin(scene.camera);
+  const aimedPoint = drawingPointAt(cursor, origin);
+
   // Le navigateur peut vider le canvas du décor : redessiner le décor ne suffit donc pas à effacer l'image précédente.
   ctx.clearRect(0, 0, VIEW.width, VIEW.height);
 
   withTransform(
     ctx,
-    () => shake(ctx, scene),
     () => {
-      ctx.drawImage(backdrop, 0, 0, VIEW.width, VIEW.height);
+      shake(ctx, scene);
+      ctx.translate(-origin.x, -origin.y);
+    },
+    () => {
+      ctx.drawImage(backdrop, BACKDROP_AREA.x, BACKDROP_AREA.y, BACKDROP_AREA.width, BACKDROP_AREA.height);
       drawLiveDecor(ctx, frame);
       scene.stains.forEach((stain) => drawStain(ctx, stain));
       if (game.boostTicks.mayo > 0) {
         game.enemies.forEach((enemy) => drawMayoPuddle(ctx, enemy, frame));
       }
       drawPlayerRing(ctx, scene);
-      spritesOf(ctx, scene, cursor)
+      spritesOf(ctx, scene, aimedPoint)
         .sort((one, other) => one.depth - other.depth)
         .forEach((sprite) => sprite.draw());
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
@@ -84,6 +96,9 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCross
     },
   );
 
+  if (game.tick > 0 && !game.isOver) {
+    offScreenArrows(game, origin).forEach((arrow) => drawArrow(ctx, arrow, frame));
+  }
   scene.effects.filter(isBanner).forEach((effect) => drawEffect(ctx, effect, frame));
   if (showsCrosshair) {
     drawCrosshair(ctx, cursor, frame);
@@ -101,7 +116,7 @@ const shake = (ctx: Ctx, { effects, frame }: Scene) => {
   ctx.translate((noise(frame, 1) - 0.5) * 2 * SHAKE_REACH * strongest, (noise(frame, 2) - 0.5) * 2 * SHAKE_REACH * strongest);
 };
 
-const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
+const spritesOf = (ctx: Ctx, scene: Scene, aimedPoint: Point): Sprite[] => {
   const { game, frame } = scene;
   const depthOf = ({ x, y }: Point) => x + y;
 
@@ -132,12 +147,12 @@ const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
   }));
   // La partie finie, la mascotte tombée passe devant tout.
   const mascotDepth = game.isOver ? Number.POSITIVE_INFINITY : depthOf(game.player.position);
-  const mascot = { depth: mascotDepth, draw: () => drawPlayer(ctx, scene, cursor) };
+  const mascot = { depth: mascotDepth, draw: () => drawPlayer(ctx, scene, aimedPoint) };
 
   return [...props, ...drops, ...enemies, ...lurkers, mascot];
 };
 
-const drawPlayer = (ctx: Ctx, scene: Scene, cursor: Point) => {
+const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
   const { game, frame, mascot } = scene;
   const position = toView(game.player.position);
 
@@ -147,7 +162,7 @@ const drawPlayer = (ctx: Ctx, scene: Scene, cursor: Point) => {
     face: mascotFace(scene),
     facing: mascot.facing,
     isWalking: mascot.isWalking,
-    aimAngle: Math.atan2(cursor.y - (position.y - SHOT_HEIGHT), cursor.x - position.x),
+    aimAngle: Math.atan2(aimedPoint.y - (position.y - SHOT_HEIGHT), aimedPoint.x - position.x),
     isOnSamurai: game.boostTicks.samurai > 0 && !game.isOver,
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,

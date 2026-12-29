@@ -9,10 +9,13 @@ import {
   GameState,
   Point,
   Shot,
+  sightCenter,
   stepGame,
   TickInput,
 } from "../../game";
 import { distanceBetween } from "../../game/geometry";
+import { cameraOrigin, followMascot } from "./camera";
+import { Controls } from "./controls";
 import { toView } from "./projection";
 
 export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "fiery" | "hurt" | "happy" | "over";
@@ -60,6 +63,8 @@ export interface Stain {
 /** Une partie et ce qu'il faut pour la dessiner : les expressions, les traces et les effets en cours. */
 export interface Scene {
   game: GameState;
+  /** Le point de la carte au centre de l'écran. */
+  camera: Point;
   /** Avance aussi avant le début et après la fin : les animations ne s'arrêtent pas. */
   frame: number;
   mascot: MascotLook;
@@ -95,15 +100,20 @@ const MASCOT_IDLE_LOOP = { length: 240, blinkUntil: 8, glanceFrom: 150, glanceUn
 // Chaque ennemi fait la même boucle, décalée par son numéro pour ne pas grimacer en chœur.
 const ENEMY_IDLE_LOOP = { length: 200, offsetPerId: 67, blinkUntil: 7, grimaceFrom: 120, grimaceUntil: 160 };
 
-export const createScene = (seed: number): Scene => ({
-  game: createGame(seed),
-  frame: 0,
-  mascot: { shootingTicks: 0, hurtTicks: 0, happyTicks: 0, ticksSinceOver: 0, isWalking: false, facing: 1 },
-  enemyLooks: {},
-  effects: [],
-  stains: [],
-  events: [],
-});
+export const createScene = (seed: number): Scene => {
+  const game = createGame(seed);
+
+  return {
+    game,
+    camera: sightCenter(game.player.position),
+    frame: 0,
+    mascot: { shootingTicks: 0, hurtTicks: 0, happyTicks: 0, ticksSinceOver: 0, isWalking: false, facing: 1 },
+    enemyLooks: {},
+    effects: [],
+    stains: [],
+    events: [],
+  };
+};
 
 /** Une image avant le début de la partie : rien ne se joue, les personnages vivent. */
 export const advanceIdleScene = (scene: Scene): Scene => ({ ...scene, frame: scene.frame + 1 });
@@ -126,6 +136,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
 
   return {
     game,
+    camera: followMascot(scene.camera, game.player.position),
     frame: scene.frame + 1,
     mascot: nextMascotLook(scene, game, events, input),
     enemyLooks: nextEnemyLooks(scene, game, events),
@@ -134,6 +145,10 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
     events,
   };
 };
+
+/** Joue un tick avec l'entrée des commandes, visée avec la caméra que le joueur a sous les yeux. */
+export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scene =>
+  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera)));
 
 export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
   if (game.isOver) {

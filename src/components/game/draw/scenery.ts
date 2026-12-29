@@ -1,5 +1,7 @@
 import { MAP, Point, Prop } from "../../../game";
-import { ISO_SCALE, toView, VIEW } from "../projection";
+import { BACKDROP_AREA } from "../camera";
+import { ISO_SCALE, toView } from "../projection";
+import { flatQuad, wallAlongX, wallAlongY } from "./walls";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 
 /** La couleur du trottoir autour de la place : aussi celle des marges de la fenêtre de jeu. */
@@ -11,16 +13,21 @@ const LINE = 2.5;
 // Un rayon sur la carte devient une ellipse : sa moitié horizontale, puis la moitié de celle-ci en hauteur.
 export const FLOOR_RADIUS = ISO_SCALE * Math.SQRT2;
 
-const TILES_PER_SIDE = 10;
+const TILES_PER_SIDE = 20;
 const CURB_HEIGHT = 18;
-const STAND = { backX: -140, frontX: -14, nearY: 870, farY: 420, height: 150 };
-const CHIMNEY = { x: -90, y: 500 };
-const GARLAND_POSTS = [40, 500, 1000];
+const STAND = { backX: -140, frontX: -14, nearY: 1270, farY: 820, height: 150 };
+const CHIMNEY = { x: -90, y: 900 };
+const GARLAND_POSTS = [40, 500, 1000, 1500, 1960];
+// Le poteau du bord gauche qui tient les fanions de la friterie.
+const PENNANT_POST = { x: -30, y: 520 };
 const GARLAND_Y = -40;
 
 interface Board {
-  /** La place du panneau le long du bord, sur la carte. */
-  x: number;
+  /** La place du panneau sur la carte, au bord de la place. */
+  position: Point;
+  /** Le bord arrière qu'il suit : à gauche, le texte monte vers la droite, à droite il descend. */
+  edge: "left" | "right";
+  width: number;
   fill: string;
   ink: string;
   lines: string[];
@@ -32,7 +39,9 @@ interface Board {
 }
 
 const MENU_BOARD: Board = {
-  x: 150,
+  position: { x: 850, y: -30 },
+  edge: "right",
+  width: 132,
   fill: "#3E4A41",
   ink: PALETTE.paper,
   lines: ["FRITES 3,00", "SAUCE 0,90", "SALADE 0,00"],
@@ -42,16 +51,18 @@ const MENU_BOARD: Board = {
   strikesLastLine: true,
 };
 
-const PROTEST_BOARD: Board = {
-  x: 660,
-  fill: PALETTE.block,
-  ink: PALETTE.ketchup,
-  lines: ["NON AUX", "LÉGUMES !"],
-  fontSize: 23,
-  firstLineY: -102,
-  lineHeight: 30,
-};
+// Les autres panneaux ont trois lignes sur la même hauteur.
+const JOKE_BOARD = { width: 170, fontSize: 18, firstLineY: -116, lineHeight: 24 };
 
+const BOARDS: Board[] = [
+  MENU_BOARD,
+  { ...JOKE_BOARD, position: { x: -30, y: 1540 }, edge: "left", fill: PALETTE.block, ink: PALETTE.ink, lines: ["LÉGUME DU JOUR :", "LA POMME", "DE TERRE"] },
+  { ...JOKE_BOARD, position: { x: 1350, y: -30 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ketchup, lines: ["GARANTI", "SANS VITAMINES", "DEPUIS 1987"] },
+  { ...JOKE_BOARD, width: 186, position: { x: -30, y: 260 }, edge: "left", fill: "#3E4A41", ink: PALETTE.paper, lines: ["5 FRUITS ET LÉGUMES", "PAR JOUR ?", "PAS ICI."] },
+  { ...JOKE_BOARD, position: { x: 330, y: -30 }, edge: "right", fill: PALETTE.block, ink: PALETTE.ink, lines: ["SALADE :", "EN RUPTURE DEPUIS", "L'OUVERTURE"] },
+];
+
+const COBBLE = { width: 44, rowHeight: 23 };
 const HOUSE_COLORS = ["#C8664A", "#E9C9A0", "#D99A4E", "#9DB39A", "#8FAEBB", "#B9785C"];
 
 /** Tout ce qui ne bouge jamais : dessiné une seule fois. */
@@ -60,17 +71,16 @@ export const drawBackdrop = (ctx: Ctx) => {
   drawHouses(ctx);
   drawSquare(ctx);
   drawFence(ctx);
-  drawStand(ctx);
   drawStreetItems(ctx);
 };
 
-/** Ce qui bouge dans le décor, et les panneaux de la clôture, devant la guirlande. */
+/** Ce qui est redessiné à chaque image, derrière les personnages. */
 export const drawLiveDecor = (ctx: Ctx, frame: number) => {
+  drawStand(ctx);
   drawGarland(ctx, frame);
   drawPennants(ctx, frame);
   drawSteam(ctx, frame);
-  drawBoard(ctx, MENU_BOARD);
-  drawBoard(ctx, PROTEST_BOARD);
+  BOARDS.forEach((board) => drawBoard(ctx, board));
 };
 
 /** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
@@ -82,27 +92,42 @@ export const drawProp = (ctx: Ctx, { kind, position, radius }: Prop, frame: numb
   withTransform(
     ctx,
     () => ctx.translate(x, y),
-    () => (kind === "barrel" ? drawSauceBarrel(ctx, width, position.x < MAP.width / 2 ? "KETCHUP" : "MAYO") : drawTable(ctx, width, frame)),
+    () => {
+      switch (kind) {
+        case "barrel":
+          return drawSauceBarrel(ctx, width, position.x < MAP.width / 2 ? "KETCHUP" : "MAYO");
+        case "table":
+          return drawTable(ctx, width, frame);
+        case "sacks":
+          return drawSackPile(ctx, width);
+        case "crates":
+          return drawCrateStack(ctx, width);
+        case "fountain":
+          return drawSauceFountain(ctx, width, frame);
+      }
+    },
   );
 };
 
 const drawStreet = (ctx: Ctx) => {
+  const { x, y, width, height } = BACKDROP_AREA;
   ctx.fillStyle = STREET_COLOR;
-  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  ctx.fillRect(x, y, width, height);
 
-  for (let row = 0; row < 36; row++) {
+  for (let row = 0; row * COBBLE.rowHeight < height; row++) {
     drawCobbleRow(ctx, row);
   }
 };
 
-// Une rangée de maisons à pignons derrière la place.
+// Des rangées de maisons à pignons : à gauche au-delà de la voie ferrée, à droite derrière la clôture.
 const drawHouses = (ctx: Ctx) => {
-  for (let index = 0; index < 9; index++) {
-    const fromY = -330 + index * 170;
-    drawHouse(ctx, index, (along, height) => viewPointAt(-290, fromY + along, height));
+  for (let index = 0; index < 22; index++) {
+    const fromY = -1000 + index * 170;
+    drawHouse(ctx, index, (along, height) => viewPointAt(-640, fromY + along, height));
   }
-  for (let index = 0; index < 9; index++) {
-    const fromX = -290 + index * 180;
+  // La rangée de droite s'arrête avant la voie.
+  for (let index = 0; index < 16; index++) {
+    const fromX = -180 + index * 180;
     drawHouse(ctx, index + 4, (along, height) => viewPointAt(fromX + along, -270, height));
   }
 };
@@ -119,8 +144,8 @@ const drawSquare = (ctx: Ctx) => {
   for (let column = 0; column < TILES_PER_SIDE; column++) {
     drawTileColumn(ctx, column);
   }
-  for (let speck = 0; speck < 90; speck++) {
-    const place = viewPointAt(noise(speck, 1) * 960 + 20, noise(speck, 2) * 960 + 20);
+  for (let speck = 0; speck < 360; speck++) {
+    const place = viewPointAt(noise(speck, 1) * (MAP.width - 40) + 20, noise(speck, 2) * (MAP.height - 40) + 20);
     fillShape(ctx, ellipse(place.x, place.y, 2 + noise(speck, 3) * 3, 1 + noise(speck, 3) * 1.5), "#D4B47C");
   }
 
@@ -130,8 +155,8 @@ const drawSquare = (ctx: Ctx) => {
 
 // La clôture blanche du bord arrière droit.
 const drawFence = (ctx: Ctx) => {
-  [18, 42].forEach((height) => drawShape(ctx, wallAlongX(-18, 0, 1000, height, height + 7), PALETTE.paper, LINE));
-  for (let x = 12; x < 1000; x += 42) {
+  [18, 42].forEach((height) => drawShape(ctx, wallAlongX(-18, 0, MAP.width, height, height + 7), PALETTE.paper, LINE));
+  for (let x = 12; x < MAP.width; x += 42) {
     const picket = polygon([viewPointAt(x, -16, 0), viewPointAt(x + 20, -16, 0), viewPointAt(x + 20, -16, 52), viewPointAt(x + 10, -16, 64), viewPointAt(x, -16, 52)]);
     drawShape(ctx, picket, PALETTE.paper, LINE);
   }
@@ -159,25 +184,57 @@ const drawStand = (ctx: Ctx) => {
   drawShape(ctx, wallAlongY(CHIMNEY.x, CHIMNEY.y - 30, CHIMNEY.y + 30, height, height + 52), PALETTE.steel, LINE);
 };
 
-// Des sacs de patates, des caisses et un cône sur le trottoir de devant.
+// Des sacs de patates, des caisses et des cônes sur le trottoir des deux bords de devant.
 const drawStreetItems = (ctx: Ctx) => {
-  drawSack(ctx, 120, 660, 1);
-  drawSack(ctx, 196, 704, 0.85);
-  drawSack(ctx, 82, 728, 0.9);
-
   [
-    { x: 1240, y: 690 },
-    { x: 1300, y: 660 },
-    { x: 1270, y: 630 },
-  ].forEach(({ x, y }) => {
-    drawShape(ctx, roundedBox(x - 32, y - 14, 64, 34, 4), PALETTE.wood, LINE);
-    strokeShape(ctx, new Path2D(`M${x - 30} ${y - 2}h60M${x - 30} ${y + 9}h60`), 2, PALETTE.woodDark);
-    [-18, 0, 18].forEach((offset) => drawShape(ctx, roundedBox(x + offset - 6, y - 30, 12, 18, 4), PALETTE.ketchup, LINE));
+    { x: 420, y: 2110, size: 1 },
+    { x: 500, y: 2150, size: 0.85 },
+    { x: 360, y: 2160, size: 0.9 },
+    { x: 2100, y: 1420, size: 1 },
+    { x: 2150, y: 1340, size: 0.85 },
+    { x: 2130, y: 2040, size: 1 },
+    { x: 180, y: 2130, size: 0.9 },
+    { x: 2140, y: 160, size: 0.9 },
+  ].forEach(({ x, y, size }) => {
+    const place = viewPointAt(x, y);
+    drawSack(ctx, place.x, place.y, size);
   });
 
-  drawShape(ctx, polygon([{ x: 1120, y: 750 }, { x: 1138, y: 706 }, { x: 1156, y: 750 }]), PALETTE.arm, LINE);
-  drawShape(ctx, roundedBox(1112, 746, 52, 9, 3), PALETTE.arm, LINE);
-  strokeShape(ctx, new Path2D("M1128 732h20"), 7, PALETTE.paper);
+  [
+    { x: 1250, y: 2100 },
+    { x: 1360, y: 2090 },
+    { x: 2090, y: 420 },
+    { x: 2100, y: 520 },
+    { x: 1900, y: 2150 },
+    { x: 2180, y: 1800 },
+    { x: 700, y: 2180 },
+  ].forEach(({ x, y }) => {
+    const place = viewPointAt(x, y);
+    drawCrate(ctx, place.x, place.y);
+  });
+
+  [
+    { x: 850, y: 2090 },
+    { x: 1700, y: 2090 },
+    { x: 2090, y: 960 },
+    { x: 2080, y: 2150 },
+    { x: 100, y: 2080 },
+  ].forEach(({ x, y }) => {
+    const place = viewPointAt(x, y);
+    drawCone(ctx, place.x, place.y);
+  });
+};
+
+const drawCrate = (ctx: Ctx, x: number, y: number) => {
+  drawShape(ctx, roundedBox(x - 32, y - 14, 64, 34, 4), PALETTE.wood, LINE);
+  strokeShape(ctx, new Path2D(`M${x - 30} ${y - 2}h60M${x - 30} ${y + 9}h60`), 2, PALETTE.woodDark);
+  [-18, 0, 18].forEach((offset) => drawShape(ctx, roundedBox(x + offset - 6, y - 30, 12, 18, 4), PALETTE.ketchup, LINE));
+};
+
+const drawCone = (ctx: Ctx, x: number, y: number) => {
+  drawShape(ctx, polygon([{ x: x - 18, y }, { x, y: y - 44 }, { x: x + 18, y }]), PALETTE.arm, LINE);
+  drawShape(ctx, roundedBox(x - 26, y - 4, 52, 9, 3), PALETTE.arm, LINE);
+  strokeShape(ctx, new Path2D(`M${x - 10} ${y - 18}h20`), 7, PALETTE.paper);
 };
 
 const drawGarland = (ctx: Ctx, frame: number) => {
@@ -206,10 +263,12 @@ const drawGarland = (ctx: Ctx, frame: number) => {
   });
 };
 
-// Les fanions entre le toit de la friterie et le coin de la place.
+// Les fanions entre le toit de la friterie et un poteau du bord gauche.
 const drawPennants = (ctx: Ctx, frame: number) => {
   const start = viewPointAt(STAND.frontX, STAND.farY, STAND.height + 62);
-  const end = viewPointAt(GARLAND_POSTS[0], GARLAND_Y, 112);
+  const end = viewPointAt(PENNANT_POST.x, PENNANT_POST.y, 112);
+  const foot = viewPointAt(PENNANT_POST.x, PENNANT_POST.y);
+  drawLimb(ctx, new Path2D(`M${foot.x} ${foot.y}v-112`), PALETTE.woodDark, 5, LINE);
 
   for (let index = 0; index < 6; index++) {
     const ratio = (index + 0.5) / 6;
@@ -232,22 +291,22 @@ const drawSteam = (ctx: Ctx, frame: number) => {
   });
 };
 
-const drawBoard = (ctx: Ctx, { x, fill, ink, lines, fontSize, firstLineY, lineHeight, strikesLastLine }: Board) => {
-  const base = viewPointAt(x, -30);
+const drawBoard = (ctx: Ctx, { position, edge, width, fill, ink, lines, fontSize, firstLineY, lineHeight, strikesLastLine }: Board) => {
+  const base = toView(position);
+  const slope = edge === "right" ? 0.5 : -0.5;
   withTransform(
     ctx,
     () => {
       ctx.translate(base.x, base.y);
-      // Le panneau suit le bord : il descend vers la droite.
-      ctx.transform(1, 0.5, 0, 1, 0, 0);
+      ctx.transform(1, slope, 0, 1, 0, 0);
     },
     () => {
-      [10, 112].forEach((post) => drawShape(ctx, roundedBox(post, -70, 9, 70, 2), PALETTE.wood, LINE));
-      drawShape(ctx, roundedBox(0, -140, 132, 90, 8), fill, LINE);
+      [10, width - 20].forEach((post) => drawShape(ctx, roundedBox(post, -70, 9, 70, 2), PALETTE.wood, LINE));
+      drawShape(ctx, roundedBox(0, -140, width, 90, 8), fill, LINE);
       ctx.fillStyle = ink;
       ctx.font = `${fontSize}px "Lilita One", sans-serif`;
       ctx.textAlign = "center";
-      lines.forEach((line, index) => ctx.fillText(line, 66, firstLineY + index * lineHeight));
+      lines.forEach((line, index) => ctx.fillText(line, width / 2, firstLineY + index * lineHeight, width - 12));
       if (strikesLastLine) {
         strokeShape(ctx, new Path2D("M22 -75L110 -73"), 2, PALETTE.ketchup);
       }
@@ -312,10 +371,55 @@ const drawTable = (ctx: Ctx, width: number, frame: number) => {
   });
 };
 
+// Un tas de trois sacs, deux au sol et un par-dessus.
+const drawSackPile = (ctx: Ctx, width: number) => {
+  const size = width / 52;
+  drawPlainSack(ctx, -width * 0.45, -20 * size, size * 0.8);
+  drawPlainSack(ctx, width * 0.45, -18 * size, size * 0.8);
+  drawSack(ctx, 0, -40 * size, size * 0.85);
+};
+
+// Des casiers de bouteilles de sauce empilés.
+const drawCrateStack = (ctx: Ctx, width: number) => {
+  withTransform(
+    ctx,
+    () => ctx.scale(width / 46, width / 46),
+    () => {
+      drawCrate(ctx, -14, -14);
+      drawCrate(ctx, 14, -6);
+      drawCrate(ctx, 0, -40);
+    },
+  );
+};
+
+// Une fontaine à ketchup : un bassin de pierre, une vasque au milieu et des jets qui retombent.
+const drawSauceFountain = (ctx: Ctx, width: number, frame: number) => {
+  const depth = width / 2;
+  const rim = -24;
+  drawShape(ctx, new Path2D(`M${-width} ${rim}V0A${width} ${depth} 0 0 0 ${width} 0V${rim}Z`), PALETTE.steel, LINE);
+  drawShape(ctx, ellipse(0, rim, width, depth), PALETTE.paper, LINE);
+  drawShape(ctx, ellipse(0, rim, width - 10, depth - 6), PALETTE.ketchup, LINE);
+  [0, 1].forEach((ripple) => {
+    const age = ((frame + ripple * 45) % 90) / 90;
+    strokeShape(ctx, ellipse(0, rim, 16 + age * (width - 30), 8 + age * (depth - 16)), 2, PALETTE.ketchupLight);
+  });
+
+  drawShape(ctx, roundedBox(-9, rim - 58, 18, 60, 6), PALETTE.steel, LINE);
+  drawShape(ctx, ellipse(0, rim - 58, 30, 12), PALETTE.paper, LINE);
+  drawShape(ctx, ellipse(0, rim - 60, 23, 8), PALETTE.ketchup, LINE);
+
+  const spurt = 30 + Math.sin(frame * 0.14) * 6;
+  [-1, 1].forEach((side) => {
+    const jet = new Path2D(`M0 ${rim - 64}Q${side * 26} ${rim - 64 - spurt} ${side * 46} ${rim - 6}`);
+    drawLimb(ctx, jet, PALETTE.ketchup, 4, 2);
+  });
+  drawShape(ctx, ellipse(0, rim - 68 - spurt / 3, 7, spurt / 3), PALETTE.ketchup, LINE);
+};
+
 const drawCobbleRow = (ctx: Ctx, row: number) => {
-  for (let column = 0; column < 34; column++) {
-    const x = column * 44 + (row % 2) * 22 + noise(row, column) * 6;
-    const y = row * 23 + noise(column, row) * 5;
+  for (let column = 0; column * COBBLE.width < BACKDROP_AREA.width; column++) {
+    const x = BACKDROP_AREA.x + column * COBBLE.width + (row % 2) * (COBBLE.width / 2) + noise(row, column) * 6;
+    const y = BACKDROP_AREA.y + row * COBBLE.rowHeight + noise(column, row) * 5;
     const shade = noise(row * 3, column * 7) > 0.5 ? "#C2966C" : "#AD825B";
     fillShape(ctx, ellipse(x, y, 18, 9), shade);
   }
@@ -385,20 +489,9 @@ const drawFloorEmblem = (ctx: Ctx) => {
   );
 };
 
-const flatQuad = (fromX: number, toX: number, fromY: number, toY: number, height = 0) =>
-  polygon([viewPointAt(fromX, fromY, height), viewPointAt(toX, fromY, height), viewPointAt(toX, toY, height), viewPointAt(fromX, toY, height)]);
-
-/** Un pan de mur le long de l'axe x de la carte : il regarde vers le bas à gauche. */
-const wallAlongX = (y: number, fromX: number, toX: number, bottom: number, top: number) =>
-  polygon([viewPointAt(fromX, y, bottom), viewPointAt(toX, y, bottom), viewPointAt(toX, y, top), viewPointAt(fromX, y, top)]);
-
-/** Un pan de mur le long de l'axe y de la carte : il regarde vers le bas à droite. */
-const wallAlongY = (x: number, fromY: number, toY: number, bottom: number, top: number) =>
-  polygon([viewPointAt(x, fromY, bottom), viewPointAt(x, toY, bottom), viewPointAt(x, toY, top), viewPointAt(x, fromY, top)]);
-
 // La tête d'un friteur à moustache derrière son guichet.
 const drawCook = (ctx: Ctx) => {
-  const head = viewPointAt(STAND.frontX, 690, 80);
+  const head = viewPointAt(STAND.frontX, STAND.farY + 270, 80);
   drawShape(ctx, ellipse(head.x, head.y, 17, 19), "#F0C08C", LINE);
   drawShape(ctx, roundedBox(head.x - 16, head.y - 36, 32, 20, 8), PALETTE.white, LINE);
   [-6, 6].forEach((offset) => fillShape(ctx, ellipse(head.x + offset, head.y - 4, 2.5), PALETTE.ink));
@@ -453,6 +546,24 @@ const drawSign = (ctx: Ctx) => {
 };
 
 const drawSack = (ctx: Ctx, x: number, y: number, size: number) => {
+  drawPlainSack(ctx, x, y, size);
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+    },
+    () => {
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = '15px "Lilita One", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("PATATES", 0, 12);
+    },
+  );
+};
+
+// Sans inscription : dans un tas, seul le sac du dessus se lit.
+const drawPlainSack = (ctx: Ctx, x: number, y: number, size: number) => {
   withTransform(
     ctx,
     () => {
@@ -463,10 +574,6 @@ const drawSack = (ctx: Ctx, x: number, y: number, size: number) => {
       fillShape(ctx, ellipse(0, 30, 46, 12), SHADOW);
       drawShape(ctx, new Path2D("M-24 -30Q-52 4 -38 28Q0 40 38 28Q52 4 24 -30Q10 -20 -24 -30Z"), "#D9B47A", LINE);
       drawShape(ctx, new Path2D("M-24 -30Q-18 -48 -6 -36Q4 -52 14 -36Q28 -44 24 -30Q0 -20 -24 -30Z"), "#C79F63", LINE);
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = '15px "Lilita One", sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText("PATATES", 0, 12);
     },
   );
 };
