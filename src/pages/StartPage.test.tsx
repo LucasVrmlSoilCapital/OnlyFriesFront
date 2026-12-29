@@ -252,6 +252,19 @@ describe("StartPage", () => {
     expect(createBlock().queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  test("before creating a session, the person can open the help for a first order on Fritzy", () => {
+    render(<StartPage userId="owner" />);
+    const createButton = createBlock().getByRole("button", { name: "Créer la session" });
+    const helpLink = createBlock().getByRole("button", { name: "Comment passer la commande sur Fritzy ?" });
+
+    fireEvent.click(helpLink);
+
+    expect(createButton.compareDocumentPosition(helpLink)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const help = within(screen.getByRole("dialog", { name: "Première commande sur Fritzy" }));
+    expect(help.getAllByRole("listitem")).toHaveLength(3);
+    expect(help.getByRole("link", { name: "Installer le script Fritzy" })).toBeInTheDocument();
+  });
+
   test("a person can join a session with its code", async () => {
     (joinSession as jest.Mock).mockResolvedValue({ data: {} });
     render(<StartPage userId="owner" />);

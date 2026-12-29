@@ -1,6 +1,7 @@
 import React from "react";
 import { AsleepMascot, Banner, Button, Checkbox, ConfirmationModal, Field, WelcomeMascot } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
+import { FritzySetupHelp } from "../components/session/FritzySetupHelp";
 import { useStartPageLogic } from "../hooks";
 import { SEPA_BENEFICIARY_NAME_MAX_LENGTH } from "../hooks/useSepaQrLogic";
 import { FriterieStatus } from "../types/restaurant";
@@ -144,6 +145,7 @@ const CreateSessionBlock: React.FC<CreateSessionBlockProps> = ({
       {isCreatingSession ? "Création en cours..." : "Créer la session"}
     </Button>
     {hasCreationFailed && <ErrorBanner>La session n'a pas pu être créée. Réessayez.</ErrorBanner>}
+    <FritzySetupHelp linkLabel="Comment passer la commande sur Fritzy ?" />
   </SessionBlock>
 );
 

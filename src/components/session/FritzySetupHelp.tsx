@@ -7,13 +7,13 @@ const TAMPERMONKEY_FIREFOX_URL = "https://addons.mozilla.org/fr/firefox/addon/ta
 // Le script est dans public/. Tampermonkey propose de l'installer parce que l'adresse finit par .user.js.
 const FRITZY_USERSCRIPT_PATH = "/fritzy-prefill.user.js";
 
-export const FritzySetupHelp: React.FC = () => {
+export const FritzySetupHelp: React.FC<{ linkLabel: string }> = ({ linkLabel }) => {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
   return (
     <>
-      <TextLink onClick={() => setIsOpen(true)}>Première commande sur Fritzy ?</TextLink>
+      <TextLink onClick={() => setIsOpen(true)}>{linkLabel}</TextLink>
       {isOpen && (
         <ModalWindow
           title="Première commande sur Fritzy"

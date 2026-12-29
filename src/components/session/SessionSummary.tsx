@@ -80,7 +80,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
           <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
             Commander sur Fritzy
           </ButtonLink>
-          {isMainUser && <FritzySetupHelp />}
+          {isMainUser && <FritzySetupHelp linkLabel="Première commande sur Fritzy ?" />}
         </>
       )
     );
