@@ -115,3 +115,44 @@ describe("the secret word", () => {
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
   });
 });
+
+describe("another word", () => {
+  test("another word gets a funny answer under what was typed, and the answers take turns", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    const answers = ["Frites ?", "Mayo", "salade", "ketchup"].map((word) => {
+      enterCommand(word);
+      return screen.getByRole("status").textContent;
+    });
+
+    expect(answers).toEqual([
+      "> Frites ?Connais pas. Tapez « aide » si vous séchez.",
+      "> MayoCe n'est pas au menu. La friteuse est formelle.",
+      "> saladeRaté ! Même la sauce andalouse n'a pas compris.",
+      "> ketchupConnais pas. Tapez « aide » si vous séchez.",
+    ]);
+    expect(commandField()).toHaveValue("");
+  });
+
+  test("Enter on an empty line gets no answer", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand("   ");
+
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+});
+
+describe("aide", () => {
+  test("aide, whatever its case, answers a hint that does not give the secret word", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand(" AIDE ");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Indice : mon nom est celui de la reine des patates à frites.");
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/bintje/i);
+  });
+});
