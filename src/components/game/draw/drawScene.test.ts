@@ -110,6 +110,10 @@ describe("the signs on the map", () => {
     expect(written).toContain("FRITES 3,00 SAUCE 0,90 SALADE 0,00");
   });
 
+  test("praise the living soil beside the potato fields", () => {
+    expect(writtenIn(pictureAfter(sceneWithoutShot))).toContain("SOL VIVANT, FRITES HEUREUSES");
+  });
+
   test("no longer protest against vegetables", () => {
     const written = writtenIn(pictureAfter(sceneWithoutShot));
 

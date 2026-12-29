@@ -1,5 +1,6 @@
 import { MAP, Point, Prop } from "../../../game";
 import { BACKDROP_AREA } from "../camera";
+import { drawFields } from "./fields";
 import { ISO_SCALE, toView } from "../projection";
 import { drawRailway, drawTrain } from "./railway";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
@@ -60,6 +61,8 @@ const BOARDS: Board[] = [
   { ...JOKE_BOARD, position: { x: -30, y: 1540 }, edge: "left", fill: PALETTE.block, ink: PALETTE.ink, lines: ["LÉGUME DU JOUR :", "LA POMME", "DE TERRE"] },
   { ...JOKE_BOARD, position: { x: 1350, y: -30 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ketchup, lines: ["GARANTI", "SANS VITAMINES", "DEPUIS 1987"] },
   { ...JOKE_BOARD, width: 186, position: { x: -30, y: 260 }, edge: "left", fill: "#3E4A41", ink: PALETTE.paper, lines: ["5 FRUITS ET LÉGUMES", "PAR JOUR ?", "PAS ICI."] },
+  // Au bord de la bande de couvert, assez loin de la place pour ne pas la recouvrir.
+  { ...JOKE_BOARD, position: { x: 870, y: 2250 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ink, lines: ["SOL VIVANT,", "FRITES HEUREUSES"], firstLineY: -105, lineHeight: 30 },
   { ...JOKE_BOARD, position: { x: 330, y: -30 }, edge: "right", fill: PALETTE.block, ink: PALETTE.ink, lines: ["SALADE :", "EN RUPTURE DEPUIS", "L'OUVERTURE"] },
 ];
 
@@ -71,6 +74,7 @@ export const drawBackdrop = (ctx: Ctx) => {
   drawStreet(ctx);
   drawHouses(ctx);
   drawRailway(ctx);
+  drawFields(ctx);
   drawSquare(ctx);
   drawFence(ctx);
   drawStreetItems(ctx);
