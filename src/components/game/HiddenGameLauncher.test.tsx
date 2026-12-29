@@ -2,13 +2,25 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { requestGameToken } from "../../api/gameScores";
 import { MessageModal } from "../design";
+import { GameLauncher } from "./GameLauncher";
 import { HiddenGameLauncher } from "./HiddenGameLauncher";
 import { createFakeAudio } from "./sound/fakeAudio";
 
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
-jest.mock("../../api/gameScores", () => ({ requestGameToken: jest.fn(), sendGameScore: jest.fn() }));
+jest.mock("../../api/gameScores", () => ({
+  getSessionPodium: () => Promise.resolve([]),
+  requestGameToken: jest.fn(),
+  sendGameScore: jest.fn(),
+}));
 // jsdom ne dessine pas : la scène du jeu n'est pas montée.
 jest.mock("./GameStage", () => ({ GameStage: () => null }));
+
+// Note si le code de la fenêtre de jeu a été chargé.
+let mockIsGameCodeLoaded = false;
+jest.mock("./GameWindow", () => {
+  mockIsGameCodeLoaded = true;
+  return jest.requireActual("./GameWindow");
+});
 
 let mockAudio = createFakeAudio();
 
@@ -102,6 +114,18 @@ describe("when / opens nothing", () => {
 });
 
 describe("the secret word", () => {
+  // Le code de la fenêtre ne se charge qu'une fois par fichier de test : ce test doit l'ouvrir le premier.
+  test("the game's code is not loaded before the secret word is typed", async () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+    expect(mockIsGameCodeLoaded).toBe(false);
+
+    enterCommand("bintje");
+    await screen.findByRole("dialog", { name: "Frites contre légumes" });
+
+    expect(mockIsGameCodeLoaded).toBe(true);
+  });
+
   test("bintje, whatever its case and the spaces around, closes the command line and opens the game without a session", async () => {
     render(<HiddenGameLauncher />);
     pressSlash();
@@ -113,6 +137,23 @@ describe("the secret word", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
+  });
+});
+
+describe("when the game is on screen", () => {
+  test("while the game opened from the page's button is on screen, / opens nothing", async () => {
+    render(
+      <>
+        <HiddenGameLauncher />
+        <GameLauncher sessionCode="OPEN01" />
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    await screen.findByRole("dialog", { name: "Frites contre légumes" });
+
+    pressSlash();
+
+    expect(screen.queryByRole("dialog", { name: "Le passe-plat" })).not.toBeInTheDocument();
   });
 });
 
@@ -180,11 +221,11 @@ describe("the look of the command line", () => {
 
     expect(screen.getByText("Le passe-plat")).toHaveClass("uppercase");
     expect(screen.getByRole("heading", { name: "Le passe-plat" })).toHaveClass("font-display");
-    const terminal = screen.getByTestId("command-line-screen");
-    expect(terminal).toHaveClass("font-till");
-    expect(terminal).toContainElement(commandField());
-    expect(terminal).toContainElement(screen.getByRole("status"));
-    expect(terminal).not.toHaveClass("uppercase");
+    const commandLineScreen = screen.getByTestId("command-line-screen");
+    expect(commandLineScreen).toHaveClass("font-till");
+    expect(commandLineScreen).toContainElement(commandField());
+    expect(commandLineScreen).toContainElement(screen.getByRole("status"));
+    expect(commandLineScreen).not.toHaveClass("uppercase");
   });
 
   test("the hint asked again is written anew, so that a screen reader announces it again", () => {
