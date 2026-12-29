@@ -16,6 +16,8 @@ export const getMenu = async (): Promise<MenuItemT[]> => {
     return parseMenu(await response.json());
   } catch (error) {
     console.error('Erreur lors de la récupération du menu:', error);
+    // response.json() lève une SyntaxError quand Fritzy répond autre chose que du JSON.
+    if (error instanceof SyntaxError) throw new UnreadableMenuError();
     if (error instanceof UnreadableMenuError) throw error;
     throw new Error('Impossible de charger le menu');
   }
