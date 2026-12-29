@@ -36,13 +36,13 @@ describe("the boss", () => {
     expect(events.map((event) => event.type)).not.toContain("bossArrived");
   });
 
-  test("the boss comes back tougher every fifth wave", () => {
+  test("the boss comes back tougher at its next visit", () => {
     const first = sproutOf(playWave(5).state);
-    const second = sproutOf(playWave(10).state);
+    const second = sproutOf(playWave(15).state);
 
     expect(first?.health).toBe(ENEMIES.sprout.health);
-    expect(second?.health).toBe(2 * ENEMIES.sprout.health);
-    expect(second?.maxHealth).toBe(2 * ENEMIES.sprout.health);
+    expect(second?.health).toBe(3 * ENEMIES.sprout.health);
+    expect(second?.maxHealth).toBe(3 * ENEMIES.sprout.health);
     expect(ENEMIES.sprout.health).toBeGreaterThanOrEqual(5 * ENEMIES.broccoli.health);
   });
 });

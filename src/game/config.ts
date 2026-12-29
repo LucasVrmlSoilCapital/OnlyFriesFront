@@ -1,4 +1,4 @@
-import { AimedGun, AmmunitionKind, BurstPower, DashPower, EnemyKind, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
+import { AimedGun, AmmunitionKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -87,6 +87,23 @@ export const SPROUT_JUMP: JumpPower = {
   blastDamage: 30,
 };
 
+// Le Baron Chicon lance un éventail de feuilles amères et charge en ligne droite.
+export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2.2 * TICKS_PER_SECOND, range: 600, count: 5, spread: 0.25 };
+
+export const ENDIVE_CHARGE: DashPower = {
+  type: "dash",
+  range: 450,
+  windupTicks: 48,
+  dashTicks: 40,
+  dashSpeed: 11,
+  restTicks: 3 * TICKS_PER_SECOND,
+};
+
+// Ses feuilles perdues, il charge plus souvent et lance moins de feuilles.
+export const ENDIVE_HEART_FAN: FanGun = { ...ENDIVE_FAN, count: 3 };
+
+export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 36, restTicks: 1.5 * TICKS_PER_SECOND };
+
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null, power: null },
   carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null, power: null },
@@ -96,12 +113,16 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   pea: { radius: 12, health: 1, speed: 2.6, contactDamage: 6, points: 5, isBoss: false, gun: null, power: null },
   chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
   onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
-  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP },
+  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP, guardCall: { atHealthShare: 0.5 } },
+  endive: { radius: 55, health: 60, speed: 0.9, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_FAN, power: ENDIVE_CHARGE, shedding: { into: "endiveHeart", atHealthShare: 0.5 } },
+  endiveHeart: { radius: 36, health: 60, speed: 1.6, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_HEART_FAN, power: ENDIVE_HEART_CHARGE },
 };
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 
 export const SPROUT_LEAF = { speed: 4, radius: 12, damage: 15 };
+
+export const ENDIVE_LEAF = { speed: 5, radius: 11, damage: 12 };
 
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
@@ -109,6 +130,7 @@ export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number; damage: number; reachTicks?: number }> = {
   kernel: CORN_KERNEL,
   leaf: SPROUT_LEAF,
+  bitterLeaf: ENDIVE_LEAF,
   seed: TOMATO_SEED,
 };
 
@@ -136,9 +158,9 @@ export const WAVES = {
     chili: { firstWave: 7, count: 2, addedPerWave: 1 },
     onion: { firstWave: 8, count: 1, addedPerWave: 1 },
   },
-  // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Sa vie est multipliée
-  // par le numéro de sa venue. Tombé à `guardAtHealthShare` de sa vie, il appelle une fois sa garde de petits pois.
-  boss: { everyWaves: 5, escortCarrots: 4, guardAtHealthShare: 0.5 },
+  // Toutes les `everyWaves` vagues, un boss remplace la vague, avec quelques carottes. Les boss de `turns` se
+  // relaient. Leur vie est multipliée par le numéro de la venue d'un boss.
+  boss: { everyWaves: 5, escortCarrots: 4, turns: ["sprout", "endive"] as const },
 };
 
 // Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.

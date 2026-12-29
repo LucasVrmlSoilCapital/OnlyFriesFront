@@ -1,4 +1,5 @@
-import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
+import { BossKind, BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
+import { BOSS_TEXTS } from "../bossTexts";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
@@ -11,6 +12,7 @@ const SPLAT_COLORS: Record<SplatKind, string> = {
   ketchup: PALETTE.ketchup,
   kernel: PALETTE.corn,
   leaf: PALETTE.sprout,
+  bitterLeaf: PALETTE.chiconTip,
   seed: PALETTE.tomato,
 };
 const DEBRIS_COLORS = {
@@ -23,6 +25,8 @@ const DEBRIS_COLORS = {
   chili: PALETTE.chili,
   onion: PALETTE.onion,
   sprout: PALETTE.sprout,
+  endive: PALETTE.chiconLeaf,
+  endiveHeart: PALETTE.chiconHeart,
 };
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
 const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = {
@@ -218,7 +222,9 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
     case "wave":
       return drawWaveBanner(ctx, effect.wave, effect.age, progress);
     case "boss":
-      return drawBossBanner(ctx, effect.age, progress);
+      return drawBossBanner(ctx, effect.boss, effect.age, progress);
+    case "shedding":
+      return drawShedding(ctx, effect.position, progress);
     case "peel":
       return drawBurst(ctx, effect.position, 40, [PALETTE.onion, PALETTE.onionPurple], 11, 70, progress);
     case "dust":
@@ -261,7 +267,28 @@ const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
 const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: number) => void> = {
   kernel: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
   leaf: (ctx, shot, frame) => drawLeafBall(ctx, shot, frame),
+  bitterLeaf: (ctx, shot, frame) => drawBitterLeaf(ctx, shot, frame),
   seed: drawSeed,
+};
+
+// Une feuille de chicon qui tournoie, pâle et pointue, au bout vert.
+const drawBitterLeaf = (ctx: Ctx, shot: Shot, frame: number) => {
+  const floor = toView(shot.position);
+  fillShape(ctx, ellipse(floor.x, floor.y, 11, 5), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(frame * 0.3 + shot.id);
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 0, 20), "rgba(255, 251, 239, 0.55)");
+      drawShape(ctx, new Path2D("M-18 0Q-6 -13 18 0Q-6 13 -18 0Z"), PALETTE.chicon, LINE);
+      drawShape(ctx, new Path2D("M4 -5Q12 -4 18 0Q12 4 4 5Q10 0 4 -5Z"), PALETTE.chiconTip, 1.5);
+      strokeShape(ctx, new Path2D("M-14 0H6"), 2, PALETTE.chiconShade);
+    },
+  );
 };
 
 /** Le point du sol sous un tir et la direction où il file, sur le dessin. */
@@ -432,7 +459,8 @@ const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "
   drawPuffs(ctx, x, y - 30, burst, isBoss ? 120 : 40);
   drawBurst(ctx, position, 34, [DEBRIS_COLORS[kind], PALETTE.leafLight], isBoss ? 30 : 9, isBoss ? 150 : 50, burst);
   if (isBoss) {
-    drawShout(ctx, "LE ROI EST TOMBÉ !", x, y - 130 - burst * 30, 40, 1 - burst * burst, PALETTE.page);
+    // Le type d'un légume dont le réglage dit qu'il est un boss.
+    drawShout(ctx, BOSS_TEXTS[kind as BossKind].fall, x, y - 130 - burst * 30, 40, 1 - burst * burst, PALETTE.page);
   }
 };
 
@@ -555,8 +583,15 @@ const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
 };
 
 // Plus large et par-dessus la bannière de la vague : le boss se présente.
-const drawBossBanner = (ctx: Ctx, age: number, progress: number) =>
-  drawRibbon(ctx, "Le Roi Chou arrive !", 230, age, progress);
+const drawBossBanner = (ctx: Ctx, boss: BossKind, age: number, progress: number) =>
+  drawRibbon(ctx, BOSS_TEXTS[boss].arrival, 230, age, progress);
+
+// Les feuilles du Baron volent tout autour de lui.
+const drawShedding = (ctx: Ctx, position: Point, progress: number) => {
+  drawBurst(ctx, position, 60, [PALETTE.chicon, PALETTE.chiconLeaf, PALETTE.chiconShade], 18, 170, progress);
+  const { x, y } = toView(position, 170);
+  drawShout(ctx, "IL SE DÉPOUILLE !", x, y - progress * 20, 34, 1 - progress * progress, PALETTE.page);
+};
 
 // La bannière arrive vite, reste, puis repart vers le haut.
 const ribbonY = (age: number, progress: number) => {

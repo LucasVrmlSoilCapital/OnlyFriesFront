@@ -20,7 +20,7 @@ describe("the figures shown during a game", () => {
 
     const { boss } = statsOf(wounded);
 
-    expect(boss).toEqual({ health: 25, maxHealth: ENEMIES.sprout.health });
+    expect(boss).toEqual({ kind: "sprout", health: 25, maxHealth: ENEMIES.sprout.health });
   });
 
   test("no boss life shows without a boss", () => {

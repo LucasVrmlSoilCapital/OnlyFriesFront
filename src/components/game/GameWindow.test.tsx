@@ -29,7 +29,7 @@ beforeEach(() => {
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
 // Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
 let mockStageCount = 0;
-const mockWoundedBoss = { health: 45, maxHealth: 60 };
+const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },

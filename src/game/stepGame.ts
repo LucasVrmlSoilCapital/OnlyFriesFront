@@ -8,6 +8,7 @@ import { movePlayer } from "./player";
 import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades";
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
+import { shedLeaves } from "./shedding";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
 import { admitWaitingEnemies, advanceWaves } from "./waves";
 import { GameState, StepResult, TickInput } from "./state";
@@ -26,6 +27,7 @@ const TICK_PHASES: TickPhase[] = [
   flyBurgers,
   moveEnemyShots,
   callGuard,
+  shedLeaves,
   unleashDefeatPowers,
   // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
   offerUpgrade,

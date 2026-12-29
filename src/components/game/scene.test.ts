@@ -154,6 +154,14 @@ describe("the boss on screen", () => {
 
     expect(scene.effects.map((effect) => effect.type)).toContain("boss");
   });
+
+  test("the banner of the tenth wave announces the Baron Chicon", () => {
+    const game = { ...gameWithPlayerAt(center), waveNumber: 9, ticksBeforeNextWave: 1 };
+
+    const scene = play(sceneOf(game), 1);
+
+    expect(scene.effects).toContainEqual({ type: "boss", boss: "endive", age: 0 });
+  });
 });
 
 describe("the boss's jump on screen", () => {
@@ -264,6 +272,15 @@ describe("the traces of the fight", () => {
     const scene = play(sceneOf(atTheEndOfItsLayer), 8, { ...IDLE, shootAt: position });
 
     expect(scene.effects.map((effect) => effect.type)).toContain("peel");
+  });
+
+  test("the Baron Chicon that sheds its leaves sends them flying", () => {
+    const start = addEnemy(gameWithPlayerAt(center), "endive", east);
+    const wounded = { ...start, enemies: [{ ...start.enemies[0], health: start.enemies[0].maxHealth / 2 }] };
+
+    const scene = play(sceneOf(wounded), 1);
+
+    expect(scene.effects.map((effect) => effect.type)).toContain("shedding");
   });
 
   test("a ketchup shot that hits leaves a stain on the floor", () => {

@@ -1,6 +1,8 @@
 import {
   AMMUNITION,
   AmmunitionKind,
+  BossKind,
+  bossOfWave,
   createGame,
   DropKind,
   ENEMIES,
@@ -53,7 +55,8 @@ type EffectContent =
   | { type: "slam"; position: Point; radius: number }
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
-  | { type: "boss" }
+  | { type: "boss"; boss: BossKind }
+  | { type: "shedding"; position: Point }
   | { type: "peel"; position: Point }
   | { type: "dust"; position: Point }
   | { type: "shake" };
@@ -95,6 +98,7 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   blast: 36,
   slam: 36,
   peel: 30,
+  shedding: 70,
   sparkle: 30,
   wave: 110,
   boss: 110,
@@ -152,6 +156,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const newEffects = [
     ...events.flatMap(effectsOf),
     ...peelsOf(scene.game, game),
+    ...sheddingsOf(scene.game, game),
     ...(isRaisingDust ? [{ type: "dust" as const, position: scene.game.player.position, age: 0 }] : []),
     ...stoppedShots.map(({ position, splat }) => ({ type: "splash" as const, position, splat, age: 0 })),
   ];
@@ -284,7 +289,7 @@ const effectsOf = (event: GameEvent): Effect[] => {
       return [{ type: "wave", wave: event.wave, age: 0 }];
     case "bossArrived":
       return [
-        { type: "boss", age: 0 },
+        { type: "boss", boss: bossOfWave(event.wave), age: 0 },
         { type: "shake", age: 0 },
       ];
     case "bossLanded":
@@ -305,6 +310,14 @@ const peelsOf = (previous: GameState, current: GameState): Effect[] => {
   return current.enemies
     .filter((enemy) => lostLayersOf(enemy) > (previousLostLayersById.get(enemy.id) ?? 0))
     .map(({ position }) => ({ type: "peel", position, age: 0 }));
+};
+
+const sheddingsOf = (previous: GameState, current: GameState): Effect[] => {
+  const previousKindsById = new Map(previous.enemies.map((enemy) => [enemy.id, enemy.kind]));
+
+  return current.enemies
+    .filter((enemy) => (previousKindsById.get(enemy.id) ?? enemy.kind) !== enemy.kind)
+    .map(({ position }) => ({ type: "shedding", position, age: 0 }));
 };
 
 // Une explosion laisse une grande flaque de sauce. Son numéro négatif ne croise pas ceux des tirs.

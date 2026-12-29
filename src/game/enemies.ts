@@ -2,14 +2,14 @@ import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { nextDash } from "./dash";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { AmmunitionKind, Dash, Enemy, EnemyShot, GameEvent, GameState, Gun, Point, StepResult } from "./state";
+import { AmmunitionKind, Dash, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
 
-const AMMUNITION_OF_GUN: Record<Gun["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf" };
+const AMMUNITION_OF_GUN: Record<Gun["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf", fan: "bitterLeaf" };
 
 // Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
@@ -59,7 +59,8 @@ export const fireGuns = (state: GameState): StepResult => {
 
   const enemies = state.enemies.map((enemy) => {
     const { gun } = ENEMIES[enemy.kind];
-    if (gun === null) {
+    // Pendant l'élan et la charge, un tireur ne tire pas, et son attente ne court pas.
+    if (gun === null || isCharging(enemy)) {
       return enemy;
     }
 
@@ -142,6 +143,8 @@ const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y
 
 const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1);
 
+const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
+
 /** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
 const volleyOf = (gun: Gun, { position, volleysFired }: Enemy, target: Point): Point[] => {
   if (gun.type === "ring") {
@@ -153,8 +156,23 @@ const volleyOf = (gun: Gun, { position, volleysFired }: Enemy, target: Point): P
   if (distanceBetween(position, target) > gun.range) {
     return [];
   }
+  if (gun.type === "fan") {
+    return fanOf(gun, position, target);
+  }
 
   return [vectorTowards(position, target, AMMUNITION.kernel.speed)];
+};
+
+// Sans angle : chaque projectile vise un point décalé en travers de la direction de la cible.
+const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point[] => {
+  const ahead = vectorTowards(position, target, 1);
+
+  return Array.from({ length: count }, (_, index) => {
+    const aside = (index - (count - 1) / 2) * spread;
+    const aim = { x: ahead.x - ahead.y * aside, y: ahead.y + ahead.x * aside };
+
+    return vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.bitterLeaf.speed);
+  });
 };
 
 // L'attente raccourcit en proportion de la vie perdue.

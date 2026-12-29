@@ -410,6 +410,68 @@ const drawCrown = (ctx: Ctx, tilt: number) => {
   );
 };
 
+const CHICON = "M0 -318Q46 -270 74 -196Q104 -118 80 -74Q54 -40 0 -40Q-54 -40 -80 -74Q-104 -118 -74 -196Q-46 -270 0 -318Z";
+const CHICON_HEART = "M0 -250Q40 -218 66 -160Q92 -92 66 -62Q42 -40 0 -40Q-42 -40 -66 -62Q-92 -92 -66 -160Q-40 -218 0 -250Z";
+
+// Le Baron Chicon : un grand chicon pâle, en haut-de-forme, monocle et moustache.
+const drawEndive = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const flex = loopingSine(pose.frame, 0.1) * 5 + stride * 14;
+
+  // Les grandes feuilles du dehors, qui s'écartent.
+  [-1, 1].forEach((side) => {
+    drawShape(ctx, new Path2D(`M${side * 40} -52Q${side * 140} -70 ${side * (132 + flex)} -230Q${side * 74} -196 ${side * 54} -130Z`), PALETTE.chiconShade);
+  });
+  drawShape(ctx, new Path2D(CHICON), pose.face === "charging" ? PALETTE.chiconLeaf : PALETTE.chicon);
+  drawShape(ctx, new Path2D("M0 -318Q22 -296 38 -264Q16 -272 0 -254Q-16 -272 -38 -264Q-22 -296 0 -318Z"), PALETTE.chiconTip, 5);
+  strokeShape(ctx, new Path2D("M-52 -212Q-80 -120 -40 -56M52 -212Q80 -120 40 -56M-20 -268Q-34 -240 -38 -226"), 6, PALETTE.chiconShade);
+  // Les feuilles du bas, croisées comme un gilet.
+  drawShape(ctx, new Path2D("M-80 -122Q-92 -46 -8 -42Q22 -44 28 -56Q-40 -74 -52 -140Z"), PALETTE.chiconLeaf);
+  drawShape(ctx, new Path2D("M80 -122Q92 -46 8 -42Q-22 -44 -28 -56Q40 -74 52 -140Z"), PALETTE.chiconLeaf);
+
+  drawTopHat(ctx, loopingSine(pose.frame, 0.07) * 0.05 + (pose.face === "hurt" ? 0.4 : -0.08));
+  drawBaronFace(ctx, pose, -170);
+  drawBaronFists(ctx, pose, flex, 92);
+};
+
+// Ses feuilles perdues : le cœur, plus petit, sans chapeau, qui garde son monocle.
+const drawEndiveHeart = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const flex = loopingSine(pose.frame, 0.2) * 7 + stride * 22;
+
+  drawShape(ctx, new Path2D(CHICON_HEART), pose.face === "charging" ? PALETTE.chiconLeaf : PALETTE.chiconHeart);
+  drawShape(ctx, new Path2D("M0 -250Q18 -232 32 -206Q14 -214 0 -198Q-14 -214 -32 -206Q-18 -232 0 -250Z"), PALETTE.chiconTip, 5);
+  // Un reste de feuille arrachée de chaque côté.
+  drawShape(ctx, new Path2D("M-62 -66l-34 -8l18 -12l-22 -16l40 2Z"), PALETTE.chiconShade, 5);
+  drawShape(ctx, new Path2D("M62 -66l34 -8l-18 -12l22 -16l-40 2Z"), PALETTE.chiconShade, 5);
+
+  drawBaronFace(ctx, pose, -136);
+  drawBaronFists(ctx, pose, flex, 70);
+};
+
+const drawBaronFists = (ctx: Ctx, pose: VegetablePose, flex: number, shoulder: number) => {
+  const raise = pose.face === "charging" ? 60 : 0;
+  [-1, 1].forEach((side) => {
+    const hand = { x: side * (shoulder + 46 + flex / 2), y: -96 + side * -flex - raise };
+    drawLimb(ctx, new Path2D(`M${side * shoulder * 0.8} -96Q${side * (shoulder + 34)} -66 ${hand.x} ${hand.y}`), PALETTE.chiconLeaf, 20);
+    // Des gants blancs de baron.
+    drawShape(ctx, ellipse(hand.x, hand.y, 28, 25), PALETTE.white);
+  });
+};
+
+const drawTopHat = (ctx: Ctx, tilt: number) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(2, -290);
+      ctx.rotate(tilt);
+    },
+    () => {
+      drawShape(ctx, new Path2D("M-40 2L-36 -74Q0 -84 36 -74L40 2Q0 14 -40 2Z"), PALETTE.ink);
+      drawShape(ctx, new Path2D("M-39 -18Q0 -8 39 -18L40 2Q0 14 -40 2Z"), PALETTE.ketchup, 4);
+      drawShape(ctx, ellipse(0, 6, 66, 14), PALETTE.ink);
+    },
+  );
+};
+
 const boxAround = (halfWidth: number, top: number, bottom: number): SpriteBox => ({
   left: -halfWidth,
   right: halfWidth,
@@ -427,6 +489,8 @@ const VEGETABLES: Record<EnemyKind, Vegetable> = {
   chili: { scale: 0.37, box: boxAround(60, -119, 13), shadowWidth: 24, pace: 0.34, draw: drawChili },
   onion: { scale: 0.46, box: boxAround(81, -153, 19), shadowWidth: 40, pace: 0.18, draw: drawOnion },
   sprout: { scale: 0.62, box: boxAround(139, -229, 28), shadowWidth: 68, pace: 0.11, draw: drawSprout },
+  endive: { scale: 0.6, box: boxAround(120, -240, 28), shadowWidth: 58, pace: 0.13, draw: drawEndive },
+  endiveHeart: { scale: 0.52, box: boxAround(100, -160, 24), shadowWidth: 40, pace: 0.34, draw: drawEndiveHeart },
 };
 
 interface FacePlace {
@@ -603,5 +667,95 @@ const drawBossFace = (ctx: Ctx, { face, frame }: VegetablePose) => {
     ctx,
     () => ctx.translate(8, -168),
     () => BOSS_FACES[face](ctx, frame),
+  );
+};
+
+// Le monocle, à son œil droit, et son cordon.
+const drawMonocle = (ctx: Ctx) => {
+  strokeShape(ctx, ellipse(30, 0, 24, 24), 10);
+  strokeShape(ctx, ellipse(30, 0, 24, 24), 4, PALETTE.gold);
+  strokeShape(ctx, new Path2D("M52 10q24 26 10 76"), 4);
+};
+
+// La moustache en guidon : elle se hérisse quand le Baron s'emporte.
+const drawMoustache = (ctx: Ctx, curl: number) => {
+  drawShape(
+    ctx,
+    new Path2D(`M0 32Q-30 18 -52 36Q-68 46 -74 ${30 - curl}Q-78 58 -48 56Q-24 54 0 42Q24 54 48 56Q78 58 74 ${30 - curl}Q68 46 52 36Q30 18 0 32Z`),
+    PALETTE.ink,
+    4,
+  );
+};
+
+const drawBaronEyes = (ctx: Ctx, frame: number, pupil: number) => {
+  const look = loopingSine(frame, 0.05) * 3;
+  [-1, 1].forEach((side) => {
+    drawShape(ctx, ellipse(side * 30, 0, 18, 17), PALETTE.white, 5);
+    fillShape(ctx, ellipse(side * 30 - side * 3 + look, 3, pupil), INK);
+  });
+};
+
+// Des sourcils hautains : un levé, un froncé.
+const drawBaronBrows = (ctx: Ctx, lift: number) => {
+  strokeShape(ctx, new Path2D(`M-54 ${-30 - lift}Q-34 ${-44 - lift} -10 -20`), 10);
+  strokeShape(ctx, new Path2D("M10 -22L54 -32"), 10);
+};
+
+const BARON_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
+  angry: (ctx, frame) => {
+    drawBaronEyes(ctx, frame, 7);
+    drawMonocle(ctx);
+    drawBaronBrows(ctx, loopingSine(frame, 0.09) * 4);
+    strokeShape(ctx, new Path2D("M-18 68Q0 58 18 68"), 7);
+    drawMoustache(ctx, 0);
+  },
+  // Les yeux clos, le menton haut : quel mépris.
+  blink: (ctx) => {
+    [-1, 1].forEach((side) => strokeShape(ctx, new Path2D(`M${side * 30 - 16} 4q16 -12 32 0`), 7));
+    drawMonocle(ctx);
+    drawBaronBrows(ctx, 10);
+    drawMoustache(ctx, 6);
+  },
+  grimace: (ctx, frame) => {
+    drawBaronEyes(ctx, frame * 6, 8);
+    drawMonocle(ctx);
+    drawBaronBrows(ctx, 14);
+    drawShape(ctx, new Path2D("M-30 52Q0 60 30 52Q22 90 0 90Q-22 90 -30 52Z"), INK, 5);
+    drawShape(ctx, ellipse(loopingSine(frame, 0.3) * 6, 78, 14, 9), PALETTE.cheek, 4);
+    drawMoustache(ctx, 12);
+  },
+  charging: (ctx, frame) => {
+    drawBaronEyes(ctx, frame * 8, 4);
+    drawMonocle(ctx);
+    drawBaronBrows(ctx, -8);
+    drawShape(ctx, new Path2D("M-26 58h52v20q-26 10 -52 0z"), PALETTE.white, 5);
+    strokeShape(ctx, new Path2D("M-10 58v24M8 58v24M-26 70h52"), 3);
+    drawMoustache(ctx, 16);
+  },
+  stuck: (ctx, frame) => {
+    [-1, 1].forEach((side) => {
+      drawShape(ctx, ellipse(side * 30, 0, 18, 17), PALETTE.white, 5);
+      strokeShape(ctx, ellipse(side * 30, 2, 9, 8, frame * loopingSpeed(0.1)), 4);
+    });
+    drawMonocle(ctx);
+    strokeShape(ctx, new Path2D("M-30 72q10 -14 20 0t20 0t20 0"), 7);
+    drawMoustache(ctx, -14);
+    drawBlob(ctx, [ellipse(-14, -46, 36, 18), ellipse(22, -42, 22, 13), ellipse(-34, -28, 8, 18)], PALETTE.mayo, 5);
+  },
+  // Le monocle saute.
+  hurt: (ctx, frame) => {
+    [-1, 1].forEach((side) => strokeShape(ctx, new Path2D(`M${side * 48} -12L${side * 16} 2L${side * 48} 16`), 9));
+    strokeShape(ctx, ellipse(70, -44 - Math.abs(loopingSine(frame, 0.3)) * 10, 20), 5, PALETTE.gold);
+    drawShape(ctx, ellipse(0, 70, 20, 16), INK, 5);
+    drawMoustache(ctx, -10);
+    drawShape(ctx, star(-72, -54, 24, frame * loopingSpeed(0.2)), PALETTE.page, 5);
+  },
+};
+
+const drawBaronFace = (ctx: Ctx, { face, frame }: VegetablePose, height: number) => {
+  withTransform(
+    ctx,
+    () => ctx.translate(8, height),
+    () => BARON_FACES[face](ctx, frame),
   );
 };

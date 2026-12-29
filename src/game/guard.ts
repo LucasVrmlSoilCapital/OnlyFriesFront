@@ -1,4 +1,4 @@
-import { ENEMIES, WAVES } from "./config";
+import { ENEMIES } from "./config";
 import { createEnemy, healthAtWave } from "./enemies";
 import { moveWithinMap, vectorTowards } from "./geometry";
 import { Enemy, GameState, StepResult } from "./state";
@@ -7,7 +7,7 @@ import { Enemy, GameState, StepResult } from "./state";
 const GUARD_AIMS = [{ x: 4, y: 0 }, { x: 2, y: 3 }, { x: -2, y: 3 }, { x: -4, y: 0 }, { x: -2, y: -3 }, { x: 2, y: -3 }];
 const GUARD_GAP = 4;
 
-/** Le boss blessé appelle sa garde : des petits pois arrivent autour de lui. */
+/** Le chou blessé appelle sa garde : des petits pois arrivent autour de lui. */
 export const callGuard = (state: GameState): StepResult => {
   const callers = state.enemies.filter(isCallingGuard);
   if (callers.length === 0) {
@@ -25,8 +25,11 @@ export const callGuard = (state: GameState): StepResult => {
   return { state: { ...state, nextId: state.nextId + peas.length, enemies: [...enemies, ...peas] }, events: [] };
 };
 
-const isCallingGuard = ({ kind, health, maxHealth, hasCalledGuard }: Enemy): boolean =>
-  ENEMIES[kind].isBoss && !hasCalledGuard && health > 0 && health <= maxHealth * WAVES.boss.guardAtHealthShare;
+const isCallingGuard = ({ kind, health, maxHealth, hasCalledGuard }: Enemy): boolean => {
+  const { guardCall } = ENEMIES[kind];
+
+  return guardCall !== undefined && !hasCalledGuard && health > 0 && health <= maxHealth * guardCall.atHealthShare;
+};
 
 const guardPlaces = ({ kind, position }: Enemy) => {
   const { radius } = ENEMIES.pea;

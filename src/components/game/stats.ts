@@ -1,4 +1,4 @@
-import { BOOST_KINDS, BoostKind, ENEMIES, GameState, SPRINT, TICKS_PER_SECOND } from "../../game";
+import { BOOST_KINDS, BoostKind, BossKind, ENEMIES, GameState, SPRINT, TICKS_PER_SECOND } from "../../game";
 
 export interface ActiveBoost {
   kind: BoostKind;
@@ -6,6 +6,7 @@ export interface ActiveBoost {
 }
 
 export interface BossLife {
+  kind: BossKind;
   health: number;
   maxHealth: number;
 }
@@ -46,7 +47,8 @@ export const statsOf = (
 const bossLifeOf = (enemies: GameState["enemies"]): BossLife | null => {
   const boss = enemies.find((enemy) => ENEMIES[enemy.kind].isBoss);
 
-  return boss === undefined ? null : { health: boss.health, maxHealth: boss.maxHealth };
+  // Le type d'un légume dont le réglage dit qu'il est un boss.
+  return boss === undefined ? null : { kind: boss.kind as BossKind, health: boss.health, maxHealth: boss.maxHealth };
 };
 
 const activeBoostsOf = (boostTicks: GameState["boostTicks"]): ActiveBoost[] =>

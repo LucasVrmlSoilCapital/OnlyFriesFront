@@ -43,10 +43,23 @@ export interface Player {
   sprintGauge: number;
 }
 
-/** Le chou de Bruxelles géant est le boss. */
-export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "sprout";
+/** Le chou de Bruxelles géant et le chicon sont les boss. `endiveHeart` est le chicon qui a perdu ses feuilles. */
+export type BossKind = "sprout" | "endive" | "endiveHeart";
 
-export type Gun = AimedGun | RingGun;
+export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | BossKind;
+
+export type Gun = AimedGun | RingGun | FanGun;
+
+/** Une arme qui lance des projectiles en éventail vers la cible. */
+export interface FanGun {
+  type: "fan";
+  cooldownTicks: number;
+  range: number;
+  /** Le nombre de projectiles, centrés sur la cible. */
+  count: number;
+  /** L'écart entre deux projectiles voisins, en part de la distance parcourue. */
+  spread: number;
+}
 
 /** Une arme qui crache des projectiles tout autour du tireur, sans viser. */
 export interface RingGun {
@@ -133,6 +146,10 @@ export interface EnemySpec {
   isBoss: boolean;
   gun: Gun | null;
   power: Power | null;
+  /** Tombé à `atHealthShare` de sa vie, le légume devient un légume `into`. */
+  shedding?: { into: EnemyKind; atHealthShare: number };
+  /** Tombé à `atHealthShare` de sa vie, le légume appelle une fois sa garde de petits pois. */
+  guardCall?: { atHealthShare: number };
 }
 
 export interface Enemy {
@@ -160,8 +177,8 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Le grain du maïs, la feuille du chou ou le pépin de la tomate. */
-export type AmmunitionKind = "kernel" | "leaf" | "seed";
+/** Le grain du maïs, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
+export type AmmunitionKind = "kernel" | "leaf" | "bitterLeaf" | "seed";
 
 export interface EnemyShot extends Shot {
   kind: AmmunitionKind;
