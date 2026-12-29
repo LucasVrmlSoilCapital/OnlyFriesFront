@@ -2,14 +2,14 @@ import { MenuItemT } from '../types/menu';
 import { parseMenu } from './parseMenu';
 import { UnreadableMenuError } from './unreadableMenuError';
 
-const FRITZY_MENU_URL = "https://api.fritzy.be/menu/b5ce1d14-b4b4-493c-846b-eaab8a464240";
+const FRITZY_MENU_URL = "https://api.fritzy.be/menu";
 
 /**
- * Récupère le menu complet depuis l'API Fritzy
+ * Récupère le menu complet d'une friterie depuis l'API Fritzy
  */
-export const getMenu = async (): Promise<MenuItemT[]> => {
+export const getMenu = async (friterieId: string): Promise<MenuItemT[]> => {
   try {
-    const response = await fetch(FRITZY_MENU_URL);
+    const response = await fetch(`${FRITZY_MENU_URL}/${friterieId}`);
     if (!response.ok) {
       throw new Error(`Erreur HTTP: ${response.status}`);
     }

@@ -43,7 +43,7 @@ describe("getMenu", () => {
   test("today's item is read, its null description included", async () => {
     fritzyAnswers({ data: [ravier] });
 
-    await expect(getMenu()).resolves.toEqual([ravier]);
+    await expect(getMenu("moustache-id")).resolves.toEqual([ravier]);
   });
 
   test("a new field, or a missing or null optional field, is accepted", async () => {
@@ -56,7 +56,7 @@ describe("getMenu", () => {
 
     fritzyAnswers({ data: [changedRavier] });
 
-    await expect(getMenu()).resolves.toEqual([changedRavier]);
+    await expect(getMenu("moustache-id")).resolves.toEqual([changedRavier]);
   });
 
   test("an item with no picture and an option with no maximum are accepted", async () => {
@@ -65,7 +65,7 @@ describe("getMenu", () => {
 
     fritzyAnswers({ data: [ravierWithNulls] });
 
-    await expect(getMenu()).resolves.toEqual([ravierWithNulls]);
+    await expect(getMenu("moustache-id")).resolves.toEqual([ravierWithNulls]);
   });
 
   test("an answer that is not JSON is refused as an unreadable menu", async () => {
@@ -77,21 +77,21 @@ describe("getMenu", () => {
       },
     });
 
-    await expect(getMenu()).rejects.toThrow(UnreadableMenuError);
+    await expect(getMenu("moustache-id")).rejects.toThrow(UnreadableMenuError);
   });
 
   test("a call without network is not reported as an unreadable menu", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     global.fetch = jest.fn().mockRejectedValue(new TypeError("Failed to fetch"));
 
-    await expect(getMenu()).rejects.not.toThrow(UnreadableMenuError);
+    await expect(getMenu("moustache-id")).rejects.not.toThrow(UnreadableMenuError);
   });
 
   test("an HTTP error is not reported as an unreadable menu", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) });
 
-    await expect(getMenu()).rejects.not.toThrow(UnreadableMenuError);
+    await expect(getMenu("moustache-id")).rejects.not.toThrow(UnreadableMenuError);
   });
 
   test.each([
@@ -122,6 +122,6 @@ describe("getMenu", () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     fritzyAnswers(answerWithout(path));
 
-    await expect(getMenu()).rejects.toThrow(UnreadableMenuError);
+    await expect(getMenu("moustache-id")).rejects.toThrow(UnreadableMenuError);
   });
 });

@@ -5,6 +5,7 @@ import { parseSession } from "../api/parseSession";
 import { Item, Session } from "../types/session";
 import { useParams } from "react-router-dom";
 import { useCart, useMenu, CartItem } from "../hooks";
+import { USUAL_FRITERIE } from "../config/friterie";
 import { getServiceFee } from "../config/serviceFee";
 
 export const useOrderPageLogic = (user: any) => {
@@ -13,7 +14,7 @@ export const useOrderPageLogic = (user: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
 
-  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu();
+  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(USUAL_FRITERIE.id);
   const { cart, setCart, addToCart, removeFromCart } = useCart();
   const isMainUser = session?.isMainUser ?? false;
 

@@ -2,7 +2,8 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
-import { useFriterieStatus } from "./useFriterieStatus";
+import { useFriterie } from "./useFriterie";
+import { USUAL_FRITERIE } from "../config/friterie";
 import { formatReopening } from "../utils/friterieStatus";
 
 // Fonction pour valider un IBAN belge ou français
@@ -78,7 +79,7 @@ export const useStartPageLogic = (userId: any) => {
   const [hasJoinFailed, setHasJoinFailed] = React.useState<boolean>(false);
 
   const navigate = useNavigate();
-  const { friterieStatus, isFriterieStatusLoading } = useFriterieStatus();
+  const { friterieStatus, isFriterieStatusLoading } = useFriterie(USUAL_FRITERIE.id);
 
   // Valider l'IBAN en temps réel
   const handleIbanChange = (value: string) => {

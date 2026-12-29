@@ -11,14 +11,14 @@ interface FriterieStatusResult {
 /**
  * Le statut est null tant qu'il est inconnu : chargement en cours ou API Fritzy indisponible.
  */
-export const useFriterieStatus = (): FriterieStatusResult => {
+export const useFriterie = (friterieId: string): FriterieStatusResult => {
   const [friterieStatus, setFriterieStatus] = useState<FriterieStatus | null>(null);
   const [isFriterieStatusLoading, setIsFriterieStatusLoading] = useState(true);
 
   useEffect(() => {
     const fetchFriterieStatus = async () => {
       try {
-        const restaurant = await getRestaurant();
+        const restaurant = await getRestaurant(friterieId);
         setFriterieStatus(getFriterieStatus(restaurant, new Date()));
       } catch (err) {
         // Un statut inconnu ne doit jamais empêcher de commander
@@ -29,7 +29,7 @@ export const useFriterieStatus = (): FriterieStatusResult => {
     };
 
     fetchFriterieStatus();
-  }, []);
+  }, [friterieId]);
 
   return { friterieStatus, isFriterieStatusLoading };
 };

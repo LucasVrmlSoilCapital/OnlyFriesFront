@@ -3,7 +3,7 @@ export { useMenu } from './useMenu';
 export { useOrder } from './useOrder';
 export { useSessionDetails } from './useSessionDetails';
 export { useOptionsModal } from './useOptionsModal';
-export { useFriterieStatus } from './useFriterieStatus';
+export { useFriterie } from './useFriterie';
 
 // Hooks pour pages
 export { useStartPageLogic } from './useStartPageLogic';

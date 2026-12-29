@@ -12,15 +12,17 @@ interface UserWithItems {
 /**
  * Génère un lien Fritzy avec les commandes pré-remplies
  */
-export const generateFritzyLink = (usersWithItems: UserWithItems[], menuData: MenuItemT[]): string | null => {
+export const generateFritzyLink = (
+  usersWithItems: UserWithItems[],
+  menuData: MenuItemT[],
+  friterieId: string
+): string | null => {
   try {
     const allItems: Item[] = usersWithItems.flatMap(userWithItems => userWithItems.items);
     
     if (allItems.length === 0 || !menuData) {
       return null;
     }
-
-    const friterieId = "b5ce1d14-b4b4-493c-846b-eaab8a464240";
 
     const fritzyData = {
       value: [{
@@ -58,7 +60,7 @@ export const generateFritzyLink = (usersWithItems: UserWithItems[], menuData: Me
     };
 
     const payload = encodeURIComponent(btoa(JSON.stringify(fritzyData)));
-    return `https://app.fritzy.be/r?id=b5ce1d14-b4b4-493c-846b-eaab8a464240&prefill=${payload}`;
+    return `https://app.fritzy.be/r?id=${friterieId}&prefill=${payload}`;
   } catch (e) {
     console.error("Failed to create Fritzy link", e);
     return null;

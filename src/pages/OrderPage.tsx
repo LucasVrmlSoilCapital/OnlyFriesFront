@@ -4,7 +4,8 @@ import { Menu, OptionsModal } from "../components/menu";
 import { Cart } from "../components/cart";
 import { Banner } from "../components/design";
 import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
-import { useOrderPageLogic, useFriterieStatus } from "../hooks";
+import { useOrderPageLogic, useFriterie } from "../hooks";
+import { USUAL_FRITERIE } from "../config/friterie";
 import { formatFriterieClosedMessage } from "../utils/friterieStatus";
 
 export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
@@ -23,7 +24,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     closeModal,
     removeFromCart,
   } = useOrderPageLogic(user);
-  const { friterieStatus } = useFriterieStatus();
+  const { friterieStatus } = useFriterie(USUAL_FRITERIE.id);
 
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (

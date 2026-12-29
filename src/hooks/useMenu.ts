@@ -3,7 +3,7 @@ import { MenuFailure, MenuItemT } from '../types/menu';
 import { getMenu } from '../api/menu';
 import { UnreadableMenuError } from '../api/unreadableMenuError';
 
-export const useMenu = () => {
+export const useMenu = (friterieId: string) => {
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [failure, setFailure] = useState<MenuFailure | null>(null);
@@ -13,7 +13,7 @@ export const useMenu = () => {
       try {
         setIsLoading(true);
         setFailure(null);
-        const data = await getMenu();
+        const data = await getMenu(friterieId);
         setMenuData(data);
       } catch (err) {
         setFailure(err instanceof UnreadableMenuError ? 'unreadable' : 'unreachable');
@@ -24,7 +24,7 @@ export const useMenu = () => {
     };
 
     fetchMenu();
-  }, []);
+  }, [friterieId]);
 
   const getItemById = (id: string): MenuItemT | undefined => {
     return menuData?.find(item => item.id === id);
