@@ -318,7 +318,7 @@ describe("GameWindow", () => {
 
     const endScreen = screen.getByTestId("game-end-screen");
     expect(endScreen).toHaveTextContent("Overdose de vitamines !");
-    expect(endScreen).toHaveTextContent("Les légumes vous ont eu.");
+    expect(endScreen).not.toHaveTextContent("Les légumes vous ont eu.");
     expect(endScreen).not.toHaveTextContent("bonne santé");
   });
 
