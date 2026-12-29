@@ -156,3 +156,40 @@ describe("aide", () => {
     expect(screen.getByRole("dialog")).not.toHaveTextContent(/bintje/i);
   });
 });
+
+// Comme une page : un bouton a le focus quand la personne tape /.
+const givenPageWithFocusedButton = () => {
+  render(
+    <>
+      <button>Commander</button>
+      <HiddenGameLauncher />
+    </>
+  );
+  const button = screen.getByRole("button", { name: "Commander" });
+  button.focus();
+
+  return button;
+};
+
+describe("closing", () => {
+  test("Escape closes the command line and gives the focus back to where it was", () => {
+    const button = givenPageWithFocusedButton();
+    pressSlash(button);
+
+    userEvent.keyboard("{esc}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  test("closing the game gives the focus back to where it was before the command line", async () => {
+    const button = givenPageWithFocusedButton();
+    pressSlash(button);
+    enterCommand("bintje");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+});
