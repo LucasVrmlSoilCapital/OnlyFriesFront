@@ -228,7 +228,7 @@ describe("GameWindow", () => {
 
     const endScreen = screen.getByTestId("game-end-screen");
     expect(endScreen).toHaveTextContent("Score de cholestérol : 840");
-    expect(endScreen).toHaveTextContent("Sang légèrement mayonnaise");
+    expect(endScreen).toHaveTextContent("Petit gras sous surveillance");
     expect(endScreen).toHaveTextContent("Meilleur score : 2000");
     expect(endScreen).not.toHaveTextContent("Nouveau record");
   });
