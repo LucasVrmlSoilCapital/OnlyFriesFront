@@ -3,7 +3,8 @@ import { useSessionDetails } from "../hooks/useSessionDetails";
 import { SessionSummary } from "../components/session/SessionSummary";
 import { ParticipantList } from "../components/session/ParticipantList";
 import { SessionOrders } from "../components/session/SessionOrders";
-import { Banner, FriesLoader } from "../components/design";
+import { SessionLoadFailureBanner } from "../components/session/SessionLoadFailureBanner";
+import { FriesLoader } from "../components/design";
 import { SessionState } from "../types/session";
 
 interface SessionDetailsPageProps {
@@ -48,11 +49,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
   }
 
   if (hasLoadFailed) {
-    return (
-      <Banner variant="alert" tag="ERREUR">
-        La session n'a pas pu être chargée. Rechargez la page.
-      </Banner>
-    );
+    return <SessionLoadFailureBanner />;
   }
 
   return (
