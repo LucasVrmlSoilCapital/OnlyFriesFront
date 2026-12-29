@@ -4,7 +4,7 @@ import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
 import { FriesLoader, LoadingSpinner } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
-import { FOCUS_CLASSES } from "../components/design/focusClasses";
+import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
 import { useConfirmationPageLogic } from "../hooks";
 import { useAuth } from "../contexts/AuthContext";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
@@ -256,10 +256,7 @@ export const ConfirmationPage = (userId: any) => {
 
 const BackToMenuLink: React.FC<{ sessionCode: string | undefined }> = ({ sessionCode }) => (
   <div>
-    <Link
-      to={`/session/${sessionCode}`}
-      className={`inline-flex items-center gap-tight px-inside py-tight font-display ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
-    >
+    <Link to={`/session/${sessionCode}`} className={BLOCK_LINK_CLASSES}>
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
         <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
       </svg>
