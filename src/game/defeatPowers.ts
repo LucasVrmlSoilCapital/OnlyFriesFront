@@ -1,5 +1,5 @@
 import { AMMUNITION, ENEMIES } from "./config";
-import { createEnemy, RING_AIMS } from "./enemies";
+import { createEnemy, healthAtWave, RING_AIMS } from "./enemies";
 import { moveWithinMap, vectorTowards } from "./geometry";
 import { Enemy, EnemyShot, GameState, StepResult } from "./state";
 
@@ -7,7 +7,7 @@ import { Enemy, EnemyShot, GameState, StepResult } from "./state";
 export const unleashDefeatPowers = (state: GameState): StepResult => {
   const defeated = state.enemies.filter((enemy) => enemy.health <= 0);
   const burstShots = defeated.flatMap(burstOf);
-  const released = defeated.flatMap(releasedBy);
+  const released = defeated.flatMap(releasedBy).map((enemy) => ({ ...enemy, health: healthAtWave(enemy.kind, state.waveNumber) }));
   const firstEnemyId = state.nextId + burstShots.length;
 
   const newShots = burstShots.map((shot, index) => ({ id: state.nextId + index, ...shot }));
@@ -43,6 +43,8 @@ const burstOf = ({ kind, position }: Enemy): Omit<EnemyShot, "id">[] => {
 // Trois directions à un tiers de tour l'une de l'autre, sans sinus ni cosinus.
 const RELEASE_AIMS = [{ x: 0, y: -1 }, { x: 7, y: 4 }, { x: -7, y: 4 }];
 const RELEASE_DISTANCE = 30;
+/** Le nombre de légumes que libère un légume qui se divise. */
+export const SPLIT_COUNT = RELEASE_AIMS.length;
 
 const releasedBy = ({ kind, position }: Enemy) => {
   const { power } = ENEMIES[kind];

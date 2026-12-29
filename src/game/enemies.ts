@@ -23,6 +23,16 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
   return { id, kind, position, health, maxHealth: health, gunCooldownTicks: gun?.cooldownTicks ?? 0, dash: null };
 };
 
+/** La vie d'un ennemi qui arrive à cette vague. */
+export const healthAtWave = (kind: Enemy["kind"], wave: number): number => {
+  const { health, isBoss } = ENEMIES[kind];
+  if (isBoss) {
+    return health * (wave / WAVES.boss.everyWaves);
+  }
+
+  return Math.round(health * (1 + WAVES.healthAddedPerWave * (wave - 1)));
+};
+
 export const moveEnemies = (state: GameState): StepResult => {
   const enemies = state.enemies.map((enemy) => {
     const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };

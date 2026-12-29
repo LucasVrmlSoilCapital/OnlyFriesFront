@@ -1,12 +1,12 @@
-import { AMMUNITION, BOOSTS, KETCHUP } from "./config";
+import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
 import { EnemyShot, GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
-import { tickDown } from "./tickDown";
 
-export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResult => {
+export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
-  const cooldown = tickDown(player.ketchupCooldownTicks);
+  const ticksUntilNextShot = player.ketchupCooldownTicks - 1;
+  const cooldown = Math.max(0, ticksUntilNextShot);
   const cooledState = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
   // Un tir visant la mascotte elle-même n'a pas de direction : il resterait sur place.
   if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || cooldown > 0) {
@@ -20,15 +20,12 @@ export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResu
     state: {
       ...cooledState,
       nextId: state.nextId + 1,
-      player: { ...player, ketchupCooldownTicks: cooldownAfterShot(state) },
+      player: { ...player, ketchupCooldownTicks: cooldownAfterShot(state, { isAutoShot }) + overdueTicks(ticksUntilNextShot) },
       shots: [...state.shots, shot],
     },
     events: [{ type: "shotFired", shooter: "player", position: player.position }],
   };
 };
-
-const cooldownAfterShot = ({ boostTicks }: GameState): number =>
-  boostTicks.samurai > 0 ? BOOSTS.samurai.cooldownTicks : KETCHUP.cooldownTicks;
 
 export const moveShots = (state: GameState): StepResult => {
   let enemies = state.enemies;
@@ -62,6 +59,15 @@ export const moveEnemyShots = (state: GameState): StepResult => {
 
   return { state: { ...state, enemyShots }, events: [] };
 };
+
+const cooldownAfterShot = ({ boostTicks }: GameState, { isAutoShot }: { isAutoShot: boolean }): number => {
+  const mouseCooldown = boostTicks.samurai > 0 ? BOOSTS.samurai.cooldownTicks : KETCHUP.cooldownTicks;
+
+  return isAutoShot ? mouseCooldown / AUTO_SHOOTING.paceShare : mouseCooldown;
+};
+
+// Une attente finie au milieu d'un tick est déduite de la suivante : la cadence moyenne reste exacte.
+const overdueTicks = (ticksUntilNextShot: number): number => (ticksUntilNextShot > -1 ? ticksUntilNextShot : 0);
 
 const advancedEnemyShot = (shot: EnemyShot): EnemyShot => {
   const position = addPoints(shot.position, shot.velocity);

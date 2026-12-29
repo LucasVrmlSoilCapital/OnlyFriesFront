@@ -7,7 +7,7 @@ import { movePlayer } from "./player";
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
-import { advanceWaves } from "./waves";
+import { admitWaitingEnemies, advanceWaves } from "./waves";
 import { GameState, StepResult, TickInput } from "./state";
 
 type TickPhase = (state: GameState, input: TickInput) => StepResult;
@@ -30,6 +30,8 @@ const TICK_PHASES: TickPhase[] = [
   pickUpDrops,
   hurtPlayer,
   advanceWaves,
+  // Après la vague : ses ennemis arrivent dès ce tick.
+  admitWaitingEnemies,
   endGameWhenFull,
 ];
 

@@ -10,10 +10,11 @@ const DIRECTION_KEYS = {
   right: ["ArrowRight", "KeyD"],
 };
 const THROW_KEY = "Space";
+const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 // Allume et éteint le tir automatique sur l'ennemi le plus proche, pour jouer sans souris.
 const AUTO_SHOOTING_KEY = "KeyE";
 
-export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY];
+export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, ...SPRINT_KEYS];
 
 export interface Controls {
   pressKey: (code: string) => void;
@@ -102,8 +103,9 @@ export const createControls = (): Controls => {
       burgerThrow = { ...burgerThrow, wasPressed: false };
 
       const move = moveOf(heldKeys);
+      const isSprintKeyHeld = SPRINT_KEYS.some((code) => heldKeys.has(code));
       if (isAutoShootingOn) {
-        return { move, shootAt: nearestEnemy, throwAt: isThrowing ? nearestEnemy : null };
+        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld };
       }
 
       const aimedPoint = drawingPointAt(cursor, cameraOrigin);
@@ -111,7 +113,9 @@ export const createControls = (): Controls => {
       return {
         move,
         shootAt: isShooting ? toMap(aimedPoint, SHOT_HEIGHT) : null,
+        isAutoShot: false,
         throwAt: isThrowing ? toMap(aimedPoint) : null,
+        isSprintKeyHeld,
       };
     },
     cursor: () => cursor,

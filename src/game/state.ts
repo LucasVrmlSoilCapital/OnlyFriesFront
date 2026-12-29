@@ -20,7 +20,11 @@ export interface TickInput {
   move: MoveDirection;
   /** Point visé tant que la gâchette est tenue. */
   shootAt: Point | null;
+  /** Vrai quand le tir automatique vise : il tire moins vite que la souris. */
+  isAutoShot: boolean;
   throwAt: Point | null;
+  /** La touche du sprint est tenue. */
+  isSprintKeyHeld: boolean;
 }
 
 export interface Player {
@@ -30,6 +34,8 @@ export interface Player {
   burgerCount: number;
   vitamins: number;
   protectedTicks: number;
+  /** De zéro à `SPRINT.refillTicks`. */
+  sprintGauge: number;
 }
 
 /** Le chou de Bruxelles géant est le boss. */
@@ -115,6 +121,9 @@ export interface Enemy {
   dash: Dash | null;
 }
 
+/** Un ennemi d'une vague qui attend une place pour arriver. */
+export type WaitingEnemy = Pick<Enemy, "kind" | "health">;
+
 export interface Shot {
   id: number;
   position: Point;
@@ -157,6 +166,8 @@ export interface GameState {
   nextId: number;
   player: Player;
   enemies: Enemy[];
+  /** Dans leur ordre d'arrivée. */
+  waitingEnemies: WaitingEnemy[];
   shots: Shot[];
   enemyShots: EnemyShot[];
   thrownBurgers: ThrownBurger[];

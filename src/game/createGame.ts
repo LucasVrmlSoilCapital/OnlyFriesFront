@@ -1,4 +1,4 @@
-import { MAP, PLAYER, WAVES } from "./config";
+import { MAP, PLAYER, SPRINT, WAVES } from "./config";
 import { GameState } from "./state";
 
 export const createGame = (seed: number): GameState => ({
@@ -14,8 +14,10 @@ export const createGame = (seed: number): GameState => ({
     burgerCount: PLAYER.startingBurgers,
     vitamins: 0,
     protectedTicks: 0,
+    sprintGauge: SPRINT.refillTicks,
   },
   enemies: [],
+  waitingEnemies: [],
   shots: [],
   enemyShots: [],
   thrownBurgers: [],

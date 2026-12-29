@@ -41,10 +41,16 @@ export const SIGHT = { edgeMargin: 300, reachAcross: 1240, reachUp: 1400, reachD
 
 export const PLAYER = { radius: 20, speed: 4, startingBurgers: 2, protectionTicks: 60 };
 
+// La course dure `runTicks` avec une jauge pleine, qui se remplit en `refillTicks` une fois la touche relâchée.
+export const SPRINT = { speedFactor: 1.8, runTicks: 2 * TICKS_PER_SECOND, refillTicks: 6 * TICKS_PER_SECOND };
+
 // La barre de vitamines se remplit à chaque coup. Quand elle est pleine, la mascotte est en bonne santé et la partie est perdue.
 export const VITAMINS = { full: 100 };
 
 export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12 };
+
+// La part de la cadence de la souris que garde le tir automatique, qui ne demande pas de viser.
+export const AUTO_SHOOTING = { paceShare: 2 / 3 };
 
 export const BURGER = { flightTicks: 40, blastRadius: 120, damage: 4, cooldownTicks: 30 };
 
@@ -97,18 +103,23 @@ export const WAVES = {
   intervalTicks: 20 * TICKS_PER_SECOND,
   // Ce qu'il reste à attendre quand tous les ennemis sont battus.
   pauseTicks: 3 * TICKS_PER_SECOND,
+  // Le nombre maximum d'ennemis en vie à la fois, pour que le jeu reste fluide et la place lisible. Une cosse compte
+  // pour trois : elle libère trois petits pois.
+  aliveLimit: 40,
   // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond. Hors de la vue du joueur,
   // ils se pressent : la traversée de la carte ne fait pas attendre.
   speed: { addedPerWave: 0.05, highestFactor: 1.8, hurryFactor: 2 },
+  // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
+  healthAddedPerWave: 0.06,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
-    carrot: { firstWave: 1, count: 4, addedPerWave: 1.5 },
-    broccoli: { firstWave: 2, count: 1, addedPerWave: 0.5 },
-    corn: { firstWave: 3, count: 1, addedPerWave: 0.5 },
-    tomato: { firstWave: 4, count: 2, addedPerWave: 0.5 },
-    peapod: { firstWave: 6, count: 2, addedPerWave: 0.5 },
-    chili: { firstWave: 7, count: 2, addedPerWave: 0.5 },
-    onion: { firstWave: 8, count: 1, addedPerWave: 0.5 },
+    carrot: { firstWave: 1, count: 4, addedPerWave: 1 },
+    broccoli: { firstWave: 2, count: 1, addedPerWave: 0.3 },
+    corn: { firstWave: 3, count: 1, addedPerWave: 0.3 },
+    tomato: { firstWave: 4, count: 2, addedPerWave: 0.3 },
+    peapod: { firstWave: 6, count: 2, addedPerWave: 0.3 },
+    chili: { firstWave: 7, count: 2, addedPerWave: 0.3 },
+    onion: { firstWave: 8, count: 1, addedPerWave: 0.3 },
   },
   // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Sa vie est multipliée
   // par le numéro de sa venue.

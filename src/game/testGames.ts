@@ -4,7 +4,7 @@ import { createEnemy } from "./enemies";
 import { stepGame } from "./stepGame";
 import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput } from "./state";
 
-export const IDLE: TickInput = { move: { x: 0, y: 0 }, shootAt: null, throwAt: null };
+export const IDLE: TickInput = { move: { x: 0, y: 0 }, shootAt: null, isAutoShot: false, throwAt: null, isSprintKeyHeld: false };
 
 export const gameWithPlayerAt = (position: Point): GameState => {
   const game = createGame(1);

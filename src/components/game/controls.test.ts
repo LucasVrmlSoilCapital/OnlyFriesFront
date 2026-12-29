@@ -1,4 +1,4 @@
-import { createControls } from "./controls";
+import { createControls, GAME_KEYS } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
 
 // La caméra en haut à gauche du dessin de la carte : un point de l'écran est ce même point du dessin.
@@ -96,6 +96,20 @@ describe("game controls", () => {
     expect(throwAt?.y).toBeCloseTo(800);
   });
 
+  test("either Shift key sprints while it is held", () => {
+    const controls = createControls();
+
+    controls.pressKey("ShiftLeft");
+    const withLeft = controls.readTickInput(NO_SCROLL).isSprintKeyHeld;
+    controls.releaseKey("ShiftLeft");
+    const released = controls.readTickInput(NO_SCROLL).isSprintKeyHeld;
+    controls.pressKey("ShiftRight");
+    const withRight = controls.readTickInput(NO_SCROLL).isSprintKeyHeld;
+
+    expect([withLeft, released, withRight]).toEqual([true, false, true]);
+    expect(GAME_KEYS).toEqual(expect.arrayContaining(["ShiftLeft", "ShiftRight"]));
+  });
+
   test("releasing everything stops moving and shooting", () => {
     const controls = createControls();
     controls.pressKey("ArrowUp");
@@ -103,7 +117,7 @@ describe("game controls", () => {
 
     controls.releaseAll();
 
-    expect(controls.readTickInput(NO_SCROLL)).toEqual({ move: { x: 0, y: 0 }, shootAt: null, throwAt: null });
+    expect(controls.readTickInput(NO_SCROLL)).toEqual({ move: { x: 0, y: 0 }, shootAt: null, isAutoShot: false, throwAt: null, isSprintKeyHeld: false });
   });
 });
 
@@ -126,6 +140,15 @@ describe("automatic shooting, for a player without a mouse", () => {
     expect(controls.isAutoShootingOn()).toBe(true);
     expect(shootAt).toEqual(nearestEnemy);
     expect(throwAt).toBeNull();
+  });
+
+  test("its shots are marked as automatic, those of a click are not", () => {
+    const automatic = controlsWithAutoShootingOn();
+    const mouse = createControls();
+    mouse.pressTrigger();
+
+    expect(automatic.readTickInput(NO_SCROLL, nearestEnemy).isAutoShot).toBe(true);
+    expect(mouse.readTickInput(NO_SCROLL, nearestEnemy).isAutoShot).toBe(false);
   });
 
   test("the space bar throws the burger at the nearest enemy", () => {

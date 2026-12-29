@@ -3,7 +3,7 @@ import { createGame } from "./createGame";
 import { distanceBetween } from "./geometry";
 import { isInSight } from "./sight";
 import { EnemyKind, GameState, Point } from "./state";
-import { play } from "./testGames";
+import { kindsAtWave, play } from "./testGames";
 
 const countOf = (game: GameState, kind: EnemyKind): number =>
   game.enemies.filter((enemy) => enemy.kind === kind).length;
@@ -107,6 +107,10 @@ describe("waves", () => {
     const third = playUntilNextWave(second).state;
 
     expect(countByKind(second)).toEqual({ broccoli: 1, carrot: 5, corn: 0 });
-    expect(countByKind(third)).toEqual({ broccoli: 1, carrot: 7, corn: 1 });
+    expect(countByKind(third)).toEqual({ broccoli: 1, carrot: 6, corn: 1 });
+  });
+
+  test("the number of enemies grows slowly: a late wave still fits on the field", () => {
+    expect(kindsAtWave(9)).toHaveLength(25);
   });
 });

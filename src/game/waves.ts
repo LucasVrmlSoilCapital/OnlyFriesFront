@@ -1,8 +1,9 @@
 import { ENEMIES, MAP, WAVES } from "./config";
-import { createEnemy } from "./enemies";
+import { SPLIT_COUNT } from "./defeatPowers";
+import { createEnemy, healthAtWave } from "./enemies";
 import { nextRandom } from "./random";
 import { isInSight } from "./sight";
-import { Enemy, EnemyKind, GameState, Point, StepResult } from "./state";
+import { Enemy, EnemyKind, GameEvent, GameState, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
 const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
@@ -16,51 +17,50 @@ export const advanceWaves = (state: GameState): StepResult => {
   return startNextWave(state);
 };
 
-const ticksToWait = ({ enemies, ticksBeforeNextWave }: GameState): number =>
-  enemies.length > 0 ? ticksBeforeNextWave : Math.min(ticksBeforeNextWave, WAVES.pauseTicks);
+/** Fait arriver les ennemis en attente, dans l'ordre, tant qu'il reste de la place. */
+export const admitWaitingEnemies = (state: GameState): StepResult => {
+  let { randomState, nextId } = state;
+  const enemies: Enemy[] = [...state.enemies];
+  const waitingEnemies = [...state.waitingEnemies];
+  const events: GameEvent[] = [];
+
+  let freePlaces = WAVES.aliveLimit - enemies.reduce((places, { kind }) => places + placesOf(kind), 0);
+
+  while (waitingEnemies.length > 0 && placesOf(waitingEnemies[0].kind) <= freePlaces) {
+    const [{ kind, health }] = waitingEnemies.splice(0, 1);
+    const spawn = pickSpawnPoint(randomState, ENEMIES[kind].radius, state.player.position);
+    randomState = spawn.randomState;
+    enemies.push(createEnemy({ id: nextId++, kind, position: spawn.position, health }));
+    freePlaces -= placesOf(kind);
+    if (ENEMIES[kind].isBoss) {
+      events.push({ type: "bossArrived", wave: state.waveNumber });
+    }
+  }
+
+  return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
+};
+
+// La pause courte attend que la vague soit battue en entier, ennemis en attente compris.
+const ticksToWait = ({ enemies, waitingEnemies, ticksBeforeNextWave }: GameState): number =>
+  enemies.length + waitingEnemies.length > 0 ? ticksBeforeNextWave : Math.min(ticksBeforeNextWave, WAVES.pauseTicks);
 
 const startNextWave = (state: GameState): StepResult => {
   const wave = state.waveNumber + 1;
-  let { randomState, nextId } = state;
-  const enemies: Enemy[] = [];
-  const hasBoss = isBossWave(wave);
-
-  for (const kind of kindsOfWave(wave)) {
-    const spawn = pickSpawnPoint(randomState, ENEMIES[kind].radius, state.player.position);
-    randomState = spawn.randomState;
-    enemies.push(createEnemy({ id: nextId++, kind, position: spawn.position, health: healthAt(kind, wave) }));
-  }
+  const arrivals = kindsOfWave(wave).map((kind) => ({ kind, health: healthAtWave(kind, wave) }));
 
   return {
     state: {
       ...state,
-      randomState,
-      nextId,
-      enemies: [...state.enemies, ...enemies],
+      waitingEnemies: [...state.waitingEnemies, ...arrivals],
       waveNumber: wave,
       ticksBeforeNextWave: WAVES.intervalTicks,
     },
-    events: [{ type: "waveStart", wave }, ...(hasBoss ? [{ type: "bossArrived" as const, wave }] : [])],
+    events: [{ type: "waveStart", wave }],
   };
 };
 
-const isBossWave = (wave: number): boolean => wave % WAVES.boss.everyWaves === 0;
-
-const kindsOfWave = (wave: number): EnemyKind[] => {
-  if (isBossWave(wave)) {
-    return ["sprout", ...new Array<EnemyKind>(WAVES.boss.escortCarrots).fill("carrot")];
-  }
-
-  return ORDINARY_WAVE_KINDS.flatMap((kind) => {
-    const { firstWave, count, addedPerWave } = WAVES.enemies[kind];
-    if (wave < firstWave) {
-      return [];
-    }
-
-    // Arrondi vers le bas : à 0,5 par vague, un ennemi de plus toutes les deux vagues.
-    return new Array<EnemyKind>(count + Math.floor(addedPerWave * (wave - firstWave))).fill(kind);
-  });
-};
+// Un légume qui se divise tient la place de ceux qu'il va libérer : la limite vaut aussi après sa défaite.
+const placesOf = (kind: EnemyKind): number => (ENEMIES[kind].power?.type === "split" ? SPLIT_COUNT : 1);
 
 // Un point d'un bord que le joueur ne voit pas : le tirage recommence tant que le point est à l'écran.
 const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
@@ -78,12 +78,6 @@ const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
   return { position, randomState: nextRandomState };
 };
 
-const healthAt = (kind: EnemyKind, wave: number): number => {
-  const { health, isBoss } = ENEMIES[kind];
-
-  return isBoss ? health * (wave / WAVES.boss.everyWaves) : health;
-};
-
 // Un point par bord de la carte.
 const pointsOnEdges = (ratio: number, radius: number): Point[] => {
   const x = radius + ratio * (MAP.width - 2 * radius);
@@ -96,3 +90,21 @@ const pointsOnEdges = (ratio: number, radius: number): Point[] => {
     { x: MAP.width - radius, y },
   ];
 };
+
+const kindsOfWave = (wave: number): EnemyKind[] => {
+  if (isBossWave(wave)) {
+    return ["sprout", ...new Array<EnemyKind>(WAVES.boss.escortCarrots).fill("carrot")];
+  }
+
+  return ORDINARY_WAVE_KINDS.flatMap((kind) => {
+    const { firstWave, count, addedPerWave } = WAVES.enemies[kind];
+    if (wave < firstWave) {
+      return [];
+    }
+
+    // Arrondi vers le bas : à 0,3 par vague, un ennemi de plus toutes les trois ou quatre vagues.
+    return new Array<EnemyKind>(count + Math.floor(addedPerWave * (wave - firstWave))).fill(kind);
+  });
+};
+
+const isBossWave = (wave: number): boolean => wave % WAVES.boss.everyWaves === 0;
