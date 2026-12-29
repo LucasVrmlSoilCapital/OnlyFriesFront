@@ -1,10 +1,8 @@
-import React, { useEffect, useId, useRef } from "react";
+import React, { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
-
-const FOCUSABLE_SELECTOR =
-  "button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
+import { useFocusOnOpen, wrapTabInside } from "./dialogFocus";
 
 interface ConfirmationModalProps {
   question: string;
@@ -70,12 +68,7 @@ export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, action
 
   const isPressOnBackdrop = useRef(false);
 
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    windowRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
-
-    return () => opener?.focus();
-  }, []);
+  useFocusOnOpen(windowRef);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
@@ -134,20 +127,4 @@ export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, action
     </div>,
     document.body
   );
-};
-
-// Aux deux bouts de la fenêtre, Tab passe à l'autre bout : le focus ne va pas à la page derrière.
-const wrapTabInside = (event: React.KeyboardEvent<HTMLDivElement>) => {
-  const controls = event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-  const firstControl = controls[0];
-  const lastControl = controls[controls.length - 1];
-  const isAtStart = document.activeElement === firstControl || document.activeElement === event.currentTarget;
-
-  if (event.shiftKey && isAtStart) {
-    event.preventDefault();
-    lastControl.focus();
-  } else if (!event.shiftKey && document.activeElement === lastControl) {
-    event.preventDefault();
-    firstControl.focus();
-  }
 };
