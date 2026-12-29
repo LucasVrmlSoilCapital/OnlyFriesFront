@@ -28,6 +28,14 @@ describe("GameStage", () => {
     expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
   });
 
+  test("losing the focus on the end screen does not pause the game", () => {
+    render(<GameStage isStarted isOver onStats={() => {}} onGameOver={() => {}} />);
+
+    fireEvent.blur(window);
+
+    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+  });
+
   test("a game that has not started does not pause", () => {
     render(<GameStage isStarted={false} onStats={() => {}} onGameOver={() => {}} />);
 

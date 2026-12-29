@@ -75,6 +75,7 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <GameStage
             key={gameNumber}
             isStarted={isStarted}
+            isOver={result !== null}
             onStats={setStats}
             onGameOver={(score) => setResult(saveBestScore(score))}
           />

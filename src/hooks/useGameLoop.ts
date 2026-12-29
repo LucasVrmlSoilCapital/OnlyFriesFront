@@ -14,6 +14,7 @@ const HIGHEST_PIXEL_RATIO = 2;
 
 interface GameLoopCallbacks {
   isStarted: boolean;
+  isOver?: boolean;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
 }
@@ -31,7 +32,9 @@ export const useGameLoop = (
   latest.current = { ...callbacks, isPaused };
 
   const pause = useCallback(() => {
-    if (latest.current.isStarted) {
+    const { isStarted, isOver } = latest.current;
+    // Sur l'écran de fin, il n'y a plus de partie à mettre en pause.
+    if (isStarted && !isOver) {
       controls.releaseAll();
       setIsPaused(true);
     }

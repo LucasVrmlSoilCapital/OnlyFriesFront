@@ -6,6 +6,8 @@ import { useGameLoop } from "../../hooks/useGameLoop";
 
 interface GameStageProps {
   isStarted: boolean;
+  /** L'écran de fin est affiché. */
+  isOver?: boolean;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
 }
