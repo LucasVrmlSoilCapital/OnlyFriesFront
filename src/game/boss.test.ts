@@ -13,6 +13,14 @@ const playWave = (wave: number) => {
 
 const sproutOf = (game: GameState) => game.enemies.find((enemy) => enemy.kind === "sprout");
 
+// Le chou seul après sa vague, et une mascotte qui ne craint rien.
+const gameWithBoss = (): GameState => {
+  const start = gameWithPlayerAt(center);
+  const player = { ...start.player, protectedTicks: 100_000 };
+
+  return addEnemy({ ...start, player, waveNumber: 5 }, "sprout", { x: 500, y: 150 });
+};
+
 describe("the boss", () => {
   test("a giant Brussels sprout arrives with a few carrots at the fifth wave", () => {
     const { state, events } = playWave(5);
@@ -36,6 +44,14 @@ describe("the boss", () => {
     expect(second?.health).toBe(2 * ENEMIES.sprout.health);
     expect(second?.maxHealth).toBe(2 * ENEMIES.sprout.health);
     expect(ENEMIES.sprout.health).toBeGreaterThanOrEqual(5 * ENEMIES.broccoli.health);
+  });
+});
+
+describe("while the boss lives", () => {
+  test("the next wave does not come", () => {
+    const { state } = play(gameWithBoss(), 3 * WAVES.intervalTicks);
+
+    expect(state.waveNumber).toBe(5);
   });
 });
 
@@ -101,6 +117,14 @@ describe("beating the boss", () => {
     expect(state.cholesterolScore).toBe(ENEMIES.sprout.points);
     expect(ENEMIES.sprout.points).toBeGreaterThanOrEqual(5 * ENEMIES.broccoli.points);
     expect(events.map((event: GameEvent) => event.type)).toContain("enemyDefeated");
+  });
+
+  test("the next wave comes a short pause after the boss and all other enemies are beaten", () => {
+    const gameHeldByBoss = play(gameWithBoss(), 3 * WAVES.intervalTicks).state;
+
+    const { state } = play({ ...gameHeldByBoss, enemies: [], waitingEnemies: [] }, WAVES.pauseTicks);
+
+    expect(state.waveNumber).toBe(6);
   });
 
   const seeds = Array.from({ length: 100 }, (_, index) => index + 1);
