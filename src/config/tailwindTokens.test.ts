@@ -194,8 +194,9 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: fry-jump[\s\S]*animation-delay: 150ms/);
   });
 
-  test("the four text sizes are available with their line height", () => {
+  test("each text size is available with its line height", () => {
     expect(theme.extend.fontSize).toEqual({
+      figure: ["64px", { lineHeight: "1" }],
       title: ["32px", { lineHeight: "1.1" }],
       heading: ["24px", { lineHeight: "1.1" }],
       body: ["16px", { lineHeight: "1.5" }],

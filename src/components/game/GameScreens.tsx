@@ -45,10 +45,10 @@ export const EndScreen: React.FC<EndScreenProps> = ({ score, bestScore, isRecord
   <div className={`bg-ink/30 ${OVERLAY_CLASSES}`}>
     <div data-testid="game-end-screen" className={`w-full max-w-xl !mr-inside ${CARD_CLASSES}`}>
       <p className="font-display text-title uppercase">Overdose de vitamines !</p>
-      <p className="font-display text-heading">
-        Score de cholestérol : <span className="text-action">{score}</span>
+      <p className="font-display text-figure text-action">
+        <span className="sr-only">Score de cholestérol : </span>
+        {score}
       </p>
-      <p>Votre cholestérol :</p>
       <p className="-rotate-2 rounded-sticker border-line border-ink bg-page px-inside py-tight font-display text-heading shadow-hard-sm">
         {getDiagnosis(score)}
       </p>

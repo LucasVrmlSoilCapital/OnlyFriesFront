@@ -23,6 +23,7 @@ const spacingTokens = [
 ];
 
 const textSizeTokens = [
+  { name: "text-figure", role: "Un chiffre seul, en grand, en display", value: "64px, interligne 1" },
   { name: "text-title", role: "Le titre de la page, en display", value: "32px, interligne 1.1" },
   { name: "text-heading", role: "Un titre de section, en display", value: "24px, interligne 1.1" },
   { name: "text-body", role: "Le texte par défaut", value: "16px, interligne 1.5" },

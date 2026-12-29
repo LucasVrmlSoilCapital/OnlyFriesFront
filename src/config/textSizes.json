@@ -1,4 +1,5 @@
 {
+  "figure": { "size": "64px", "lineHeight": "1" },
   "title": { "size": "32px", "lineHeight": "1.1" },
   "heading": { "size": "24px", "lineHeight": "1.1" },
   "body": { "size": "16px", "lineHeight": "1.5" },

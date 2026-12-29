@@ -305,10 +305,19 @@ describe("GameWindow", () => {
     loseAt840();
 
     const endScreen = screen.getByTestId("game-end-screen");
-    expect(endScreen).toHaveTextContent("Score de cholestérol : 840");
-    expect(endScreen).toHaveTextContent("Votre cholestérol :Petit gras sous surveillance");
     expect(endScreen).toHaveTextContent("Meilleur score : 2000");
     expect(endScreen).not.toHaveTextContent("Nouveau record");
+  });
+
+  test("the score stands alone above its diagnosis, and only a screen reader hears what the number is", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    const endScreen = screen.getByTestId("game-end-screen");
+    expect(endScreen).toHaveTextContent("Score de cholestérol : 840Petit gras sous surveillance");
+    expect(within(endScreen).getByText("Score de cholestérol :")).toHaveClass("sr-only");
+    expect(endScreen).not.toHaveTextContent("Votre cholestérol");
   });
 
   test("the end screen says the vegetables won", () => {
