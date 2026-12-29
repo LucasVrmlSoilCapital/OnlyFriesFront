@@ -32,7 +32,7 @@ const givenScreen = ({ canPlay }: { canPlay: boolean }) => {
 
 const pressSlash = (target: Element = document.body) => fireEvent.keyDown(target, { key: "/" });
 
-const commandField = () => screen.getByRole("textbox", { name: "Votre message" });
+const commandField = () => screen.getByRole("textbox", { name: "Commande" });
 
 const enterCommand = (command: string) => userEvent.type(commandField(), `${command}{enter}`);
 
@@ -48,7 +48,7 @@ describe("opening the command line", () => {
 
     const isSlashTyped = pressSlash();
 
-    expect(screen.getByRole("dialog", { name: "Le passe-plat" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ligne de commande" })).toBeInTheDocument();
     expect(commandField()).toHaveFocus();
     expect(commandField()).toHaveValue("");
     expect(isSlashTyped).toBe(false);
@@ -100,7 +100,7 @@ describe("when / opens nothing", () => {
 
     pressSlash(screen.getByRole("button", { name: "OK" }));
 
-    expect(screen.queryByRole("dialog", { name: "Le passe-plat" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
   });
 
   test("with Ctrl or Cmd held, / stays a shortcut of the browser", () => {
@@ -133,7 +133,7 @@ describe("the secret word", () => {
     enterCommand("  BinTje ");
 
     expect(await screen.findByRole("dialog", { name: "Frites contre légumes" })).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Le passe-plat" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
@@ -153,7 +153,7 @@ describe("when the game is on screen", () => {
 
     pressSlash();
 
-    expect(screen.queryByRole("dialog", { name: "Le passe-plat" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
   });
 });
 
@@ -213,19 +213,36 @@ const givenPageWithFocusedButton = () => {
 };
 
 describe("the look of the command line", () => {
-  test("the title is in capitals in the display font, the typed text and the answers as typed in the receipt's font", () => {
+  // Jest ne charge pas Tailwind : les classes sont le seul signe de l'apparence.
+  test("the window looks like a terminal: a dark background, light text in the receipt's monospace font, not put in capitals, and a > prompt", () => {
     render(<HiddenGameLauncher />);
+
     pressSlash();
 
-    enterCommand("Frites");
+    const commandLine = screen.getByRole("dialog");
+    expect(commandLine).toHaveClass("bg-ink", "text-paper", "font-till");
+    expect(commandLine).not.toHaveClass("uppercase");
+    expect(commandLine).toHaveTextContent(">");
+  });
 
-    expect(screen.getByText("Le passe-plat")).toHaveClass("uppercase");
-    expect(screen.getByRole("heading", { name: "Le passe-plat" })).toHaveClass("font-display");
-    const commandLineScreen = screen.getByTestId("command-line-screen");
-    expect(commandLineScreen).toHaveClass("font-till");
-    expect(commandLineScreen).toContainElement(commandField());
-    expect(commandLineScreen).toContainElement(screen.getByRole("status"));
-    expect(commandLineScreen).not.toHaveClass("uppercase");
+  test("the focused field has no ring, border or colour change, only a light cursor", () => {
+    render(<HiddenGameLauncher />);
+
+    pressSlash();
+
+    expect(commandField()).toHaveClass("bg-transparent", "outline-none", "caret-paper");
+    expect(commandField().className).not.toMatch(/focus|ring|border/);
+  });
+
+  test("the window shows no title and no button, and a screen reader still gets its name", () => {
+    render(<HiddenGameLauncher />);
+
+    pressSlash();
+
+    expect(screen.getByRole("dialog", { name: "Ligne de commande" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ligne de commande")).not.toBeInTheDocument();
   });
 });
 
@@ -238,6 +255,15 @@ describe("closing", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(button).toHaveFocus();
+  });
+
+  test("a click outside the window closes the command line", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    userEvent.click(screen.getByTestId("modal-backdrop"));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   test("closing the game gives the focus back to where it was before the command line", async () => {

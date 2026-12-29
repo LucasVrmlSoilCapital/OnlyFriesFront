@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Button, ModalWindow } from "../design";
-import { FOCUS_CLASSES } from "../design/focusClasses";
+import { ModalFrame } from "../design";
 
 const SECRET_WORD = "bintje";
 const UNKNOWN_COMMAND_ANSWER = "commande introuvable";
@@ -38,39 +37,33 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
   };
 
   return (
-    <ModalWindow
-      title={<span className="uppercase">Le passe-plat</span>}
+    <ModalFrame
+      aria-label="Ligne de commande"
+      className="min-h-48 max-w-2xl overflow-y-auto break-words rounded-block bg-ink font-till text-paper"
       onCancel={onClose}
-      actions={
-        <Button variant="secondary" onClick={onClose}>
-          Fermer
-        </Button>
-      }
     >
-      <div data-testid="command-line-screen" className="rounded-block border-line border-ink bg-paper p-inside font-till">
-        {/* La zone reste dans la fenêtre : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
-        <div role="status" className="break-words">
-          {lastExchange && (
-            // La clé recrée les deux lignes à chaque mot : une même réponse est annoncée à nouveau.
-            <div key={lastExchange.number} className="space-y-tight pb-tight">
-              <p>&gt; {lastExchange.typedText}</p>
-              <p className="font-medium">{lastExchange.answer}</p>
-            </div>
-          )}
-        </div>
-        <form onSubmit={enterCommand} className="flex items-center gap-tight">
-          <span aria-hidden="true">&gt;</span>
-          <input
-            aria-label="Votre message"
-            value={typedText}
-            onChange={(event) => setTypedText(event.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            className={`w-full min-w-0 rounded-sticker bg-transparent ${FOCUS_CLASSES}`}
-          />
-        </form>
+      {/* La zone reste dans la fenêtre : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
+      <div role="status">
+        {lastExchange && (
+          // La clé recrée les deux lignes à chaque mot : une même réponse est annoncée à nouveau.
+          <div key={lastExchange.number}>
+            <p>&gt; {lastExchange.typedText}</p>
+            <p>{lastExchange.answer}</p>
+          </div>
+        )}
       </div>
-    </ModalWindow>
+      <form onSubmit={enterCommand} className="flex items-center gap-tight">
+        <span aria-hidden="true">&gt;</span>
+        <input
+          aria-label="Commande"
+          value={typedText}
+          onChange={(event) => setTypedText(event.target.value)}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="w-full min-w-0 bg-transparent caret-paper outline-none"
+        />
+      </form>
+    </ModalFrame>
   );
 };

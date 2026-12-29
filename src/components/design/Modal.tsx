@@ -51,7 +51,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({ title, text, closeLa
 );
 
 interface ModalWindowProps {
-  title: React.ReactNode;
+  title: string;
   summary?: React.ReactNode;
   actions: React.ReactNode;
   children: React.ReactNode;

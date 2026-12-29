@@ -126,7 +126,7 @@ describe("App", () => {
 
     fireEvent.keyDown(document.body, { key: "/" });
 
-    expect(screen.getByRole("dialog", { name: "Le passe-plat" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ligne de commande" })).toBeInTheDocument();
   });
 
   test("for a person who is not signed in, / opens nothing", () => {
