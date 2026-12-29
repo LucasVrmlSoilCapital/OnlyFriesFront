@@ -1,4 +1,5 @@
 import {
+  AmmunitionKind,
   createGame,
   DropKind,
   ENEMIES,
@@ -12,9 +13,9 @@ import {
   TickInput,
 } from "../../game";
 import { distanceBetween } from "../../game/geometry";
-import { toScene } from "./projection";
+import { toView } from "./projection";
 
-export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "fired" | "hurt" | "happy" | "over";
+export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "fiery" | "hurt" | "happy" | "over";
 export type EnemyFace = "angry" | "blink" | "grimace" | "charging" | "stuck" | "hurt";
 
 /** `1` : tourné vers la droite de l'écran. */
@@ -38,7 +39,7 @@ export interface EnemyLook {
 type EffectContent =
   | { type: "vanish"; position: Point; kind: EnemyKind }
   | { type: "points"; position: Point; points: number }
-  | { type: "splash"; position: Point; sauce: Sauce }
+  | { type: "splash"; position: Point; splat: SplatKind }
   | { type: "blast"; position: Point; radius: number }
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
@@ -47,12 +48,12 @@ type EffectContent =
 
 export type Effect = EffectContent & { age: number };
 
-export type Sauce = "ketchup" | "corn" | "leaf";
+export type SplatKind = "ketchup" | AmmunitionKind;
 
 export interface Stain {
   id: number;
   position: Point;
-  sauce: Sauce;
+  splat: SplatKind;
   size: number;
 }
 
@@ -111,7 +112,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const { state: game, events } = stepGame(scene.game, input);
   const stoppedShots = [
     ...stoppedShotsOf(scene.game.shots, game.shots, "ketchup"),
-    ...stoppedShotsOf(kernelsOf(scene.game), game.enemyShots, "corn"),
+    ...stoppedShotsOf(kernelsOf(scene.game), game.enemyShots, "kernel"),
     ...stoppedShotsOf(leavesOf(scene.game), game.enemyShots, "leaf"),
   ];
   const ongoingEffects = scene.effects
@@ -119,7 +120,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
     .filter((effect) => effect.age < EFFECT_TICKS[effect.type]);
   const newEffects = [
     ...events.flatMap(effectsOf),
-    ...stoppedShots.map(({ position, sauce }) => ({ type: "splash" as const, position, sauce, age: 0 })),
+    ...stoppedShots.map(({ position, splat }) => ({ type: "splash" as const, position, splat, age: 0 })),
   ];
   const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...blastStainsOf(events, game.tick)];
 
@@ -145,7 +146,7 @@ export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
     return "happy";
   }
   if (game.boostTicks.samurai > 0) {
-    return "fired";
+    return "fiery";
   }
   if (mascot.shootingTicks > 0) {
     return "shooting";
@@ -163,7 +164,7 @@ export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
 };
 
 export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): EnemyFace => {
-  // La partie est gagnée : les légumes se moquent.
+  // Les légumes ont gagné : ils se moquent.
   if (game.isOver) {
     return "grimace";
   }
@@ -188,7 +189,7 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   return "angry";
 };
 
-const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {
+const stoppedShotsOf = (previous: Shot[], current: Shot[], splat: SplatKind) => {
   const flyingIds = new Set(current.map((shot) => shot.id));
 
   return previous
@@ -196,7 +197,7 @@ const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {
     .map(({ id, position, velocity }) => ({
       id,
       position: { x: position.x + velocity.x, y: position.y + velocity.y },
-      sauce,
+      splat,
     }));
 };
 
@@ -235,7 +236,7 @@ const effectsOf = (event: GameEvent): Effect[] => {
 // Une explosion laisse une grande flaque de sauce. Son numéro négatif ne croise pas ceux des tirs.
 const blastStainsOf = (events: GameEvent[], tick: number): Stain[] =>
   events.flatMap((event) =>
-    event.type === "explosion" ? [{ id: -tick, position: event.position, sauce: "ketchup", size: 4 }] : [],
+    event.type === "explosion" ? [{ id: -tick, position: event.position, splat: "ketchup", size: 4 }] : [],
   );
 
 const nextMascotLook = ({ game: previous, mascot }: Scene, game: GameState, events: GameEvent[], input: TickInput) => {
@@ -290,7 +291,7 @@ const isElsewhere = (from: Point, to: Point): boolean => from.x !== to.x || from
 
 // Quand le point visé est à la verticale de l'écran, le personnage reste tourné comme avant.
 const facingFrom = (from: Point, to: Point, previous: Facing): Facing => {
-  const offset = toScene(to).x - toScene(from).x;
+  const offset = toView(to).x - toView(from).x;
   if (Math.abs(offset) < 1) {
     return previous;
   }

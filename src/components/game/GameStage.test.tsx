@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { GameStage } from "./GameStage";
 
 const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {}, onPauseChange: () => {} };
-const startedStage = <GameStage isStarted isOver={false} {...callbacks} />;
+const startedStage = <GameStage isStarted isEndScreenShown={false} {...callbacks} />;
 
 describe("GameStage", () => {
   // jsdom ne dessine pas : sans contexte, la scène n'écoute que le joueur.
@@ -20,9 +20,9 @@ describe("GameStage", () => {
     expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
   });
 
-  test("a pause and its end are told to the sound", () => {
+  test("the game window is told when the game pauses and when it resumes", () => {
     const onPauseChange = jest.fn();
-    render(<GameStage isStarted isOver={false} {...callbacks} onPauseChange={onPauseChange} />);
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onPauseChange={onPauseChange} />);
 
     fireEvent.blur(window);
     fireEvent.click(screen.getByRole("button", { name: "Reprendre" }));
@@ -40,7 +40,7 @@ describe("GameStage", () => {
   });
 
   test("losing the focus on the end screen does not pause the game", () => {
-    render(<GameStage isStarted isOver {...callbacks} />);
+    render(<GameStage isStarted isEndScreenShown {...callbacks} />);
 
     fireEvent.blur(window);
 
@@ -48,7 +48,7 @@ describe("GameStage", () => {
   });
 
   test("a game that has not started does not pause", () => {
-    render(<GameStage isStarted={false} isOver={false} {...callbacks} />);
+    render(<GameStage isStarted={false} isEndScreenShown={false} {...callbacks} />);
 
     fireEvent.blur(window);
 

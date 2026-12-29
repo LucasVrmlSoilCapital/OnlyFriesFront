@@ -106,7 +106,7 @@ export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> 
           <GameStage
             key={gameNumber}
             isStarted={isStarted}
-            isOver={result !== null}
+            isEndScreenShown={result !== null}
             onStats={setStats}
             onEvents={sound.playEvents}
             onPauseChange={sound.setPaused}

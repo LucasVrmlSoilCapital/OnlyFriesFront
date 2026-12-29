@@ -5,7 +5,7 @@ import { nextRandom } from "./random";
 import { Enemy, EnemyKind, GameState, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
-const ENEMY_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
+const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
 
 export const advanceWaves = (state: GameState): StepResult => {
   if (state.enemies.length > 0) {
@@ -52,7 +52,7 @@ const kindsOfWave = (wave: number): EnemyKind[] => {
     return ["sprout", ...new Array<EnemyKind>(WAVES.boss.escortCarrots).fill("carrot")];
   }
 
-  return ENEMY_KINDS.flatMap((kind) => {
+  return ORDINARY_WAVE_KINDS.flatMap((kind) => {
     const { firstWave, count, addedPerWave } = WAVES.enemies[kind];
     if (wave < firstWave) {
       return [];

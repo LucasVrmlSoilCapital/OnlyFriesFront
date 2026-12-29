@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { endGameScore, startGameScore } from "../api/gameScores";
+import { requestGameToken, sendGameScore } from "../api/gameScores";
 import { ScoreRefusedError } from "../api/scoreRefusedError";
 import { Scoreboards } from "../types/gameScore";
 
@@ -15,23 +15,23 @@ interface GameScoreboard {
   sendScore: (score: number, wave: number) => Promise<void>;
 }
 
-/** Le score de la partie en cours auprès du serveur. La partie ne l'attend jamais. */
+/** Annonce la partie au serveur, puis lui envoie le score. Le jeu n'attend jamais la réponse. */
 export const useGameScoreboard = (sessionCode: string): GameScoreboard => {
   const [scoreboard, setScoreboard] = useState<ScoreboardState>({ status: "sending" });
   const latestToken = useRef(Promise.resolve(""));
 
   const startScoredGame = () => {
-    latestToken.current = startGameScore(sessionCode);
-    // Un début refusé ne se dit qu'à la fin de la partie, à l'envoi du score.
+    latestToken.current = requestGameToken(sessionCode);
+    // Un début qui échoue ne se dit qu'à la fin de la partie, à l'envoi du score.
     latestToken.current.catch(() => {});
     setScoreboard({ status: "sending" });
   };
 
   const sendScore = async (score: number, wave: number) => {
     const token = latestToken.current;
-    const answer = await readScoreboard(token, { score, wave });
+    const answer = await submitScore(token, { score, wave });
 
-    // La personne a pu rejouer avant la réponse : elle ne concerne plus l'écran.
+    // La personne a pu rejouer avant la réponse : cette réponse ne concerne plus l'écran.
     if (token === latestToken.current) {
       setScoreboard(answer);
     }
@@ -40,12 +40,12 @@ export const useGameScoreboard = (sessionCode: string): GameScoreboard => {
   return { scoreboard, startScoredGame, sendScore };
 };
 
-const readScoreboard = async (
+const submitScore = async (
   token: Promise<string>,
   result: { score: number; wave: number },
 ): Promise<ScoreboardState> => {
   try {
-    const scoreboards = await endGameScore({ token: await token, ...result });
+    const scoreboards = await sendGameScore({ token: await token, ...result });
 
     return { status: "shown", scoreboards };
   } catch (error) {

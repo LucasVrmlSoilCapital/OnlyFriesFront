@@ -16,7 +16,7 @@ const CHORDS = {
 
 const BARS: (keyof typeof CHORDS)[] = ["C", "F", "G", "C", "Am", "F", "G", "C"];
 
-// Une note par temps et demi-temps, en hertz. Zéro : un silence.
+// Une note par temps, quatre temps par mesure, en hertz. Zéro : un silence.
 const MELODY = [
   [523, 659, 784, 659], [698, 0, 880, 698], [587, 784, 988, 784], [1047, 784, 523, 0],
   [880, 0, 659, 880], [698, 880, 1047, 880], [988, 880, 784, 587], [523, 0, 1047, 0],
@@ -50,11 +50,11 @@ export const startMusicLoop = (context: AudioContext): (() => void) => {
   };
 };
 
-export const scheduleStep = (context: BaseAudioContext, output: AudioNode, step: number, at: number) => {
+export const scheduleStep = (context: BaseAudioContext, output: AudioNode, step: number, startAt: number) => {
   const { bass, fifth, chord } = CHORDS[BARS[Math.floor(step / STEPS_PER_BAR)]];
   const beat = step % STEPS_PER_BAR;
   const play = (wave: OscillatorType, pitch: number, duration: number, level: number) =>
-    playVoice(context, output, { wave, delay: 0, duration, from: pitch, to: pitch, level }, at, 1);
+    playVoice(context, output, { wave, delay: 0, duration, startHertz: pitch, endHertz: pitch, level }, startAt, 1);
 
   // Temps pairs : la basse. Temps impairs : l'accord.
   if (beat % 2 === 0) {

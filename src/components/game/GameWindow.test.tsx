@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { endGameScore, startGameScore } from "../../api/gameScores";
+import { requestGameToken, sendGameScore } from "../../api/gameScores";
 import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
@@ -7,7 +7,7 @@ import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
 
 let mockAudio: FakeAudio;
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
-jest.mock("../../api/gameScores", () => ({ startGameScore: jest.fn(), endGameScore: jest.fn() }));
+jest.mock("../../api/gameScores", () => ({ requestGameToken: jest.fn(), sendGameScore: jest.fn() }));
 
 const scoreboards = {
   session: [
@@ -22,8 +22,8 @@ const scoreboards = {
 
 beforeEach(() => {
   mockAudio = createFakeAudio();
-  jest.mocked(startGameScore).mockReset().mockResolvedValue("token-1");
-  jest.mocked(endGameScore).mockReset().mockResolvedValue(scoreboards);
+  jest.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
+  jest.mocked(sendGameScore).mockReset().mockResolvedValue(scoreboards);
 });
 
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
@@ -249,12 +249,12 @@ describe("the scoreboards of the game window", () => {
     within(screen.getByRole("region", { name: boardName })).getAllByRole("listitem");
 
   test("Jouer starts a scored game of the session, and does not wait for the backend", () => {
-    jest.mocked(startGameScore).mockReturnValue(new Promise(() => {}));
+    jest.mocked(requestGameToken).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
-    expect(startGameScore).toHaveBeenCalledWith("OPEN01");
+    expect(requestGameToken).toHaveBeenCalledWith("OPEN01");
     expect(screen.getByText("partie en cours")).toBeInTheDocument();
   });
 
@@ -266,7 +266,7 @@ describe("the scoreboards of the game window", () => {
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
     await screen.findByRole("region", { name: "Cette session" });
 
-    expect(endGameScore).toHaveBeenCalledWith({ token: "token-1", score: 840, wave: 3 });
+    expect(sendGameScore).toHaveBeenCalledWith({ token: "token-1", score: 840, wave: 3 });
     const [first, mine] = linesOf("Cette session");
     expect(first).toHaveTextContent("1. Grace Hopper900");
     expect(first).not.toHaveAttribute("aria-current");
@@ -277,7 +277,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("a person the backend knows no name of shows as Anonyme", async () => {
-    jest.mocked(endGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
+    jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -286,8 +286,8 @@ describe("the scoreboards of the game window", () => {
     expect(linesOf("Cette session")[0]).toHaveTextContent("1. Anonyme840");
   });
 
-  test("a refused score is said so, with the best score of this browser", async () => {
-    jest.mocked(endGameScore).mockRejectedValue(new ScoreRefusedError());
+  test("the end screen says that the score is refused, and shows the best score of this browser", async () => {
+    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -297,8 +297,8 @@ describe("the scoreboards of the game window", () => {
     expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
   });
 
-  test("a score that cannot be sent leaves the best score of this browser and says why", async () => {
-    jest.mocked(endGameScore).mockRejectedValue(new Error("boom"));
+  test("when the score cannot be sent, the end screen says the scoreboard is unavailable and keeps the best score of this browser", async () => {
+    jest.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -308,24 +308,24 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("a game the backend never started sends no score", async () => {
-    jest.mocked(startGameScore).mockRejectedValue(new Error("not found"));
+    jest.mocked(requestGameToken).mockRejectedValue(new Error("not found"));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
 
     expect(await screen.findByText("Le classement n'est pas disponible pour le moment.")).toBeInTheDocument();
-    expect(endGameScore).not.toHaveBeenCalled();
+    expect(sendGameScore).not.toHaveBeenCalled();
   });
 
   test("the answer about a game already replayed does not show on the next end screen", async () => {
     let answerFirstGame = () => {};
     jest
-      .mocked(endGameScore)
+      .mocked(sendGameScore)
       .mockReturnValueOnce(new Promise((resolve) => (answerFirstGame = () => resolve(scoreboards))))
       .mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
-    await waitFor(() => expect(endGameScore).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(sendGameScore).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
 

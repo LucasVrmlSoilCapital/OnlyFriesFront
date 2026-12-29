@@ -21,7 +21,7 @@ describe("the boss", () => {
     expect(events).toContainEqual({ type: "bossArrived", wave: 5 });
   });
 
-  test("no boss arrives between two fifth waves", () => {
+  test("no boss arrives in the waves between two boss waves", () => {
     const { state, events } = playWave(6);
 
     expect(sproutOf(state)).toBeUndefined();

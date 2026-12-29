@@ -25,9 +25,9 @@ export const hurtPlayer = (state: GameState): StepResult => {
 
   const damage = Math.max(...damages);
   const vitamins = Math.min(VITAMINS.full, player.vitamins + damage);
-  const hurt = { ...player, vitamins, protectedTicks: PLAYER.protectionTicks };
+  const hurtPlayerState = { ...player, vitamins, protectedTicks: PLAYER.protectionTicks };
 
-  return { state: { ...state, enemyShots, player: hurt }, events: [{ type: "playerHit", damage }] };
+  return { state: { ...state, enemyShots, player: hurtPlayerState }, events: [{ type: "playerHit", damage }] };
 };
 
 export const endGameWhenFull = (state: GameState): StepResult => {

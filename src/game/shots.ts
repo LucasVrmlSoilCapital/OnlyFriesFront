@@ -7,10 +7,10 @@ import { tickDown } from "./tickDown";
 export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResult => {
   const { player } = state;
   const cooldown = tickDown(player.ketchupCooldownTicks);
-  const cooled = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
+  const cooledState = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
   // Un tir visant la mascotte elle-même n'a pas de direction : il resterait sur place.
   if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || cooldown > 0) {
-    return { state: cooled, events: [] };
+    return { state: cooledState, events: [] };
   }
 
   const velocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
@@ -18,7 +18,7 @@ export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResu
 
   return {
     state: {
-      ...cooled,
+      ...cooledState,
       nextId: state.nextId + 1,
       player: { ...player, ketchupCooldownTicks: cooldownAfterShot(state) },
       shots: [...state.shots, shot],
@@ -47,9 +47,9 @@ export const moveShots = (state: GameState): StepResult => {
       continue;
     }
 
-    const hurt = hurtEnemies(enemies, [target], KETCHUP.damage);
-    enemies = hurt.enemies;
-    events.push(...hurt.events);
+    const hitResult = hurtEnemies(enemies, [target], KETCHUP.damage);
+    enemies = hitResult.enemies;
+    events.push(...hitResult.events);
   }
 
   return { state: { ...state, enemies, shots }, events };

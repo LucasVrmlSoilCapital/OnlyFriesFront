@@ -1,5 +1,5 @@
 import { createControls } from "./controls";
-import { SHOT_HEIGHT, toScene } from "./projection";
+import { SHOT_HEIGHT, toView } from "./projection";
 
 describe("game controls", () => {
   test("the up arrow moves toward the top of the screen, the far corner of the map", () => {
@@ -45,7 +45,7 @@ describe("game controls", () => {
 
   test("a held click shoots at the point of the map under the cursor, at the height of the shots", () => {
     const controls = createControls();
-    controls.aimAt(toScene({ x: 700, y: 300 }, SHOT_HEIGHT));
+    controls.aimAt(toView({ x: 700, y: 300 }, SHOT_HEIGHT));
 
     controls.pressTrigger();
 
@@ -67,7 +67,7 @@ describe("game controls", () => {
 
   test("the space bar throws a burger at the floor under the cursor", () => {
     const controls = createControls();
-    controls.aimAt(toScene({ x: 200, y: 800 }));
+    controls.aimAt(toView({ x: 200, y: 800 }));
 
     controls.pressKey("Space");
 

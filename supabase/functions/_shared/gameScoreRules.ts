@@ -96,9 +96,9 @@ const bestOfEach = (scores: PlayerScore[]): PlayerScore[] => {
   const highestFirst = [...scores].sort((first, second) => second.score - first.score);
 
   const bestByPlayer = new Map<string, PlayerScore>();
-  highestFirst.forEach((entry) => {
-    if (!bestByPlayer.has(entry.userId)) {
-      bestByPlayer.set(entry.userId, entry);
+  highestFirst.forEach((playerScore) => {
+    if (!bestByPlayer.has(playerScore.userId)) {
+      bestByPlayer.set(playerScore.userId, playerScore);
     }
   });
 

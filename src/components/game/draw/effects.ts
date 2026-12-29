@@ -1,13 +1,13 @@
 import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Point, Shot, ThrownBurger } from "../../../game";
-import { toScene, SHOT_HEIGHT, VIEW } from "../projection";
-import { Effect, EFFECT_TICKS, Sauce, Stain } from "../scene";
+import { toView, SHOT_HEIGHT, VIEW } from "../projection";
+import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
 import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, INK, SHADOW } from "./pen";
 import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
 const BURGER_ARC_HEIGHT = 150;
-const SAUCE_COLORS: Record<Sauce, string> = { ketchup: PALETTE.ketchup, corn: PALETTE.corn, leaf: PALETTE.sprout };
+const SPLAT_COLORS: Record<SplatKind, string> = { ketchup: PALETTE.ketchup, kernel: PALETTE.corn, leaf: PALETTE.sprout };
 const DEBRIS_COLORS = { broccoli: PALETTE.broccoli, carrot: PALETTE.carrot, corn: PALETTE.corn, sprout: PALETTE.sprout };
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
 const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = {
@@ -17,9 +17,9 @@ const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = 
   samurai: { text: "SAMOURAÏ !", color: PALETTE.samurai },
 };
 
-export const drawStain = (ctx: Ctx, { id, position, sauce, size }: Stain) => {
-  const { x, y } = toScene(position);
-  const drops = Array.from({ length: 6 }, (_, index) => {
+export const drawStain = (ctx: Ctx, { id, position, splat, size }: Stain) => {
+  const { x, y } = toView(position);
+  const droplets = Array.from({ length: 6 }, (_, index) => {
     const angle = noise(id, index) * 2 * Math.PI;
     const reach = (6 + noise(index, id) * 12) * size;
     const radius = (2 + noise(id + index, 3) * 4) * size;
@@ -32,7 +32,7 @@ export const drawStain = (ctx: Ctx, { id, position, sauce, size }: Stain) => {
     () => {
       ctx.globalAlpha = 0.55;
     },
-    () => [ellipse(x, y, 11 * size, 5.5 * size), ...drops].forEach((drop) => fillShape(ctx, drop, SAUCE_COLORS[sauce])),
+    () => [ellipse(x, y, 11 * size, 5.5 * size), ...droplets].forEach((drop) => fillShape(ctx, drop, SPLAT_COLORS[splat])),
   );
 };
 
@@ -87,9 +87,9 @@ export const drawBurger = (ctx: Ctx, x: number, y: number, size: number, turn = 
 };
 
 /** Le burger lancé, en cloche, et la cible au sol où il va tomber. */
-export const drawThrownBurger = (ctx: Ctx, { from, target, ticksLeft }: ThrownBurger, frame: number) => {
+export const drawThrownBurger = (ctx: Ctx, { thrownFrom, target, ticksLeft }: ThrownBurger, frame: number) => {
   const progress = 1 - ticksLeft / BURGER.flightTicks;
-  const floor = toScene({ x: from.x + (target.x - from.x) * progress, y: from.y + (target.y - from.y) * progress });
+  const floor = toView({ x: thrownFrom.x + (target.x - thrownFrom.x) * progress, y: thrownFrom.y + (target.y - thrownFrom.y) * progress });
   const height = SHOT_HEIGHT * (1 - progress) + 4 * BURGER_ARC_HEIGHT * progress * (1 - progress);
   drawTarget(ctx, target, frame);
 
@@ -97,9 +97,9 @@ export const drawThrownBurger = (ctx: Ctx, { from, target, ticksLeft }: ThrownBu
   drawBurger(ctx, floor.x, floor.y - height, 1.15, progress * 9);
 };
 
-/** Un bonus à ramasser : il flotte au-dessus d'un halo. */
+/** Un objet à ramasser : il flotte au-dessus d'un halo. */
 export const drawDrop = (ctx: Ctx, { id, kind, position }: Drop, frame: number) => {
-  const { x, y } = toScene(position);
+  const { x, y } = toView(position);
   const lift = 14 + Math.sin(frame * 0.1 + id) * 5;
   const pulse = 1 + Math.sin(frame * 0.15 + id) * 0.12;
   fillShape(ctx, ellipse(x, y, 24 * pulse, 12 * pulse), "rgba(255, 251, 239, 0.75)");
@@ -129,7 +129,7 @@ export const drawDrop = (ctx: Ctx, { id, kind, position }: Drop, frame: number) 
 
 /** La flaque où un légume patauge. */
 export const drawMayoPuddle = (ctx: Ctx, { id, kind, position }: Enemy, frame: number) => {
-  const { x, y } = toScene(position);
+  const { x, y } = toView(position);
   const width = ENEMIES[kind].radius * FLOOR_RADIUS * 1.35 + Math.sin(frame * 0.08 + id) * 2;
   const splashes = Array.from({ length: 5 }, (_, index) => {
     const angle = noise(id, index) * 2 * Math.PI;
@@ -150,7 +150,7 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
     case "points":
       return drawPoints(ctx, effect.position, effect.points, progress);
     case "splash":
-      return drawBurst(ctx, effect.position, SHOT_HEIGHT * (1 - progress), [SAUCE_COLORS[effect.sauce]], 7, 26, progress);
+      return drawBurst(ctx, effect.position, SHOT_HEIGHT * (1 - progress), [SPLAT_COLORS[effect.splat]], 7, 26, progress);
     case "blast":
       return drawBlast(ctx, effect.position, effect.radius, progress);
     case "sparkle":
@@ -176,14 +176,14 @@ export const drawCrosshair = (ctx: Ctx, { x, y }: Point, frame: number) => {
 
 /** Le point du sol sous un tir et la direction où il file, sur le dessin. */
 const headingOf = ({ position, velocity }: Shot) => {
-  const floor = toScene(position);
-  const ahead = toScene({ x: position.x + velocity.x, y: position.y + velocity.y });
+  const floor = toView(position);
+  const ahead = toView({ x: position.x + velocity.x, y: position.y + velocity.y });
 
   return { floor, angle: Math.atan2(ahead.y - floor.y, ahead.x - floor.x) };
 };
 
 const drawKernel = (ctx: Ctx, { id, position }: Shot, frame: number) => {
-  const floor = toScene(position);
+  const floor = toView(position);
   fillShape(ctx, ellipse(floor.x, floor.y, 9, 4), SHADOW);
 
   withTransform(
@@ -231,7 +231,7 @@ const drawLeafBall = (ctx: Ctx, shot: Shot, frame: number) => {
 };
 
 const drawTarget = (ctx: Ctx, target: Point, frame: number) => {
-  const { x, y } = toScene(target);
+  const { x, y } = toView(target);
   const width = BURGER.blastRadius * FLOOR_RADIUS * (0.94 + Math.sin(frame * 0.3) * 0.04);
 
   withTransform(
@@ -300,7 +300,7 @@ const drawSamuraiBottle = (ctx: Ctx, x: number, y: number, tilt: number, time: n
 
 // Le légume battu tourne sur lui-même en rétrécissant, puis éclate en morceaux.
 const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "vanish" }>, progress: number, frame: number) => {
-  const { x, y } = toScene(position);
+  const { x, y } = toView(position);
   const spin = Math.min(1, age / 14);
   if (spin < 1) {
     withTransform(
@@ -325,13 +325,13 @@ const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "
 };
 
 const drawPoints = (ctx: Ctx, position: Point, points: number, progress: number) => {
-  const { x, y } = toScene(position, 76 + progress * 34);
+  const { x, y } = toView(position, 76 + progress * 34);
   drawShout(ctx, `+${points}`, x, y, 26, 1 - progress * progress, PALETTE.page);
 };
 
 // Des morceaux qui giclent autour d'un point et retombent.
 const drawBurst = (ctx: Ctx, position: Point, height: number, colors: string[], pieces: number, reach: number, progress: number) => {
-  const { x, y } = toScene(position, height);
+  const { x, y } = toView(position, height);
 
   for (let index = 0; index < pieces; index++) {
     const angle = (index / pieces) * 2 * Math.PI + noise(index, position.x);
@@ -343,7 +343,7 @@ const drawBurst = (ctx: Ctx, position: Point, height: number, colors: string[], 
 };
 
 const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) => {
-  const { x, y } = toScene(position);
+  const { x, y } = toView(position);
   const width = radius * FLOOR_RADIUS * Math.min(1, progress * 2.5);
 
   withTransform(
@@ -364,7 +364,7 @@ const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) 
 };
 
 const drawSparkle = (ctx: Ctx, position: Point, kind: DropKind, progress: number) => {
-  const { x, y } = toScene(position, 30);
+  const { x, y } = toView(position, 30);
   const shout = PICKUP_SHOUTS[kind];
   if (shout !== null) {
     drawShout(ctx, shout.text, x, y - 100 - progress * 24, 34 * Math.min(1, progress * 6), 1 - progress * progress, shout.color);

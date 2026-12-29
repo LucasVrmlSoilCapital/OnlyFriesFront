@@ -13,7 +13,7 @@ const MAP_TOP = { x: VIEW.width / 2, y: 100 };
 export const SHOT_HEIGHT = 34;
 
 /** Le point du dessin d'un point de la carte, à `height` pixels au-dessus du sol. */
-export const toScene = ({ x, y }: Point, height = 0): Point => ({
+export const toView = ({ x, y }: Point, height = 0): Point => ({
   x: MAP_TOP.x + (x - y) * ISO_SCALE,
   y: MAP_TOP.y + ((x + y) * ISO_SCALE) / 2 - height,
 });

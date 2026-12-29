@@ -87,7 +87,7 @@ export interface EnemyShot extends Shot {
 
 export interface ThrownBurger {
   id: number;
-  from: Point;
+  thrownFrom: Point;
   target: Point;
   ticksLeft: number;
 }

@@ -7,14 +7,14 @@ export const isHitBy = (enemy: Enemy, area: Circle): boolean =>
 
 export const hurtEnemies = (
   enemies: Enemy[],
-  hit: Enemy[],
+  hitEnemies: Enemy[],
   damage: number,
 ): { enemies: Enemy[]; events: GameEvent[] } => {
-  const hitIds = new Set(hit.map((enemy) => enemy.id));
-  const hurt = enemies.map((enemy) =>
+  const hitIds = new Set(hitEnemies.map((enemy) => enemy.id));
+  const enemiesAfterHit = enemies.map((enemy) =>
     hitIds.has(enemy.id) ? { ...enemy, health: enemy.health - damage } : enemy,
   );
-  const events: GameEvent[] = hit.map(({ id, position }) => ({ type: "enemyHit", enemyId: id, position }));
+  const events: GameEvent[] = hitEnemies.map(({ id, position }) => ({ type: "enemyHit", enemyId: id, position }));
 
-  return { enemies: hurt, events };
+  return { enemies: enemiesAfterHit, events };
 };

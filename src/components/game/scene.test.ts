@@ -68,7 +68,7 @@ describe("the faces under a sauce", () => {
 
     const scene = play(sceneOf(game), 1);
 
-    expect(mascotFace(scene)).toBe("fired");
+    expect(mascotFace(scene)).toBe("fiery");
   });
 
   test("an enemy that wades in mayonnaise looks stuck", () => {
@@ -81,7 +81,7 @@ describe("the faces under a sauce", () => {
 });
 
 describe("the enemies' faces", () => {
-  test("an enemy that is hit grimaces", () => {
+  test("an enemy that is hit looks hurt", () => {
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });
 
     const scene = play(sceneOf(game), 8, { ...IDLE, shootAt: { x: 600, y: 500 } });

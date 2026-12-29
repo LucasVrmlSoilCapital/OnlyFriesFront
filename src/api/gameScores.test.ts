@@ -1,4 +1,4 @@
-import { endGameScore, startGameScore } from "./gameScores";
+import { requestGameToken, sendGameScore } from "./gameScores";
 import { ScoreRefusedError } from "./scoreRefusedError";
 import { supabase } from "./supabase";
 
@@ -6,23 +6,23 @@ jest.mock("./supabase", () => ({ supabase: { functions: { invoke: jest.fn() } } 
 
 const invoke = supabase.functions.invoke as jest.Mock;
 
-describe("startGameScore", () => {
+describe("requestGameToken", () => {
   test("the backend is asked to start a game of the session, and gives its token", async () => {
     invoke.mockResolvedValue({ data: { token: "token-1" }, error: null });
 
-    await expect(startGameScore("OPEN01")).resolves.toBe("token-1");
+    await expect(requestGameToken("OPEN01")).resolves.toBe("token-1");
 
     expect(invoke).toHaveBeenCalledWith("start_game", { body: { code: "OPEN01" } });
   });
 
-  test("a start the backend does not answer is reported as a failure", async () => {
+  test("a start that the backend answers with an error is a failure", async () => {
     invoke.mockResolvedValue({ data: null, error: { message: "not found" } });
 
-    await expect(startGameScore("OPEN01")).rejects.toThrow("Error starting the game: not found");
+    await expect(requestGameToken("OPEN01")).rejects.toThrow("Error starting the game: not found");
   });
 });
 
-describe("endGameScore", () => {
+describe("sendGameScore", () => {
   test("the score is sent with its token, and both scoreboards come back", async () => {
     invoke.mockResolvedValue({
       data: {
@@ -32,7 +32,7 @@ describe("endGameScore", () => {
       error: null,
     });
 
-    const scoreboards = await endGameScore({ token: "token-1", score: 840, wave: 4 });
+    const scoreboards = await sendGameScore({ token: "token-1", score: 840, wave: 4 });
 
     expect(invoke).toHaveBeenCalledWith("end_game", { body: { token: "token-1", score: 840, wave: 4 } });
     expect(scoreboards).toEqual({
@@ -44,12 +44,12 @@ describe("endGameScore", () => {
   test("a score the backend refuses is told apart from a failure", async () => {
     invoke.mockResolvedValue({ data: null, error: { message: "refused", context: { status: 422 } } });
 
-    await expect(endGameScore({ token: "token-1", score: 840, wave: 4 })).rejects.toThrow(ScoreRefusedError);
+    await expect(sendGameScore({ token: "token-1", score: 840, wave: 4 })).rejects.toThrow(ScoreRefusedError);
   });
 
   test("any other error is a failure", async () => {
     invoke.mockResolvedValue({ data: null, error: { message: "boom", context: { status: 500 } } });
 
-    await expect(endGameScore({ token: "token-1", score: 840, wave: 4 })).rejects.toThrow("Error ending the game: boom");
+    await expect(sendGameScore({ token: "token-1", score: 840, wave: 4 })).rejects.toThrow("Error ending the game: boom");
   });
 });

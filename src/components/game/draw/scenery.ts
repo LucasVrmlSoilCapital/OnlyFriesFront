@@ -1,5 +1,5 @@
 import { MAP, Point, Prop } from "../../../game";
-import { ISO_SCALE, toScene, VIEW } from "../projection";
+import { ISO_SCALE, toView, VIEW } from "../projection";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 
 /** La couleur du trottoir autour de la place : aussi celle des marges de la fenêtre de jeu. */
@@ -75,7 +75,7 @@ export const drawLiveDecor = (ctx: Ctx, frame: number) => {
 
 /** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
 export const drawProp = (ctx: Ctx, { kind, position, radius }: Prop, frame: number) => {
-  const { x, y } = toScene(position);
+  const { x, y } = toView(position);
   const width = radius * FLOOR_RADIUS;
   fillShape(ctx, ellipse(x + 6, y + 4, width * 1.08, width * 0.54), SHADOW);
 
@@ -99,19 +99,19 @@ const drawStreet = (ctx: Ctx) => {
 const drawHouses = (ctx: Ctx) => {
   for (let index = 0; index < 9; index++) {
     const fromY = -330 + index * 170;
-    drawHouse(ctx, index, (along, height) => at(-290, fromY + along, height));
+    drawHouse(ctx, index, (along, height) => viewPointAt(-290, fromY + along, height));
   }
   for (let index = 0; index < 9; index++) {
     const fromX = -290 + index * 180;
-    drawHouse(ctx, index + 4, (along, height) => at(fromX + along, -270, height));
+    drawHouse(ctx, index + 4, (along, height) => viewPointAt(fromX + along, -270, height));
   }
 };
 
 const drawSquare = (ctx: Ctx) => {
   // La bordure : l'épaisseur de la place sur ses deux bords de devant.
-  const nearLeft = at(0, MAP.height);
-  const near = at(MAP.width, MAP.height);
-  const nearRight = at(MAP.width, 0);
+  const nearLeft = viewPointAt(0, MAP.height);
+  const near = viewPointAt(MAP.width, MAP.height);
+  const nearRight = viewPointAt(MAP.width, 0);
   const down = ({ x, y }: Point) => ({ x, y: y + CURB_HEIGHT });
   drawShape(ctx, polygon([nearLeft, near, down(near), down(nearLeft)]), PALETTE.curb, LINE);
   drawShape(ctx, polygon([near, nearRight, down(nearRight), down(near)]), "#8E6240", LINE);
@@ -120,7 +120,7 @@ const drawSquare = (ctx: Ctx) => {
     drawTileColumn(ctx, column);
   }
   for (let speck = 0; speck < 90; speck++) {
-    const place = at(noise(speck, 1) * 960 + 20, noise(speck, 2) * 960 + 20);
+    const place = viewPointAt(noise(speck, 1) * 960 + 20, noise(speck, 2) * 960 + 20);
     fillShape(ctx, ellipse(place.x, place.y, 2 + noise(speck, 3) * 3, 1 + noise(speck, 3) * 1.5), "#D4B47C");
   }
 
@@ -132,7 +132,7 @@ const drawSquare = (ctx: Ctx) => {
 const drawFence = (ctx: Ctx) => {
   [18, 42].forEach((height) => drawShape(ctx, wallAlongX(-18, 0, 1000, height, height + 7), PALETTE.paper, LINE));
   for (let x = 12; x < 1000; x += 42) {
-    const picket = polygon([at(x, -16, 0), at(x + 20, -16, 0), at(x + 20, -16, 52), at(x + 10, -16, 64), at(x, -16, 52)]);
+    const picket = polygon([viewPointAt(x, -16, 0), viewPointAt(x + 20, -16, 0), viewPointAt(x + 20, -16, 52), viewPointAt(x + 10, -16, 64), viewPointAt(x, -16, 52)]);
     drawShape(ctx, picket, PALETTE.paper, LINE);
   }
 };
@@ -149,7 +149,7 @@ const drawStand = (ctx: Ctx) => {
   drawCook(ctx);
   drawShape(ctx, wallAlongY(frontX + 16, farY + 56, nearY - 56, 50, 60), PALETTE.wood, LINE);
   [PALETTE.ketchup, PALETTE.page, PALETTE.paper].forEach((sauce, index) => {
-    const pot = at(frontX + 8, farY + 100 + index * 45, 60);
+    const pot = viewPointAt(frontX + 8, farY + 100 + index * 45, 60);
     drawShape(ctx, roundedBox(pot.x - 7, pot.y - 22, 14, 22, 5), sauce, LINE);
     drawShape(ctx, roundedBox(pot.x - 2, pot.y - 29, 4, 8, 1), sauce, LINE);
   });
@@ -182,13 +182,13 @@ const drawStreetItems = (ctx: Ctx) => {
 
 const drawGarland = (ctx: Ctx, frame: number) => {
   GARLAND_POSTS.forEach((x) => {
-    drawLimb(ctx, new Path2D(`M${at(x, GARLAND_Y).x} ${at(x, GARLAND_Y).y}v-112`), PALETTE.woodDark, 5, LINE);
+    drawLimb(ctx, new Path2D(`M${viewPointAt(x, GARLAND_Y).x} ${viewPointAt(x, GARLAND_Y).y}v-112`), PALETTE.woodDark, 5, LINE);
   });
 
   GARLAND_POSTS.slice(1).forEach((to, span) => {
     const from = GARLAND_POSTS[span];
-    const start = at(from, GARLAND_Y, 110);
-    const end = at(to, GARLAND_Y, 110);
+    const start = viewPointAt(from, GARLAND_Y, 110);
+    const end = viewPointAt(to, GARLAND_Y, 110);
     const sag = 34 + Math.sin(frame * 0.03 + span) * 3;
     strokeShape(ctx, new Path2D(`M${start.x} ${start.y}Q${(start.x + end.x) / 2} ${(start.y + end.y) / 2 + sag * 2} ${end.x} ${end.y}`), 2);
 
@@ -208,8 +208,8 @@ const drawGarland = (ctx: Ctx, frame: number) => {
 
 // Les fanions entre le toit de la friterie et le coin de la place.
 const drawPennants = (ctx: Ctx, frame: number) => {
-  const start = at(STAND.frontX, STAND.farY, STAND.height + 62);
-  const end = at(GARLAND_POSTS[0], GARLAND_Y, 112);
+  const start = viewPointAt(STAND.frontX, STAND.farY, STAND.height + 62);
+  const end = viewPointAt(GARLAND_POSTS[0], GARLAND_Y, 112);
 
   for (let index = 0; index < 6; index++) {
     const ratio = (index + 0.5) / 6;
@@ -223,7 +223,7 @@ const drawPennants = (ctx: Ctx, frame: number) => {
 };
 
 const drawSteam = (ctx: Ctx, frame: number) => {
-  const mouth = at(CHIMNEY.x, CHIMNEY.y, STAND.height + 56);
+  const mouth = viewPointAt(CHIMNEY.x, CHIMNEY.y, STAND.height + 56);
 
   [0, 1, 2, 3].forEach((index) => {
     const age = ((frame + index * 35) % 140) / 140;
@@ -233,7 +233,7 @@ const drawSteam = (ctx: Ctx, frame: number) => {
 };
 
 const drawBoard = (ctx: Ctx, { x, fill, ink, lines, fontSize, firstLineY, lineHeight, strikesLastLine }: Board) => {
-  const base = at(x, -30);
+  const base = viewPointAt(x, -30);
   withTransform(
     ctx,
     () => {
@@ -345,7 +345,7 @@ const drawHouse = (ctx: Ctx, index: number, place: (along: number, height: numbe
   }
 };
 
-const at = (x: number, y: number, height = 0): Point => toScene({ x, y }, height);
+const viewPointAt = (x: number, y: number, height = 0): Point => toView({ x, y }, height);
 
 const drawTileColumn = (ctx: Ctx, column: number) => {
   const side = MAP.width / TILES_PER_SIDE;
@@ -360,7 +360,7 @@ const drawTileColumn = (ctx: Ctx, column: number) => {
 
 // Une rosace de pavés au milieu de la place, discrète sous les personnages.
 const drawFloorEmblem = (ctx: Ctx) => {
-  const center = at(MAP.width / 2, MAP.height / 2);
+  const center = viewPointAt(MAP.width / 2, MAP.height / 2);
   const wedges = 16;
   withTransform(
     ctx,
@@ -386,19 +386,19 @@ const drawFloorEmblem = (ctx: Ctx) => {
 };
 
 const flatQuad = (fromX: number, toX: number, fromY: number, toY: number, height = 0) =>
-  polygon([at(fromX, fromY, height), at(toX, fromY, height), at(toX, toY, height), at(fromX, toY, height)]);
+  polygon([viewPointAt(fromX, fromY, height), viewPointAt(toX, fromY, height), viewPointAt(toX, toY, height), viewPointAt(fromX, toY, height)]);
 
 /** Un pan de mur le long de l'axe x de la carte : il regarde vers le bas à gauche. */
 const wallAlongX = (y: number, fromX: number, toX: number, bottom: number, top: number) =>
-  polygon([at(fromX, y, bottom), at(toX, y, bottom), at(toX, y, top), at(fromX, y, top)]);
+  polygon([viewPointAt(fromX, y, bottom), viewPointAt(toX, y, bottom), viewPointAt(toX, y, top), viewPointAt(fromX, y, top)]);
 
 /** Un pan de mur le long de l'axe y de la carte : il regarde vers le bas à droite. */
 const wallAlongY = (x: number, fromY: number, toY: number, bottom: number, top: number) =>
-  polygon([at(x, fromY, bottom), at(x, toY, bottom), at(x, toY, top), at(x, fromY, top)]);
+  polygon([viewPointAt(x, fromY, bottom), viewPointAt(x, toY, bottom), viewPointAt(x, toY, top), viewPointAt(x, fromY, top)]);
 
 // La tête d'un friteur à moustache derrière son guichet.
 const drawCook = (ctx: Ctx) => {
-  const head = at(STAND.frontX, 690, 80);
+  const head = viewPointAt(STAND.frontX, 690, 80);
   drawShape(ctx, ellipse(head.x, head.y, 17, 19), "#F0C08C", LINE);
   drawShape(ctx, roundedBox(head.x - 16, head.y - 36, 32, 20, 8), PALETTE.white, LINE);
   [-6, 6].forEach((offset) => fillShape(ctx, ellipse(head.x + offset, head.y - 4, 2.5), PALETTE.ink));
@@ -414,11 +414,11 @@ const drawAwning = (ctx: Ctx) => {
     const from = farY + index * stripeWidth;
     const to = from + stripeWidth;
     const fill = index % 2 === 0 ? PALETTE.ketchup : PALETTE.block;
-    const slope = polygon([at(frontX, from, 142), at(frontX, to, 142), at(frontX + 56, to, 118), at(frontX + 56, from, 118)]);
+    const slope = polygon([viewPointAt(frontX, from, 142), viewPointAt(frontX, to, 142), viewPointAt(frontX + 56, to, 118), viewPointAt(frontX + 56, from, 118)]);
     drawShape(ctx, slope, fill, LINE);
 
-    const left = at(frontX + 56, to, 118);
-    const right = at(frontX + 56, from, 118);
+    const left = viewPointAt(frontX + 56, to, 118);
+    const right = viewPointAt(frontX + 56, from, 118);
     const scallop = new Path2D(
       `M${left.x} ${left.y}Q${(left.x + right.x) / 2} ${(left.y + right.y) / 2 + 22} ${right.x} ${right.y}Z`,
     );
@@ -430,7 +430,7 @@ const drawSign = (ctx: Ctx) => {
   const { frontX, nearY, farY, height } = STAND;
   drawShape(ctx, wallAlongY(frontX, farY + 30, nearY - 30, height + 6, height + 62), PALETTE.page, LINE);
 
-  const start = at(frontX, (farY + nearY) / 2, height + 34);
+  const start = viewPointAt(frontX, (farY + nearY) / 2, height + 34);
   withTransform(
     ctx,
     () => {

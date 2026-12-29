@@ -12,9 +12,9 @@ const TICKS_BEFORE_END_SCREEN = 110;
 // Au-delà, le dessin coûte cher sans gain visible.
 const HIGHEST_PIXEL_RATIO = 2;
 
-interface GameLoopCallbacks {
+interface GameLoopOptions {
   isStarted: boolean;
-  isOver: boolean;
+  isEndScreenShown: boolean;
   onEvents: (events: GameEvent[]) => void;
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
@@ -25,18 +25,18 @@ interface GameLoopCallbacks {
 export const useGameLoop = (
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   seed: number,
-  callbacks: GameLoopCallbacks,
+  options: GameLoopOptions,
 ) => {
   const [isPaused, setIsPaused] = useState(false);
   const [controls] = useState(createControls);
   // La boucle lit ces valeurs à chaque image sans redémarrer quand elles changent.
-  const latest = useRef({ ...callbacks, isPaused });
-  latest.current = { ...callbacks, isPaused };
+  const latest = useRef({ ...options, isPaused });
+  latest.current = { ...options, isPaused };
 
   const pause = useCallback(() => {
-    const { isStarted, isOver } = latest.current;
+    const { isStarted, isEndScreenShown } = latest.current;
     // Sur l'écran de fin, il n'y a plus de partie à mettre en pause.
-    if (isStarted && !isOver) {
+    if (isStarted && !isEndScreenShown) {
       controls.releaseAll();
       setIsPaused(true);
     }
@@ -111,7 +111,7 @@ const createReporter = () => {
   let previousStats = "";
   let hasReportedEnd = false;
 
-  return (scene: Scene, { onStats, onGameOver }: Pick<GameLoopCallbacks, "onStats" | "onGameOver">) => {
+  return (scene: Scene, { onStats, onGameOver }: Pick<GameLoopOptions, "onStats" | "onGameOver">) => {
     const stats = statsOf(scene.game);
     if (JSON.stringify(stats) !== previousStats) {
       previousStats = JSON.stringify(stats);
@@ -124,7 +124,7 @@ const createReporter = () => {
   };
 };
 
-type TickSetting = Pick<GameLoopCallbacks, "isStarted" | "onEvents"> & { controls: Controls };
+type TickSetting = Pick<GameLoopOptions, "isStarted" | "onEvents"> & { controls: Controls };
 
 const playTicks = (start: Scene, ticks: number, { isStarted, controls, onEvents }: TickSetting): Scene => {
   let scene = start;

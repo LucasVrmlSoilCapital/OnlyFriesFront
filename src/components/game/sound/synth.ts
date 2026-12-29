@@ -8,27 +8,27 @@ interface Voice {
   delay: number;
   duration: number;
   /** En hertz : la hauteur de la note, ou la coupure du filtre pour un bruit. */
-  from: number;
-  to: number;
+  startHertz: number;
+  endHertz: number;
   /** La part du volume du son donnée à cette voix. */
   level: number;
 }
 
-const note = (wave: OscillatorType, delay: number, duration: number, from: number, to = from, level = 1): Voice => ({
+const note = (wave: OscillatorType, delay: number, duration: number, startHertz: number, endHertz = startHertz, level = 1): Voice => ({
   wave,
   delay,
   duration,
-  from,
-  to,
+  startHertz,
+  endHertz,
   level,
 });
 
-const noise = (delay: number, duration: number, from: number, to: number, level = 1): Voice => ({
+const noise = (delay: number, duration: number, startHertz: number, endHertz: number, level = 1): Voice => ({
   wave: "noise",
   delay,
   duration,
-  from,
-  to,
+  startHertz,
+  endHertz,
   level,
 });
 
@@ -65,20 +65,20 @@ export const playVoice = (
   startAt: number,
   volume: number,
 ) => {
-  const at = startAt + voice.delay;
-  const end = at + voice.duration;
+  const voiceStart = startAt + voice.delay;
+  const end = voiceStart + voice.duration;
   const gain = context.createGain();
   // Une montée et une descente douces : pas de clic.
-  gain.gain.setValueAtTime(SILENCE, at);
-  gain.gain.linearRampToValueAtTime(volume * voice.level, at + ATTACK_SECONDS);
+  gain.gain.setValueAtTime(SILENCE, voiceStart);
+  gain.gain.linearRampToValueAtTime(volume * voice.level, voiceStart + ATTACK_SECONDS);
   gain.gain.exponentialRampToValueAtTime(SILENCE, end);
   gain.connect(destination);
 
   const { source, pitch, output } = voice.wave === "noise" ? createNoise(context, voice.duration) : createTone(context, voice.wave);
-  pitch.setValueAtTime(voice.from, at);
-  pitch.exponentialRampToValueAtTime(voice.to, end);
+  pitch.setValueAtTime(voice.startHertz, voiceStart);
+  pitch.exponentialRampToValueAtTime(voice.endHertz, end);
   output.connect(gain);
-  source.start(at);
+  source.start(voiceStart);
   source.stop(end);
 };
 

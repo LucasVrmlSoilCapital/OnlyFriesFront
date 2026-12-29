@@ -107,14 +107,14 @@ function json(payload: unknown, status = 200) {
 async function readEndedScores(supabase: SupabaseClient) {
   const scores: (PlayerScore & { sessionId: number })[] = [];
 
-  for (let from = 0; ; from += ROWS_PER_PAGE) {
+  for (let firstRow = 0; ; firstRow += ROWS_PER_PAGE) {
     const { data, error } = await supabase
       .from("game_score")
       .select("user_id, session_id, score")
       .not("ended_at", "is", null)
       .order("ended_at")
       .order("id")
-      .range(from, from + ROWS_PER_PAGE - 1);
+      .range(firstRow, firstRow + ROWS_PER_PAGE - 1);
     if (error) throw new Error(error.message);
 
     const pageScores = data.map((row) => ({ userId: row.user_id, sessionId: row.session_id, score: row.score }));

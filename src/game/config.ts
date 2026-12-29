@@ -14,7 +14,7 @@ export const MAP = { width: 1000, height: 1000, props: PROPS };
 
 export const PLAYER = { radius: 20, speed: 4, startingBurgers: 2, protectionTicks: 60 };
 
-// La barre de vitamines se remplit à chaque coup : pleine, la mascotte est en bonne santé et a perdu.
+// La barre de vitamines se remplit à chaque coup. Quand elle est pleine, la mascotte est en bonne santé et la partie est perdue.
 export const VITAMINS = { full: 100 };
 
 export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12 };

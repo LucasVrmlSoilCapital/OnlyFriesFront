@@ -46,7 +46,7 @@ export const fireGuns = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
-    const velocities = cooldown > 0 ? [] : volleyOf(gun, { from: enemy.position, target, tick: state.tick });
+    const velocities = cooldown > 0 ? [] : volleyOf(gun, { shooterPosition: enemy.position, target, tick: state.tick });
     if (velocities.length === 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
@@ -85,13 +85,13 @@ const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {
 const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
 
 interface Volley {
-  from: Point;
+  shooterPosition: Point;
   target: Point;
   tick: number;
 }
 
 /** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
-const volleyOf = (gun: Gun, { from, target, tick }: Volley): Point[] => {
+const volleyOf = (gun: Gun, { shooterPosition, target, tick }: Volley): Point[] => {
   if (gun.type === "ring") {
     // Une volée sur deux est tournée : rester dans un trou ne suffit pas.
     const isTurned = Math.floor(tick / gun.cooldownTicks) % 2 === 1;
@@ -99,9 +99,9 @@ const volleyOf = (gun: Gun, { from, target, tick }: Volley): Point[] => {
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
-  if (distanceBetween(from, target) > gun.range) {
+  if (distanceBetween(shooterPosition, target) > gun.range) {
     return [];
   }
 
-  return [vectorTowards(from, target, AMMUNITION.kernel.speed)];
+  return [vectorTowards(shooterPosition, target, AMMUNITION.kernel.speed)];
 };

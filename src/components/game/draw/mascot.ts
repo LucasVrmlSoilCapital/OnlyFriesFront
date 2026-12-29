@@ -205,8 +205,8 @@ const drawFace = (ctx: Ctx, face: MascotFace, frame: number) => {
       drawShape(ctx, new Path2D("M127 214q2 22 15 17q10 -7 2 -20z"), PALETTE.cheek, 4);
       strokeShape(ctx, new Path2D("M108 209q17 5 34 0"), 4);
       break;
-    case "fired":
-      drawFiredFace(ctx, frame);
+    case "fiery":
+      drawFieryFace(ctx, frame);
       break;
     case "hurt":
       strokeShape(ctx, new Path2D("M89 180l20 10l-20 10M159 180l-20 10l20 10"), 7);
@@ -233,7 +233,7 @@ const drawDotEye = (ctx: Ctx, x: number, y: number) => {
 };
 
 // La sauce pique : yeux de braise, sourcils froncés, grand cri et vapeur qui sort.
-const drawFiredFace = (ctx: Ctx, frame: number) => {
+const drawFieryFace = (ctx: Ctx, frame: number) => {
   fillShape(ctx, ellipse(82, 205, 17, 12), PALETTE.ketchup);
   fillShape(ctx, ellipse(166, 205, 17, 12), PALETTE.ketchup);
   EYES.forEach((x, index) => {

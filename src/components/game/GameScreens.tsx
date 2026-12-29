@@ -22,7 +22,7 @@ export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => (
     <div className={`w-full max-w-sm !mr-inside ${CARD_CLASSES}`}>
       <p className="font-display text-heading">Les légumes attaquent la friterie !</p>
       <p className="text-note">
-        Leurs coups remplissent votre barre de vitamines. Pleine, vous voilà en bonne santé : c'est perdu.
+        Leurs coups remplissent votre barre de vitamines. Quand elle est pleine, vous êtes en bonne santé : c'est perdu.
       </p>
       <ul className="space-y-tight text-left">
         {CONTROLS.map((control) => (

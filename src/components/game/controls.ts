@@ -95,9 +95,9 @@ export const createControls = (): Controls => {
 
 // La carte est vue de biais : le haut de l'écran est la direction (-1, -1), la droite (1, -1).
 const moveOf = (heldKeys: Set<string>): MoveDirection => {
-  const isHeld = (codes: string[]) => (codes.some((code) => heldKeys.has(code)) ? 1 : 0);
-  const rightward = isHeld(DIRECTION_KEYS.right) - isHeld(DIRECTION_KEYS.left);
-  const downward = isHeld(DIRECTION_KEYS.down) - isHeld(DIRECTION_KEYS.up);
+  const oneIfHeld = (codes: string[]) => (codes.some((code) => heldKeys.has(code)) ? 1 : 0);
+  const rightward = oneIfHeld(DIRECTION_KEYS.right) - oneIfHeld(DIRECTION_KEYS.left);
+  const downward = oneIfHeld(DIRECTION_KEYS.down) - oneIfHeld(DIRECTION_KEYS.up);
 
   return {
     x: Math.sign(downward + rightward) as MoveDirection["x"],

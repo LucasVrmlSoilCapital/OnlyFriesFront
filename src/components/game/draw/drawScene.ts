@@ -1,6 +1,6 @@
 import { EnemyKind, MAP, Point } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
-import { SHOT_HEIGHT, toScene, VIEW } from "../projection";
+import { SHOT_HEIGHT, toView, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, enemyFace, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
 import { drawCrosshair, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
@@ -104,7 +104,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
     draw: () => {
       const look = scene.enemyLooks[enemy.id];
       drawVegetable(ctx, enemy.kind, {
-        ...toScene(enemy.position),
+        ...toView(enemy.position),
         face: enemyFace(scene, enemy),
         facing: look?.facing ?? 1,
         isWalking: look?.isWalking ?? false,
@@ -118,8 +118,8 @@ const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
     depth: depthOf(position),
     draw: () => {
       const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER };
-      const facing = toScene(position).x < toScene(game.player.position).x ? 1 : -1;
-      drawVegetable(ctx, kind, { ...toScene(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, seed: index, frame });
+      const facing = toView(position).x < toView(game.player.position).x ? 1 : -1;
+      drawVegetable(ctx, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, seed: index, frame });
     },
   }));
   // La partie finie, la mascotte tombée passe devant tout.
@@ -131,7 +131,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
 
 const drawPlayer = (ctx: Ctx, scene: Scene, cursor: Point) => {
   const { game, frame, mascot } = scene;
-  const position = toScene(game.player.position);
+  const position = toView(game.player.position);
 
   drawMascot(ctx, {
     ...position,
@@ -153,7 +153,7 @@ const drawPlayerRing = (ctx: Ctx, { game, frame }: Scene) => {
     return;
   }
 
-  const { x, y } = toScene(game.player.position);
+  const { x, y } = toView(game.player.position);
   const width = 34 + Math.sin(frame * 0.12) * 2;
   strokeShape(ctx, ellipse(x, y, width, width / 2), 7, PALETTE.ketchup);
   strokeShape(ctx, ellipse(x, y, width, width / 2), 2.5, PALETTE.paper);
@@ -164,6 +164,6 @@ const drawPlayerArrow = (ctx: Ctx, { game, frame }: Scene) => {
     return;
   }
 
-  const { x, y } = toScene(game.player.position, ARROW_HEIGHT + Math.abs(Math.sin(frame * 0.09)) * 8);
+  const { x, y } = toView(game.player.position, ARROW_HEIGHT + Math.abs(Math.sin(frame * 0.09)) * 8);
   drawShape(ctx, polygon([{ x: x - 11, y: y - 14 }, { x: x + 11, y: y - 14 }, { x, y }]), PALETTE.ketchup, 2.5);
 };

@@ -310,10 +310,10 @@ const drawBossBrow = (ctx: Ctx, drop: number) => {
   drawShape(ctx, new Path2D(`M-76 -44Q-40 -40 0 ${-8 + drop}Q40 -40 76 -44Q60 -20 30 -18L0 ${8 + drop}L-30 -18Q-60 -20 -76 -44Z`), PALETTE.ink, 4);
 };
 
-const BOSS_TEETH = "M-52 36Q0 20 52 36Q44 80 0 82Q-44 80 -52 36Z";
+const BOSS_MOUTH = "M-52 36Q0 20 52 36Q44 80 0 82Q-44 80 -52 36Z";
 
 const drawBossMouth = (ctx: Ctx) => {
-  drawShape(ctx, new Path2D(BOSS_TEETH), INK, 6);
+  drawShape(ctx, new Path2D(BOSS_MOUTH), INK, 6);
   drawShape(ctx, new Path2D("M-48 37l12 20l12 -23l12 21l12 -23l12 23l12 -21l12 23l12 -20q-48 -15 -96 0z"), PALETTE.white, 3);
   drawShape(ctx, new Path2D("M-34 72l10 -17l12 19l12 -18l12 18l12 -19l10 17q-34 16 -68 0z"), PALETTE.white, 3);
 };

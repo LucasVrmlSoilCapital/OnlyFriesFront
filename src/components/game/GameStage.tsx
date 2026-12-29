@@ -7,8 +7,7 @@ import { useGameLoop } from "../../hooks/useGameLoop";
 
 interface GameStageProps {
   isStarted: boolean;
-  /** L'écran de fin est affiché. */
-  isOver: boolean;
+  isEndScreenShown: boolean;
   onEvents: (events: GameEvent[]) => void;
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;

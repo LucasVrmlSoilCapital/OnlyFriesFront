@@ -13,9 +13,9 @@ interface ReceivedScoreLine {
 }
 
 /**
- * Note le début d'une partie jouée en attendant une session
+ * Note le début d'une partie jouée dans une session et rend son jeton
  */
-export const startGameScore = async (sessionCode: string): Promise<string> => {
+export const requestGameToken = async (sessionCode: string): Promise<string> => {
   const { data, error } = await supabase.functions.invoke("start_game", {
     body: { code: sessionCode },
   });
@@ -30,7 +30,7 @@ export const startGameScore = async (sessionCode: string): Promise<string> => {
 /**
  * Enregistre le score d'une partie commencée et rend les classements
  */
-export const endGameScore = async (game: { token: string; score: number; wave: number }): Promise<Scoreboards> => {
+export const sendGameScore = async (game: { token: string; score: number; wave: number }): Promise<Scoreboards> => {
   const { data, error } = await supabase.functions.invoke("end_game", {
     body: game,
   });

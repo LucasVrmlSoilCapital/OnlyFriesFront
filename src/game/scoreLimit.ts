@@ -1,7 +1,7 @@
 import { BOOSTS, ENEMIES, KETCHUP, SCORE_LIMIT, TICKS_PER_SECOND } from "./config";
 
 /**
- * Le plus de points par seconde qu'une partie peut gagner avec ces réglages : le tir le plus rapide, sans un
+ * La limite de points par seconde acceptée avec ces réglages : le tir le plus rapide, sans un
  * raté, sur l'ennemi qui rapporte le plus par point de vie, puis la marge des burgers.
  */
 export const highestPointsPerSecond = (): number => {
