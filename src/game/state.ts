@@ -59,7 +59,7 @@ export interface AimedGun {
 }
 
 /** Ce qu'un légume fait de plus que marcher et tirer. */
-export type Power = BurstPower | SplitPower | DashPower | LayersPower;
+export type Power = BurstPower | SplitPower | DashPower | LayersPower | JumpPower;
 
 /** Battu, le légume éclate en une couronne de projectiles. */
 export interface BurstPower {
@@ -91,6 +91,24 @@ export interface Dash {
   direction: Point;
 }
 
+/** Le légume s'accroupit, saute là où se tenait la mascotte et déclenche un souffle en retombant. */
+export interface JumpPower {
+  type: "jump";
+  /** Le temps au sol avant de recommencer. */
+  restTicks: number;
+  crouchTicks: number;
+  airTicks: number;
+  blastRadius: number;
+  blastDamage: number;
+}
+
+/** `target` : l'endroit où le légume retombe, fixé quand il s'accroupit. */
+export type Jump =
+  | { phase: "resting"; ticksLeft: number }
+  | { phase: "crouching"; ticksLeft: number; target: Point }
+  | { phase: "airborne"; ticksLeft: number; from: Point; target: Point }
+  | { phase: "landing"; target: Point };
+
 /** La vie du légume est partagée en couches égales ; chaque couche perdue le fait marcher plus vite. */
 export interface LayersPower {
   type: "layers";
@@ -119,6 +137,8 @@ export interface Enemy {
   gunCooldownTicks: number;
   /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
   dash: Dash | null;
+  /** `null` pour un légume qui ne saute pas. */
+  jump: Jump | null;
 }
 
 /** Un ennemi d'une vague qui attend une place pour arriver. */
@@ -182,6 +202,7 @@ export type GameEvent =
   | { type: "shotFired"; shooter: "player" | "enemy"; position: Point }
   | { type: "burgerThrown"; position: Point }
   | { type: "explosion"; position: Point; radius: number }
+  | { type: "bossLanded"; position: Point; radius: number }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }
   | { type: "pickup"; kind: DropKind; position: Point }

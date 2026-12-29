@@ -1,6 +1,7 @@
 import { AMMUNITION, ENEMIES, PLAYER, VITAMINS } from "./config";
 import { isHitBy } from "./enemyHits";
 import { circlesTouch } from "./geometry";
+import { blastDamagesOn } from "./jump";
 import { GameState, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
@@ -18,6 +19,7 @@ export const hurtPlayer = (state: GameState): StepResult => {
   const damages = [
     ...touchingEnemies.map((enemy) => ENEMIES[enemy.kind].contactDamage),
     ...touchingShots.map((shot) => AMMUNITION[shot.kind].damage),
+    ...blastDamagesOn(state.enemies, playerCircle),
   ];
   if (protectedTicks > 0 || damages.length === 0) {
     return { state: { ...state, enemyShots, player: { ...player, protectedTicks } }, events: [] };

@@ -1,5 +1,6 @@
 import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { nextDash } from "./dash";
+import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { AmmunitionKind, Dash, Enemy, EnemyShot, GameEvent, GameState, Gun, Point, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
@@ -18,9 +19,11 @@ const TURNED_RING_AIMS = [[2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], 
 type NewEnemy = Pick<Enemy, "id" | "kind" | "position"> & { health?: number };
 
 export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health }: NewEnemy): Enemy => {
-  const { gun } = ENEMIES[kind];
+  const { gun, power } = ENEMIES[kind];
+  const jump = power?.type === "jump" ? { phase: "resting" as const, ticksLeft: power.restTicks } : null;
+  const gunCooldownTicks = gun?.cooldownTicks ?? 0;
 
-  return { id, kind, position, health, maxHealth: health, gunCooldownTicks: gun?.cooldownTicks ?? 0, dash: null };
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, dash: null, jump };
 };
 
 /** La vie d'un ennemi qui arrive à cette vague. */
@@ -34,16 +37,18 @@ export const healthAtWave = (kind: Enemy["kind"], wave: number): number => {
 };
 
 export const moveEnemies = (state: GameState): StepResult => {
+  const events: GameEvent[] = [];
   const enemies = state.enemies.map((enemy) => {
-    const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
+    const jump = nextJump(enemy, state.player.position);
+    if (jump?.phase === "landing") {
+      events.push(landingEventOf(enemy.kind, jump.target));
+    }
     const dash = nextDash(enemy, state.player.position);
-    const offset = dashOffsetOf(enemy.kind, dash) ?? offsetOf(enemy, state.player.position, walkingSpeed(enemy, state));
-    const position = moveWithinMap(enemyCircle, scaledBy(offset, mayoFactor(state)));
 
-    return { ...enemy, position, dash };
+    return { ...enemy, position: jumpPositionOf(enemy, jump) ?? walkedPosition(enemy, dash, state), dash, jump };
   });
 
-  return { state: { ...state, enemies }, events: [] };
+  return { state: { ...state, enemies }, events };
 };
 
 export const fireGuns = (state: GameState): StepResult => {
@@ -73,6 +78,20 @@ export const fireGuns = (state: GameState): StepResult => {
   });
 
   return { state: { ...state, nextId, enemies, enemyShots }, events };
+};
+
+const landingEventOf = (kind: Enemy["kind"], position: Point): GameEvent => {
+  const { power } = ENEMIES[kind];
+  const radius = power?.type === "jump" ? power.blastRadius : 0;
+
+  return { type: "bossLanded", position, radius };
+};
+
+const walkedPosition = (enemy: Enemy, dash: Dash | null, state: GameState): Point => {
+  const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
+  const offset = dashOffsetOf(enemy.kind, dash) ?? offsetOf(enemy, state.player.position, walkingSpeed(enemy, state));
+
+  return moveWithinMap(enemyCircle, scaledBy(offset, mayoFactor(state)));
 };
 
 // Pendant l'élan et la charge, le légume ne marche pas : `null` quand il marche.

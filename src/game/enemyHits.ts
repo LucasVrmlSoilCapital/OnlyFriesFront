@@ -1,9 +1,10 @@
 import { ENEMIES } from "./config";
 import { Circle, circlesTouch } from "./geometry";
+import { isAirborne } from "./jump";
 import { Enemy, GameEvent } from "./state";
 
 export const isHitBy = (enemy: Enemy, area: Circle): boolean =>
-  circlesTouch({ position: enemy.position, radius: ENEMIES[enemy.kind].radius }, area);
+  !isAirborne(enemy) && circlesTouch({ position: enemy.position, radius: ENEMIES[enemy.kind].radius }, area);
 
 export const hurtEnemies = (
   enemies: Enemy[],

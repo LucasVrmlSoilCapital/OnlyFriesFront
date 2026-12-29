@@ -1,5 +1,6 @@
 import { ENEMIES } from "./config";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
+import { isAirborne } from "./jump";
 import { Enemy, GameState, Point, StepResult } from "./state";
 
 /** Écarte les ennemis qui se chevauchent, paire par paire et dans l'ordre de la liste. */
@@ -23,7 +24,7 @@ const pushApartFromFollowing = (enemies: Enemy[], first: number) => {
 const pushedApart = (first: Enemy, second: Enemy): [Enemy, Enemy] => {
   const minimumDistance = ENEMIES[first.kind].radius + ENEMIES[second.kind].radius;
   const distance = distanceBetween(first.position, second.position);
-  if (distance >= minimumDistance) {
+  if (distance >= minimumDistance || isAirborne(first) || isAirborne(second)) {
     return [first, second];
   }
 

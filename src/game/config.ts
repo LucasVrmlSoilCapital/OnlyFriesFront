@@ -1,4 +1,4 @@
-import { AimedGun, AmmunitionKind, BurstPower, DashPower, EnemyKind, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
+import { AimedGun, AmmunitionKind, BurstPower, DashPower, EnemyKind, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -73,6 +73,16 @@ export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
+// Le joueur voit le cercle pendant l'accroupissement et le vol : le temps d'en sortir en marchant.
+export const SPROUT_JUMP: JumpPower = {
+  type: "jump",
+  restTicks: 4 * TICKS_PER_SECOND,
+  crouchTicks: 36,
+  airTicks: 42,
+  blastRadius: 160,
+  blastDamage: 30,
+};
+
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null, power: null },
   carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null, power: null },
@@ -82,7 +92,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   pea: { radius: 12, health: 1, speed: 2.6, contactDamage: 6, points: 5, isBoss: false, gun: null, power: null },
   chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
   onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
-  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: null },
+  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP },
 };
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };

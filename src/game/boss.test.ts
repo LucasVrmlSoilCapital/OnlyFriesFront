@@ -66,13 +66,20 @@ describe("while the boss lives", () => {
   });
 });
 
+// Le boss cloué au sol : seuls sa marche et ses anneaux jouent.
+const addGroundedBoss = (game: GameState, position: Point): GameState => {
+  const withBoss = addEnemy(game, "sprout", position);
+
+  return { ...withBoss, enemies: withBoss.enemies.map((enemy) => ({ ...enemy, jump: null })) };
+};
+
 describe("the boss's attack", () => {
   const sproutPosition = { x: 500, y: 150 };
   const leafDirections = (game: GameState) =>
     game.enemyShots.map(({ velocity }) => `${velocity.x.toFixed(2)} ${velocity.y.toFixed(2)}`);
 
   test("the boss bursts a ring of leaves all around it", () => {
-    const game = addEnemy(gameWithPlayerAt(center), "sprout", sproutPosition);
+    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
 
     const { state } = play(game, SPROUT_RING.cooldownTicks);
 
@@ -85,7 +92,7 @@ describe("the boss's attack", () => {
   });
 
   test("the next ring is turned, so that the gaps move", () => {
-    const game = addEnemy(gameWithPlayerAt(center), "sprout", sproutPosition);
+    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
 
     const first = play(game, SPROUT_RING.cooldownTicks);
     const second = play({ ...first.state, enemyShots: [] }, SPROUT_RING.cooldownTicks);
@@ -104,7 +111,7 @@ describe("the boss's attack", () => {
   });
 
   test("the boss walks up to the mascot and stops against it", () => {
-    const game = addEnemy(gameWithPlayerAt(center), "sprout", { x: 500, y: 100 });
+    const game = addGroundedBoss(gameWithPlayerAt(center), { x: 500, y: 100 });
 
     const { state } = play(game, 600);
 
