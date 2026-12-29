@@ -10,6 +10,7 @@ import {
   stepGame,
   TickInput,
 } from "../../game";
+import { distanceBetween } from "../../game/geometry";
 import { toScene } from "./projection";
 
 export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "hurt" | "happy" | "over";
@@ -158,7 +159,7 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   if ((enemyLooks[enemy.id]?.hurtTicks ?? 0) > 0) {
     return "hurt";
   }
-  if (ENEMIES[enemy.kind].gun !== null && enemy.gunCooldownTicks <= CHARGING_TICKS) {
+  if (isAboutToShoot(enemy, game.player.position)) {
     return "charging";
   }
 
@@ -171,6 +172,13 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   }
 
   return "angry";
+};
+
+// Hors de portée, un tireur ne tire pas, même quand son arme est prête.
+const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
+  const { gun } = ENEMIES[kind];
+
+  return gun !== null && gunCooldownTicks <= CHARGING_TICKS && distanceBetween(position, player) <= gun.range;
 };
 
 const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {

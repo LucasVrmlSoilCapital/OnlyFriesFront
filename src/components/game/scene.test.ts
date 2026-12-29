@@ -1,5 +1,5 @@
 import { createEnemy } from "../../game/enemies";
-import { DROPS, ENEMIES, GameState, TickInput } from "../../game";
+import { CORN_GUN, DROPS, ENEMIES, GameState, TickInput } from "../../game";
 import { addDrop, addEnemy, gameWithPlayerAt, IDLE } from "../../game/testGames";
 import { advanceScene, createScene, enemyFace, mascotFace, Scene } from "./scene";
 
@@ -83,6 +83,13 @@ describe("the enemies' faces", () => {
     const corn = { ...createEnemy({ id: 1, kind: "corn", position: east }), gunCooldownTicks: 20 };
 
     expect(enemyFace(sceneOf(gameWithPlayerAt(center)), corn)).toBe("charging");
+  });
+
+  test("a corn too far to shoot does not puff up while it walks closer", () => {
+    const farAway = { x: center.x + CORN_GUN.range + 50, y: center.y };
+    const corn = { ...createEnemy({ id: 1, kind: "corn", position: farAway }), gunCooldownTicks: 0 };
+
+    expect(enemyFace(sceneOf(gameWithPlayerAt(center)), corn)).not.toBe("charging");
   });
 });
 
