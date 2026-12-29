@@ -50,12 +50,12 @@ export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...r
     <div className={`bg-ink/30 ${OVERLAY_CLASSES}`}>
       <div data-testid="game-end-screen" className={`flex w-full max-w-2xl flex-col !mr-inside ${CARD_CLASSES}`}>
         <p className="font-display text-title uppercase">Overdose de vitamines !</p>
-        <div className="relative mx-auto w-fit">
-          <p className="font-display text-figure text-action">
-            <span className="sr-only">Score de cholestérol : </span>
-            {score}
-          </p>
-          {isPlayerRecord && <p className={`absolute left-full top-0 whitespace-nowrap ${STICKER_CLASSES}`}>Nouveau record !</p>}
+        <div>
+          <p className="font-display">Cholestérol</p>
+          <div className="relative mx-auto w-fit">
+            <p className="font-display text-figure text-action">{score}</p>
+            {isPlayerRecord && <p className={`absolute left-full top-0 whitespace-nowrap ${STICKER_CLASSES}`}>Nouveau record !</p>}
+          </div>
         </div>
         <p className="-rotate-2 rounded-sticker border-line border-ink bg-page px-inside py-tight font-display text-heading shadow-hard-sm">
           {getDiagnosis(score)}
