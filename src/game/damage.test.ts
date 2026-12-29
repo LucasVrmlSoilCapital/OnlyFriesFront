@@ -24,6 +24,23 @@ describe("vitamins", () => {
     expect(state.enemyShots).toEqual([]);
   });
 
+  test("an enemy that touches the player hits harder at a later wave", () => {
+    const game = addEnemy({ ...gameWithPlayerAt(center), waveNumber: 11 }, "carrot", { x: 510, y: 500 });
+
+    const { state } = play(game, 1);
+
+    expect(state.player.vitamins).toBe(23);
+  });
+
+  test("a kernel hits harder at a later wave", () => {
+    const start = { ...gameWithPlayerAt(center), waveNumber: 11 };
+    const kernel = { id: 90, kind: "kernel" as const, position: { x: 530, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
+
+    const { state } = play({ ...start, enemyShots: [kernel] }, 3);
+
+    expect(state.player.vitamins).toBe(28);
+  });
+
   test("the player is protected for a short time after a hit", () => {
     const game = addEnemy(gameWithPlayerAt(center), "carrot", { x: 510, y: 500 });
 

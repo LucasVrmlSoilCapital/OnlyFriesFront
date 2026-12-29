@@ -1,4 +1,4 @@
-import { AMMUNITION, ENEMIES, PLAYER, VITAMINS } from "./config";
+import { AMMUNITION, ENEMIES, PLAYER, VITAMINS, WAVES } from "./config";
 import { isHitBy } from "./enemyHits";
 import { circlesTouch } from "./geometry";
 import { blastDamagesOn } from "./jump";
@@ -25,7 +25,7 @@ export const hurtPlayer = (state: GameState): StepResult => {
     return { state: { ...state, enemyShots, player: { ...player, protectedTicks } }, events: [] };
   }
 
-  const damage = Math.max(...damages);
+  const damage = damageAtWave(Math.max(...damages), state.waveNumber);
   const vitamins = Math.min(VITAMINS.full, player.vitamins + damage);
   const hurtPlayerState = { ...player, vitamins, protectedTicks: PLAYER.protectionTicks };
 
@@ -39,3 +39,7 @@ export const endGameWhenFull = (state: GameState): StepResult => {
 
   return { state: { ...state, isOver: true }, events: [{ type: "gameOver", score: state.cholesterolScore }] };
 };
+
+// Avant la première vague, les coups gardent leurs dégâts de départ.
+const damageAtWave = (startingDamage: number, wave: number): number =>
+  Math.round(startingDamage * (1 + WAVES.damageAddedPerWave * Math.max(0, wave - 1)));

@@ -55,6 +55,14 @@ describe("the jump of the boss", () => {
     expect(state.player.vitamins).toBe(blastDamage);
   });
 
+  test("blasts harder at a later wave", () => {
+    const game = { ...bossAboutToLandAt(center), waveNumber: 11 };
+
+    const { state } = play(game, 1);
+
+    expect(state.player.vitamins).toBe(69);
+  });
+
   test("spares a mascot that left the marked circle", () => {
     const game = bossAboutToLandAt({ x: center.x + blastRadius + PLAYER.radius + 1, y: center.y });
 

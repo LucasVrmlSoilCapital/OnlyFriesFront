@@ -124,6 +124,8 @@ export const WAVES = {
   speed: { addedPerWave: 0.05, highestFactor: 1.5, hurryFactor: 2 },
   // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
   healthAddedPerWave: 0.15,
+  // Ce que les coups des ennemis gagnent à chaque vague, en part de leurs dégâts de départ, boss compris.
+  damageAddedPerWave: 0.13,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 1 },
