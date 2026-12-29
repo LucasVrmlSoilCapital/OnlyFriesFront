@@ -158,22 +158,34 @@ describe("when the game is on screen", () => {
 });
 
 describe("another word", () => {
-  test("another word gets a funny answer under what was typed, and the answers take turns", () => {
+  test("a wrong word is answered with a command not found line under what was typed, and the field is empty again", () => {
     render(<HiddenGameLauncher />);
     pressSlash();
 
-    const answers = ["Frites ?", "Mayo", "salade", "ketchup"].map((word) => {
-      enterCommand(word);
-      return screen.getByRole("status").textContent;
-    });
+    enterCommand(" Frites ");
 
-    expect(answers).toEqual([
-      "> Frites ?Connais pas. Tapez « aide » si vous séchez.",
-      "> MayoCe n'est pas au menu. La friteuse est formelle.",
-      "> saladeRaté ! Même la sauce andalouse n'a pas compris.",
-      "> ketchupConnais pas. Tapez « aide » si vous séchez.",
-    ]);
+    expect(screen.getByRole("status").textContent).toBe(">  Frites commande introuvable : Frites");
     expect(commandField()).toHaveValue("");
+  });
+
+  test("aide is a word like another", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand("aide");
+
+    expect(screen.getByRole("status").textContent).toBe("> aidecommande introuvable : aide");
+  });
+
+  test("the same wrong word typed again is answered anew, so that a screen reader announces it again", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+    enterCommand("frites");
+    const firstAnswer = screen.getByText("commande introuvable : frites");
+
+    enterCommand("frites");
+
+    expect(screen.getByText("commande introuvable : frites")).not.toBe(firstAnswer);
   });
 
   test("Enter on an empty line gets no answer", () => {
@@ -183,18 +195,6 @@ describe("another word", () => {
     enterCommand("   ");
 
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
-  });
-});
-
-describe("aide", () => {
-  test("aide, whatever its case, answers a hint that does not give the secret word", () => {
-    render(<HiddenGameLauncher />);
-    pressSlash();
-
-    enterCommand(" AIDE ");
-
-    expect(screen.getByRole("status")).toHaveTextContent("Indice : mon nom est celui de la reine des patates à frites.");
-    expect(screen.getByRole("dialog")).not.toHaveTextContent(/bintje/i);
   });
 });
 
@@ -226,17 +226,6 @@ describe("the look of the command line", () => {
     expect(commandLineScreen).toContainElement(commandField());
     expect(commandLineScreen).toContainElement(screen.getByRole("status"));
     expect(commandLineScreen).not.toHaveClass("uppercase");
-  });
-
-  test("the hint asked again is written anew, so that a screen reader announces it again", () => {
-    render(<HiddenGameLauncher />);
-    pressSlash();
-    enterCommand("aide");
-    const firstHint = screen.getByText(/^Indice/);
-
-    enterCommand("aide");
-
-    expect(screen.getByText(/^Indice/)).not.toBe(firstHint);
   });
 });
 

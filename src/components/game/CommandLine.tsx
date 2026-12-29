@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Button, ModalWindow } from "../design";
 import { FOCUS_CLASSES } from "../design/focusClasses";
-import { HINT_ANSWER, WRONG_WORD_ANSWERS } from "./commandAnswers";
 
 const SECRET_WORD = "bintje";
-const HELP_WORD = "aide";
+const UNKNOWN_COMMAND_ANSWER = "commande introuvable";
 
 interface Exchange {
   number: number;
@@ -20,28 +19,21 @@ interface CommandLineProps {
 export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose }) => {
   const [typedText, setTypedText] = useState("");
   const [lastExchange, setLastExchange] = useState<Exchange>();
-  const [wrongWordCount, setWrongWordCount] = useState(0);
 
-  const answerWith = (answer: string) => {
+  const answerUnknownCommand = (command: string) => {
+    const answer = `${UNKNOWN_COMMAND_ANSWER} : ${command}`;
     setLastExchange({ number: (lastExchange?.number ?? 0) + 1, typedText, answer });
     setTypedText("");
   };
 
-  const answerWrongWord = () => {
-    answerWith(WRONG_WORD_ANSWERS[wrongWordCount % WRONG_WORD_ANSWERS.length]);
-    setWrongWordCount(wrongWordCount + 1);
-  };
-
   const enterCommand = (event: React.FormEvent) => {
     event.preventDefault();
-    const command = typedText.trim().toLowerCase();
+    const command = typedText.trim();
 
-    if (command === SECRET_WORD) {
+    if (command.toLowerCase() === SECRET_WORD) {
       onSecretWord();
-    } else if (command === HELP_WORD) {
-      answerWith(HINT_ANSWER);
     } else if (command !== "") {
-      answerWrongWord();
+      answerUnknownCommand(command);
     }
   };
 
