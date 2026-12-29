@@ -30,8 +30,8 @@ export const EndScoreboard: React.FC<EndScoreboardProps> = ({ scoreboard, bestSc
   const { session, allTime } = scoreboard.scoreboards;
 
   return (
-    <div className="grid grid-cols-2 items-start gap-tight text-left">
-      <ScoreTable title="Cette session" lines={session} />
+    <div className={`grid items-start gap-tight text-left ${session ? "grid-cols-2" : "grid-cols-1"}`}>
+      {session && <ScoreTable title="Cette session" lines={session} />}
       <ScoreTable title="Depuis toujours" lines={allTime} />
     </div>
   );

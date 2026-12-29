@@ -13,9 +13,10 @@ interface ReceivedScoreLine {
 }
 
 /**
- * Note le début d'une partie jouée dans une session et rend son jeton
+ * Note le début d'une partie et rend le jeton de cette partie. Sans code de session, la partie n'appartient à aucune
+ * session.
  */
-export const requestGameToken = async (sessionCode: string): Promise<string> => {
+export const requestGameToken = async (sessionCode?: string): Promise<string> => {
   const { data, error } = await supabase.functions.invoke("start_game", {
     body: { code: sessionCode },
   });
@@ -44,7 +45,7 @@ export const sendGameScore = async (game: { token: string; score: number; wave: 
   }
 
   return {
-    session: data.session_top.map(toScoreLine),
+    session: data.session_top && data.session_top.map(toScoreLine),
     allTime: data.all_time_top.map(toScoreLine),
   };
 };

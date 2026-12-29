@@ -15,6 +15,14 @@ describe("requestGameToken", () => {
     expect(invoke).toHaveBeenCalledWith("start_game", { body: { code: "OPEN01" } });
   });
 
+  test("without a session code, the backend is asked to start a game with no session", async () => {
+    invoke.mockResolvedValue({ data: { token: "token-2" }, error: null });
+
+    await expect(requestGameToken()).resolves.toBe("token-2");
+
+    expect(invoke).toHaveBeenCalledWith("start_game", { body: {} });
+  });
+
   test("a start that the backend answers with an error is a failure", async () => {
     invoke.mockResolvedValue({ data: null, error: { message: "not found" } });
 
@@ -38,6 +46,20 @@ describe("sendGameScore", () => {
     expect(scoreboards).toEqual({
       session: [{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }],
       allTime: [{ rank: 1, name: "grace@example.com", score: 2000, isMe: false }],
+    });
+  });
+
+  test("the score of a game with no session comes back with the all-time scoreboard alone", async () => {
+    invoke.mockResolvedValue({
+      data: { session_top: null, all_time_top: [{ rank: 1, name: "Ada Lovelace", score: 840, is_me: true }] },
+      error: null,
+    });
+
+    const scoreboards = await sendGameScore({ token: "token-2", score: 840, wave: 4 });
+
+    expect(scoreboards).toEqual({
+      session: null,
+      allTime: [{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }],
     });
   });
 

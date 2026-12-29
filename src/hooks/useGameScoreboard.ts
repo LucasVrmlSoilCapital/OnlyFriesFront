@@ -16,7 +16,7 @@ interface GameScoreboard {
 }
 
 /** Annonce la partie au serveur, puis lui envoie le score. Le jeu n'attend jamais la réponse. */
-export const useGameScoreboard = (sessionCode: string): GameScoreboard => {
+export const useGameScoreboard = (sessionCode?: string): GameScoreboard => {
   const [scoreboard, setScoreboard] = useState<ScoreboardState>({ status: "sending" });
   const latestToken = useRef(Promise.resolve(""));
 

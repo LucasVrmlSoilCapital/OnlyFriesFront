@@ -162,6 +162,15 @@ describe("GameLauncher", () => {
     expect(button).toHaveFocus();
   });
 
+  test("a game opened from the button is a game of the session", async () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
+
+    expect(requestGameToken).toHaveBeenCalledWith("OPEN01");
+  });
+
   test("narrowing the window during a game keeps the game open", async () => {
     const screenSize = givenResizableScreen();
     render(<GameLauncher sessionCode="OPEN01" />);
@@ -528,6 +537,25 @@ describe("the scoreboards of the game window", () => {
 
     const replayButton = screen.getByRole("button", { name: "Rejouer" });
     expect(board.compareDocumentPosition(replayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("without a session code, Jouer starts a game with no session", () => {
+    render(<GameWindow onClose={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    expect(requestGameToken).toHaveBeenCalledWith(undefined);
+  });
+
+  test("the end screen of a game with no session shows the all-time scoreboard alone", async () => {
+    jest.mocked(sendGameScore).mockResolvedValue({ session: null, allTime: [{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }] });
+    render(<GameWindow onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Depuis toujours" });
+
+    expect(linesOf("Depuis toujours")[0]).toHaveTextContent("1. Ada Lovelace (vous)840");
+    expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
   });
 
   test("a person the backend knows no name of shows as Anonyme", async () => {

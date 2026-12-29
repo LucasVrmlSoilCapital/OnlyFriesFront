@@ -6,6 +6,7 @@ export interface ScoreLine {
 }
 
 export interface Scoreboards {
-  session: ScoreLine[];
+  // `null` pour une partie jouée hors session.
+  session: ScoreLine[] | null;
   allTime: ScoreLine[];
 }

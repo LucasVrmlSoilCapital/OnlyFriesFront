@@ -20,7 +20,7 @@ import { GameStats } from "./stats";
 
 const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null, isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0 } };
 
-export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
+export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();
   const windowRef = useRef<HTMLDivElement>(null);
   const [isStarted, setIsStarted] = useState(false);
