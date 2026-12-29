@@ -76,6 +76,9 @@ export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number;
 };
 
 export const WAVES = {
+  // La vague suivante arrive après ce temps, même s'il reste des ennemis : il couvre leur trajet depuis les bords.
+  intervalTicks: 18 * TICKS_PER_SECOND,
+  // Ce qu'il reste à attendre quand tous les ennemis sont battus.
   pauseTicks: 3 * TICKS_PER_SECOND,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {

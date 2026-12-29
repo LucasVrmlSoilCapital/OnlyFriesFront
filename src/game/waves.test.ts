@@ -65,14 +65,17 @@ describe("waves", () => {
     expect(seenArrivals).toEqual([]);
   });
 
-  test("the next wave waits until the previous one is beaten", () => {
+  test("the next wave comes after a fixed time, even when enemies remain", () => {
     const firstWave = play(createGame(1), WAVES.pauseTicks).state;
-    const oneLeft = { ...firstWave, enemies: firstWave.enemies.slice(0, 1) };
+    const unharmed = { ...firstWave, player: { ...firstWave.player, protectedTicks: 2 * WAVES.intervalTicks } };
 
-    const { state } = play(oneLeft, 2 * WAVES.pauseTicks);
+    const before = play(unharmed, WAVES.intervalTicks - 1);
+    const { state, events } = play(before.state, 1);
 
-    expect(state.waveNumber).toBe(1);
-    expect(state.enemies).toHaveLength(1);
+    expect(before.state.waveNumber).toBe(1);
+    expect(events).toContainEqual({ type: "waveStart", wave: 2 });
+    expect(state.enemies.slice(0, 4).map((enemy) => enemy.id)).toEqual(firstWave.enemies.map((enemy) => enemy.id));
+    expect(state.enemies.length).toBeGreaterThan(4);
   });
 
   test("a short pause separates a beaten wave from the next one", () => {

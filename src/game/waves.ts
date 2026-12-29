@@ -8,17 +8,16 @@ import { tickDown } from "./tickDown";
 const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
 
 export const advanceWaves = (state: GameState): StepResult => {
-  if (state.enemies.length > 0) {
-    return { state, events: [] };
-  }
-
-  const ticksBeforeNextWave = tickDown(state.ticksBeforeNextWave);
+  const ticksBeforeNextWave = tickDown(ticksToWait(state));
   if (ticksBeforeNextWave > 0) {
     return { state: { ...state, ticksBeforeNextWave }, events: [] };
   }
 
   return startNextWave(state);
 };
+
+const ticksToWait = ({ enemies, ticksBeforeNextWave }: GameState): number =>
+  enemies.length > 0 ? ticksBeforeNextWave : Math.min(ticksBeforeNextWave, WAVES.pauseTicks);
 
 const startNextWave = (state: GameState): StepResult => {
   const wave = state.waveNumber + 1;
@@ -37,9 +36,9 @@ const startNextWave = (state: GameState): StepResult => {
       ...state,
       randomState,
       nextId,
-      enemies,
+      enemies: [...state.enemies, ...enemies],
       waveNumber: wave,
-      ticksBeforeNextWave: WAVES.pauseTicks,
+      ticksBeforeNextWave: WAVES.intervalTicks,
     },
     events: [{ type: "waveStart", wave }, ...(hasBoss ? [{ type: "bossArrived" as const, wave }] : [])],
   };
