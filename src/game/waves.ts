@@ -3,7 +3,7 @@ import { SPLIT_COUNT } from "./defeatPowers";
 import { createEnemy, healthAtWave } from "./enemies";
 import { nextRandom } from "./random";
 import { isInSight } from "./sight";
-import { Enemy, EnemyKind, GameEvent, GameState, Point, StepResult } from "./state";
+import { Enemy, EnemyKind, GameEvent, GameState, Point, StepResult, WaitingEnemy } from "./state";
 import { tickDown } from "./tickDown";
 
 const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
@@ -54,18 +54,22 @@ const isBossOnMap = ({ enemies }: GameState): boolean => enemies.some(({ kind })
 
 const startNextWave = (state: GameState): StepResult => {
   const wave = state.waveNumber + 1;
-  const arrivals = kindsOfWave(wave).map((kind) => ({ kind, health: healthAtWave(kind, wave) }));
 
   return {
     state: {
       ...state,
-      waitingEnemies: arrivals,
+      waitingEnemies: waitingEnemiesOf(kindsOfWave(wave), wave),
       waveNumber: wave,
       ticksBeforeNextWave: WAVES.intervalTicks,
     },
     events: [{ type: "waveStart", wave }],
   };
 };
+
+const escortKinds = (): EnemyKind[] => new Array<EnemyKind>(WAVES.boss.escortCarrots).fill("carrot");
+
+const waitingEnemiesOf = (kinds: EnemyKind[], wave: number): WaitingEnemy[] =>
+  kinds.map((kind) => ({ kind, health: healthAtWave(kind, wave) }));
 
 // Un légume qui se divise tient la place de ceux qu'il va libérer : la limite vaut aussi après sa défaite.
 const placesOf = (kind: EnemyKind): number => (ENEMIES[kind].power?.type === "split" ? SPLIT_COUNT : 1);
@@ -101,7 +105,7 @@ const pointsOnEdges = (ratio: number, radius: number): Point[] => {
 
 const kindsOfWave = (wave: number): EnemyKind[] => {
   if (isBossWave(wave)) {
-    return ["sprout", ...new Array<EnemyKind>(WAVES.boss.escortCarrots).fill("carrot")];
+    return ["sprout", ...escortKinds()];
   }
 
   return ORDINARY_WAVE_KINDS.flatMap((kind) => {
