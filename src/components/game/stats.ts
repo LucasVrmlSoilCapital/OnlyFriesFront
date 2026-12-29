@@ -18,6 +18,7 @@ export interface GameStats {
   burgers: number;
   boosts: ActiveBoost[];
   boss: BossLife | null;
+  upgrades: GameState["upgrades"];
   isAutoShootingOn: boolean;
   /** Ce qu'il reste de la jauge de sprint. */
   sprintPercent: number;
@@ -28,7 +29,7 @@ const SPRINT_PERCENT_STEP = 5;
 
 /** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */
 export const statsOf = (
-  { player, cholesterolScore, waveNumber, boostTicks, enemies }: GameState,
+  { player, cholesterolScore, waveNumber, boostTicks, enemies, upgrades }: GameState,
   isAutoShootingOn = false,
 ): GameStats => ({
   vitamins: player.vitamins,
@@ -37,6 +38,7 @@ export const statsOf = (
   burgers: player.burgerCount,
   boosts: activeBoostsOf(boostTicks),
   boss: bossLifeOf(enemies),
+  upgrades,
   isAutoShootingOn,
   sprintPercent: Math.ceil((100 * player.sprintGauge) / SPRINT.refillTicks / SPRINT_PERCENT_STEP) * SPRINT_PERCENT_STEP,
 });

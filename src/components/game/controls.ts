@@ -1,4 +1,4 @@
-import { MoveDirection, Point, TickInput } from "../../game";
+import { MoveDirection, Point, TickInput, UPGRADE_KINDS, UpgradeKind } from "../../game";
 import { drawingPointAt } from "./camera";
 import { SHOT_HEIGHT, toMap, VIEW } from "./projection";
 
@@ -14,7 +14,15 @@ const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 // Allume et éteint le tir automatique sur l'ennemi le plus proche, pour jouer sans souris.
 const AUTO_SHOOTING_KEY = "KeyE";
 
-export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, ...SPRINT_KEYS];
+// Les chiffres choisissent les améliorations dans l'ordre où elles sont proposées.
+const UPGRADE_KEYS = new Map<string, UpgradeKind>(
+  UPGRADE_KINDS.flatMap((kind, index): [string, UpgradeKind][] => [
+    [`Digit${index + 1}`, kind],
+    [`Numpad${index + 1}`, kind],
+  ]),
+);
+
+export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, ...SPRINT_KEYS, ...Array.from(UPGRADE_KEYS.keys())];
 
 export interface Controls {
   pressKey: (code: string) => void;
@@ -25,6 +33,7 @@ export interface Controls {
   releaseTrigger: () => void;
   pressThrow: () => void;
   releaseThrow: () => void;
+  chooseUpgrade: (kind: UpgradeKind) => void;
   releaseAll: () => void;
   /** Vrai tant que le tir automatique est allumé. Un clic l'éteint. */
   isAutoShootingOn: () => boolean;
@@ -50,6 +59,11 @@ export const createControls = (): Controls => {
   let trigger = RELEASED;
   let burgerThrow = RELEASED;
   let isAutoShootingOn = false;
+  let chosenUpgrade: UpgradeKind | undefined;
+
+  const chooseUpgrade = (kind: UpgradeKind) => {
+    chosenUpgrade = kind;
+  };
 
   const pressThrow = () => {
     burgerThrow = { isHeld: true, wasPressed: true };
@@ -67,6 +81,10 @@ export const createControls = (): Controls => {
       heldKeys.add(code);
       if (code === THROW_KEY) {
         pressThrow();
+      }
+      const upgrade = UPGRADE_KEYS.get(code);
+      if (upgrade) {
+        chooseUpgrade(upgrade);
       }
     },
     releaseKey: (code) => {
@@ -90,8 +108,10 @@ export const createControls = (): Controls => {
       pressThrow();
     },
     releaseThrow,
+    chooseUpgrade,
     releaseAll: () => {
       heldKeys.clear();
+      chosenUpgrade = undefined;
       trigger = RELEASED;
       burgerThrow = RELEASED;
     },
@@ -102,10 +122,13 @@ export const createControls = (): Controls => {
       trigger = { ...trigger, wasPressed: false };
       burgerThrow = { ...burgerThrow, wasPressed: false };
 
+      const choice = chosenUpgrade && { chosenUpgrade };
+      chosenUpgrade = undefined;
+
       const move = moveOf(heldKeys);
       const isSprintKeyHeld = SPRINT_KEYS.some((code) => heldKeys.has(code));
       if (isAutoShootingOn) {
-        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld };
+        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld, ...choice };
       }
 
       const aimedPoint = drawingPointAt(cursor, cameraOrigin);
@@ -116,6 +139,7 @@ export const createControls = (): Controls => {
         isAutoShot: false,
         throwAt: isThrowing ? toMap(aimedPoint) : null,
         isSprintKeyHeld,
+        ...choice,
       };
     },
     cursor: () => cursor,

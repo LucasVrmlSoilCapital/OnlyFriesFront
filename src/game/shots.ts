@@ -15,7 +15,7 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
   }
 
   const velocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
-  const shots = muzzlesOf(player.position, velocity, ketchupPerShot(state.upgrades)).map((position, index) => ({
+  const shots = muzzlesOf(player.position, velocity, ketchupPerShot(state.upgrades.multiShot)).map((position, index) => ({
     id: state.nextId + index,
     position,
     velocity,

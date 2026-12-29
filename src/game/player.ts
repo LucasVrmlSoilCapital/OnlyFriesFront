@@ -10,7 +10,7 @@ export const movePlayer = (state: GameState, { move, isSprintKeyHeld }: TickInpu
   const speed = isRunning ? PLAYER.speed * SPRINT.speedFactor : PLAYER.speed;
   const offset = vectorTowards({ x: 0, y: 0 }, move, speed);
   const position = moveWithinMap({ position: player.position, radius: PLAYER.radius }, offset);
-  const runTicks = sprintRunTicks(state.upgrades);
+  const runTicks = sprintRunTicks(state.upgrades.sprint);
   const sprintGauge = nextSprintGauge(player.sprintGauge, { isRunning, isSprintKeyHeld, runTicks });
 
   return { state: { ...state, player: { ...player, position, sprintGauge } }, events: [] };

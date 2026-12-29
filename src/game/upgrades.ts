@@ -33,9 +33,9 @@ export const offerUpgrade = (state: GameState): StepResult => {
 
 export const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevel;
 
-export const ketchupPerShot = ({ multiShot }: GameState["upgrades"]): number => 1 + multiShot;
+export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
-export const burgerBlastRadius = ({ blast }: GameState["upgrades"]): number => BURGER.blastRadius + blast * UPGRADES.blast.addedRadius;
+export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRadius + blastLevel * UPGRADES.blast.addedRadius;
 
 /** Le temps de course que tient une jauge pleine. */
-export const sprintRunTicks = ({ sprint }: GameState["upgrades"]): number => SPRINT.runTicks + sprint * UPGRADES.sprint.addedRunTicks;
+export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks + sprintLevel * UPGRADES.sprint.addedRunTicks;

@@ -14,7 +14,7 @@ export const throwBurger = (state: GameState, { throwAt }: TickInput): StepResul
   }
 
   const target = keepInsideMap(throwAt, 0);
-  const blastRadius = burgerBlastRadius(state.upgrades);
+  const blastRadius = burgerBlastRadius(state.upgrades.blast);
   const burger = { id: state.nextId, thrownFrom: player.position, target, ticksLeft: BURGER.flightTicks, blastRadius };
 
   return {

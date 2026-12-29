@@ -13,11 +13,12 @@ import { GameHud } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
 import { GameStage } from "./GameStage";
 import { MuteButton } from "./MuteButton";
+import { UpgradesHeld } from "./UpgradesHeld";
 import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 
-const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null, isAutoShootingOn: false, sprintPercent: 100 };
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null, isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0 } };
 
 export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();
@@ -117,6 +118,7 @@ export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> 
             onQuit={onClose}
           />
           {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
+          {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
           {isGameInProgress && stats.boss && <BossBar {...stats.boss} />}
           {!isStarted && <StartScreen onStart={start} />}
           {result && <EndScreen {...result} scoreboard={scoreboard} onReplay={replay} />}

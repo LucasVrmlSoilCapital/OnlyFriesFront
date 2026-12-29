@@ -7,7 +7,7 @@ import { ketchupPerShot } from "./upgrades";
  */
 export const highestPointsPerSecond = (): number => {
   const fastestCooldownTicks = Math.min(KETCHUP.cooldownTicks, BOOSTS.samurai.cooldownTicks);
-  const mostKetchupPerShot = ketchupPerShot({ multiShot: UPGRADES.highestLevel, blast: 0, sprint: 0 });
+  const mostKetchupPerShot = ketchupPerShot(UPGRADES.highestLevel);
   const damagePerSecond = (TICKS_PER_SECOND / fastestCooldownTicks) * KETCHUP.damage * mostKetchupPerShot;
   const pointsPerHealth = Object.values(ENEMIES).map(({ points, health }) => points / health);
 

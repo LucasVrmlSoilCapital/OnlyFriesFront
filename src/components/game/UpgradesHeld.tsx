@@ -1,0 +1,21 @@
+import React from "react";
+import { GameState, UPGRADE_KINDS } from "../../game";
+import { upgradeName } from "./upgradeTexts";
+
+/** Les améliorations de la partie, sur la place : l'en-tête garde sa hauteur. */
+export const UpgradesHeld: React.FC<{ upgrades: GameState["upgrades"] }> = ({ upgrades }) => {
+  const heldKinds = UPGRADE_KINDS.filter((kind) => upgrades[kind] > 0);
+  if (heldKinds.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul aria-label="Améliorations" className="pointer-events-none absolute bottom-tight left-tight flex flex-col items-start gap-tight font-display">
+      {heldKinds.map((kind) => (
+        <li key={kind} className="rounded-sticker border-line border-ink bg-paper px-inside shadow-hard-sm">
+          {upgradeName(kind, upgrades[kind])}
+        </li>
+      ))}
+    </ul>
+  );
+};

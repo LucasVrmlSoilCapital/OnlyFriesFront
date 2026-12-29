@@ -101,11 +101,11 @@ export const drawBurger = (ctx: Ctx, x: number, y: number, size: number, turn = 
 };
 
 /** Le burger lancé, en cloche, et la cible au sol où il va tomber. */
-export const drawThrownBurger = (ctx: Ctx, { thrownFrom, target, ticksLeft }: ThrownBurger, frame: number) => {
+export const drawThrownBurger = (ctx: Ctx, { thrownFrom, target, ticksLeft, blastRadius }: ThrownBurger, frame: number) => {
   const progress = 1 - ticksLeft / BURGER.flightTicks;
   const floor = toView({ x: thrownFrom.x + (target.x - thrownFrom.x) * progress, y: thrownFrom.y + (target.y - thrownFrom.y) * progress });
   const height = SHOT_HEIGHT * (1 - progress) + 4 * BURGER_ARC_HEIGHT * progress * (1 - progress);
-  drawTarget(ctx, target, frame);
+  drawTarget(ctx, target, blastRadius, frame);
 
   fillShape(ctx, ellipse(floor.x, floor.y, 16, 7), SHADOW);
   drawBurger(ctx, floor.x, floor.y - height, 1.15, progress * 9);
@@ -342,9 +342,9 @@ const drawDashAim = (ctx: Ctx, from: Point, to: Point, frame: number) => {
   );
 };
 
-const drawTarget = (ctx: Ctx, target: Point, frame: number) => {
+const drawTarget = (ctx: Ctx, target: Point, blastRadius: number, frame: number) => {
   const { x, y } = toView(target);
-  const width = BURGER.blastRadius * FLOOR_RADIUS * (0.94 + Math.sin(frame * 0.3) * 0.04);
+  const width = blastRadius * FLOOR_RADIUS * (0.94 + Math.sin(frame * 0.3) * 0.04);
 
   withTransform(
     ctx,

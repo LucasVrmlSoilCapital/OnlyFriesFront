@@ -136,6 +136,7 @@ describe("the longer sprint", () => {
   const runningTicks = (level: number) => {
     let game = gameWithUpgrade("sprint", level);
     let ticks = 0;
+
     for (let tick = 0; tick < 10 * TICKS_PER_SECOND; tick++) {
       const { state } = play(movePlayerTo(game, center), 1, sprinting);
       if (state.player.position.x - center.x > PLAYER.speed) {

@@ -110,6 +110,28 @@ describe("game controls", () => {
     expect(GAME_KEYS).toEqual(expect.arrayContaining(["ShiftLeft", "ShiftRight"]));
   });
 
+  test("a chosen upgrade is read by one tick only", () => {
+    const controls = createControls();
+
+    controls.chooseUpgrade("blast");
+
+    expect(controls.readTickInput(NO_SCROLL).chosenUpgrade).toBe("blast");
+    expect(controls.readTickInput(NO_SCROLL).chosenUpgrade).toBeUndefined();
+  });
+
+  test("the digit keys 1, 2 and 3 choose the double shot, the burger and the sprint", () => {
+    const chosenWith = (code: string) => {
+      const controls = createControls();
+      controls.pressKey(code);
+
+      return controls.readTickInput(NO_SCROLL).chosenUpgrade;
+    };
+
+    expect(["Digit1", "Digit2", "Digit3"].map(chosenWith)).toEqual(["multiShot", "blast", "sprint"]);
+    expect(["Numpad1", "Numpad2", "Numpad3"].map(chosenWith)).toEqual(["multiShot", "blast", "sprint"]);
+    expect(GAME_KEYS).toEqual(expect.arrayContaining(["Digit1", "Digit2", "Digit3"]));
+  });
+
   test("releasing everything stops moving and shooting", () => {
     const controls = createControls();
     controls.pressKey("ArrowUp");

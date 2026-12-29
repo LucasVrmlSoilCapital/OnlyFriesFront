@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { GameState, isAwaitingUpgrade, UpgradeKind } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, GAME_KEYS } from "../components/game/controls";
 import { createBackdrop, drawScene, FrameView } from "../components/game/draw/drawScene";
@@ -29,6 +30,8 @@ export const useGameLoop = (
 ) => {
   const [isPaused, setIsPaused] = useState(false);
   const [controls] = useState(createControls);
+  // Les améliorations déjà prises, tant que la partie attend le choix de la suivante, `null` sinon.
+  const [upgradesHeldAtChoice, setUpgradesHeldAtChoice] = useState<GameState["upgrades"] | null>(null);
   // La boucle lit ces valeurs à chaque image sans redémarrer quand elles changent.
   const latest = useRef({ ...options, isPaused });
   latest.current = { ...options, isPaused };
@@ -47,6 +50,15 @@ export const useGameLoop = (
     // Le bouton disparaît : la fenêtre reprend le focus, pour Échap.
     canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
   }, [canvasRef]);
+
+  const chooseUpgrade = useCallback(
+    (kind: UpgradeKind) => {
+      controls.chooseUpgrade(kind);
+      // La carte disparaît : la fenêtre reprend le focus, pour Échap.
+      canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
+    },
+    [canvasRef, controls],
+  );
 
   const togglePause = useCallback(() => {
     if (latest.current.isPaused) {
@@ -80,6 +92,7 @@ export const useGameLoop = (
       const isPlaying = isStarted && !scene.game.isOver;
       view.draw(scene, { cursor: controls.cursor(), isAutoShootingOn: controls.isAutoShootingOn(), showsCrosshair: isPlaying });
       report(scene, controls.isAutoShootingOn(), { onStats, onGameOver });
+      setUpgradesHeldAtChoice(isAwaitingUpgrade(scene.game) ? scene.game.upgrades : null);
       frameRequest = requestAnimationFrame(playFrame);
     };
 
@@ -95,7 +108,7 @@ export const useGameLoop = (
     [canvasRef, controls, pause, togglePause],
   );
 
-  return { isPaused, resume };
+  return { isPaused, resume, upgradesHeldAtChoice, chooseUpgrade };
 };
 
 /** Donne au canvas sa densité de pixels et renvoie de quoi y dessiner une image. */
