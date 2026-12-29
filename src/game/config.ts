@@ -121,20 +121,20 @@ export const WAVES = {
   // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond : en vue du joueur, aucun ne marche
   // aussi vite que la mascotte. Hors de sa vue, ils se pressent et peuvent la dépasser : la traversée de la carte ne
   // fait pas attendre.
-  speed: { addedPerWave: 0.05, highestFactor: 1.5, hurryFactor: 2 },
+  speed: { addedPerWave: 0.1, highestFactor: 1.5, hurryFactor: 2 },
   // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
-  healthAddedPerWave: 0.15,
+  healthAddedPerWave: 0.02,
   // Ce que les coups des ennemis gagnent à chaque vague, en part de leurs dégâts de départ, boss compris.
   damageAddedPerWave: 0.13,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 1 },
-    broccoli: { firstWave: 2, count: 1, addedPerWave: 0.3 },
-    corn: { firstWave: 3, count: 1, addedPerWave: 0.3 },
-    tomato: { firstWave: 4, count: 2, addedPerWave: 0.3 },
-    peapod: { firstWave: 6, count: 2, addedPerWave: 0.3 },
-    chili: { firstWave: 7, count: 2, addedPerWave: 0.3 },
-    onion: { firstWave: 8, count: 1, addedPerWave: 0.3 },
+    broccoli: { firstWave: 2, count: 1, addedPerWave: 0.5 },
+    corn: { firstWave: 3, count: 1, addedPerWave: 0.5 },
+    tomato: { firstWave: 4, count: 2, addedPerWave: 0.5 },
+    peapod: { firstWave: 6, count: 2, addedPerWave: 1 },
+    chili: { firstWave: 7, count: 2, addedPerWave: 1 },
+    onion: { firstWave: 8, count: 1, addedPerWave: 1 },
   },
   // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Sa vie est multipliée
   // par le numéro de sa venue. Tombé à `guardAtHealthShare` de sa vie, il appelle une fois sa garde de petits pois.
@@ -148,7 +148,7 @@ export const DROPS = {
   burgerChance: 0.04,
   mayoChance: 0.03,
   samuraiChance: 0.03,
-  friesVitamins: 5,
+  friesVitamins: 20,
 };
 
 // Un burger touche plusieurs ennemis à la fois : la limite de score par seconde compte double pour les couvrir.

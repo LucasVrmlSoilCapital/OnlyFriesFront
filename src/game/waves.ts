@@ -107,7 +107,7 @@ const kindsOfWave = (wave: number): EnemyKind[] => {
       return [];
     }
 
-    // Arrondi vers le bas : à 0,3 par vague, un ennemi de plus toutes les trois ou quatre vagues.
+    // Arrondi vers le bas : à 0,5 par vague, un ennemi de plus une vague sur deux.
     return new Array<EnemyKind>(count + Math.floor(addedPerWave * (wave - firstWave))).fill(kind);
   });
 };

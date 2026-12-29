@@ -14,19 +14,19 @@ const livesAtWave = (wave: number, kind: EnemyKind) => {
 
 describe("the life of the enemies", () => {
   test("grows with the waves", () => {
-    const early = livesAtWave(1, "carrot");
-    const late = livesAtWave(11, "carrot");
+    const early = livesAtWave(2, "broccoli");
+    const late = livesAtWave(11, "broccoli");
 
-    expect(new Set(early)).toEqual(new Set([2]));
-    expect(new Set(late)).toEqual(new Set([5]));
+    expect(new Set(early)).toEqual(new Set([6]));
+    expect(new Set(late)).toEqual(new Set([7]));
   });
 
   test("grows for the peas of a late pod too", () => {
-    const start = addEnemy({ ...gameWithPlayerAt({ x: 500, y: 500 }), waveNumber: 11 }, "peapod", { x: 800, y: 500 });
+    const start = addEnemy({ ...gameWithPlayerAt({ x: 500, y: 500 }), waveNumber: 51 }, "peapod", { x: 800, y: 500 });
     const beaten = { ...start, enemies: [{ ...start.enemies[0], health: 0 }] };
 
     const { state } = play(beaten, 1);
 
-    expect(state.enemies.map((enemy) => enemy.health)).toEqual([3, 3, 3]);
+    expect(state.enemies.map((enemy) => enemy.health)).toEqual([2, 2, 2]);
   });
 });

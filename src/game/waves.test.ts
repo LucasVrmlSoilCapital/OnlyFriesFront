@@ -2,7 +2,7 @@ import { ENEMIES, MAP, TICKS_PER_SECOND, WAVES } from "./config";
 import { createGame } from "./createGame";
 import { isInSight } from "./sight";
 import { EnemyKind, GameState, Point } from "./state";
-import { kindsAtWave, play } from "./testGames";
+import { play } from "./testGames";
 
 const countOf = (game: GameState, kind: EnemyKind): number =>
   game.enemies.filter((enemy) => enemy.kind === kind).length;
@@ -114,7 +114,12 @@ describe("waves", () => {
     expect(countByKind(third)).toEqual({ broccoli: 1, carrot: 6, corn: 1 });
   });
 
-  test("the number of enemies grows slowly: a late wave still fits on the field", () => {
-    expect(kindsAtWave(9)).toHaveLength(25);
+  test("a late wave brings more enemies than the field holds at once", () => {
+    const game = { ...createGame(1), waveNumber: 8 };
+
+    const { state } = play(game, WAVES.pauseTicks);
+
+    expect(state.enemies).toHaveLength(30);
+    expect(state.waitingEnemies).toHaveLength(5);
   });
 });
