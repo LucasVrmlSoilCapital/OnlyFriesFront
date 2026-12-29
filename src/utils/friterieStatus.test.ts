@@ -29,6 +29,14 @@ describe("getFriterieStatus", () => {
     expect(status).toEqual({ isOrderableToday: true });
   });
 
+  test("a friterie for which Fritzy gives no list of off times is open on its opening hours", () => {
+    const restaurant = { ...openTuesdayAndWednesday(), off_times: null };
+
+    const status = getFriterieStatus(restaurant, tuesdayAt(10, 0));
+
+    expect(status).toEqual({ isOrderableToday: true });
+  });
+
   test("an order is possible between two opening periods of today", () => {
     const restaurant = openTuesdayAndWednesday();
 

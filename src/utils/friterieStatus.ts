@@ -60,7 +60,7 @@ const findOrderablePeriodStartOn = (day: Date, restaurant: RestaurantOpeningT, n
     const orderableFrom = periodStart > now ? periodStart : now;
     const isOver = periodEnd <= now;
 
-    if (!isOver && !isCoveredByOffTime(orderableFrom, periodEnd, restaurant.off_times)) {
+    if (!isOver && !isCoveredByOffTime(orderableFrom, periodEnd, restaurant.off_times ?? [])) {
       return periodStart;
     }
   }
