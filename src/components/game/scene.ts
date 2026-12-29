@@ -1,0 +1,259 @@
+import {
+  createGame,
+  ENEMIES,
+  Enemy,
+  EnemyKind,
+  GameEvent,
+  GameState,
+  Point,
+  Shot,
+  stepGame,
+  TickInput,
+} from "../../game";
+import { toScene } from "./projection";
+
+export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "hurt" | "happy" | "over";
+export type EnemyFace = "angry" | "blink" | "grimace" | "charging" | "hurt";
+
+/** `1` : tourné vers la droite de l'écran. */
+export type Facing = 1 | -1;
+
+export interface MascotLook {
+  shootingTicks: number;
+  hurtTicks: number;
+  happyTicks: number;
+  ticksSinceOver: number;
+  isWalking: boolean;
+  facing: Facing;
+}
+
+export interface EnemyLook {
+  hurtTicks: number;
+  isWalking: boolean;
+  facing: Facing;
+}
+
+type EffectContent =
+  | { type: "vanish"; position: Point; kind: EnemyKind }
+  | { type: "points"; position: Point; points: number }
+  | { type: "splash"; position: Point; sauce: Sauce }
+  | { type: "blast"; position: Point; radius: number }
+  | { type: "sparkle"; position: Point }
+  | { type: "wave"; wave: number }
+  | { type: "shake" };
+
+export type Effect = EffectContent & { age: number };
+
+export type Sauce = "ketchup" | "corn";
+
+export interface Stain {
+  id: number;
+  position: Point;
+  sauce: Sauce;
+  size: number;
+}
+
+/** Une partie et ce qu'il faut pour la dessiner : les expressions, les traces et les effets en cours. */
+export interface Scene {
+  game: GameState;
+  /** Avance aussi avant le début et après la fin : les animations ne s'arrêtent pas. */
+  frame: number;
+  mascot: MascotLook;
+  enemyLooks: Record<number, EnemyLook>;
+  effects: Effect[];
+  stains: Stain[];
+}
+
+/** La durée de chaque effet, en ticks. */
+export const EFFECT_TICKS: Record<Effect["type"], number> = {
+  vanish: 40,
+  points: 55,
+  splash: 22,
+  blast: 36,
+  sparkle: 30,
+  wave: 110,
+  shake: 16,
+};
+
+const SHOOTING_TICKS = 14;
+const HURT_TICKS = 36;
+const HAPPY_TICKS = 50;
+const ENEMY_HURT_TICKS = 18;
+// Un tireur gonfle les joues juste avant de tirer.
+const CHARGING_TICKS = 30;
+const MAXIMUM_STAINS = 70;
+
+// Au repos, la mascotte cligne des yeux puis regarde sur le côté, en boucle.
+const MASCOT_IDLE_LOOP = { length: 240, blinkUntil: 8, glanceFrom: 150, glanceUntil: 200 };
+// Chaque ennemi fait la même boucle, décalée par son numéro pour ne pas grimacer en chœur.
+const ENEMY_IDLE_LOOP = { length: 200, offsetPerId: 67, blinkUntil: 7, grimaceFrom: 120, grimaceUntil: 160 };
+
+export const createScene = (seed: number): Scene => ({
+  game: createGame(seed),
+  frame: 0,
+  mascot: { shootingTicks: 0, hurtTicks: 0, happyTicks: 0, ticksSinceOver: 0, isWalking: false, facing: 1 },
+  enemyLooks: {},
+  effects: [],
+  stains: [],
+});
+
+/** Une image avant le début de la partie : rien ne se joue, les personnages vivent. */
+export const advanceIdleScene = (scene: Scene): Scene => ({ ...scene, frame: scene.frame + 1 });
+
+export const advanceScene = (scene: Scene, input: TickInput): Scene => {
+  const { state: game, events } = stepGame(scene.game, input);
+  const stoppedShots = [
+    ...stoppedShotsOf(scene.game.shots, game.shots, "ketchup"),
+    ...stoppedShotsOf(scene.game.enemyShots, game.enemyShots, "corn"),
+  ];
+  const ongoingEffects = scene.effects
+    .map((effect) => ({ ...effect, age: effect.age + 1 }))
+    .filter((effect) => effect.age < EFFECT_TICKS[effect.type]);
+  const newEffects = [
+    ...events.flatMap(effectsOf),
+    ...stoppedShots.map(({ position, sauce }) => ({ type: "splash" as const, position, sauce, age: 0 })),
+  ];
+  const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...events.flatMap(blastStainsOf(game))];
+
+  return {
+    game,
+    frame: scene.frame + 1,
+    mascot: nextMascotLook(scene, game, events, input),
+    enemyLooks: nextEnemyLooks(scene, game, events),
+    effects: [...ongoingEffects, ...newEffects],
+    stains: [...scene.stains, ...newStains].slice(-MAXIMUM_STAINS),
+  };
+};
+
+export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
+  if (game.isOver) {
+    return "over";
+  }
+  if (mascot.hurtTicks > 0) {
+    return "hurt";
+  }
+  if (mascot.happyTicks > 0) {
+    return "happy";
+  }
+  if (mascot.shootingTicks > 0) {
+    return "shooting";
+  }
+
+  const moment = frame % MASCOT_IDLE_LOOP.length;
+  if (moment < MASCOT_IDLE_LOOP.blinkUntil) {
+    return "blink";
+  }
+  if (moment >= MASCOT_IDLE_LOOP.glanceFrom && moment < MASCOT_IDLE_LOOP.glanceUntil) {
+    return "glance";
+  }
+
+  return "idle";
+};
+
+export const enemyFace = ({ frame, enemyLooks }: Scene, enemy: Enemy): EnemyFace => {
+  if ((enemyLooks[enemy.id]?.hurtTicks ?? 0) > 0) {
+    return "hurt";
+  }
+  if (ENEMIES[enemy.kind].gun !== null && enemy.gunCooldownTicks <= CHARGING_TICKS) {
+    return "charging";
+  }
+
+  const moment = (frame + enemy.id * ENEMY_IDLE_LOOP.offsetPerId) % ENEMY_IDLE_LOOP.length;
+  if (moment < ENEMY_IDLE_LOOP.blinkUntil) {
+    return "blink";
+  }
+  if (moment >= ENEMY_IDLE_LOOP.grimaceFrom && moment < ENEMY_IDLE_LOOP.grimaceUntil) {
+    return "grimace";
+  }
+
+  return "angry";
+};
+
+const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {
+  const flyingIds = new Set(current.map((shot) => shot.id));
+
+  return previous
+    .filter((shot) => !flyingIds.has(shot.id))
+    .map(({ id, position, velocity }) => ({
+      id,
+      position: { x: position.x + velocity.x, y: position.y + velocity.y },
+      sauce,
+    }));
+};
+
+const effectsOf = (event: GameEvent): Effect[] => {
+  switch (event.type) {
+    case "enemyDefeated":
+      return [
+        { type: "vanish", position: event.position, kind: event.kind, age: 0 },
+        { type: "points", position: event.position, points: event.points, age: 0 },
+      ];
+    case "explosion":
+      return [
+        { type: "blast", position: event.position, radius: event.radius, age: 0 },
+        { type: "shake", age: 0 },
+      ];
+    case "pickup":
+      return [{ type: "sparkle", position: event.position, age: 0 }];
+    case "waveStart":
+      return [{ type: "wave", wave: event.wave, age: 0 }];
+    case "playerHit":
+      return [{ type: "shake", age: 0 }];
+    default:
+      return [];
+  }
+};
+
+// Une explosion laisse une grande flaque de sauce.
+const blastStainsOf =
+  (game: GameState) =>
+  (event: GameEvent): Stain[] =>
+    event.type === "explosion" ? [{ id: -game.tick, position: event.position, sauce: "ketchup", size: 4 }] : [];
+
+const nextMascotLook = ({ game: previous, mascot }: Scene, game: GameState, events: GameEvent[], input: TickInput) => {
+  const hasEvent = (type: GameEvent["type"]) => events.some((event) => event.type === type);
+  const hasShot = events.some((event) => event.type === "shotFired" && event.shooter === "player");
+  const lookedAt = input.shootAt ?? game.player.position;
+  const from = input.shootAt === null ? previous.player.position : game.player.position;
+
+  return {
+    shootingTicks: hasShot || hasEvent("burgerThrown") ? SHOOTING_TICKS : countDown(mascot.shootingTicks),
+    hurtTicks: hasEvent("playerHit") ? HURT_TICKS : countDown(mascot.hurtTicks),
+    happyTicks: hasEvent("pickup") ? HAPPY_TICKS : countDown(mascot.happyTicks),
+    ticksSinceOver: game.isOver ? mascot.ticksSinceOver + 1 : 0,
+    isWalking: !game.isOver && isElsewhere(previous.player.position, game.player.position),
+    facing: facingFrom(from, lookedAt, mascot.facing),
+  };
+};
+
+const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Record<number, EnemyLook> => {
+  const previousPositions = new Map(scene.game.enemies.map((enemy) => [enemy.id, enemy.position]));
+  const hitIds = new Set(events.flatMap((event) => (event.type === "enemyHit" ? [event.enemyId] : [])));
+
+  return Object.fromEntries(
+    game.enemies.map(({ id, position }) => {
+      const previous = scene.enemyLooks[id];
+      const look: EnemyLook = {
+        hurtTicks: hitIds.has(id) ? ENEMY_HURT_TICKS : countDown(previous?.hurtTicks ?? 0),
+        isWalking: !game.isOver && isElsewhere(previousPositions.get(id) ?? position, position),
+        facing: facingFrom(position, game.player.position, previous?.facing ?? 1),
+      };
+
+      return [id, look];
+    }),
+  );
+};
+
+const countDown = (ticks: number): number => Math.max(0, ticks - 1);
+
+const isElsewhere = (from: Point, to: Point): boolean => from.x !== to.x || from.y !== to.y;
+
+// Quand le point visé est à la verticale de l'écran, le personnage reste tourné comme avant.
+const facingFrom = (from: Point, to: Point, previous: Facing): Facing => {
+  const offset = toScene(to).x - toScene(from).x;
+  if (Math.abs(offset) < 1) {
+    return previous;
+  }
+
+  return offset > 0 ? 1 : -1;
+};

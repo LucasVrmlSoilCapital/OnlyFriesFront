@@ -1,0 +1,102 @@
+import { createEnemy } from "../../game/enemies";
+import { DROPS, ENEMIES, GameState, TickInput } from "../../game";
+import { addDrop, addEnemy, gameWithPlayerAt, IDLE } from "../../game/testGames";
+import { advanceScene, createScene, enemyFace, mascotFace, Scene } from "./scene";
+
+const center = { x: 500, y: 500 };
+const east = { x: 800, y: 500 };
+
+const sceneOf = (game: GameState): Scene => ({ ...createScene(1), game });
+
+const play = (start: Scene, ticks: number, input: TickInput = IDLE) => {
+  let scene = start;
+  for (let tick = 0; tick < ticks; tick++) {
+    scene = advanceScene(scene, input);
+  }
+
+  return scene;
+};
+
+const facesOverTime = (start: Scene, ticks: number) => {
+  let scene = start;
+  const faces = new Set<string>();
+  for (let tick = 0; tick < ticks; tick++) {
+    scene = advanceScene(scene, IDLE);
+    faces.add(mascotFace(scene));
+  }
+
+  return faces;
+};
+
+describe("the mascot's face", () => {
+  test("an idle mascot blinks and looks around", () => {
+    const faces = facesOverTime(sceneOf({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }), 600);
+
+    expect(faces).toEqual(new Set(["idle", "blink", "glance"]));
+  });
+
+  test("a mascot that shoots makes an effort", () => {
+    const scene = play(sceneOf(gameWithPlayerAt(center)), 1, { ...IDLE, shootAt: east });
+
+    expect(mascotFace(scene)).toBe("shooting");
+  });
+
+  test("a mascot that is hit winces", () => {
+    const scene = play(sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 510, y: 500 })), 1);
+
+    expect(mascotFace(scene)).toBe("hurt");
+  });
+
+  test("a mascot that picks up a drop is happy", () => {
+    const scene = play(sceneOf(addDrop(gameWithPlayerAt(center), "fries", center)), 1);
+
+    expect(mascotFace(scene)).toBe("happy");
+  });
+
+  test("the mascot has its own face at the end of the game", () => {
+    const start = addEnemy(gameWithPlayerAt(center), "carrot", { x: 510, y: 500 });
+
+    const scene = play(sceneOf({ ...start, player: { ...start.player, vitamins: 99 } }), 120);
+
+    expect(mascotFace(scene)).toBe("over");
+  });
+});
+
+describe("the enemies' faces", () => {
+  test("an enemy that is hit grimaces", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });
+
+    const scene = play(sceneOf(game), 8, { ...IDLE, shootAt: { x: 600, y: 500 } });
+
+    expect(enemyFace(scene, scene.game.enemies[0])).toBe("hurt");
+  });
+
+  test("a corn about to shoot puffs up", () => {
+    const corn = { ...createEnemy({ id: 1, kind: "corn", position: east }), gunCooldownTicks: 20 };
+
+    expect(enemyFace(sceneOf(gameWithPlayerAt(center)), corn)).toBe("charging");
+  });
+});
+
+describe("the traces of the fight", () => {
+  test("a ketchup shot that hits leaves a stain on the floor", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });
+    const fired = play(sceneOf(game), 1, { ...IDLE, shootAt: { x: 600, y: 500 } });
+
+    const scene = play(fired, 10);
+
+    expect(scene.stains).toHaveLength(1);
+  });
+
+  test("a beaten enemy vanishes with an effect that then goes away", () => {
+    const position = { x: 500 + DROPS.radius + ENEMIES.broccoli.radius + 100, y: 500 };
+    const start = addEnemy(gameWithPlayerAt(center), "broccoli", position);
+    const weakened = { ...start, enemies: [{ ...start.enemies[0], health: 1 }] };
+
+    const beaten = play(sceneOf(weakened), 10, { ...IDLE, shootAt: position });
+    const later = play(beaten, 90);
+
+    expect(beaten.effects.map((effect) => effect.type)).toContain("vanish");
+    expect(later.effects.map((effect) => effect.type)).not.toContain("vanish");
+  });
+});
