@@ -4,6 +4,7 @@ import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
 import { useFriterie } from "./useFriterie";
 import { USUAL_FRITERIE } from "../config/friterie";
+import { NearbyFriterie } from "../types/restaurant";
 import { formatReopening } from "../utils/friterieStatus";
 
 // Fonction pour valider un IBAN belge ou français
@@ -59,6 +60,8 @@ const formatCreateWhileClosedQuestion = (reopensAt: Date | null): string => {
   return reopensAt === null ? question : `${formatReopening(reopensAt)} ${question}`;
 };
 
+type ChosenFriterie = Pick<NearbyFriterie, "id" | "name">;
+
 const IBAN_STORAGE_KEY = "onlyfries.iban";
 const BENEFICIARY_NAME_STORAGE_KEY = "onlyfries.beneficiary_name";
 
@@ -78,8 +81,20 @@ export const useStartPageLogic = (userId: any) => {
   const [hasCreationFailed, setHasCreationFailed] = React.useState<boolean>(false);
   const [hasJoinFailed, setHasJoinFailed] = React.useState<boolean>(false);
 
+  const [chosenFriterie, setChosenFriterie] = React.useState<ChosenFriterie>(USUAL_FRITERIE);
+  const [isChoosingFriterie, setIsChoosingFriterie] = React.useState<boolean>(false);
+
   const navigate = useNavigate();
-  const { friterieStatus, isFriterieStatusLoading } = useFriterie(USUAL_FRITERIE.id);
+  const { friterieStatus, isFriterieStatusLoading } = useFriterie(chosenFriterie.id);
+
+  const openFriteriePicker = () => setIsChoosingFriterie(true);
+
+  const closeFriteriePicker = () => setIsChoosingFriterie(false);
+
+  const chooseFriterie = (friterie: ChosenFriterie) => {
+    setChosenFriterie(friterie);
+    closeFriteriePicker();
+  };
 
   // Valider l'IBAN en temps réel
   const handleIbanChange = (value: string) => {
@@ -125,7 +140,7 @@ export const useStartPageLogic = (userId: any) => {
       if (!user.data.user?.id) {
         throw new Error("User ID is undefined");
       }
-      const session = await createSession({ iban, beneficiaryName, isPaidByCompany });
+      const session = await createSession({ iban, beneficiaryName, isPaidByCompany, friterieId: chosenFriterie.id });
       localStorage.setItem(IBAN_STORAGE_KEY, iban);
       localStorage.setItem(BENEFICIARY_NAME_STORAGE_KEY, beneficiaryName);
 
@@ -176,8 +191,13 @@ export const useStartPageLogic = (userId: any) => {
     createWhileClosedQuestion,
     hasCreationFailed,
     hasJoinFailed,
+    chosenFriterie,
+    isChoosingFriterie,
     
     // Actions
+    openFriteriePicker,
+    closeFriteriePicker,
+    chooseFriterie,
     handleCreateSession,
     confirmCreateWhileClosed,
     cancelCreateWhileClosed,

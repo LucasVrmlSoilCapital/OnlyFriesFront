@@ -1,6 +1,8 @@
 import React from "react";
 import { AsleepMascot, Banner, Button, Checkbox, ConfirmationModal, Field, WelcomeMascot } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
+import { FriteriePicker } from "../components/session/FriteriePicker";
+import { FriterieName } from "../components/session/FriterieName";
 import { FritzySetupHelp } from "../components/session/FritzySetupHelp";
 import { useStartPageLogic } from "../hooks";
 import { SEPA_BENEFICIARY_NAME_MAX_LENGTH } from "../hooks/useSepaQrLogic";
@@ -21,6 +23,8 @@ type CreateSessionBlockProps = Pick<
   | "isCreatingSession"
   | "hasCreationFailed"
   | "handleCreateSession"
+  | "chosenFriterie"
+  | "openFriteriePicker"
 >;
 
 type JoinSessionBlockProps = Pick<
@@ -51,6 +55,8 @@ export const StartPage = (userId: any) => {
             isCreatingSession={startPageLogic.isCreatingSession}
             hasCreationFailed={startPageLogic.hasCreationFailed}
             handleCreateSession={startPageLogic.handleCreateSession}
+            chosenFriterie={startPageLogic.chosenFriterie}
+            openFriteriePicker={startPageLogic.openFriteriePicker}
           />
           <JoinSessionBlock
             sessionCode={startPageLogic.sessionCode}
@@ -60,6 +66,13 @@ export const StartPage = (userId: any) => {
             handleJoinSession={startPageLogic.handleJoinSession}
           />
         </div>
+        {startPageLogic.isChoosingFriterie && (
+          <FriteriePicker
+            chosenFriterieId={startPageLogic.chosenFriterie.id}
+            onChoose={startPageLogic.chooseFriterie}
+            onCancel={startPageLogic.closeFriteriePicker}
+          />
+        )}
         {startPageLogic.createWhileClosedQuestion && (
           <ConfirmationModal
             question="La friterie est fermée"
@@ -116,6 +129,8 @@ const CreateSessionBlock: React.FC<CreateSessionBlockProps> = ({
   isCreatingSession,
   hasCreationFailed,
   handleCreateSession,
+  chosenFriterie,
+  openFriteriePicker,
 }) => (
   <SessionBlock title="Créer une session" detail="Démarrez une nouvelle session de commande">
     <Field
@@ -132,6 +147,12 @@ const CreateSessionBlock: React.FC<CreateSessionBlockProps> = ({
       onChange={(event) => setBeneficiaryName(event.target.value)}
       maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
     />
+    <div className="flex flex-wrap items-center justify-between gap-inside">
+      <FriterieName name={chosenFriterie.name} />
+      <Button variant="secondary" onClick={openFriteriePicker}>
+        Choisir une autre friterie
+      </Button>
+    </div>
     <Checkbox
       label="C'est la maison qui offre"
       checked={isPaidByCompany}

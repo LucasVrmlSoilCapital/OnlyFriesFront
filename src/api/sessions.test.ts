@@ -1,7 +1,29 @@
-import { closeSession, reopenSession } from "./sessions";
+import { closeSession, createSession, reopenSession } from "./sessions";
 import { supabase } from "./supabase";
 
 jest.mock("./supabase", () => ({ supabase: { functions: { invoke: jest.fn() } } }));
+
+describe("createSession", () => {
+  test("the backend is asked for a session with the chosen friterie", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: {}, error: null });
+
+    await createSession({
+      iban: "BE68539007547034",
+      beneficiaryName: "Ada Lovelace",
+      isPaidByCompany: false,
+      friterieId: "moustache-id",
+    });
+
+    expect(supabase.functions.invoke).toHaveBeenCalledWith("create_session", {
+      body: {
+        iban: "BE68539007547034",
+        beneficiary_name: "Ada Lovelace",
+        is_paid_by_company: false,
+        friterie_id: "moustache-id",
+      },
+    });
+  });
+});
 
 describe("closeSession", () => {
   test("the backend is asked to close the given session", async () => {

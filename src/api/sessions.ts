@@ -20,14 +20,20 @@ interface NewSession {
   iban: string;
   beneficiaryName: string;
   isPaidByCompany: boolean;
+  friterieId: string;
 }
 
 /**
  * Crée une nouvelle session
  */
-export const createSession = async ({ iban, beneficiaryName, isPaidByCompany }: NewSession) => {
+export const createSession = async ({ iban, beneficiaryName, isPaidByCompany, friterieId }: NewSession) => {
   const { data, error } = await supabase.functions.invoke("create_session", {
-    body: { iban: iban, beneficiary_name: beneficiaryName, is_paid_by_company: isPaidByCompany },
+    body: {
+      iban: iban,
+      beneficiary_name: beneficiaryName,
+      is_paid_by_company: isPaidByCompany,
+      friterie_id: friterieId,
+    },
   });
 
   if (error) {

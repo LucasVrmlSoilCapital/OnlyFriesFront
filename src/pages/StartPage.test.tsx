@@ -3,12 +3,18 @@ import { StartPage } from "./StartPage";
 import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
 import { useFriterie } from "../hooks/useFriterie";
+import { getFriteriesNear } from "../api/friteries";
+import { getBrowserPosition } from "../utils/browserPosition";
 
 jest.mock("../api/auth");
 jest.mock("../api/sessions");
 jest.mock("../hooks/useFriterie");
+jest.mock("../api/friteries");
+jest.mock("../utils/browserPosition");
 
 const mockNavigate = jest.fn();
+
+const USUAL_FRITERIE_ID = "b5ce1d14-b4b4-493c-846b-eaab8a464240";
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
 jest.mock(
@@ -39,6 +45,20 @@ const typeSessionCode = (code: string) => {
   fireEvent.change(screen.getByLabelText("Code de session"), { target: { value: code } });
 };
 
+const usual = {
+  id: USUAL_FRITERIE_ID,
+  name: "Friterie de la gare",
+  city: "Mont-Saint-Guibert",
+  distanceKm: 3,
+  isOrderableToday: true,
+};
+
+const moustache = { id: "moustache-id", name: "Chez Moustache", city: "Ottignies", distanceKm: 0.44, isOrderableToday: true };
+
+const passion = { id: "passion-id", name: "Passion Frites", city: "Walhain", distanceKm: 7.06, isOrderableToday: false };
+
+const openFriteriePicker = () => fireEvent.click(screen.getByRole("button", { name: "Choisir une autre friterie" }));
+
 describe("StartPage", () => {
   beforeEach(() => {
     (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
@@ -63,7 +83,104 @@ describe("StartPage", () => {
         iban: "BE68539007547034",
         beneficiaryName: "Ada Lovelace",
         isPaidByCompany: true,
+        friterieId: USUAL_FRITERIE_ID,
       })
+    );
+  });
+
+  test("a new session uses the usual friterie, named in the create block, with no request for the position", async () => {
+    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    render(<StartPage userId="owner" />);
+
+    fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
+    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+
+    expect(createBlock().getByText("Friterie : Friterie de la gare")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ friterieId: USUAL_FRITERIE_ID }))
+    );
+    expect(getBrowserPosition).not.toHaveBeenCalled();
+  });
+
+  test("the owner sees the friteries near their position, each with its distance and whether it is open", async () => {
+    (getBrowserPosition as jest.Mock).mockResolvedValue({ latitude: 50.67, longitude: 4.61 });
+    (getFriteriesNear as jest.Mock).mockResolvedValue([moustache, usual, passion]);
+    render(<StartPage userId="owner" />);
+
+    openFriteriePicker();
+
+    const picker = within(screen.getByRole("dialog", { name: "Choisir une friterie" }));
+    const lines = (await picker.findAllByRole("listitem")).map((line) => line.textContent);
+    expect(lines).toEqual([
+      "Chez MoustacheOttignies · 0,4 kmOuverte aujourd'hui",
+      "Friterie de la gareMont-Saint-Guibert · 3,0 kmOuverte aujourd'huiChoisie",
+      "Passion FritesWalhain · 7,1 kmFermée aujourd'hui",
+    ]);
+    expect(picker.getByRole("button", { name: /Friterie de la gare/ })).toHaveAttribute("aria-pressed", "true");
+    expect(getFriteriesNear).toHaveBeenCalledWith({ latitude: 50.67, longitude: 4.61 });
+    expect(picker.queryByText(/position n'est pas disponible/)).not.toBeInTheDocument();
+  });
+
+  test("the friterie picked is named in the create block, is the one checked for opening, and goes in the session", async () => {
+    (getBrowserPosition as jest.Mock).mockResolvedValue({ latitude: 50.67, longitude: 4.61 });
+    (getFriteriesNear as jest.Mock).mockResolvedValue([moustache, usual]);
+    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    render(<StartPage userId="owner" />);
+    fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
+    openFriteriePicker();
+
+    fireEvent.click(await screen.findByRole("button", { name: /Chez Moustache/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(createBlock().getByText("Friterie : Chez Moustache")).toBeInTheDocument();
+    expect(useFriterie).toHaveBeenLastCalledWith("moustache-id");
+    await waitFor(() =>
+      expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ friterieId: "moustache-id" }))
+    );
+  });
+
+  test("when the browser gives no position, the list is the one around the usual friterie, and says so", async () => {
+    (getBrowserPosition as jest.Mock).mockResolvedValue(null);
+    (getFriteriesNear as jest.Mock).mockResolvedValue([usual, moustache]);
+    render(<StartPage userId="owner" />);
+
+    openFriteriePicker();
+
+    expect(await screen.findByRole("button", { name: /Chez Moustache/ })).toBeInTheDocument();
+    expect(getFriteriesNear).toHaveBeenCalledWith({ latitude: 50.6375544, longitude: 4.6134811 });
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Votre position n'est pas disponible. Voici les friteries autour de la Friterie de la gare, avec leur distance depuis celle-ci."
+    );
+  });
+
+  test("the jumping fries show while the friteries are looked for", () => {
+    (getBrowserPosition as jest.Mock).mockImplementation(noAnswer);
+    render(<StartPage userId="owner" />);
+
+    openFriteriePicker();
+
+    expect(within(screen.getByRole("dialog")).getAllByTestId("fry")).toHaveLength(3);
+  });
+
+  test("when Fritzy does not list the friteries, the picker says so and a session can still be created", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getBrowserPosition as jest.Mock).mockResolvedValue(null);
+    (getFriteriesNear as jest.Mock).mockRejectedValue(new Error("Erreur HTTP: 503"));
+    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    render(<StartPage userId="owner" />);
+    fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
+    openFriteriePicker();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Fritzy ne donne pas la liste des friteries.");
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+
+    await waitFor(() =>
+      expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ friterieId: USUAL_FRITERIE_ID }))
     );
   });
 
@@ -208,6 +325,7 @@ describe("StartPage", () => {
         iban: "BE68539007547034",
         beneficiaryName: "Ada Lovelace",
         isPaidByCompany: false,
+        friterieId: USUAL_FRITERIE_ID,
       })
     );
   });
