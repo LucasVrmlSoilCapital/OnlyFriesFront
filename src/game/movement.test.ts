@@ -21,7 +21,7 @@ describe("player movement", () => {
   });
 
   test("the player cannot leave the map", () => {
-    const game = gameWithPlayerAt({ x: 30, y: 990 });
+    const game = gameWithPlayerAt({ x: 30, y: MAP.height - 10 });
 
     const { state } = play(game, 60, { ...IDLE, move: { x: -1, y: 1 } });
 

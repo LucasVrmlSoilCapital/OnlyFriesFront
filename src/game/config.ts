@@ -3,14 +3,36 @@ import { AimedGun, AmmunitionKind, EnemyKind, EnemySpec, Prop, RingGun } from ".
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
 
+// Chaque sorte de décor a sa taille.
+const PROP_RADIUS: Record<Prop["kind"], number> = { barrel: 40, table: 60, sacks: 50, crates: 45, fountain: 85 };
+
+const prop = (kind: Prop["kind"], x: number, y: number): Prop => ({ kind, position: { x, y }, radius: PROP_RADIUS[kind] });
+
 const PROPS: Prop[] = [
-  { kind: "barrel", position: { x: 300, y: 300 }, radius: 40 },
-  { kind: "barrel", position: { x: 700, y: 700 }, radius: 40 },
-  { kind: "table", position: { x: 720, y: 280 }, radius: 60 },
-  { kind: "table", position: { x: 280, y: 720 }, radius: 60 },
+  prop("barrel", 300, 300),
+  prop("table", 720, 280),
+  prop("sacks", 1150, 300),
+  prop("barrel", 1720, 300),
+  prop("table", 1350, 620),
+  prop("crates", 1750, 620),
+  prop("barrel", 1000, 650),
+  prop("barrel", 700, 700),
+  prop("sacks", 650, 1050),
+  prop("crates", 300, 1100),
+  prop("fountain", 1500, 950),
+  prop("sacks", 1720, 1150),
+  prop("fountain", 520, 1350),
+  prop("crates", 1350, 1300),
+  prop("table", 1050, 1400),
+  prop("table", 280, 720),
+  prop("table", 1700, 1450),
+  prop("sacks", 260, 1700),
+  prop("barrel", 800, 1700),
+  prop("barrel", 1300, 1750),
+  prop("crates", 1750, 1800),
 ];
 
-export const MAP = { width: 1000, height: 1000, props: PROPS };
+export const MAP = { width: 2000, height: 2000, props: PROPS };
 
 export const PLAYER = { radius: 20, speed: 4, startingBurgers: 2, protectionTicks: 60 };
 

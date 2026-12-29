@@ -4,7 +4,7 @@ export interface Point {
 }
 
 export interface Prop {
-  kind: "barrel" | "table";
+  kind: "barrel" | "table" | "sacks" | "crates" | "fountain";
   position: Point;
   radius: number;
 }
