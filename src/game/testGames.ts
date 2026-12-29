@@ -2,7 +2,7 @@ import { WAVES } from "./config";
 import { createGame } from "./createGame";
 import { createEnemy } from "./enemies";
 import { stepGame } from "./stepGame";
-import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput, WaitingEnemy } from "./state";
+import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput } from "./state";
 
 export const IDLE: TickInput = { move: { x: 0, y: 0 }, shootAt: null, isAutoShot: false, throwAt: null, isSprintKeyHeld: false };
 
@@ -43,6 +43,3 @@ export const kindsAtWave = (wave: number): EnemyKind[] => {
 
   return play(game, WAVES.pauseTicks).state.enemies.map((enemy) => enemy.kind);
 };
-
-// La carte tient treize cosses : la quatorzième attend une place.
-export const podsOneTooManyForTheMap = (): WaitingEnemy[] => new Array(14).fill({ kind: "peapod", health: 4 });

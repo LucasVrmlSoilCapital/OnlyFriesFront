@@ -22,26 +22,6 @@ export const advanceWaves = (state: GameState): StepResult => {
   return startNextWave(state);
 };
 
-/** Tant que le boss est sur la carte, des carottes le rejoignent : attendre sans bouger ne sert à rien. */
-export const sendEscort = (state: GameState): StepResult => {
-  if (!isBossOnMap(state)) {
-    return { state: { ...state, ticksBeforeEscort: WAVES.boss.escortEveryTicks }, events: [] };
-  }
-  // Aucune carotte ne s'ajoute à une file : elles déferleraient toutes dès que la place se libère.
-  if (state.waitingEnemies.length > 0) {
-    return { state, events: [] };
-  }
-
-  const ticksBeforeEscort = tickDown(state.ticksBeforeEscort);
-  if (ticksBeforeEscort > 0) {
-    return { state: { ...state, ticksBeforeEscort }, events: [] };
-  }
-
-  const waitingEnemies = waitingEnemiesOf(escortKinds(), state.waveNumber);
-
-  return { state: { ...state, waitingEnemies, ticksBeforeEscort: WAVES.boss.escortEveryTicks }, events: [] };
-};
-
 /** Fait arriver les ennemis en attente, dans l'ordre, tant qu'il reste de la place. */
 export const admitWaitingEnemies = (state: GameState): StepResult => {
   let { randomState, nextId } = state;
@@ -64,8 +44,6 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
 
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
 };
-
-const isBossOnMap = ({ enemies }: GameState): boolean => enemies.some(({ kind }) => ENEMIES[kind].isBoss);
 
 const startNextWave = (state: GameState): StepResult => {
   const wave = state.waveNumber + 1;

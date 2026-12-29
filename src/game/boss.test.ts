@@ -1,7 +1,7 @@
 import { ENEMIES, KETCHUP, PLAYER, SPROUT_LEAF, SPROUT_RING, TICKS_PER_SECOND, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameEvent, GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, play, podsOneTooManyForTheMap } from "./testGames";
+import { addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 
@@ -56,25 +56,13 @@ describe("while the boss lives", () => {
     expect(state.waveNumber).toBe(5);
   });
 
-  test("carrots keep arriving, a few at a time", () => {
-    const { escortEveryTicks } = WAVES.boss;
+  test("no carrot joins those the boss came with", () => {
+    const arrived = playWave(5).state;
+    const player = { ...arrived.player, protectedTicks: 100_000 };
 
-    const beforeFirstEscort = play(gameWithBoss(), escortEveryTicks - 1).state;
-    const afterFirstEscort = play(beforeFirstEscort, 1).state;
-    const afterSecondEscort = play(afterFirstEscort, escortEveryTicks).state;
+    const { state } = play({ ...arrived, player }, 60 * TICKS_PER_SECOND);
 
-    expect(carrotsOf(beforeFirstEscort)).toHaveLength(0);
-    expect(carrotsOf(afterFirstEscort)).toHaveLength(4);
-    expect(carrotsOf(afterSecondEscort)).toHaveLength(8);
-  });
-
-  test("no carrot joins the queue while other enemies wait for a place", () => {
-    const game = { ...gameWithBoss(), waitingEnemies: podsOneTooManyForTheMap() };
-
-    const { state } = play(game, 3 * WAVES.boss.escortEveryTicks);
-
-    // La carte est pleine : le boss et treize cosses.
-    expect(state.waitingEnemies).toEqual([{ kind: "peapod", health: 4 }]);
+    expect(carrotsOf(state)).toHaveLength(4);
   });
 });
 

@@ -163,8 +163,6 @@ export interface GameState {
   /** Zéro avant la première vague. */
   waveNumber: number;
   ticksBeforeNextWave: number;
-  /** Le temps avant que des carottes rejoignent le boss. */
-  ticksBeforeEscort: number;
   nextId: number;
   player: Player;
   enemies: Enemy[];

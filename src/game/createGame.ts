@@ -6,7 +6,6 @@ export const createGame = (seed: number): GameState => ({
   randomState: seed,
   waveNumber: 0,
   ticksBeforeNextWave: WAVES.pauseTicks,
-  ticksBeforeEscort: WAVES.boss.escortEveryTicks,
   nextId: 1,
   player: {
     position: { x: MAP.width / 2, y: MAP.height / 2 },
