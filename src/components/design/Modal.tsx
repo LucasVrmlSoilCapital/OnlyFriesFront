@@ -61,9 +61,39 @@ interface ModalWindowProps {
 
 const WIDTH_CLASSES = { narrow: "max-w-sm", wide: "max-w-2xl" };
 
-/** Le cadre d'une fenêtre : la page est assombrie, le focus reste dedans, Échap et un clic sur le fond annulent. */
+/** Une fenêtre claire, avec un titre, un contenu et des boutons. */
 export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, actions, children, width = "narrow", onCancel }) => {
   const titleId = useId();
+
+  return (
+    <ModalFrame
+      aria-labelledby={titleId}
+      className={`${WIDTH_CLASSES[width]} font-body text-ink ${BLOCK_CLASSES}`}
+      onCancel={onCancel}
+    >
+      <h2 id={titleId} className="mb-between font-display text-heading">
+        {title}
+      </h2>
+      {/* La marge intérieure laisse voir le contour du focus, que le défilement couperait. */}
+      <div data-testid="modal-content" className="-m-1 min-h-0 overflow-y-auto p-1">
+        {children}
+      </div>
+      {summary && <div className="mt-between">{summary}</div>}
+      <div className="mt-between grid auto-cols-fr grid-flow-col gap-tight">{actions}</div>
+    </ModalFrame>
+  );
+};
+
+type AccessibleNameProps = { "aria-label": string } | { "aria-labelledby": string };
+
+type ModalFrameProps = AccessibleNameProps & {
+  className: string;
+  children: React.ReactNode;
+  onCancel: () => void;
+};
+
+/** Le cadre d'une fenêtre : la page est assombrie, le focus reste dedans, Échap et un clic sur le fond annulent. */
+export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onCancel, ...accessibleNameProps }) => {
   const windowRef = useRef<HTMLDivElement>(null);
 
   const isPressOnBackdrop = useRef(false);
@@ -105,24 +135,16 @@ export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, action
       className="fixed inset-0 z-[70] flex overflow-y-auto bg-ink/60 p-edge"
     >
       <div
+        {...accessibleNameProps}
         ref={windowRef}
         role="dialog"
         // Un clic sur le texte donne le focus à la fenêtre : le focus ne va pas à la page derrière.
         tabIndex={-1}
         aria-modal="true"
-        aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className={`m-auto flex max-h-full w-full ${WIDTH_CLASSES[width]} flex-col p-inside text-left font-body text-body text-ink ${BLOCK_CLASSES}`}
+        className={`m-auto flex max-h-full w-full flex-col p-inside text-left text-body ${className}`}
       >
-        <h2 id={titleId} className="mb-between font-display text-heading">
-          {title}
-        </h2>
-        {/* La marge intérieure laisse voir le contour du focus, que le défilement couperait. */}
-        <div data-testid="modal-content" className="-m-1 min-h-0 overflow-y-auto p-1">
-          {children}
-        </div>
-        {summary && <div className="mt-between">{summary}</div>}
-        <div className="mt-between grid auto-cols-fr grid-flow-col gap-tight">{actions}</div>
+        {children}
       </div>
     </div>,
     document.body
