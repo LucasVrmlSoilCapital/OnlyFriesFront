@@ -46,13 +46,14 @@ describe("getMenu", () => {
     await expect(getMenu()).resolves.toEqual([ravier]);
   });
 
-  test("a new, missing or null field the application does not read is accepted", async () => {
-    const { allow_comment, description, ...ravierWithoutUnreadFields } = ravier;
+  test("a new field, or a missing or null optional field, is accepted", async () => {
+    const { allow_comment, description, ...ravierWithoutOptionalFields } = ravier;
     const changedRavier = {
-      ...ravierWithoutUnreadFields,
+      ...ravierWithoutOptionalFields,
       stock: 3,
       price: { regular: 3.1, discounted: null },
     };
+
     fritzyAnswers({ data: [changedRavier] });
 
     await expect(getMenu()).resolves.toEqual([changedRavier]);
@@ -61,6 +62,7 @@ describe("getMenu", () => {
   test("an item with no picture and an option with no maximum are accepted", async () => {
     const [salt] = ravier.options;
     const ravierWithNulls = { ...ravier, image: null, options: [{ ...salt, max: null }] };
+
     fritzyAnswers({ data: [ravierWithNulls] });
 
     await expect(getMenu()).resolves.toEqual([ravierWithNulls]);

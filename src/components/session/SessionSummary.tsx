@@ -60,7 +60,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   //   });
   // };
 
-  const renderFritzyOrder = () => {
+  const renderFritzyLinkOrBanner = () => {
     if (!isClosed || orderConfirmed) {
       return null;
     }
@@ -114,7 +114,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
       </div>
 
-      {renderFritzyOrder()}
+      {renderFritzyLinkOrBanner()}
 
       {isMainUser && renderOwnerStep()}
 
