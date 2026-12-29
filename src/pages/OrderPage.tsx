@@ -1,13 +1,17 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Menu, OptionsModal } from "../components/menu";
 import { Cart } from "../components/cart";
 import { Banner } from "../components/design";
+import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
 import { useOrderPageLogic, useFriterieStatus } from "../hooks";
 import { formatFriterieClosedMessage } from "../utils/friterieStatus";
 
 export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
   const {
     modalItem,
+    isMainUser,
+    sessionCode,
     isLoading,
     menuData,
     isMenuLoading,
@@ -24,6 +28,11 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
     <div data-testid="order-page" className="-mt-6 flex-1 bg-page pt-6">
+      {isMainUser && (
+        <div className="px-edge pt-inside text-left">
+          <ManageSessionLink sessionCode={sessionCode} />
+        </div>
+      )}
       {friterieStatus?.isOrderableToday === false && (
         <div className="px-edge pt-inside text-left lg:max-w-[calc(100%*2/3)]">
           <Banner variant="alert" tag="FERMÉ">
@@ -56,4 +65,13 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
       </div>
     </div>
   );
-}; 
+};
+
+const ManageSessionLink: React.FC<{ sessionCode: string | undefined }> = ({ sessionCode }) => (
+  <Link to={`/session/${sessionCode}/confirmation`} className={BLOCK_LINK_CLASSES}>
+    Gérer la session
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+    </svg>
+  </Link>
+);

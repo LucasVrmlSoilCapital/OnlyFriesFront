@@ -19,6 +19,11 @@ const mockNavigate = jest.fn();
 jest.mock(
   "react-router-dom",
   () => ({
+    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
+      <a href={to} className={className}>
+        {children}
+      </a>
+    ),
     useParams: () => ({ sessionCode: "OPEN01" }),
     useNavigate: () => mockNavigate,
   }),
@@ -524,5 +529,55 @@ describe("OrderPage", () => {
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
     );
+  });
+
+  test("the owner with an empty cart gets a link to the page where they manage the session", async () => {
+    (getMenu as jest.Mock).mockImplementation(async () => []);
+    const ownerCommand = { user_id: "ada", items: [] };
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const link = await screen.findByRole("link", { name: "Gérer la session" });
+    expect(link).toHaveAttribute("href", "/session/OPEN01/confirmation");
+  });
+
+  test("the owner gets the link to manage the session when the menu cannot load", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    const ownerCommand = { user_id: "ada", items: [] };
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    expect(await screen.findByRole("link", { name: "Gérer la session" })).toBeInTheDocument();
+  });
+
+  test("a participant gets no link to manage the session", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    const savedCornet = { id: 1, uuid_fritzy: "cornet", number: 1, extras: [] };
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { items: [savedCornet] }, users_command: [] } });
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    // La ligne du panier montre que la session est chargée : le lien d'un propriétaire serait déjà affiché.
+    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    await within(cart).findByRole("listitem");
+    expect(screen.queryByRole("link", { name: "Gérer la session" })).not.toBeInTheDocument();
+  });
+
+  test("the owner with a saved order gets the link to manage the session", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    const savedCornet = { id: 1, uuid_fritzy: "cornet", number: 1, extras: [] };
+    const ownerCommand = { user_id: "ada", items: [savedCornet] };
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    await within(cart).findByRole("listitem");
+    expect(screen.getByRole("link", { name: "Gérer la session" })).toBeInTheDocument();
   });
 });
