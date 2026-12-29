@@ -146,7 +146,7 @@ export const DROPS = {
   burgerChance: 0.04,
   mayoChance: 0.03,
   samuraiChance: 0.03,
-  friesVitamins: 20,
+  friesVitamins: 5,
 };
 
 // Un burger touche plusieurs ennemis à la fois : la limite de score par seconde compte double pour les couvrir.
