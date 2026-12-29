@@ -1,5 +1,6 @@
 import { CORN_GUN, CORN_KERNEL, ENEMIES, MAP, PLAYER, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
+import { EnemyKind } from "./state";
 import { addEnemy, gameWithPlayerAt, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
@@ -116,6 +117,19 @@ describe("the pace of the enemies", () => {
     return 900 - state.enemies[0].position.x;
   };
 
+  // Le chemin d'un tick, en vue du joueur et hors de portée d'une charge.
+  const fastestStepOf = (kind: EnemyKind) => {
+    const start = { x: 900, y: 500 };
+    const game = { ...gameWithPlayerAt(center), waveNumber: 100, ticksBeforeNextWave: 1000 };
+    const gameWithEnemy = addEnemy(game, kind, start);
+    // Avec 1 point de vie, un oignon a perdu ses couches et marche le plus vite.
+    const dyingEnemy = { ...gameWithEnemy.enemies[0], health: 1 };
+
+    const { state } = play({ ...gameWithEnemy, enemies: [dyingEnemy] }, 1);
+
+    return distanceBetween(start, state.enemies[0].position);
+  };
+
   test("each wave makes the enemies a little faster", () => {
     expect(carrotWalk(1)).toBeCloseTo(30 * ENEMIES.carrot.speed);
     expect(carrotWalk(5)).toBeCloseTo(30 * ENEMIES.carrot.speed * (1 + 4 * WAVES.speed.addedPerWave));
@@ -123,6 +137,14 @@ describe("the pace of the enemies", () => {
 
   test("the enemies stop getting faster at a ceiling", () => {
     expect(carrotWalk(100)).toBeCloseTo(30 * ENEMIES.carrot.speed * WAVES.speed.highestFactor);
+  });
+
+  test("no kind of enemy in the player's sight walks as fast as the mascot, even in a very late wave", () => {
+    const kinds = Object.keys(ENEMIES) as EnemyKind[];
+
+    const kindsAsFastAsMascot = kinds.filter((kind) => fastestStepOf(kind) >= PLAYER.speed);
+
+    expect(kindsAsFastAsMascot).toEqual([]);
   });
 
   test("an enemy out of the player's sight hurries", () => {

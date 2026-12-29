@@ -106,9 +106,10 @@ export const WAVES = {
   // Le nombre maximum d'ennemis en vie à la fois, pour que le jeu reste fluide et la place lisible. Une cosse compte
   // pour trois : elle libère trois petits pois.
   aliveLimit: 40,
-  // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond. Hors de la vue du joueur,
-  // ils se pressent : la traversée de la carte ne fait pas attendre.
-  speed: { addedPerWave: 0.05, highestFactor: 1.8, hurryFactor: 2 },
+  // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond : en vue du joueur, aucun ne marche
+  // aussi vite que la mascotte. Hors de sa vue, ils se pressent et peuvent la dépasser : la traversée de la carte ne
+  // fait pas attendre.
+  speed: { addedPerWave: 0.05, highestFactor: 1.5, hurryFactor: 2 },
   // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
   healthAddedPerWave: 0.06,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
