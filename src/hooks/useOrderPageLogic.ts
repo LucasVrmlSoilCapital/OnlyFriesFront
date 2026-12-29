@@ -119,6 +119,7 @@ export const useOrderPageLogic = (user: any) => {
     modalItem,
     isMainUser,
     sessionCode,
+    friterieId: session?.friterieId,
     isLoading: isLoading && isMenuLoadingOrLoaded,
     menuData,
     isMenuLoading: isWaitingForMenu,

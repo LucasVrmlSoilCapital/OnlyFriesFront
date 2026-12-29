@@ -6,7 +6,7 @@ import { Banner } from "../components/design";
 import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
 import { SessionLoadFailureBanner } from "../components/session/SessionLoadFailureBanner";
 import { useOrderPageLogic, useFriterie } from "../hooks";
-import { USUAL_FRITERIE } from "../config/friterie";
+import { FriterieName } from "../components/session/FriterieName";
 import { formatFriterieClosedMessage } from "../utils/friterieStatus";
 
 export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
@@ -14,6 +14,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     modalItem,
     isMainUser,
     sessionCode,
+    friterieId,
     isLoading,
     menuData,
     isMenuLoading,
@@ -26,7 +27,7 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     closeModal,
     removeFromCart,
   } = useOrderPageLogic(user);
-  const { friterieStatus } = useFriterie(USUAL_FRITERIE.id);
+  const { friterieName, friterieStatus } = useFriterie(friterieId);
 
   // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
   return (
@@ -34,6 +35,11 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
       {isMainUser && (
         <div className="px-edge pt-inside text-left">
           <ManageSessionLink sessionCode={sessionCode} />
+        </div>
+      )}
+      {friterieName !== null && (
+        <div className="px-edge pt-inside text-left font-body text-body text-ink">
+          <FriterieName name={friterieName} />
         </div>
       )}
       {friterieStatus?.isOrderableToday === false && (

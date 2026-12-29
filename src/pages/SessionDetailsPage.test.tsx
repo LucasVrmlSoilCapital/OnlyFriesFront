@@ -1,11 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { getMenu } from "../api/menu";
+import { getRestaurant } from "../api/restaurant";
 import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
 
 jest.mock("../api/menu");
+jest.mock("../api/restaurant");
 jest.mock("../api/sessions");
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
@@ -92,6 +94,8 @@ const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre comma
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
     (getMenu as jest.Mock).mockResolvedValue([]);
+    // Une promesse jamais tenue : le nom de la friterie ne s'affiche pas.
+    (getRestaurant as jest.Mock).mockReturnValue(new Promise(() => {}));
   });
 
   test("in an open session the owner can close the orders, and sees no Fritzy link and no confirmation yet", async () => {
@@ -184,6 +188,23 @@ describe("SessionDetailsPage", () => {
     expect(getMenu).toHaveBeenCalledWith("b5ce1d14-b4b4-493c-846b-eaab8a464240");
     expect(fritzyLinkUrl().searchParams.get("id")).toBe("b5ce1d14-b4b4-493c-846b-eaab8a464240");
     expect(cartInFritzyLink().id).toBe("b5ce1d14-b4b4-493c-846b-eaab8a464240");
+  });
+
+  test("the page names the friterie of the session", async () => {
+    const closed = closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...closed.session, friterie_id: "moustache-id" } });
+    (getRestaurant as jest.Mock).mockResolvedValue({
+      name: { fr: "Chez Moustache" },
+      days: [],
+      off_times: [],
+      isOnVacation: false,
+      isTemporarilyClosed: false,
+    });
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByText("Friterie : Chez Moustache")).toBeInTheDocument();
+    expect(getRestaurant).toHaveBeenCalledWith("moustache-id");
   });
 
   test("an order paid while the owner watches is added to the Fritzy link", async () => {

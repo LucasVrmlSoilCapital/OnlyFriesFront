@@ -5,6 +5,11 @@ export type RestaurantOpeningT = {
   isTemporarilyClosed: boolean;
 };
 
+export type RestaurantT = RestaurantOpeningT & {
+  id: string;
+  name: { fr: string };
+};
+
 export type OpeningDayT = {
   // Jour de la semaine, comme Date.getDay() : 0 = dimanche
   id: number;

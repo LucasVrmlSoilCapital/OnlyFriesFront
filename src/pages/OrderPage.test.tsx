@@ -448,6 +448,26 @@ describe("OrderPage", () => {
     expect(getMenu).not.toHaveBeenCalled();
   });
 
+  test("the page names the friterie of the session and says when that one is closed", async () => {
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { friterie_id: "moustache-id", user_command: null, users_command: [] },
+    });
+    (getRestaurant as jest.Mock).mockResolvedValue({
+      name: { fr: "Chez Moustache" },
+      days: [],
+      off_times: [],
+      isOnVacation: true,
+      isTemporarilyClosed: false,
+    });
+    (getMenu as jest.Mock).mockImplementation(noAnswer);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    expect(await screen.findByText("Friterie : Chez Moustache")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("La friterie est fermée");
+    expect(getRestaurant).toHaveBeenCalledWith("moustache-id");
+  });
+
   test("when the friterie is closed, the banner shows the tag FERMÉ and the reopening message", async () => {
     // Le mardi 5 janvier 2027 à midi : la friterie n'ouvre que le mercredi.
     jest.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
