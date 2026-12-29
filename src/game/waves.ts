@@ -9,6 +9,11 @@ import { tickDown } from "./tickDown";
 const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
 
 export const advanceWaves = (state: GameState): StepResult => {
+  // Le temps avant la vague suivante compte à partir de l'arrivée du dernier ennemi.
+  if (state.waitingEnemies.length > 0) {
+    return { state: { ...state, ticksBeforeNextWave: WAVES.intervalTicks }, events: [] };
+  }
+
   const ticksBeforeNextWave = tickDown(ticksToWait(state));
   if (ticksBeforeNextWave > 0) {
     return { state: { ...state, ticksBeforeNextWave }, events: [] };
@@ -40,9 +45,9 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
 };
 
-// La pause courte attend que la vague soit battue en entier, ennemis en attente compris.
-const ticksToWait = ({ enemies, waitingEnemies, ticksBeforeNextWave }: GameState): number =>
-  enemies.length + waitingEnemies.length > 0 ? ticksBeforeNextWave : Math.min(ticksBeforeNextWave, WAVES.pauseTicks);
+// La pause courte attend que la vague soit battue en entier.
+const ticksToWait = ({ enemies, ticksBeforeNextWave }: GameState): number =>
+  enemies.length > 0 ? ticksBeforeNextWave : Math.min(ticksBeforeNextWave, WAVES.pauseTicks);
 
 const startNextWave = (state: GameState): StepResult => {
   const wave = state.waveNumber + 1;
@@ -51,7 +56,7 @@ const startNextWave = (state: GameState): StepResult => {
   return {
     state: {
       ...state,
-      waitingEnemies: [...state.waitingEnemies, ...arrivals],
+      waitingEnemies: arrivals,
       waveNumber: wave,
       ticksBeforeNextWave: WAVES.intervalTicks,
     },

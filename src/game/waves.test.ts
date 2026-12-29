@@ -2,7 +2,7 @@ import { ENEMIES, MAP, WAVES } from "./config";
 import { createGame } from "./createGame";
 import { distanceBetween } from "./geometry";
 import { isInSight } from "./sight";
-import { EnemyKind, GameState, Point } from "./state";
+import { EnemyKind, GameState, Point, WaitingEnemy } from "./state";
 import { kindsAtWave, play } from "./testGames";
 
 const countOf = (game: GameState, kind: EnemyKind): number =>
@@ -19,6 +19,15 @@ const countByKind = (game: GameState) => {
 const beatAllEnemies = (game: GameState): GameState => ({ ...game, enemies: [] });
 
 const playUntilNextWave = (game: GameState) => play(beatAllEnemies(game), WAVES.pauseTicks);
+
+// Quatorze cosses quand la carte n'en tient que treize : la dernière attend. La mascotte ne craint rien.
+const gameWithOnePodWaiting = (): GameState => {
+  const pods: WaitingEnemy[] = new Array(14).fill({ kind: "peapod", health: 4 });
+  const start = createGame(1);
+  const player = { ...start.player, protectedTicks: 10_000 };
+
+  return play({ ...start, player, waveNumber: 1, waitingEnemies: pods }, 1).state;
+};
 
 const playerPositionsAcrossTheMap = () => {
   const ys = [20, 1000, 1980];
@@ -89,6 +98,27 @@ describe("waves", () => {
     const farthest = Math.max(...state.enemies.map((enemy) => distanceBetween(player.position, enemy.position)));
     expect(state.waveNumber).toBe(2);
     expect(farthest).toBeLessThan(150);
+  });
+
+  test("no wave starts while enemies still wait for a place on the map", () => {
+    const game = gameWithOnePodWaiting();
+
+    const { state } = play(game, 2 * WAVES.intervalTicks);
+
+    expect(state.waitingEnemies).toHaveLength(1);
+    expect(state.waveNumber).toBe(1);
+  });
+
+  test("the time before the next wave counts from the arrival of the last enemy of the wave", () => {
+    const gameWithPodStillWaiting = play(gameWithOnePodWaiting(), WAVES.intervalTicks).state;
+    const lastPodArrives = play({ ...gameWithPodStillWaiting, enemies: gameWithPodStillWaiting.enemies.slice(1) }, 1).state;
+
+    const justBeforeNextWave = play(lastPodArrives, WAVES.intervalTicks - 1);
+    const { state } = play(justBeforeNextWave.state, 1);
+
+    expect(lastPodArrives.waitingEnemies).toEqual([]);
+    expect(justBeforeNextWave.state.waveNumber).toBe(1);
+    expect(state.waveNumber).toBe(2);
   });
 
   test("a short pause separates a beaten wave from the next one", () => {
