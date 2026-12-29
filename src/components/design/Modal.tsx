@@ -89,11 +89,12 @@ type AccessibleNameProps = { "aria-label": string } | { "aria-labelledby": strin
 type ModalFrameProps = AccessibleNameProps & {
   className: string;
   children: React.ReactNode;
+  onMouseDown?: React.MouseEventHandler<HTMLDivElement>;
   onCancel: () => void;
 };
 
 /** Le cadre d'une fenêtre : la page est assombrie, le focus reste dedans, Échap et un clic sur le fond annulent. */
-export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onCancel, ...accessibleNameProps }) => {
+export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onMouseDown, onCancel, ...accessibleNameProps }) => {
   const windowRef = useRef<HTMLDivElement>(null);
 
   const isPressOnBackdrop = useRef(false);
@@ -142,6 +143,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onC
         tabIndex={-1}
         aria-modal="true"
         onKeyDown={handleKeyDown}
+        onMouseDown={onMouseDown}
         className={`m-auto flex max-h-full w-full flex-col p-inside text-left text-body ${className}`}
       >
         {children}

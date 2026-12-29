@@ -246,6 +246,40 @@ describe("the look of the command line", () => {
   });
 });
 
+describe("a click inside the window", () => {
+  test("a click beside the field leaves the cursor in it, so what is typed next is not lost", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+    enterCommand("frites");
+
+    userEvent.click(screen.getByRole("dialog"));
+    userEvent.click(screen.getByText("commande introuvable : frites"));
+    userEvent.keyboard("bin");
+
+    expect(commandField()).toHaveFocus();
+    expect(commandField()).toHaveValue("bin");
+  });
+
+  test("a click puts the cursor back in a field that lost it", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+    commandField().blur();
+
+    userEvent.click(screen.getByRole("dialog"));
+
+    expect(commandField()).toHaveFocus();
+  });
+
+  test("a press in the field itself stays the browser's, to place the cursor or select text", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    const isPressLeftToBrowser = fireEvent.mouseDown(commandField());
+
+    expect(isPressLeftToBrowser).toBe(true);
+  });
+});
+
 describe("closing", () => {
   test("Escape closes the command line and gives the focus back to where it was", () => {
     const button = givenPageWithFocusedButton();

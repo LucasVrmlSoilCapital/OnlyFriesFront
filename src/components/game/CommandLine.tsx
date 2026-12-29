@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { ModalFrame } from "../design";
 
 const SECRET_WORD = "bintje";
@@ -18,6 +18,15 @@ interface CommandLineProps {
 export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose }) => {
   const [typedText, setTypedText] = useState("");
   const [lastExchange, setLastExchange] = useState<Exchange>();
+  const fieldRef = useRef<HTMLInputElement>(null);
+
+  // Comme dans un terminal, un appui à côté du champ n'enlève pas le curseur.
+  const keepCursorInField = (event: React.MouseEvent) => {
+    if (event.target !== fieldRef.current) {
+      event.preventDefault();
+      fieldRef.current?.focus();
+    }
+  };
 
   const answerUnknownCommand = (command: string) => {
     const answer = `${UNKNOWN_COMMAND_ANSWER} : ${command}`;
@@ -40,6 +49,7 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
     <ModalFrame
       aria-label="Ligne de commande"
       className="min-h-48 max-w-2xl overflow-y-auto break-words rounded-block bg-ink font-till text-paper"
+      onMouseDown={keepCursorInField}
       onCancel={onClose}
     >
       {/* La zone reste dans la fenêtre : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
@@ -55,6 +65,7 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
       <form onSubmit={enterCommand} className="flex items-center gap-tight">
         <span aria-hidden="true">&gt;</span>
         <input
+          ref={fieldRef}
           aria-label="Commande"
           value={typedText}
           onChange={(event) => setTypedText(event.target.value)}
