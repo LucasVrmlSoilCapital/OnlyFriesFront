@@ -221,6 +221,21 @@ describe("the podium of the session", () => {
     expect(getSessionPodium).toHaveBeenCalledWith("OPEN01");
   });
 
+  test("closing the game shows the podium with the scores made while it was open", async () => {
+    jest
+      .mocked(getSessionPodium)
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }]);
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+
+    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    expect(podium).toHaveTextContent("1. Ada Lovelace (vous)840");
+  });
+
   test("no podium shows when nobody played in the session", async () => {
     jest.mocked(getSessionPodium).mockResolvedValue([]);
 

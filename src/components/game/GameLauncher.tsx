@@ -35,7 +35,7 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
     <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
       <h2 className="font-display text-heading">En attendant vos frites</h2>
       <p>Les légumes attaquent la friterie. La mascotte a besoin de vous.</p>
-      <SessionPodium sessionCode={sessionCode} />
+      <SessionPodium sessionCode={sessionCode} isGameOpen={isOpen} />
       <Button onClick={open} busy={isLoadingWindow}>
         Jouer en attendant
       </Button>
