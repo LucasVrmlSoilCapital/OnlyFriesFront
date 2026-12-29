@@ -5,6 +5,7 @@ import { cameraOrigin } from "./camera";
 import { createControls } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
 import { advanceScene, advanceSceneWithControls, createScene, enemyFace, mascotFace, Scene } from "./scene";
+import { isTrainWhistling } from "./train";
 
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
@@ -172,6 +173,16 @@ describe("what a tick did", () => {
     const scene = play(sceneOf(gameWithPlayerAt(center)), 1, { ...IDLE, shootAt: east });
 
     expect(scene.events).toEqual([{ type: "shotFired", shooter: "player", position: center }]);
+  });
+});
+
+describe("the train behind a scene", () => {
+  test("whistles during a game as it comes near the friterie", () => {
+    const whistleFrame = Array.from({ length: 3600 }, (_, frame) => frame).find(isTrainWhistling) ?? 0;
+
+    const scene = play({ ...createScene(1), frame: whistleFrame - 1 }, 1);
+
+    expect(scene.events).toContainEqual({ type: "trainWhistle" });
   });
 });
 

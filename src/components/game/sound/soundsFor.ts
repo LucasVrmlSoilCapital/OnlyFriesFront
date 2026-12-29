@@ -1,10 +1,10 @@
-import { GameEvent } from "../../../game";
+import { SceneEvent } from "../scene";
 import { SoundName } from "./gameAudio";
 
 /** Les sons qu'un tick demande, chacun une fois : dix ennemis touchés font un seul bruit. */
-export const soundsFor = (events: GameEvent[]): SoundName[] => Array.from(new Set(events.flatMap(soundOf)));
+export const soundsFor = (events: SceneEvent[]): SoundName[] => Array.from(new Set(events.flatMap(soundOf)));
 
-const soundOf = (event: GameEvent): SoundName[] => {
+const soundOf = (event: SceneEvent): SoundName[] => {
   switch (event.type) {
     case "shotFired":
       return event.shooter === "player" ? ["shot"] : [];
@@ -20,6 +20,8 @@ const soundOf = (event: GameEvent): SoundName[] => {
       return ["wave"];
     case "gameOver":
       return ["gameOver"];
+    case "trainWhistle":
+      return ["train"];
     default:
       return [];
   }

@@ -17,6 +17,7 @@ import { distanceBetween } from "../../game/geometry";
 import { cameraOrigin, followMascot } from "./camera";
 import { Controls } from "./controls";
 import { toView } from "./projection";
+import { isTrainWhistling } from "./train";
 
 export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "fiery" | "hurt" | "happy" | "over";
 export type EnemyFace = "angry" | "blink" | "grimace" | "charging" | "stuck" | "hurt";
@@ -49,6 +50,9 @@ type EffectContent =
   | { type: "boss" }
   | { type: "shake" };
 
+/** Ce qu'un tick a fait : les événements des règles, et ceux du décor. */
+export type SceneEvent = GameEvent | { type: "trainWhistle" };
+
 export type Effect = EffectContent & { age: number };
 
 export type SplatKind = "ketchup" | AmmunitionKind;
@@ -72,7 +76,7 @@ export interface Scene {
   effects: Effect[];
   stains: Stain[];
   /** Ce que le dernier tick a fait. */
-  events: GameEvent[];
+  events: SceneEvent[];
 }
 
 /** La durée de chaque effet, en ticks. */
@@ -134,15 +138,17 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   ];
   const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...blastStainsOf(events, game.tick)];
 
+  const frame = scene.frame + 1;
+
   return {
     game,
     camera: followMascot(scene.camera, game.player.position),
-    frame: scene.frame + 1,
+    frame,
     mascot: nextMascotLook(scene, game, events, input),
     enemyLooks: nextEnemyLooks(scene, game, events),
     effects: [...ongoingEffects, ...newEffects],
     stains: [...scene.stains, ...newStains].slice(-MAXIMUM_STAINS),
-    events,
+    events: isTrainWhistling(frame) ? [...events, { type: "trainWhistle" }] : events,
   };
 };
 

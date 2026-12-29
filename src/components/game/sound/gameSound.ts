@@ -1,4 +1,4 @@
-import { GameEvent } from "../../../game";
+import { SceneEvent } from "../scene";
 import { GameAudio } from "./gameAudio";
 import { soundsFor } from "./soundsFor";
 
@@ -8,7 +8,7 @@ export interface GameSound {
   /** À appeler depuis un clic : le navigateur n'ouvre pas l'audio autrement. */
   startGame: () => void;
   setPaused: (isPaused: boolean) => void;
-  playEvents: (events: GameEvent[]) => void;
+  playEvents: (events: SceneEvent[]) => void;
   isMuted: () => boolean;
   setMuted: (isMuted: boolean) => void;
   close: () => void;

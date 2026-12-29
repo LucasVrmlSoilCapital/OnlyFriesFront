@@ -9,6 +9,7 @@ export const SOUND_VOLUMES: Record<SoundName, number> = {
   pickup: 0.16,
   wave: 0.14,
   gameOver: 0.22,
+  train: 0.12,
 };
 
 /** La musique reste sous les sons. */

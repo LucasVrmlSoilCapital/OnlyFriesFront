@@ -46,6 +46,11 @@ const SOUND_VOICES: Record<SoundName, Voice[]> = {
     note("triangle", 0.44, 0.22, 349),
     note("triangle", 0.66, 0.7, 330, 247),
   ],
+  // Deux coups de sifflet à deux notes, puis quelques bouffées de la locomotive.
+  train: [
+    ...[0, 0.35].flatMap((delay) => [note("triangle", delay, 0.28, 587), note("triangle", delay, 0.28, 740, 740, 0.7)]),
+    ...[0.8, 1.05, 1.3, 1.55, 1.8].map((delay) => noise(delay, 0.13, 900, 250, 0.8)),
+  ],
 };
 
 const ATTACK_SECONDS = 0.005;

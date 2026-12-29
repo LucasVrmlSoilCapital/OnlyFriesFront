@@ -1,6 +1,7 @@
 import { Point, sightCenter } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
+import { trainHeadAt } from "../train";
 import { gameWithPlayerAt } from "../../../game/testGames";
 import { BACKDROP_AREA, cameraOrigin, SHAKE_REACH } from "../camera";
 import { VIEW } from "../projection";
@@ -145,5 +146,21 @@ describe("what a frame shows of the larger map", () => {
 
     const [{ x, y }] = offScreenArrows(scene.game, cameraOrigin(scene.camera));
     expect(shiftsIn(picture, "fill")).toContainEqual({ x, y });
+  });
+
+  test("has the station behind the friterie", () => {
+    const written = writtenIn(canvases.contextOf(createBackdrop(1)).picture());
+
+    expect(written).toContain("GARE");
+  });
+
+  // Le train est fait de bien plus de formes que ce qui change d'une image à l'autre dans le reste du décor.
+  test("has the train while it passes", () => {
+    const passingFrame = Array.from({ length: 3600 }, (_, frame) => frame).find((frame) => trainHeadAt(frame) !== null) ?? 0;
+
+    const before = pictureOfFrame({ ...sceneWithoutShot, frame: passingFrame - 1 }, document.createElement("canvas"));
+    const during = pictureOfFrame({ ...sceneWithoutShot, frame: passingFrame }, document.createElement("canvas"));
+
+    expect(during.length - before.length).toBeGreaterThan(50);
   });
 });

@@ -34,6 +34,14 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["shot", "enemyHit", "playerHit", "explosion", "pickup", "wave", "gameOver"]);
   });
 
+  test("a passing train whistles", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "trainWhistle" }]);
+
+    expect(audio.played).toEqual(["train"]);
+  });
+
   test("a sound asked for several times in one tick plays once", () => {
     const { audio, sound } = startedGame();
 

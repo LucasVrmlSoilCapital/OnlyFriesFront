@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { GameEvent, Point } from "../game";
+import { Point } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, GAME_KEYS } from "../components/game/controls";
 import { createBackdrop, drawScene } from "../components/game/draw/drawScene";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
-import { advanceIdleScene, advanceSceneWithControls, createScene, Scene } from "../components/game/scene";
+import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
 
 // Le temps de voir la mascotte tomber avant l'écran de fin.
 const TICKS_BEFORE_END_SCREEN = 110;
@@ -15,7 +15,7 @@ const HIGHEST_PIXEL_RATIO = 2;
 interface GameLoopOptions {
   isStarted: boolean;
   isEndScreenShown: boolean;
-  onEvents: (events: GameEvent[]) => void;
+  onEvents: (events: SceneEvent[]) => void;
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;

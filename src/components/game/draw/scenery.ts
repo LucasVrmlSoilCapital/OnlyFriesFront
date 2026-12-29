@@ -1,6 +1,7 @@
 import { MAP, Point, Prop } from "../../../game";
 import { BACKDROP_AREA } from "../camera";
 import { ISO_SCALE, toView } from "../projection";
+import { drawRailway, drawTrain } from "./railway";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 
@@ -69,6 +70,7 @@ const HOUSE_COLORS = ["#C8664A", "#E9C9A0", "#D99A4E", "#9DB39A", "#8FAEBB", "#B
 export const drawBackdrop = (ctx: Ctx) => {
   drawStreet(ctx);
   drawHouses(ctx);
+  drawRailway(ctx);
   drawSquare(ctx);
   drawFence(ctx);
   drawStreetItems(ctx);
@@ -76,6 +78,8 @@ export const drawBackdrop = (ctx: Ctx) => {
 
 /** Ce qui est redessiné à chaque image, derrière les personnages. */
 export const drawLiveDecor = (ctx: Ctx, frame: number) => {
+  // Le train d'abord : la friterie le cache en partie.
+  drawTrain(ctx, frame);
   drawStand(ctx);
   drawGarland(ctx, frame);
   drawPennants(ctx, frame);
