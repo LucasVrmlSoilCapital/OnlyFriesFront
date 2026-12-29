@@ -1,4 +1,4 @@
-import { FriterieStatus, OffTimeT, RestaurantT } from '../types/restaurant';
+import { FriterieStatus, OffTimeT, RestaurantOpeningT } from '../types/restaurant';
 
 const DAYS_SEARCHED_FOR_REOPENING = 31;
 const MINUTES_PER_HOUR = 60;
@@ -7,7 +7,7 @@ const MINUTES_PER_HOUR = 60;
  * Dit si une commande peut encore être passée aujourd'hui, même avant l'ouverture.
  * Les heures de l'API sont lues dans le fuseau du navigateur.
  */
-export const getFriterieStatus = (restaurant: RestaurantT, now: Date): FriterieStatus => {
+export const getFriterieStatus = (restaurant: RestaurantOpeningT, now: Date): FriterieStatus => {
   const nextPeriodStart = findNextOrderablePeriodStart(restaurant, now);
   const hasPeriodLeftToday = nextPeriodStart !== null && isSameDay(nextPeriodStart, now);
   const isClosedByFriterie = restaurant.isOnVacation || restaurant.isTemporarilyClosed;
@@ -37,7 +37,7 @@ export const formatReopening = (reopensAt: Date): string => {
   return `Elle rouvre ${day} à ${reopensAt.getHours()}h${minutes}.`;
 };
 
-const findNextOrderablePeriodStart = (restaurant: RestaurantT, now: Date): Date | null => {
+const findNextOrderablePeriodStart = (restaurant: RestaurantOpeningT, now: Date): Date | null => {
   for (let daysAhead = 0; daysAhead < DAYS_SEARCHED_FOR_REOPENING; daysAhead++) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead);
     const periodStart = findOrderablePeriodStartOn(day, restaurant, now);
@@ -50,7 +50,7 @@ const findNextOrderablePeriodStart = (restaurant: RestaurantT, now: Date): Date 
   return null;
 };
 
-const findOrderablePeriodStartOn = (day: Date, restaurant: RestaurantT, now: Date): Date | null => {
+const findOrderablePeriodStartOn = (day: Date, restaurant: RestaurantOpeningT, now: Date): Date | null => {
   const openingDay = restaurant.days.find((openingDay) => openingDay.id === day.getDay());
   const periods = openingDay?.hours ?? [];
 

@@ -1,4 +1,4 @@
-import { RestaurantT } from '../types/restaurant';
+import { RestaurantOpeningT } from '../types/restaurant';
 import { formatFriterieClosedMessage, getFriterieStatus } from './friterieStatus';
 
 const TUESDAY = 2;
@@ -10,7 +10,7 @@ const EVENING = { from: 18, until: 20.75 };
 const tuesdayAt = (hours: number, minutes: number) => new Date(2027, 0, 5, hours, minutes);
 const wednesdayAt = (hours: number, minutes: number) => new Date(2027, 0, 6, hours, minutes);
 
-const openTuesdayAndWednesday = (): RestaurantT => ({
+const openTuesdayAndWednesday = (): RestaurantOpeningT => ({
   days: [
     { id: TUESDAY, hours: [LUNCH, EVENING] },
     { id: WEDNESDAY, hours: [LUNCH] },

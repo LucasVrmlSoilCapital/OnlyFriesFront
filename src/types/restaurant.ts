@@ -1,4 +1,4 @@
-export type RestaurantT = {
+export type RestaurantOpeningT = {
   days: OpeningDayT[];
   off_times: OffTimeT[];
   isOnVacation: boolean;
