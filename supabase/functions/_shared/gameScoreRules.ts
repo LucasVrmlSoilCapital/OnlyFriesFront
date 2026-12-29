@@ -8,6 +8,8 @@ const LONGEST_COUNTED_SECONDS = 30 * 60;
 
 const LINES_PER_SCOREBOARD = 5;
 
+const PLACES_ON_PODIUM = 3;
+
 export interface StartedGame {
   userId: string;
   startedAtMs: number;
@@ -71,6 +73,10 @@ export interface PlayerScore {
   score: number;
 }
 
+export interface SessionScore extends PlayerScore {
+  sessionId: number;
+}
+
 export interface RankedScore extends PlayerScore {
   rank: number;
   isMe: boolean;
@@ -89,6 +95,16 @@ export const rankScores = (scores: PlayerScore[], playerId: string): RankedScore
   }));
 
   return ranked.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
+};
+
+/** Les trois premiers d'une session : la ligne du joueur n'y est pas ajoutée quand elle est plus loin. */
+export const rankPodium = (
+  scores: SessionScore[],
+  { sessionId, playerId }: { sessionId: number; playerId: string },
+): RankedScore[] => {
+  const sessionScores = scores.filter((score) => score.sessionId === sessionId);
+
+  return rankScores(sessionScores, playerId).filter((line) => line.rank <= PLACES_ON_PODIUM);
 };
 
 const isCount = (value: unknown): value is number =>

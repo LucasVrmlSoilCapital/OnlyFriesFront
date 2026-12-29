@@ -2,6 +2,7 @@ import {
   checkEndOfGame,
   HIGHEST_POINTS_PER_SECOND,
   isInSession,
+  rankPodium,
   rankScores,
   scoreboardNameOf,
 } from "../../supabase/functions/_shared/gameScoreRules";
@@ -98,6 +99,26 @@ describe("a scoreboard", () => {
     ];
 
     expect(rankScores(scoresInTheOrderTheyWereMade, "ada").map((line) => line.userId)).toEqual(["grace", "ada"]);
+  });
+});
+
+describe("the podium of a session", () => {
+  test("only the three best persons of the session show, each with their best score in it", () => {
+    const scores = [
+      { userId: "ada", sessionId: 7, score: 500 },
+      { userId: "ada", sessionId: 7, score: 900 },
+      { userId: "grace", sessionId: 7, score: 700 },
+      { userId: "grace", sessionId: 8, score: 2000 },
+      { userId: "linus", sessionId: 8, score: 5000 },
+      { userId: "alan", sessionId: 7, score: 600 },
+      { userId: "me", sessionId: 7, score: 100 },
+    ];
+
+    expect(rankPodium(scores, { sessionId: 7, playerId: "me" })).toEqual([
+      { userId: "ada", score: 900, rank: 1, isMe: false },
+      { userId: "grace", score: 700, rank: 2, isMe: false },
+      { userId: "alan", score: 600, rank: 3, isMe: false },
+    ]);
   });
 });
 
