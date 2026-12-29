@@ -35,12 +35,12 @@ describe("the limit of enemies alive at once", () => {
   });
 
   test("a boss that has to wait is announced when it arrives", () => {
-    const full = crowdedWave().state;
-    const bossWaveWhileFull = play({ ...full, waveNumber: 4, waitingEnemies: [], ticksBeforeNextWave: 1 }, 1);
+    const full = { ...crowdedWave().state, waitingEnemies: [{ kind: "sprout" as const, health: 60 }] };
 
-    const { events } = play({ ...bossWaveWhileFull.state, enemies: [] }, 1);
+    const stillWaiting = play(full, 1);
+    const { events } = play({ ...stillWaiting.state, enemies: [] }, 1);
 
-    expect(bossWaveWhileFull.events.map((event) => event.type)).not.toContain("bossArrived");
-    expect(events).toContainEqual({ type: "bossArrived", wave: 5 });
+    expect(stillWaiting.events.map((event) => event.type)).not.toContain("bossArrived");
+    expect(events).toContainEqual({ type: "bossArrived", wave: full.waveNumber });
   });
 });

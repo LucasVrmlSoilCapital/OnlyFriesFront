@@ -1,4 +1,4 @@
-import { ENEMIES, KETCHUP, PLAYER, SPROUT_LEAF, SPROUT_RING, WAVES } from "./config";
+import { ENEMIES, KETCHUP, PLAYER, SPROUT_LEAF, SPROUT_RING, TICKS_PER_SECOND, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameEvent, GameState, Point } from "./state";
 import { addEnemy, gameWithPlayerAt, IDLE, play, podsOneTooManyForTheMap } from "./testGames";
@@ -51,7 +51,7 @@ describe("while the boss lives", () => {
   const carrotsOf = (game: GameState) => game.enemies.filter((enemy) => enemy.kind === "carrot");
 
   test("the next wave does not come", () => {
-    const { state } = play(gameWithBoss(), 3 * WAVES.intervalTicks);
+    const { state } = play(gameWithBoss(), 60 * TICKS_PER_SECOND);
 
     expect(state.waveNumber).toBe(5);
   });
@@ -143,21 +143,10 @@ describe("beating the boss", () => {
   });
 
   test("the next wave comes a short pause after the boss and all other enemies are beaten", () => {
-    const gameHeldByBoss = play(gameWithBoss(), 3 * WAVES.intervalTicks).state;
+    const gameHeldByBoss = play(gameWithBoss(), 60 * TICKS_PER_SECOND).state;
 
     const { state } = play({ ...gameHeldByBoss, enemies: [], waitingEnemies: [] }, WAVES.pauseTicks);
 
-    expect(state.waveNumber).toBe(6);
-  });
-
-  test("the time before the next wave counts from the last carrots that joined the boss", () => {
-    const withEscort = play(gameWithBoss(), WAVES.boss.escortEveryTicks).state;
-    const carrotsLeft = { ...withEscort, enemies: withEscort.enemies.filter((enemy) => enemy.kind === "carrot") };
-
-    const justBeforeNextWave = play(carrotsLeft, WAVES.intervalTicks - 1);
-    const { state } = play(justBeforeNextWave.state, 1);
-
-    expect(justBeforeNextWave.state.waveNumber).toBe(5);
     expect(state.waveNumber).toBe(6);
   });
 

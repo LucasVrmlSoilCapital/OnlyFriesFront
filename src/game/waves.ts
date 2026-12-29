@@ -9,14 +9,13 @@ import { tickDown } from "./tickDown";
 const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
 
 export const advanceWaves = (state: GameState): StepResult => {
-  // Le temps avant la vague suivante compte à partir de l'arrivée du dernier ennemi.
-  if (state.waitingEnemies.length > 0) {
-    return { state: { ...state, ticksBeforeNextWave: WAVES.intervalTicks }, events: [] };
+  // La pause ne compte qu'une fois la vague battue en entier : aucune durée ne fait venir la suivante.
+  if (state.enemies.length + state.waitingEnemies.length > 0) {
+    return { state: { ...state, ticksBeforeNextWave: WAVES.pauseTicks }, events: [] };
   }
 
-  const ticksBeforeNextWave = tickDown(ticksToWait(state));
-  // Tant que le boss est sur la carte, la vague suivante attend : deux boss ne s'y croisent jamais.
-  if (ticksBeforeNextWave > 0 || isBossOnMap(state)) {
+  const ticksBeforeNextWave = tickDown(state.ticksBeforeNextWave);
+  if (ticksBeforeNextWave > 0) {
     return { state: { ...state, ticksBeforeNextWave }, events: [] };
   }
 
@@ -66,10 +65,6 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
 };
 
-// La pause courte attend que la vague soit battue en entier.
-const ticksToWait = ({ enemies, ticksBeforeNextWave }: GameState): number =>
-  enemies.length > 0 ? ticksBeforeNextWave : Math.min(ticksBeforeNextWave, WAVES.pauseTicks);
-
 const isBossOnMap = ({ enemies }: GameState): boolean => enemies.some(({ kind }) => ENEMIES[kind].isBoss);
 
 const startNextWave = (state: GameState): StepResult => {
@@ -80,7 +75,7 @@ const startNextWave = (state: GameState): StepResult => {
       ...state,
       waitingEnemies: waitingEnemiesOf(kindsOfWave(wave), wave),
       waveNumber: wave,
-      ticksBeforeNextWave: WAVES.intervalTicks,
+      ticksBeforeNextWave: WAVES.pauseTicks,
     },
     events: [{ type: "waveStart", wave }],
   };
