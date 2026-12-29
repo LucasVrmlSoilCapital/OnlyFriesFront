@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { ProtectedRoute, AppTopBar } from "./components/layout";
 import { SessionRouter } from "./components/session";
 import { FriesLoader } from "./components/design";
+import { HiddenGameLauncher } from "./components/game";
 import "./App.css";
 import { Route, Routes } from "react-router-dom";
 import { 
@@ -33,6 +34,7 @@ const AppContent: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col">
       <AppTopBar />
+      {user && <HiddenGameLauncher />}
       <div className="App flex flex-1 flex-col">
         <Routes>
           {/* Route publique pour l'authentification */}

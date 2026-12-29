@@ -33,6 +33,9 @@ const sessionPath = "/session/FRITE7";
 
 describe("App", () => {
   beforeEach(() => {
+    // jsdom n'a pas de matchMedia : ici l'écran peut jouer.
+    window.matchMedia = () =>
+      ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList;
     mockUser = null;
     mockIsAuthLoading = false;
   });
@@ -114,6 +117,25 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "OnlyFries" })]);
+  });
+
+  test("for a signed-in person, / opens the command line on any page", () => {
+    mockUser = camille;
+    mockPath = "/unknown";
+    render(<App />);
+
+    fireEvent.keyDown(document.body, { key: "/" });
+
+    expect(screen.getByRole("dialog", { name: "Le passe-plat" })).toBeInTheDocument();
+  });
+
+  test("for a person who is not signed in, / opens nothing", () => {
+    mockPath = "/design";
+    render(<App />);
+
+    fireEvent.keyDown(document.body, { key: "/" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   test("while the app checks the sign-in, a yellow page shows the jumping fries in its centre and no route", () => {
