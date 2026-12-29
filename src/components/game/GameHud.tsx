@@ -1,15 +1,9 @@
 import React from "react";
 import { VITAMINS } from "../../game";
 import { PALETTE } from "./draw/pen";
+import { GameStats } from "./stats";
 
-export interface GameStats {
-  vitamins: number;
-  score: number;
-  wave: number;
-  burgers: number;
-}
-
-export const GameHud: React.FC<GameStats> = ({ vitamins, score, wave, burgers }) => (
+export const GameHud: React.FC<Omit<GameStats, "boosts">> = ({ vitamins, score, wave, burgers }) => (
   <div className="flex flex-wrap items-center gap-between font-display">
     <div className="flex items-center gap-tight">
       <span>Vitamines</span>

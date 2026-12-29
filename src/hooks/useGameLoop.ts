@@ -3,7 +3,7 @@ import { Point } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, GAME_KEYS } from "../components/game/controls";
 import { createBackdrop, drawScene } from "../components/game/draw/drawScene";
-import { GameStats } from "../components/game/GameHud";
+import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
 import { advanceIdleScene, advanceScene, createScene, Scene } from "../components/game/scene";
 
@@ -108,7 +108,7 @@ const createReporter = () => {
   let hasReportedEnd = false;
 
   return (scene: Scene, { onStats, onGameOver }: Pick<GameLoopCallbacks, "onStats" | "onGameOver">) => {
-    const stats = statsOf(scene);
+    const stats = statsOf(scene.game);
     if (JSON.stringify(stats) !== previousStats) {
       previousStats = JSON.stringify(stats);
       onStats(stats);
@@ -128,13 +128,6 @@ const playTicks = (start: Scene, ticks: number, isStarted: boolean, controls: Co
 
   return scene;
 };
-
-const statsOf = ({ game }: Scene): GameStats => ({
-  vitamins: game.player.vitamins,
-  score: game.cholesterolScore,
-  wave: game.waveNumber,
-  burgers: game.player.burgerCount,
-});
 
 /** Branche le clavier, la souris et la perte du focus. Renvoie de quoi tout débrancher. */
 const listenToPlayer = (

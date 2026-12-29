@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Button } from "../design";
 import { VIEW } from "./projection";
-import { GameStats } from "./GameHud";
+import { GameStats } from "./stats";
 import { useGameLoop } from "../../hooks/useGameLoop";
 
 interface GameStageProps {

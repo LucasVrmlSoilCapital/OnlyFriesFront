@@ -1,4 +1,4 @@
-import { CORN_KERNEL, KETCHUP } from "./config";
+import { BOOSTS, CORN_KERNEL, KETCHUP } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
 import { GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
@@ -20,12 +20,15 @@ export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResu
     state: {
       ...cooled,
       nextId: state.nextId + 1,
-      player: { ...player, ketchupCooldownTicks: KETCHUP.cooldownTicks },
+      player: { ...player, ketchupCooldownTicks: cooldownAfterShot(state) },
       shots: [...state.shots, shot],
     },
     events: [{ type: "shotFired", shooter: "player", position: player.position }],
   };
 };
+
+const cooldownAfterShot = ({ boostTicks }: GameState): number =>
+  boostTicks.samurai > 0 ? BOOSTS.samurai.cooldownTicks : KETCHUP.cooldownTicks;
 
 export const moveShots = (state: GameState): StepResult => {
   let enemies = state.enemies;

@@ -21,6 +21,13 @@ export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12 };
 
 export const BURGER = { flightTicks: 40, blastRadius: 120, damage: 4, cooldownTicks: 30 };
 
+export const BOOSTS = {
+  // Une flaque de mayonnaise sous les pieds des légumes : ils pataugent.
+  mayo: { ticks: 8 * TICKS_PER_SECOND, enemySpeedFactor: 0.4 },
+  // La sauce samouraï met le feu au pot : il tire en rafale.
+  samurai: { ticks: 8 * TICKS_PER_SECOND, cooldownTicks: 5 },
+};
+
 export const CORN_GUN: Gun = { keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
@@ -43,7 +50,14 @@ export const WAVES = {
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.
-export const DROPS = { radius: 14, friesChance: 0.15, burgerChance: 0.04, friesVitamins: 20 };
+export const DROPS = {
+  radius: 14,
+  friesChance: 0.15,
+  burgerChance: 0.04,
+  mayoChance: 0.03,
+  samuraiChance: 0.03,
+  friesVitamins: 20,
+};
 
 // Triés par score : le diagnostic d'une partie est le dernier dont la limite est atteinte.
 export const DIAGNOSIS_TIERS = [

@@ -1,4 +1,4 @@
-import { CORN_KERNEL, ENEMIES, PLAYER } from "./config";
+import { BOOSTS, CORN_KERNEL, ENEMIES, PLAYER } from "./config";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { Enemy, GameEvent, GameState, Point, Shot, StepResult } from "./state";
 import { tickDown } from "./tickDown";
@@ -12,9 +12,11 @@ export const createEnemy = ({ id, kind, position }: Pick<Enemy, "id" | "kind" | 
 };
 
 export const moveEnemies = (state: GameState): StepResult => {
+  const speedFactor = state.boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1;
   const enemies = state.enemies.map((enemy) => {
     const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
-    const position = moveWithinMap(enemyCircle, offsetOf(enemy, state.player.position));
+    const offset = offsetOf(enemy, state.player.position);
+    const position = moveWithinMap(enemyCircle, scaledBy(offset, speedFactor));
 
     return { ...enemy, position };
   });
@@ -49,6 +51,8 @@ export const fireGuns = (state: GameState): StepResult => {
 
   return { state: { ...state, nextId, enemies, enemyShots }, events };
 };
+
+const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
 
 // Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
 const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {

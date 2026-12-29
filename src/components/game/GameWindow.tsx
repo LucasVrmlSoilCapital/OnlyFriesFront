@@ -6,11 +6,13 @@ import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
 import { PLAYER } from "../../game";
 import { GameResult, saveBestScore } from "./bestScore";
 import { STREET_COLOR } from "./draw/scenery";
-import { GameHud, GameStats } from "./GameHud";
+import { GameBoosts } from "./GameBoosts";
+import { GameHud } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
 import { GameStage } from "./GameStage";
+import { GameStats } from "./stats";
 
-const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers };
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [] };
 
 export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const titleId = useId();
@@ -79,6 +81,7 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             onStats={setStats}
             onGameOver={(score) => setResult(saveBestScore(score))}
           />
+          {isStarted && !result && <GameBoosts boosts={stats.boosts} />}
           {!isStarted && <StartScreen onStart={start} />}
           {result && <EndScreen {...result} onReplay={replay} />}
         </div>

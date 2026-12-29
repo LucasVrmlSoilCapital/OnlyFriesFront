@@ -72,7 +72,10 @@ export interface ThrownBurger {
   ticksLeft: number;
 }
 
-export type DropKind = "fries" | "burger";
+/** Un bonus dont l'effet dure un temps. */
+export type BoostKind = "mayo" | "samurai";
+
+export type DropKind = "fries" | "burger" | BoostKind;
 
 export interface Drop {
   id: number;
@@ -93,6 +96,8 @@ export interface GameState {
   enemyShots: Shot[];
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
+  /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
+  boostTicks: Record<BoostKind, number>;
   cholesterolScore: number;
   isOver: boolean;
 }

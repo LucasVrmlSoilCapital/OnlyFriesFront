@@ -2,7 +2,7 @@ import { EnemyKind, MAP, Point } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { SHOT_HEIGHT, toScene, VIEW } from "../projection";
 import { EFFECT_TICKS, enemyFace, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
-import { drawCrosshair, drawDrop, drawEffect, drawKernel, drawKetchupShot, drawStain, drawThrownBurger } from "./effects";
+import { drawCrosshair, drawDrop, drawEffect, drawKernel, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
@@ -58,6 +58,9 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCross
       ctx.drawImage(backdrop, 0, 0, VIEW.width, VIEW.height);
       drawLiveDecor(ctx, frame);
       scene.stains.forEach((stain) => drawStain(ctx, stain));
+      if (game.boostTicks.mayo > 0) {
+        game.enemies.forEach((enemy) => drawMayoPuddle(ctx, enemy, frame));
+      }
       drawPlayerRing(ctx, scene);
       spritesOf(ctx, scene, cursor)
         .sort((one, other) => one.depth - other.depth)
@@ -65,7 +68,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCross
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
-        .forEach((shot) => drawKetchupShot(ctx, shot, frame));
+        .forEach((shot) => drawKetchupShot(ctx, shot, frame, game.boostTicks.samurai > 0));
       game.enemyShots.forEach((shot) => drawKernel(ctx, shot, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
       scene.effects.filter((effect) => effect.type !== "wave").forEach((effect) => drawEffect(ctx, effect, frame));
@@ -103,6 +106,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
         facing: look?.facing ?? 1,
         isWalking: look?.isWalking ?? false,
         seed: enemy.id,
+        isStuck: game.boostTicks.mayo > 0,
         frame,
       });
     },
@@ -133,6 +137,7 @@ const drawPlayer = (ctx: Ctx, scene: Scene, cursor: Point) => {
     facing: mascot.facing,
     isWalking: mascot.isWalking,
     aimAngle: Math.atan2(cursor.y - (position.y - SHOT_HEIGHT), cursor.x - position.x),
+    isOnSamurai: game.boostTicks.samurai > 0 && !game.isOver,
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,
     ticksSinceOver: mascot.ticksSinceOver,

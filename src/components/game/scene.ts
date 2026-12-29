@@ -1,5 +1,6 @@
 import {
   createGame,
+  DropKind,
   ENEMIES,
   Enemy,
   EnemyKind,
@@ -13,8 +14,8 @@ import {
 import { distanceBetween } from "../../game/geometry";
 import { toScene } from "./projection";
 
-export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "hurt" | "happy" | "over";
-export type EnemyFace = "angry" | "blink" | "grimace" | "charging" | "hurt";
+export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "fired" | "hurt" | "happy" | "over";
+export type EnemyFace = "angry" | "blink" | "grimace" | "charging" | "stuck" | "hurt";
 
 /** `1` : tourné vers la droite de l'écran. */
 export type Facing = 1 | -1;
@@ -39,7 +40,7 @@ type EffectContent =
   | { type: "points"; position: Point; points: number }
   | { type: "splash"; position: Point; sauce: Sauce }
   | { type: "blast"; position: Point; radius: number }
-  | { type: "sparkle"; position: Point }
+  | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
   | { type: "shake" };
 
@@ -136,6 +137,9 @@ export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
   if (mascot.happyTicks > 0) {
     return "happy";
   }
+  if (game.boostTicks.samurai > 0) {
+    return "fired";
+  }
   if (mascot.shootingTicks > 0) {
     return "shooting";
   }
@@ -161,6 +165,9 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   }
   if (isAboutToShoot(enemy, game.player.position)) {
     return "charging";
+  }
+  if (game.boostTicks.mayo > 0) {
+    return "stuck";
   }
 
   const moment = (frame + enemy.id * ENEMY_IDLE_LOOP.offsetPerId) % ENEMY_IDLE_LOOP.length;
@@ -206,7 +213,7 @@ const effectsOf = (event: GameEvent): Effect[] => {
         { type: "shake", age: 0 },
       ];
     case "pickup":
-      return [{ type: "sparkle", position: event.position, age: 0 }];
+      return [{ type: "sparkle", position: event.position, kind: event.kind, age: 0 }];
     case "waveStart":
       return [{ type: "wave", wave: event.wave, age: 0 }];
     case "playerHit":

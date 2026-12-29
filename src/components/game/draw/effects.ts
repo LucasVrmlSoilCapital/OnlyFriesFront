@@ -1,8 +1,8 @@
-import { BURGER, Drop, Point, Shot, ThrownBurger } from "../../../game";
+import { BURGER, Drop, DropKind, ENEMIES, Enemy, Point, Shot, ThrownBurger } from "../../../game";
 import { toScene, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, Sauce, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
-import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
+import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, INK, SHADOW } from "./pen";
 import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
@@ -10,6 +10,12 @@ const BURGER_ARC_HEIGHT = 150;
 const SAUCE_COLORS: Record<Sauce, string> = { ketchup: PALETTE.ketchup, corn: PALETTE.corn };
 const DEBRIS_COLORS = { broccoli: PALETTE.broccoli, carrot: PALETTE.carrot, corn: PALETTE.corn };
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
+const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = {
+  fries: null,
+  burger: null,
+  mayo: { text: "MAYO !", color: PALETTE.mayo },
+  samurai: { text: "SAMOURAÏ !", color: PALETTE.samurai },
+};
 
 export const drawStain = (ctx: Ctx, { id, position, sauce, size }: Stain) => {
   const { x, y } = toScene(position);
@@ -31,7 +37,7 @@ export const drawStain = (ctx: Ctx, { id, position, sauce, size }: Stain) => {
 };
 
 /** Une giclée de ketchup allongée dans le sens du tir, avec ses gouttes. */
-export const drawKetchupShot = (ctx: Ctx, { position, velocity }: Shot, frame: number) => {
+export const drawKetchupShot = (ctx: Ctx, { position, velocity }: Shot, frame: number, isSpicy: boolean) => {
   const floor = toScene(position);
   const ahead = toScene({ x: position.x + velocity.x, y: position.y + velocity.y });
   const angle = Math.atan2(ahead.y - floor.y, ahead.x - floor.x);
@@ -48,10 +54,10 @@ export const drawKetchupShot = (ctx: Ctx, { position, velocity }: Shot, frame: n
       drawBlob(
         ctx,
         [ellipse(0, 0, 11, 7.5), ellipse(-12, wobble / 2, 6, 5), ellipse(-22, -wobble, 3.5), ellipse(-30, wobble, 2.2)],
-        PALETTE.ketchup,
+        isSpicy ? PALETTE.samurai : PALETTE.ketchup,
         LINE,
       );
-      fillShape(ctx, ellipse(3, -3, 4, 2), PALETTE.ketchupLight);
+      fillShape(ctx, ellipse(3, -3, 4, 2), isSpicy ? PALETTE.flame : PALETTE.ketchupLight);
     },
   );
 };
@@ -117,15 +123,87 @@ export const drawDrop = (ctx: Ctx, { id, kind, position }: Drop, frame: number) 
   strokeShape(ctx, ellipse(x, y, 24 * pulse, 12 * pulse), 2, PALETTE.page);
   fillShape(ctx, ellipse(x, y, 11, 5), SHADOW);
 
-  if (kind === "burger") {
-    drawBurger(ctx, x, y - lift - 12, 1.1, Math.sin(frame * 0.06 + id) * 0.12);
-  } else {
-    drawFriesBox(ctx, x, y - lift);
+  const tilt = Math.sin(frame * 0.06 + id) * 0.12;
+  switch (kind) {
+    case "burger":
+      drawBurger(ctx, x, y - lift - 12, 1.1, tilt);
+      break;
+    case "fries":
+      drawFriesBox(ctx, x, y - lift);
+      break;
+    case "mayo":
+      drawMayoJar(ctx, x, y - lift, tilt, frame + id * 29);
+      break;
+    case "samurai":
+      drawSamuraiBottle(ctx, x, y - lift, tilt, frame + id * 29);
+      break;
   }
   const sparkle = (frame + id * 13) % 60;
   if (sparkle < 24) {
     drawShape(ctx, star(x + 19, y - lift - 24, 6 * Math.sin((sparkle / 24) * Math.PI), sparkle * 0.1), PALETTE.paper, 1.5);
   }
+};
+
+// Le pot et la bouteille font la mine : la mayonnaise se régale, la samouraï est prête à en découdre.
+const drawMayoJar = (ctx: Ctx, x: number, y: number, tilt: number, time: number) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+    },
+    () => {
+      drawShape(ctx, roundedBox(-17, -36, 34, 36, 10), PALETTE.mayo, LINE);
+      drawShape(ctx, roundedBox(-15, -46, 30, 11, 4), PALETTE.ketchup, LINE);
+      drawBlob(ctx, [ellipse(-9, -35, 7, 5), ellipse(-12, -28, 3, 6), ellipse(2, -35, 8, 4)], PALETTE.paper, 1.5);
+      const isWinking = time % 90 < 25;
+      fillShape(ctx, ellipse(-7, -20, 3), INK);
+      if (isWinking) {
+        strokeShape(ctx, new Path2D("M3 -20q4 -4 8 0"), LINE);
+      } else {
+        fillShape(ctx, ellipse(7, -20, 3), INK);
+      }
+      drawShape(ctx, new Path2D("M-8 -13q8 10 16 0z"), PALETTE.ketchup, 2);
+      drawShape(ctx, new Path2D("M0 -10q1 9 6 6q3 -3 0 -7z"), PALETTE.cheek, 1.5);
+    },
+  );
+};
+
+const drawSamuraiBottle = (ctx: Ctx, x: number, y: number, tilt: number, time: number) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+    },
+    () => {
+      drawShape(ctx, new Path2D("M-5 -52h10l2 8h-14z"), PALETTE.block, LINE);
+      drawShape(ctx, roundedBox(-14, -45, 28, 45, 10), PALETTE.samurai, LINE);
+      // Le bandeau, avec ses deux pans qui volent.
+      const flap = Math.sin(time * 0.2) * 4;
+      drawShape(ctx, new Path2D(`M13 -36q12 ${-6 + flap} 20 ${-2 + flap}l-3 6q-8 -3 -17 2zM13 -34q10 4 16 ${12 - flap}l-7 2q-3 -6 -10 -8z`), PALETTE.ink, 1.5);
+      drawShape(ctx, roundedBox(-15, -38, 30, 8, 3), PALETTE.paper, LINE);
+      fillShape(ctx, ellipse(0, -34, 3), PALETTE.ketchup);
+      strokeShape(ctx, new Path2D("M-11 -27l8 4M11 -27l-8 4"), 3);
+      fillShape(ctx, ellipse(-6, -19, 2.8), INK);
+      fillShape(ctx, ellipse(6, -19, 2.8), INK);
+      drawShape(ctx, new Path2D("M-8 -8q8 -7 16 0q-8 3 -16 0z"), PALETTE.paper, 2);
+    },
+  );
+};
+
+/** La flaque où un légume patauge. */
+export const drawMayoPuddle = (ctx: Ctx, { id, kind, position }: Enemy, frame: number) => {
+  const { x, y } = toScene(position);
+  const width = ENEMIES[kind].radius * FLOOR_RADIUS * 1.35 + Math.sin(frame * 0.08 + id) * 2;
+  const splashes = Array.from({ length: 5 }, (_, index) => {
+    const angle = noise(id, index) * 2 * Math.PI;
+
+    return ellipse(x + Math.cos(angle) * width, y + (Math.sin(angle) * width) / 2, 6 + noise(index, id) * 6, 4 + noise(index, id) * 2);
+  });
+  drawBlob(ctx, [ellipse(x, y, width, width / 2), ...splashes], PALETTE.mayo, LINE);
+  const bubble = (frame + id * 23) % 50;
+  strokeShape(ctx, ellipse(x - width / 2, y + 3, 2 + bubble / 14), 1.5, PALETTE.mayoShade);
 };
 
 export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
@@ -141,7 +219,7 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
     case "blast":
       return drawBlast(ctx, effect.position, effect.radius, progress);
     case "sparkle":
-      return drawSparkle(ctx, effect.position, progress);
+      return drawSparkle(ctx, effect.position, effect.kind, progress);
     case "wave":
       return drawWaveBanner(ctx, effect.wave, effect.age, progress);
     case "shake":
@@ -240,8 +318,13 @@ const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) 
   drawShout(ctx, "SPLOTCH !", x, y - 80 - progress * 20, 38 * Math.min(1, progress * 5), 1 - progress * progress);
 };
 
-const drawSparkle = (ctx: Ctx, position: Point, progress: number) => {
+const drawSparkle = (ctx: Ctx, position: Point, kind: DropKind, progress: number) => {
   const { x, y } = toScene(position, 30);
+  const shout = PICKUP_SHOUTS[kind];
+  if (shout !== null) {
+    drawShout(ctx, shout.text, x, y - 100 - progress * 24, 34 * Math.min(1, progress * 6), 1 - progress * progress, shout.color);
+  }
+
   for (let index = 0; index < 6; index++) {
     const angle = (index / 6) * 2 * Math.PI;
     const reach = 18 + progress * 34;

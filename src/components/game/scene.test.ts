@@ -62,6 +62,24 @@ describe("the mascot's face", () => {
   });
 });
 
+describe("the faces under a sauce", () => {
+  test("a mascot on samurai sauce is fired up", () => {
+    const game = { ...gameWithPlayerAt(center), boostTicks: { mayo: 0, samurai: 100 } };
+
+    const scene = play(sceneOf(game), 1);
+
+    expect(mascotFace(scene)).toBe("fired");
+  });
+
+  test("an enemy that wades in mayonnaise looks stuck", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 900, y: 500 });
+
+    const scene = play(sceneOf({ ...game, boostTicks: { mayo: 100, samurai: 0 } }), 1);
+
+    expect(enemyFace(scene, scene.game.enemies[0])).toBe("stuck");
+  });
+});
+
 describe("the enemies' faces", () => {
   test("an enemy that is hit grimaces", () => {
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });

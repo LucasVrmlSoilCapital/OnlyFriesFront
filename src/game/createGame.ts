@@ -20,6 +20,7 @@ export const createGame = (seed: number): GameState => ({
   enemyShots: [],
   thrownBurgers: [],
   drops: [],
+  boostTicks: { mayo: 0, samurai: 0 },
   cholesterolScore: 0,
   isOver: false,
 });

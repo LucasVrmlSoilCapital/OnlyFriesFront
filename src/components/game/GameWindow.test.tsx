@@ -5,6 +5,10 @@ import { GameWindow } from "./GameWindow";
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
 // Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
 let mockStageCount = 0;
+const mockBoostsAtWork = [
+  { kind: "mayo", secondsLeft: 6 },
+  { kind: "samurai", secondsLeft: 4 },
+];
 jest.mock("./GameStage", () => ({
   GameStage: ({
     isStarted,
@@ -21,7 +25,10 @@ jest.mock("./GameStage", () => ({
     <div>
       <p>{isStarted ? "partie en cours" : "partie en attente"}</p>
       <p>scène {stageNumber}</p>
-      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2 })}>jouer un moment</button>
+      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [] })}>jouer un moment</button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork })}>
+        ramasser les sauces
+      </button>
       <button onClick={() => onGameOver(840)}>perdre à 840</button>
     </div>
     );
@@ -137,6 +144,17 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("game-score")).toHaveTextContent("Cholestérol 120");
     expect(screen.getByTestId("game-wave")).toHaveTextContent("Vague 3");
     expect(screen.getByTestId("game-burgers")).toHaveTextContent("Burgers 2");
+  });
+
+  test("an active sauce shows its effect and the seconds it has left", () => {
+    render(<GameWindow onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces" }));
+
+    const [mayo, samurai] = screen.getAllByTestId("game-boost");
+    expect(mayo).toHaveTextContent("Mayonnaise : légumes ralentis 6 s");
+    expect(samurai).toHaveTextContent("Samouraï : tir en rafale 4 s");
   });
 
   test("the end screen shows the score, its diagnosis and the best score of this browser", () => {

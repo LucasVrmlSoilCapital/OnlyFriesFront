@@ -1,3 +1,4 @@
+import { wearOffBoosts } from "./boosts";
 import { flyBurgers, throwBurger } from "./burgers";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
@@ -22,6 +23,8 @@ const TICK_PHASES: TickPhase[] = [
   flyBurgers,
   moveEnemyShots,
   removeDefeatedEnemies,
+  // Avant le ramassage : un bonus pris pendant ce tick garde toute sa durée pour les suivants.
+  wearOffBoosts,
   pickUpDrops,
   hurtPlayer,
   advanceWaves,

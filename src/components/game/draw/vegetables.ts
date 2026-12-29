@@ -11,6 +11,8 @@ export interface VegetablePose {
   /** Décale les mouvements d'un ennemi à l'autre. */
   seed: number;
   isWalking: boolean;
+  /** La mayonnaise colle aux pieds : les jambes traînent. */
+  isStuck?: boolean;
 }
 
 interface Vegetable {
@@ -21,12 +23,15 @@ interface Vegetable {
   draw: (ctx: Ctx, pose: VegetablePose, stride: number) => void;
 }
 
+const STUCK_PACE_FACTOR = 0.35;
+
 // Les pieds d'un légume sont en (0, 0).
 export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) => {
   const { scale, shadowWidth, pace, draw } = VEGETABLES[kind];
   const time = pose.frame + pose.seed * 17;
-  const stride = pose.isWalking ? Math.sin(time * pace) : 0;
-  const hop = pose.isWalking ? Math.abs(Math.cos(time * pace)) * 12 : 0;
+  const stepTime = time * pace * (pose.isStuck ? STUCK_PACE_FACTOR : 1);
+  const stride = pose.isWalking ? Math.sin(stepTime) : 0;
+  const hop = pose.isWalking && !pose.isStuck ? Math.abs(Math.cos(stepTime)) * 12 : 0;
   const breath = Math.sin(time * 0.09) * 0.028;
   const recoil = pose.face === "hurt" ? 0.16 : 0;
   const shiver = pose.face === "charging" || pose.face === "hurt" ? Math.sin(time * 2.4) * 5 : 0;
@@ -214,6 +219,25 @@ const FACES: Record<EnemyFace, FaceDrawing> = {
     });
     drawBrows(ctx, spread, 2);
     drawShape(ctx, ellipse(0, 34, 10), INK, 5);
+  },
+  stuck: (ctx, spread, frame) => {
+    [-1, 1].forEach((side) => {
+      drawShape(ctx, ellipse(side * spread, 0, 17, 18), PALETTE.white, 5.5);
+      // Les yeux tournent, chacun dans son sens.
+      const turn = frame * 0.12 * side;
+      fillShape(ctx, ellipse(side * spread + Math.cos(turn) * 6, Math.sin(turn) * 6, 6.5), INK);
+      drawShape(ctx, new Path2D(`M${side * spread - 18} -2q18 -26 36 0z`), PALETTE.stem, 5);
+    });
+    drawBrows(ctx, spread, -12);
+    strokeShape(ctx, new Path2D("M-26 36q7 -10 13 0t13 0t13 0t13 0"), 6);
+    // Une giclée de mayonnaise sur le front, qui coule.
+    const drip = 8 + Math.abs(Math.sin(frame * 0.06)) * 16;
+    drawBlob(
+      ctx,
+      [ellipse(-8, -48, 26, 14), ellipse(18, -46, 16, 11), ellipse(-24, -40 + drip / 2, 7, drip), ellipse(22, -40 + drip / 4, 6, drip / 2 + 4)],
+      PALETTE.mayo,
+      4,
+    );
   },
   hurt: (ctx, spread, frame) => {
     [-1, 1].forEach((side) => {

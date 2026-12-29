@@ -54,6 +54,13 @@ describe("beaten enemies", () => {
     expect(fries.length).toBeGreaterThan(burgers.length);
     expect(drops.length).toBeLessThan(200);
   });
+
+  test("beaten enemies sometimes drop each of the sauces", () => {
+    const kinds = dropsOverSeeds(400).map((drop) => drop.kind);
+
+    expect(kinds).toContain("mayo");
+    expect(kinds).toContain("samurai");
+  });
 });
 
 describe("drops", () => {

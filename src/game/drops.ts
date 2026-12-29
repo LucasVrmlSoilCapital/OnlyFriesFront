@@ -1,7 +1,8 @@
+import { isBoost, startBoost } from "./boosts";
 import { DROPS, ENEMIES, PLAYER } from "./config";
 import { circlesTouch } from "./geometry";
 import { nextRandom } from "./random";
-import { Drop, DropKind, GameEvent, GameState, Player, StepResult } from "./state";
+import { BoostKind, Drop, DropKind, GameEvent, GameState, Player, StepResult } from "./state";
 
 export const removeDefeatedEnemies = (state: GameState): StepResult => {
   let { randomState, nextId, cholesterolScore } = state;
@@ -28,7 +29,7 @@ export const removeDefeatedEnemies = (state: GameState): StepResult => {
 };
 
 export const pickUpDrops = (state: GameState): StepResult => {
-  let { player } = state;
+  let { player, boostTicks } = state;
   const drops: Drop[] = [];
   const events: GameEvent[] = [];
 
@@ -38,19 +39,32 @@ export const pickUpDrops = (state: GameState): StepResult => {
       continue;
     }
 
-    player = applyDrop(player, drop.kind);
+    if (isBoost(drop.kind)) {
+      boostTicks = startBoost(boostTicks, drop.kind);
+    } else {
+      player = applyDrop(player, drop.kind);
+    }
     events.push({ type: "pickup", kind: drop.kind, position: drop.position });
   }
 
-  return { state: { ...state, player, drops }, events };
+  return { state: { ...state, player, boostTicks, drops }, events };
 };
 
+// Les chances se suivent sur l'intervalle de 0 à 1 : un tirage au-delà de leur somme ne lâche rien.
+const DROP_CHANCES: { kind: DropKind; chance: number }[] = [
+  { kind: "burger", chance: DROPS.burgerChance },
+  { kind: "fries", chance: DROPS.friesChance },
+  { kind: "mayo", chance: DROPS.mayoChance },
+  { kind: "samurai", chance: DROPS.samuraiChance },
+];
+
 const dropKindFor = (roll: number): DropKind | null => {
-  if (roll < DROPS.burgerChance) {
-    return "burger";
-  }
-  if (roll < DROPS.burgerChance + DROPS.friesChance) {
-    return "fries";
+  let upperBound = 0;
+  for (const { kind, chance } of DROP_CHANCES) {
+    upperBound += chance;
+    if (roll < upperBound) {
+      return kind;
+    }
   }
 
   return null;
@@ -62,7 +76,7 @@ const isWithinReach = (player: Player, drop: Drop): boolean =>
     { position: drop.position, radius: DROPS.radius },
   );
 
-const applyDrop = (player: Player, kind: DropKind): Player => {
+const applyDrop = (player: Player, kind: Exclude<DropKind, BoostKind>): Player => {
   if (kind === "burger") {
     return { ...player, burgerCount: player.burgerCount + 1 };
   }
