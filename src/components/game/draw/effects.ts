@@ -1,4 +1,4 @@
-import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
+import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
@@ -162,6 +162,29 @@ export const drawDash = (ctx: Ctx, { kind, position, dash }: Enemy, frame: numbe
   });
 };
 
+/** L'endroit où un légume va retomber : le cercle du souffle, qui se remplit jusqu'à l'impact. */
+export const drawJumpWarning = (ctx: Ctx, { kind, jump }: Enemy, frame: number) => {
+  const { power } = ENEMIES[kind];
+  if (power?.type !== "jump" || (jump?.phase !== "crouching" && jump?.phase !== "airborne")) {
+    return;
+  }
+
+  const { x, y } = toView(jump.target);
+  const width = power.blastRadius * FLOOR_RADIUS;
+  const filledWidth = width * warnedShare(jump, power);
+  fillShape(ctx, ellipse(x, y, width, width / 2), "rgba(255, 122, 92, 0.28)");
+  fillShape(ctx, ellipse(x, y, filledWidth, filledWidth / 2), "rgba(214, 48, 32, 0.45)");
+  strokeShape(ctx, ellipse(x, y, width, width / 2), 9);
+  withTransform(
+    ctx,
+    () => ctx.setLineDash([22, 14]),
+    () => {
+      ctx.lineDashOffset = -frame * 3;
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 5, PALETTE.page);
+    },
+  );
+};
+
 /** La flaque où un légume patauge. */
 export const drawMayoPuddle = (ctx: Ctx, { id, kind, position }: Enemy, frame: number) => {
   const { x, y } = toView(position);
@@ -188,6 +211,8 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
       return drawBurst(ctx, effect.position, SHOT_HEIGHT * (1 - progress), [SPLAT_COLORS[effect.splat]], 7, 26, progress);
     case "blast":
       return drawBlast(ctx, effect.position, effect.radius, progress);
+    case "slam":
+      return drawSlam(ctx, effect.position, effect.radius, progress);
     case "sparkle":
       return drawSparkle(ctx, effect.position, effect.kind, progress);
     case "wave":
@@ -427,6 +452,33 @@ const drawBurst = (ctx: Ctx, position: Point, height: number, colors: string[], 
     const size = (1 - progress) * (4 + noise(index, 9) * 4) + 1;
     drawShape(ctx, ellipse(x + Math.cos(angle) * distance, y + (Math.sin(angle) * distance) / 2 + fall, size), colors[index % colors.length], 2);
   }
+};
+
+// La part de l'avertissement déjà écoulée, de l'accroupissement à la retombée.
+const warnedShare = (jump: Extract<Jump, { phase: "crouching" | "airborne" }>, { crouchTicks, airTicks }: JumpPower) => {
+  const ticksLeft = jump.phase === "crouching" ? jump.ticksLeft + airTicks : jump.ticksLeft;
+
+  return 1 - ticksLeft / (crouchTicks + airTicks);
+};
+
+// La retombée du boss : une onde au sol jusqu'au bord du souffle, et de la poussière.
+const drawSlam = (ctx: Ctx, position: Point, radius: number, progress: number) => {
+  const { x, y } = toView(position);
+  const width = radius * FLOOR_RADIUS * Math.min(1, progress * 3);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 1 - progress;
+    },
+    () => {
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 22);
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 14, PALETTE.paper);
+      strokeShape(ctx, ellipse(x, y, width * 0.65, width * 0.325), 8, PALETTE.sproutLight);
+    },
+  );
+  drawPuffs(ctx, x, y - 20, progress, width);
+  drawShout(ctx, "BOUM !", x, y - 120 - progress * 20, 46 * Math.min(1, progress * 5), 1 - progress * progress);
 };
 
 const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) => {

@@ -18,6 +18,10 @@ export interface VegetablePose {
   isSwollen: boolean;
   /** Les couches que l'oignon a perdues. */
   lostLayers: number;
+  /** La hauteur du légume qui saute, en pixels : son ombre reste au sol. */
+  lift?: number;
+  /** De 0 à 1, à quel point il s'écrase, à l'élan comme à la retombée. */
+  squash?: number;
 }
 
 interface Vegetable {
@@ -39,6 +43,8 @@ const TICKS_PER_POSE = 2;
 const CHILI_STEAM_CYCLE = LOOP_TICKS / 2;
 const TEAR_FALL_CYCLE = LOOP_TICKS / 3;
 const BOSS_STEAM_CYCLE = LOOP_TICKS / 3;
+// À cette hauteur, l'ombre disparaît : un saut n'y monte pas.
+const LIFT_WITHOUT_SHADOW = 500;
 
 // Les pieds d'un légume sont en (0, 0).
 export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) => {
@@ -50,13 +56,16 @@ export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) =>
   const breath = loopingSine(time, 0.09) * 0.028;
   const recoil = pose.face === "hurt" ? 0.16 : 0;
   const shiver = pose.face === "charging" || pose.face === "hurt" ? loopingSine(time, 2.4) * 5 : 0;
+  const { lift = 0, squash = 0 } = pose;
 
   withTransform(
     ctx,
     () => {
       ctx.translate(pose.x, pose.y);
-      fillShape(ctx, ellipse(0, 0, shadowWidth, shadowWidth / 3), SHADOW);
-      ctx.scale(scale * pose.facing, scale);
+      const liftedShadowWidth = shadowWidth * (1 - lift / LIFT_WITHOUT_SHADOW);
+      fillShape(ctx, ellipse(0, 0, liftedShadowWidth, liftedShadowWidth / 3), SHADOW);
+      ctx.translate(0, -lift);
+      ctx.scale(scale * pose.facing * (1 + squash * 0.22), scale * (1 - squash * 0.28));
     },
     () => {
       drawVegetableLegs(ctx, stride);

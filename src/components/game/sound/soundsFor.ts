@@ -13,6 +13,7 @@ const soundOf = (event: SceneEvent): SoundName[] => {
     case "playerHit":
       return ["playerHit"];
     case "explosion":
+    case "bossLanded":
       return ["explosion"];
     case "pickup":
       return ["pickup"];

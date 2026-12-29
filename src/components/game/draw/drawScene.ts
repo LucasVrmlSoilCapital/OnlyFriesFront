@@ -1,15 +1,15 @@
-import { EnemyKind, lostLayersOf, MAP, Point } from "../../../game";
+import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, lostLayersOf, MAP, Point } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
-import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
+import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
 import { drawArrow } from "./arrowBadge";
-import { drawCrosshair, drawDash, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { drawCrosshair, drawDash, drawDrop, drawEffect, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
-import { drawKeptVegetable } from "./vegetables";
+import { drawKeptVegetable, drawVegetable, VegetablePose } from "./vegetables";
 import { SpriteCache } from "./spriteCache";
 
 interface Sprite {
@@ -37,6 +37,10 @@ const LURKERS: { kind: EnemyKind; position: Point }[] = [
 ];
 
 const RECOIL_TICKS = 6;
+// La hauteur du saut au milieu du vol, en pixels.
+const JUMP_HEIGHT = 240;
+// Le temps que met le boss à se redresser après la retombée.
+const RECOVERY_TICKS = 14;
 const ARROW_HEIGHT = 138;
 const SHOT_HIDDEN_DISTANCE = 45;
 // La place la plus grande que prend un dessin autour de son point au sol : celle du boss.
@@ -72,7 +76,8 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   const origin = cameraOrigin(scene.camera);
   // Ce qui est hors de l'écran n'est pas dessiné.
   const isOnScreen = ({ position }: { position: Point }) => isPointOnScreen(position, origin);
-  const enemiesOnScreen = game.enemies.filter(isOnScreen);
+  // Un légume en l'air peut se voir quand sa place au sol est hors de l'écran.
+  const enemiesOnScreen = game.enemies.filter((enemy) => isAirborne(enemy) || isOnScreen(enemy));
   const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
   // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
   const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
@@ -95,10 +100,11 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       }
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
+      game.enemies.forEach((enemy) => drawJumpWarning(ctx, enemy, frame));
       // La poussière reste au sol, derrière la mascotte.
       scene.effects.filter(isOnFloor).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerRing(ctx, scene);
-      spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen })
+      spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen })
         .sort((one, other) => one.depth - other.depth)
         .forEach((sprite) => sprite.draw());
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
@@ -150,30 +156,18 @@ interface SpriteSetting {
   aimedPoint: Point;
   spriteCache: SpriteCache;
   isOnScreen: (thing: { position: Point }) => boolean;
+  enemiesOnScreen: Enemy[];
 }
 
-const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen }: SpriteSetting): Sprite[] => {
+const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen }: SpriteSetting): Sprite[] => {
   const { game, frame } = scene;
   const depthOf = ({ x, y }: Point) => x + y;
 
   const props = MAP.props.filter(isOnScreen).map((prop) => ({ depth: depthOf(prop.position), draw: () => drawProp(ctx, spriteCache, prop, frame) }));
   const drops = game.drops.filter(isOnScreen).map((drop) => ({ depth: depthOf(drop.position), draw: () => drawDrop(ctx, drop, frame) }));
-  const enemies = game.enemies.filter(isOnScreen).map((enemy) => ({
+  const enemies = enemiesOnScreen.map((enemy) => ({
     depth: depthOf(enemy.position),
-    draw: () => {
-      const look = scene.enemyLooks[enemy.id];
-      drawKeptVegetable(ctx, spriteCache, enemy.kind, {
-        ...toView(enemy.position),
-        face: enemyFace(scene, enemy),
-        facing: look?.facing ?? 1,
-        isWalking: look?.isWalking ?? false,
-        seed: enemy.id,
-        isStuck: game.boostTicks.mayo > 0,
-        isSwollen: isAboutToBurst(enemy),
-        lostLayers: lostLayersOf(enemy),
-        frame,
-      });
-    },
+    draw: () => drawEnemy(ctx, scene, enemy, spriteCache),
   }));
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
     depth: depthOf(position),
@@ -188,6 +182,57 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
   const mascot = { depth: mascotDepth, draw: () => drawPlayer(ctx, scene, aimedPoint) };
 
   return [...props, ...drops, ...enemies, ...lurkers, mascot];
+};
+
+const drawEnemy = (ctx: Ctx, scene: Scene, enemy: Enemy, spriteCache: SpriteCache) => {
+  const { game, frame } = scene;
+  const look = scene.enemyLooks[enemy.id];
+  const pose: VegetablePose = {
+    ...toView(enemy.position),
+    face: enemyFace(scene, enemy),
+    facing: look?.facing ?? 1,
+    isWalking: look?.isWalking ?? false,
+    seed: enemy.id,
+    isStuck: game.boostTicks.mayo > 0,
+    isSwollen: isAboutToBurst(enemy),
+    lostLayers: lostLayersOf(enemy),
+    frame,
+  };
+
+  // Un saut déforme le dessin à chaque image : ce dessin ne se garde pas.
+  if (isJumping(enemy) || isRecovering(enemy)) {
+    drawVegetable(ctx, enemy.kind, { ...pose, ...jumpShapeOf(enemy) });
+    return;
+  }
+
+  drawKeptVegetable(ctx, spriteCache, enemy.kind, pose);
+};
+
+const isRecovering = ({ kind, jump }: Enemy): boolean => {
+  const { power } = ENEMIES[kind];
+
+  return power?.type === "jump" && jump?.phase === "resting" && jump.ticksLeft > power.restTicks - RECOVERY_TICKS;
+};
+
+// Le boss s'écrase pour prendre son élan, monte et redescend en cloche, puis se redresse.
+const jumpShapeOf = ({ kind, jump }: Enemy): { lift: number; squash: number } => {
+  const { power } = ENEMIES[kind];
+  if (power?.type !== "jump" || jump === null) {
+    return { lift: 0, squash: 0 };
+  }
+
+  switch (jump.phase) {
+    case "crouching":
+      return { lift: 0, squash: 1 - jump.ticksLeft / power.crouchTicks };
+    case "airborne": {
+      const flown = flownShare(jump, power);
+      return { lift: 4 * JUMP_HEIGHT * flown * (1 - flown), squash: 0 };
+    }
+    case "landing":
+      return { lift: 0, squash: 1 };
+    case "resting":
+      return { lift: 0, squash: Math.max(0, (jump.ticksLeft - power.restTicks + RECOVERY_TICKS) / RECOVERY_TICKS) };
+  }
 };
 
 const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {

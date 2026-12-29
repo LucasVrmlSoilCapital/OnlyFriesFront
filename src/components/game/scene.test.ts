@@ -1,10 +1,10 @@
 import { createEnemy } from "../../game/enemies";
-import { CORN_GUN, DROPS, ENEMIES, GameState, KETCHUP, sightCenter, TickInput } from "../../game";
+import { CORN_GUN, DROPS, ENEMIES, GameState, Jump, KETCHUP, sightCenter, TickInput } from "../../game";
 import { addDrop, addEnemy, gameWithPlayerAt, IDLE } from "../../game/testGames";
 import { cameraOrigin } from "./camera";
 import { createControls } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
-import { advanceScene, advanceSceneWithControls, createScene, enemyFace, mascotFace, Scene } from "./scene";
+import { advanceScene, advanceSceneWithControls, createScene, enemyFace, mascotFace, nearestEnemyPosition, Scene } from "./scene";
 import { isTrainWhistling } from "./train";
 
 const center = { x: 500, y: 500 };
@@ -153,6 +153,37 @@ describe("the boss on screen", () => {
     const scene = play(sceneOf(game), 1);
 
     expect(scene.effects.map((effect) => effect.type)).toContain("boss");
+  });
+});
+
+describe("the boss's jump on screen", () => {
+  const sproutInPhase = (jump: Jump) => ({ ...createEnemy({ id: 1, kind: "sprout", position: east }), jump });
+  const airborne: Jump = { phase: "airborne", ticksLeft: 10, from: east, target: center };
+
+  test("the boss grimaces while it crouches and flies", () => {
+    const scene = sceneOf(gameWithPlayerAt(center));
+
+    const crouching = enemyFace(scene, sproutInPhase({ phase: "crouching", ticksLeft: 10, target: center }));
+    const flying = enemyFace(scene, sproutInPhase(airborne));
+
+    expect([crouching, flying]).toEqual(["grimace", "grimace"]);
+  });
+
+  test("its landing slams and shakes the square", () => {
+    const game = { ...gameWithPlayerAt(center), enemies: [sproutInPhase({ ...airborne, ticksLeft: 1 })] };
+
+    const scene = play(sceneOf(game), 1);
+
+    expect(scene.effects.map((effect) => effect.type)).toEqual(expect.arrayContaining(["slam", "shake"]));
+  });
+
+  test("automatic shooting leaves the boss in the air alone", () => {
+    const carrot = createEnemy({ id: 2, kind: "carrot", position: { x: 500, y: 900 } });
+    const game = { ...gameWithPlayerAt(center), enemies: [sproutInPhase(airborne), carrot] };
+
+    const aimedPosition = nearestEnemyPosition(game);
+
+    expect(aimedPosition).toEqual(carrot.position);
   });
 });
 

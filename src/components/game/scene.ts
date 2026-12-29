@@ -8,6 +8,7 @@ import {
   EnemyKind,
   GameEvent,
   GameState,
+  isAirborne,
   lostLayersOf,
   Point,
   Shot,
@@ -49,6 +50,7 @@ type EffectContent =
   | { type: "points"; position: Point; points: number }
   | { type: "splash"; position: Point; splat: SplatKind }
   | { type: "blast"; position: Point; radius: number }
+  | { type: "slam"; position: Point; radius: number }
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
   | { type: "boss" }
@@ -91,6 +93,7 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   points: 55,
   splash: 22,
   blast: 36,
+  slam: 36,
   peel: 30,
   sparkle: 30,
   wave: 110,
@@ -176,7 +179,8 @@ export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scen
 
 export const nearestEnemyPosition = ({ player, enemies }: GameState): Point | null => {
   const distanceTo = (enemy: Enemy) => distanceBetween(enemy.position, player.position);
-  const [nearest] = [...enemies].sort((one, other) => distanceTo(one) - distanceTo(other));
+  // Un légume en l'air ne peut pas être touché : le tir automatique vise au sol.
+  const [nearest] = enemies.filter((enemy) => !isAirborne(enemy)).sort((one, other) => distanceTo(one) - distanceTo(other));
 
   return nearest?.position ?? null;
 };
@@ -214,6 +218,10 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   if (game.isOver) {
     return "grimace";
   }
+  // Pendant tout le saut, même touché : la grimace annonce la retombée.
+  if (isJumping(enemy)) {
+    return "grimace";
+  }
   if ((enemyLooks[enemy.id]?.hurtTicks ?? 0) > 0) {
     return "hurt";
   }
@@ -237,6 +245,8 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
 
   return "angry";
 };
+
+export const isJumping = ({ jump }: Enemy): boolean => jump !== null && jump.phase !== "resting";
 
 export const isAboutToBurst = ({ kind, health, maxHealth }: Enemy): boolean =>
   ENEMIES[kind].power?.type === "burst" && health <= maxHealth * SWOLLEN_HEALTH_SHARE;
@@ -275,6 +285,11 @@ const effectsOf = (event: GameEvent): Effect[] => {
     case "bossArrived":
       return [
         { type: "boss", age: 0 },
+        { type: "shake", age: 0 },
+      ];
+    case "bossLanded":
+      return [
+        { type: "slam", position: event.position, radius: event.radius, age: 0 },
         { type: "shake", age: 0 },
       ];
     case "playerHit":
@@ -322,12 +337,14 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
   const hitIds = new Set(events.flatMap((event) => (event.type === "enemyHit" ? [event.enemyId] : [])));
 
   return Object.fromEntries(
-    game.enemies.map(({ id, position }) => {
+    game.enemies.map((enemy) => {
+      const { id, position } = enemy;
       const previous = scene.enemyLooks[id];
       const look: EnemyLook = {
         hurtTicks: hitIds.has(id) ? ENEMY_HURT_TICKS : countDown(previous?.hurtTicks ?? 0),
         // À la fin de la partie, les légumes sautillent sur place.
-        isWalking: game.isOver || isElsewhere(previousPositions.get(id) ?? position, position),
+        // Les jambes d'un légume ne courent pas pendant qu'il saute.
+        isWalking: game.isOver || (!isJumping(enemy) && isElsewhere(previousPositions.get(id) ?? position, position)),
         facing: facingFrom(position, game.player.position, previous?.facing ?? 1),
       };
 
