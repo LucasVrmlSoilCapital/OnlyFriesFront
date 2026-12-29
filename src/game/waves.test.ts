@@ -1,7 +1,7 @@
 import { ENEMIES, MAP, WAVES } from "./config";
 import { createGame } from "./createGame";
-import { distanceBetween } from "./geometry";
-import { EnemyKind, GameState } from "./state";
+import { isInSight } from "./sight";
+import { EnemyKind, GameState, Point } from "./state";
 import { play } from "./testGames";
 
 const countOf = (game: GameState, kind: EnemyKind): number =>
@@ -18,6 +18,20 @@ const countByKind = (game: GameState) => {
 const beatAllEnemies = (game: GameState): GameState => ({ ...game, enemies: [] });
 
 const playUntilNextWave = (game: GameState) => play(beatAllEnemies(game), WAVES.pauseTicks);
+
+const playerPositionsAcrossTheMap = () => {
+  const ys = [20, 1000, 1980];
+
+  return [200, 1000, 1800].flatMap((x) => ys.map((y) => ({ x, y })));
+};
+
+const seenArrivalsOfWaveTen = (seed: number, playerPosition: Point) => {
+  const start = createGame(seed);
+  const game = { ...start, waveNumber: 9, player: { ...start.player, position: playerPosition } };
+  const { state } = play(game, WAVES.pauseTicks);
+
+  return state.enemies.filter((enemy) => isInSight(enemy.position, playerPosition));
+};
 
 describe("waves", () => {
   test("the first wave arrives after a short pause", () => {
@@ -41,16 +55,14 @@ describe("waves", () => {
     }
   });
 
-  test("an enemy does not arrive on top of a player who stands on an edge", () => {
-    const start = createGame(1);
-    const onTheEdge = { x: 500, y: 20 };
-    const game = { ...start, player: { ...start.player, position: onTheEdge } };
+  test("no enemy arrives in the part of the map the player sees", () => {
+    const seeds = [1, 2, 3, 4, 5];
 
-    const { state } = play({ ...game, waveNumber: 9 }, WAVES.pauseTicks);
+    const seenArrivals = playerPositionsAcrossTheMap().flatMap((playerPosition) =>
+      seeds.flatMap((seed) => seenArrivalsOfWaveTen(seed, playerPosition)),
+    );
 
-    expect(state.waveNumber).toBe(10);
-    const distances = state.enemies.map((enemy) => distanceBetween(enemy.position, onTheEdge));
-    expect(Math.min(...distances)).toBeGreaterThanOrEqual(WAVES.minimumSpawnDistance);
+    expect(seenArrivals).toEqual([]);
   });
 
   test("the next wave waits until the previous one is beaten", () => {

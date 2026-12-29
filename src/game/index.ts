@@ -3,5 +3,6 @@ export * from "./config";
 export { createGame } from "./createGame";
 export { getDiagnosis } from "./diagnosis";
 export { highestPointsPerSecond } from "./scoreLimit";
+export { isInSight, sightCenter } from "./sight";
 export * from "./state";
 export { stepGame } from "./stepGame";

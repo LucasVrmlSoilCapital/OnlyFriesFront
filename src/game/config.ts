@@ -34,6 +34,11 @@ const PROPS: Prop[] = [
 
 export const MAP = { width: 2000, height: 2000, props: PROPS };
 
+// La part de la carte à l'écran. Son centre reste à `edgeMargin` des bords. Les trois autres nombres vont du
+// centre aux bords de l'écran, avec la taille d'un personnage en plus : `reachAcross` sur la largeur (`x - y`),
+// `reachUp` et `reachDown` sur la hauteur (`x + y`).
+export const SIGHT = { edgeMargin: 300, reachAcross: 1240, reachUp: 1400, reachDown: 1720 };
+
 export const PLAYER = { radius: 20, speed: 4, startingBurgers: 2, protectionTicks: 60 };
 
 // La barre de vitamines se remplit à chaque coup. Quand elle est pleine, la mascotte est en bonne santé et la partie est perdue.
@@ -72,7 +77,6 @@ export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number;
 
 export const WAVES = {
   pauseTicks: 3 * TICKS_PER_SECOND,
-  minimumSpawnDistance: 250,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 2 },

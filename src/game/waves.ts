@@ -1,7 +1,7 @@
 import { ENEMIES, MAP, WAVES } from "./config";
 import { createEnemy } from "./enemies";
-import { distanceBetween } from "./geometry";
 import { nextRandom } from "./random";
+import { isInSight } from "./sight";
 import { Enemy, EnemyKind, GameState, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
@@ -62,17 +62,20 @@ const kindsOfWave = (wave: number): EnemyKind[] => {
   });
 };
 
+// Un point d'un bord que le joueur ne voit pas : le tirage recommence tant que le point est à l'écran.
 const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
-  const side = nextRandom(randomState);
-  const along = nextRandom(side.randomState);
-  const edgePoints = pointsOnEdges(along.value, radius);
-  const onEdge = edgePoints[Math.floor(side.value * edgePoints.length)];
+  let nextRandomState = randomState;
+  let position: Point;
 
-  // Trop près du joueur, l'ennemi arrive au point opposé de la carte.
-  const isTooClose = distanceBetween(onEdge, player) < WAVES.minimumSpawnDistance;
-  const position = isTooClose ? { x: MAP.width - onEdge.x, y: MAP.height - onEdge.y } : onEdge;
+  do {
+    const side = nextRandom(nextRandomState);
+    const along = nextRandom(side.randomState);
+    const edgePoints = pointsOnEdges(along.value, radius);
+    position = edgePoints[Math.floor(side.value * edgePoints.length)];
+    nextRandomState = along.randomState;
+  } while (isInSight(position, player));
 
-  return { position, randomState: along.randomState };
+  return { position, randomState: nextRandomState };
 };
 
 const healthAt = (kind: EnemyKind, wave: number): number => {
