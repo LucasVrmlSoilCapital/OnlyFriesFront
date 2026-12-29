@@ -41,8 +41,13 @@ export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
 
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.scale(pixelRatio, pixelRatio);
-    drawBackdrop(ctx);
+    const paint = () => {
+      ctx.scale(pixelRatio, pixelRatio);
+      drawBackdrop(ctx);
+    };
+    paint();
+    // Quand le navigateur perd le dessin (processus graphique relancé), il rend le canvas vide et remis à zéro.
+    canvas.addEventListener("contextrestored", paint);
   }
 
   return canvas;
@@ -50,6 +55,9 @@ export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
 
 export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCrosshair }: FrameView) => {
   const { game, frame } = scene;
+
+  // Le navigateur peut vider le canvas du décor : redessiner le décor ne suffit donc pas à effacer l'image précédente.
+  ctx.clearRect(0, 0, VIEW.width, VIEW.height);
 
   withTransform(
     ctx,
