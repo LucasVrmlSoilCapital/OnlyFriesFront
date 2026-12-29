@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { isInSession } from "../_shared/gameScoreRules.ts";
+import { readMemberSession } from "../_shared/memberSession.ts";
 
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
@@ -23,22 +23,8 @@ Deno.serve(async (req) => {
   const requesterId = auth.user.id;
 
   const supabase = createAdminClient();
-  const { data: session, error: sessionError } = await supabase
-    .from("session")
-    .select("id, user_id")
-    .eq("code", body.code)
-    .single();
-  if (sessionError || !session) return json({ message: "Session not found" }, 404);
-
-  const { data: orders, error: ordersError } = await supabase
-    .from("command")
-    .select("id")
-    .eq("session_id", session.id)
-    .eq("user_id", requesterId);
-  if (ordersError) return json({ message: ordersError.message }, 500);
-
-  const membership = { userId: requesterId, ownerId: session.user_id, hasOrder: orders.length > 0 };
-  if (!isInSession(membership)) return json({ message: "Not a member of this session" }, 403);
+  const session = await readMemberSession(supabase, body.code, requesterId);
+  if ("refusal" in session) return json({ message: session.refusal.message }, session.refusal.status);
 
   // L'heure de la fonction, comme à la fin de la partie : la durée ne dépend que d'une horloge.
   const { data: game, error: gameError } = await supabase
