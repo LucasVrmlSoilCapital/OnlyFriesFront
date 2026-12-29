@@ -1,14 +1,10 @@
 import React, { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ModalFrame } from "../design";
+import { SHAKE_CLASSES } from "../design/shakeClasses";
 
 const SECRET_WORD = "bintje";
-const UNKNOWN_COMMAND_ANSWER = "commande introuvable";
-
-interface Exchange {
-  number: number;
-  typedText: string;
-  answer: string;
-}
+const UNKNOWN_COMMAND_ANNOUNCEMENT = "commande introuvable";
 
 interface CommandLineProps {
   onSecretWord: () => void;
@@ -17,20 +13,23 @@ interface CommandLineProps {
 
 export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose }) => {
   const [typedText, setTypedText] = useState("");
-  const [lastExchange, setLastExchange] = useState<Exchange>();
+  const [wrongWord, setWrongWord] = useState<string>();
   const fieldRef = useRef<HTMLInputElement>(null);
 
   // Comme dans un terminal, un appui à côté du champ n'enlève pas le curseur.
-  const keepCursorInField = (event: React.MouseEvent) => {
+  const keepCursorInField = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target !== fieldRef.current) {
       event.preventDefault();
       fieldRef.current?.focus();
     }
   };
 
-  const answerUnknownCommand = (command: string) => {
-    const answer = `${UNKNOWN_COMMAND_ANSWER} : ${command}`;
-    setLastExchange({ number: (lastExchange?.number ?? 0) + 1, typedText, answer });
+  const refuseWord = (word: string) => {
+    // La secousse et l'annonce ne repartent que si le navigateur a vu le mot précédent retiré.
+    flushSync(() => setWrongWord(undefined));
+    // Lire une dimension oblige le navigateur à prendre ce retrait en compte.
+    void fieldRef.current?.offsetWidth;
+    setWrongWord(word);
     setTypedText("");
   };
 
@@ -41,25 +40,25 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
     if (command.toLowerCase() === SECRET_WORD) {
       onSecretWord();
     } else if (command !== "") {
-      answerUnknownCommand(command);
+      refuseWord(command);
     }
   };
+
+  const shakeClasses = wrongWord === undefined ? "" : SHAKE_CLASSES;
 
   return (
     <ModalFrame
       aria-label="Ligne de commande"
-      className="min-h-48 max-w-2xl overflow-y-auto break-words rounded-block bg-ink font-till text-paper"
+      className={`min-h-48 max-w-2xl rounded-block bg-ink font-till text-paper ${shakeClasses}`}
       onMouseDown={keepCursorInField}
       onCancel={onClose}
     >
       {/* La zone reste dans la fenêtre : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
-      <div role="status">
-        {lastExchange && (
-          // La clé recrée les deux lignes à chaque mot : une même réponse est annoncée à nouveau.
-          <div key={lastExchange.number}>
-            <p>&gt; {lastExchange.typedText}</p>
-            <p>{lastExchange.answer}</p>
-          </div>
+      <div role="status" className="sr-only">
+        {wrongWord !== undefined && (
+          <p>
+            {UNKNOWN_COMMAND_ANNOUNCEMENT} : {wrongWord}
+          </p>
         )}
       </div>
       <form onSubmit={enterCommand} className="flex items-center gap-tight">

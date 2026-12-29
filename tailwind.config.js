@@ -151,7 +151,7 @@ const mascotAnimations = {
   'question-mark-tilt': `question-mark-tilt ${QUESTION_MARK_TILT_DURATION} ease-in-out infinite`,
 };
 
-// La secousse d'un bloc, de gauche à droite, quand une connexion échoue.
+// La secousse d'un bloc, de gauche à droite, quand une connexion échoue ou qu'un mot de la ligne de commande est faux.
 const SHAKE_DURATION = '400ms';
 const shakeKeyframes = {
   shake: {

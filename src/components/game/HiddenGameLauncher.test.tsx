@@ -157,43 +157,56 @@ describe("when the game is on screen", () => {
   });
 });
 
+// Jest ne charge pas Tailwind : la classe est le seul signe de la secousse.
+const SHAKE_CLASS = "motion-safe:animate-shake";
+
 describe("another word", () => {
-  test("a wrong word is answered with a command not found line under what was typed, and the field is empty again", () => {
+  test("a wrong word empties the field and shakes the window, and no visible text answers it", () => {
     render(<HiddenGameLauncher />);
     pressSlash();
+    expect(screen.getByRole("dialog")).not.toHaveClass(SHAKE_CLASS);
 
-    enterCommand(" Frites ");
+    enterCommand("frites");
 
-    expect(screen.getByRole("status").textContent).toBe(">  Frites commande introuvable : Frites");
     expect(commandField()).toHaveValue("");
+    expect(screen.getByRole("dialog")).toHaveClass(SHAKE_CLASS);
+    expect(screen.getByRole("status")).toHaveClass("sr-only");
+    expect(screen.getByRole("dialog").textContent).toBe("commande introuvable : frites>");
   });
 
-  test("aide is a word like another", () => {
+  test("a screen reader is told that a word is wrong, and aide is no exception", () => {
     render(<HiddenGameLauncher />);
     pressSlash();
 
-    enterCommand("aide");
+    enterCommand(" Aide ");
 
-    expect(screen.getByRole("status").textContent).toBe("> aidecommande introuvable : aide");
+    expect(screen.getByRole("status").textContent).toBe("commande introuvable : Aide");
   });
 
-  test("the same wrong word typed again is answered anew, so that a screen reader announces it again", () => {
+  test("the same wrong word typed again shakes the window again and is announced again", () => {
     render(<HiddenGameLauncher />);
     pressSlash();
     enterCommand("frites");
-    const firstAnswer = screen.getByText("commande introuvable : frites");
+    const firstAnnouncement = screen.getByText("commande introuvable : frites");
+    // Une animation CSS ne repart que si sa classe est retirée puis remise.
+    const classChanges = new MutationObserver(() => {});
+    classChanges.observe(screen.getByRole("dialog"), { attributeFilter: ["class"], attributeOldValue: true });
 
     enterCommand("frites");
 
-    expect(screen.getByText("commande introuvable : frites")).not.toBe(firstAnswer);
+    const classesBeforeEachChange = classChanges.takeRecords().map(({ oldValue }) => oldValue);
+    expect(classesBeforeEachChange).toContainEqual(expect.not.stringContaining(SHAKE_CLASS));
+    expect(screen.getByRole("dialog")).toHaveClass(SHAKE_CLASS);
+    expect(screen.getByText("commande introuvable : frites")).not.toBe(firstAnnouncement);
   });
 
-  test("Enter on an empty line gets no answer", () => {
+  test("Enter on an empty line shakes nothing and announces nothing", () => {
     render(<HiddenGameLauncher />);
     pressSlash();
 
     enterCommand("   ");
 
+    expect(screen.getByRole("dialog")).not.toHaveClass(SHAKE_CLASS);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
@@ -253,7 +266,7 @@ describe("a click inside the window", () => {
     enterCommand("frites");
 
     userEvent.click(screen.getByRole("dialog"));
-    userEvent.click(screen.getByText("commande introuvable : frites"));
+    userEvent.click(screen.getByText(">"));
     userEvent.keyboard("bin");
 
     expect(commandField()).toHaveFocus();
