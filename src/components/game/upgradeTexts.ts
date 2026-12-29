@@ -13,7 +13,7 @@ export const upgradeName = (kind: UpgradeKind, level: number): string => UPGRADE
 export const upgradeEffect = (kind: UpgradeKind, level: number): string => {
   switch (kind) {
     case "multiShot":
-      return `${level + 1} giclées de ketchup à chaque tir`;
+      return `${level + 1} giclées de ketchup à chaque tir, mais moins souvent`;
     case "blast":
       return `Explosion plus large, et ${UPGRADES.blast.offeredBurgers} burgers offerts`;
     case "sprint": {

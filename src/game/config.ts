@@ -169,8 +169,9 @@ export const UPGRADES = {
   offerDelayTicks: 1.5 * TICKS_PER_SECOND,
   // Une amélioration reprise devient plus forte, jusqu'à ce niveau.
   highestLevel: 2,
-  // Chaque niveau ajoute une giclée de ketchup à chaque tir, à côté des autres.
-  multiShot: { spacing: 26 },
+  // Chaque niveau ajoute une giclée de ketchup à chaque tir, à côté des autres, et allonge l'attente entre deux
+  // tirs de `addedCooldownShare` : sans cela, les parties d'un bon joueur s'éternisent.
+  multiShot: { spacing: 26, addedCooldownShare: 0.7 },
   // Chaque niveau élargit le souffle des burgers. Les burgers offerts les font servir tout de suite.
   blast: { addedRadius: 60, offeredBurgers: 2 },
   // Chaque niveau ajoute ce temps de course à une jauge pleine.

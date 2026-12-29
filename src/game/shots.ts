@@ -2,7 +2,7 @@ import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
 import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
-import { ketchupPerShot } from "./upgrades";
+import { ketchupPerShot, shotCooldownFactor } from "./upgrades";
 
 export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
@@ -76,10 +76,12 @@ const muzzlesOf = (position: Point, velocity: Point, count: number): Point[] => 
   });
 };
 
-const cooldownAfterShot = ({ boostTicks }: GameState, { isAutoShot }: { isAutoShot: boolean }): number => {
+const cooldownAfterShot = ({ boostTicks, upgrades }: GameState, { isAutoShot }: { isAutoShot: boolean }): number => {
   const mouseCooldown = boostTicks.samurai > 0 ? BOOSTS.samurai.cooldownTicks : KETCHUP.cooldownTicks;
 
-  return isAutoShot ? mouseCooldown / AUTO_SHOOTING.paceShare : mouseCooldown;
+  const cooldown = mouseCooldown * shotCooldownFactor(upgrades.multiShot);
+
+  return isAutoShot ? cooldown / AUTO_SHOOTING.paceShare : cooldown;
 };
 
 // Une attente finie au milieu d'un tick est déduite de la suivante : la cadence moyenne reste exacte.

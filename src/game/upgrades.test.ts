@@ -88,6 +88,12 @@ describe("the double shot", () => {
     expect((first.position.y + second.position.y) / 2).toBeCloseTo(center.y);
   });
 
+  test("waits longer between two shots", () => {
+    const { events } = play(gameWithUpgrade("multiShot", 1), 3 * KETCHUP.cooldownTicks, shoot);
+
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(2);
+  });
+
   test("sends three ketchup shots once picked twice", () => {
     const { state } = play(gameWithUpgrade("multiShot", 2), 1, shoot);
 

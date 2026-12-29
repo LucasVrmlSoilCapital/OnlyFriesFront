@@ -35,6 +35,9 @@ export const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeK
 
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
+/** Ce par quoi l'attente entre deux tirs est multipliée. */
+export const shotCooldownFactor = (multiShotLevel: number): number => 1 + multiShotLevel * UPGRADES.multiShot.addedCooldownShare;
+
 export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRadius + blastLevel * UPGRADES.blast.addedRadius;
 
 /** Le temps de course que tient une jauge pleine. */
