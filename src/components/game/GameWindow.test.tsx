@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { requestGameToken, sendGameScore } from "../../api/gameScores";
+import { getSessionPodium, requestGameToken, sendGameScore } from "../../api/gameScores";
 import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
@@ -7,7 +7,11 @@ import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
 
 let mockAudio: FakeAudio;
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
-jest.mock("../../api/gameScores", () => ({ requestGameToken: jest.fn(), sendGameScore: jest.fn() }));
+jest.mock("../../api/gameScores", () => ({
+  getSessionPodium: jest.fn(),
+  requestGameToken: jest.fn(),
+  sendGameScore: jest.fn(),
+}));
 
 const scoreboards = {
   session: [
@@ -22,6 +26,7 @@ const scoreboards = {
 
 beforeEach(() => {
   mockAudio = createFakeAudio();
+  jest.mocked(getSessionPodium).mockReset().mockResolvedValue([]);
   jest.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
   jest.mocked(sendGameScore).mockReset().mockResolvedValue(scoreboards);
 });
@@ -190,6 +195,39 @@ describe("GameLauncher", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByText("partie en attente")).not.toBeInTheDocument();
+  });
+});
+
+describe("the podium of the session", () => {
+  beforeEach(() => givenResizableScreen());
+
+  const receivePodiumAnswer = () =>
+    act(async () => {
+      await jest.mocked(getSessionPodium).mock.results[0].value.catch(() => {});
+    });
+
+  test("the block shows the best scores of the session with their names, before any game", async () => {
+    jest.mocked(getSessionPodium).mockResolvedValue([
+      { rank: 1, name: "Grace Hopper", score: 900, isMe: false },
+      { rank: 2, name: null, score: 700, isMe: false },
+    ]);
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    const [first, second] = within(podium).getAllByRole("listitem");
+    expect(first).toHaveTextContent("1. Grace Hopper900");
+    expect(second).toHaveTextContent("2. Anonyme700");
+    expect(getSessionPodium).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("no podium shows when nobody played in the session", async () => {
+    jest.mocked(getSessionPodium).mockResolvedValue([]);
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+    await receivePodiumAnswer();
+
+    expect(screen.queryByRole("region", { name: "Podium de la session" })).not.toBeInTheDocument();
   });
 });
 

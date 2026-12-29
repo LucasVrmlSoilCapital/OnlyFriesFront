@@ -7,6 +7,7 @@ import { toDataURL } from "qrcode";
 
 jest.mock("../api/sessions");
 jest.mock("../api/orders");
+jest.mock("../api/gameScores", () => ({ getSessionPodium: () => Promise.resolve([]) }));
 jest.mock("qrcode");
 jest.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),

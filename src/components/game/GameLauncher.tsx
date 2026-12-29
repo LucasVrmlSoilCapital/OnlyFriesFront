@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState, useTransition } fro
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useCanPlayGame } from "../../hooks/useCanPlayGame";
+import { SessionPodium } from "./SessionPodium";
 
 // Le code du jeu n'est chargé qu'à l'ouverture de sa fenêtre.
 const GameWindow = lazy(() => import("./GameWindow").then((module) => ({ default: module.GameWindow })));
@@ -34,6 +35,7 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
     <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
       <h2 className="font-display text-heading">En attendant vos frites</h2>
       <p>Les légumes attaquent la friterie. La mascotte a besoin de vous.</p>
+      <SessionPodium sessionCode={sessionCode} />
       <Button onClick={open} busy={isLoadingWindow}>
         Jouer en attendant
       </Button>
