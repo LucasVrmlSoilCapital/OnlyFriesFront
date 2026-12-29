@@ -2,11 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { parseSession } from "../api/parseSession";
-import { MenuItemT } from "../types/menu";
 import { Item, Session, SessionState, SessionUser, UserCommand } from "../types/session";
 import { generateFritzyLink } from "../utils/fritzyLinkGenerator";
 import { getServiceFee } from "../config/serviceFee";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
+import { useMenu } from "./useMenu";
 
 export interface UserWithItems {
   user: {
@@ -48,8 +48,8 @@ export const useSessionDetails = (
   const { sessionCode } = useParams();
   const [usersWithItems, setUsersWithItems] = useState<UserWithItems[]>([]);
   const [allUsers, setAllUsers] = useState<SessionUser[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
+  const [isSessionLoading, setIsSessionLoading] = useState(true);
+  const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu();
   const [hasLoadFailed, setHasLoadFailed] = useState<boolean>(false);
   const [isMainUser, setIsMainUser] = useState<boolean>(false);
   const [isPaidByCompany, setIsPaidByCompany] = useState<boolean>(false);
@@ -105,7 +105,7 @@ export const useSessionDetails = (
   useEffect(() => {
     const callData = async () => {
       try {
-        setIsLoading(true);
+        setIsSessionLoading(true);
         setHasLoadFailed(false);
 
         // Récupérer toutes les données de session en une seule fois
@@ -116,17 +116,6 @@ export const useSessionDetails = (
         setIsClosed(session.is_closed);
         setOrderConfirmed(session.is_ordered);
 
-        // Récupérer les données du menu
-        const menuResponse = await fetch(
-          "https://api.fritzy.be/menu/b5ce1d14-b4b4-493c-846b-eaab8a464240"
-        );
-        if (!menuResponse.ok) {
-          throw new Error("Erreur lors du chargement du menu");
-        }
-        const menuJson = await menuResponse.json();
-        const currentMenuData = menuJson.data;
-        setMenuData(currentMenuData);
-
         setUsersWithItems(session.visibleCommandsWithItems.map(toUserWithItems));
         setAllUsers(session.users);
 
@@ -134,7 +123,7 @@ export const useSessionDetails = (
         setHasLoadFailed(true);
         console.error("❌ Erreur lors de la récupération des données:", error);
       } finally {
-        setIsLoading(false);
+        setIsSessionLoading(false);
       }
     };
 
@@ -145,10 +134,10 @@ export const useSessionDetails = (
 
   useEffect(() => {
     // Avant un chargement réussi, l'état de la session n'est pas connu
-    if (isLoading || hasLoadFailed) return;
+    if (isSessionLoading || hasLoadFailed) return;
 
     onSessionStateChange?.({ isClosed, isOrdered: orderConfirmed });
-  }, [isLoading, hasLoadFailed, isClosed, orderConfirmed, onSessionStateChange]);
+  }, [isSessionLoading, hasLoadFailed, isClosed, orderConfirmed, onSessionStateChange]);
 
   // Fonction pour rafraîchir les données de session
   const refreshSessionData = useCallback(async () => {
@@ -231,9 +220,10 @@ export const useSessionDetails = (
     usersWithItems,
     allUsers,
     participants,
-    isLoading,
+    isLoading: isSessionLoading || isMenuLoading,
     hasLoadFailed,
     fritzyLink,
+    menuFailure,
     grandTotal,
     collectedServiceFees,
     orderCount: ordersToPlace.length,

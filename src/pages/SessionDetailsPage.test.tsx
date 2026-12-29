@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { SessionDetailsPage } from "./SessionDetailsPage";
+import { getMenu } from "../api/menu";
 import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
+import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
 
+jest.mock("../api/menu");
 jest.mock("../api/sessions");
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
@@ -72,7 +75,7 @@ const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre comma
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+    (getMenu as jest.Mock).mockResolvedValue([]);
   });
 
   test("in an open session the owner can close the orders, and sees no Fritzy link and no confirmation yet", async () => {
@@ -651,5 +654,65 @@ describe("SessionDetailsPage", () => {
     expect(banner).toHaveTextContent("La session n'a pas pu être chargée. Rechargez la page.");
     expect(screen.queryByText("Error fetching session")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Résumé total" })).not.toBeInTheDocument();
+  });
+
+  test("when the call to Fritzy fails, a closed session shows a banner in place of the Fritzy button and keeps the rest", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const totalBlock = within(await screen.findByRole("region", { name: "Résumé total" }));
+    expect(totalBlock.getByRole("alert")).toHaveTextContent(
+      "Fritzy ne répond pas : le lien de commande manque. Rechargez la page dans quelques minutes."
+    );
+    expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(totalBlock.getByText("3,00 €")).toBeInTheDocument();
+    expect(totalBlock.getByRole("button", { name: confirmButtonName })).toBeEnabled();
+    expect(totalBlock.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
+    expect(participantLines()).toEqual(["ownerRien à payer"]);
+    expect(await findReceipts()).toHaveLength(1);
+  });
+
+  test("when the menu cannot be read, the banner of a closed session says Fritzy changed it and to tell Max", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new UnreadableMenuError());
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Fritzy a changé son menu : le lien de commande ne peut pas être créé. Prévenez Max."
+    );
+  });
+
+  test("a failed menu shows no banner while the orders are open", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("a failed menu shows no banner once the order is placed", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    const { session } = closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...session, is_ordered: true } });
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByRole("region", { name: "Résumé total" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

@@ -3,6 +3,7 @@ import { Banner, Button, ButtonLink } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { formatPrice } from "../../utils/formatPrice";
 import type { FailedOwnerStep } from "../../hooks/useSessionDetails";
+import type { MenuFailure } from "../../types/menu";
 
 const FAILURE_MESSAGES: Record<FailedOwnerStep, string> = {
   closing: "La clôture n'a pas pu être enregistrée. Réessayez.",
@@ -10,11 +11,18 @@ const FAILURE_MESSAGES: Record<FailedOwnerStep, string> = {
   confirmation: "La confirmation n'a pas pu être enregistrée. Réessayez.",
 };
 
+// Sans le menu, le lien de commande Fritzy ne peut pas être créé.
+const MISSING_LINK_MESSAGES: Record<MenuFailure, string> = {
+  unreachable: "Fritzy ne répond pas : le lien de commande manque. Rechargez la page dans quelques minutes.",
+  unreadable: "Fritzy a changé son menu : le lien de commande ne peut pas être créé. Prévenez Max.",
+};
+
 interface SessionSummaryProps {
   grandTotal: number;
   collectedServiceFees: number;
   orderCount: number;
   fritzyLink?: string;
+  menuFailure: MenuFailure | null;
   // Props des étapes du propriétaire : clôture, réouverture et confirmation
   isMainUser: boolean;
   isClosed: boolean;
@@ -32,6 +40,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   collectedServiceFees,
   orderCount,
   fritzyLink,
+  menuFailure,
   isMainUser,
   isClosed,
   orderingInProgress,
@@ -50,6 +59,28 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   //     body: JSON.stringify({ sessionId: sessionCode }),
   //   });
   // };
+
+  const renderFritzyOrder = () => {
+    if (!isClosed || orderConfirmed) {
+      return null;
+    }
+
+    if (menuFailure) {
+      return (
+        <Banner variant="alert" tag="ERREUR">
+          {MISSING_LINK_MESSAGES[menuFailure]}
+        </Banner>
+      );
+    }
+
+    return (
+      fritzyLink && (
+        <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
+          Commander sur Fritzy
+        </ButtonLink>
+      )
+    );
+  };
 
   const renderOwnerStep = () => {
     if (orderConfirmed) {
@@ -83,11 +114,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
       </div>
 
-      {fritzyLink && isClosed && !orderConfirmed && (
-        <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
-          Commander sur Fritzy
-        </ButtonLink>
-      )}
+      {renderFritzyOrder()}
 
       {isMainUser && renderOwnerStep()}
 
