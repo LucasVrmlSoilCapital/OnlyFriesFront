@@ -4,6 +4,7 @@ import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
 import { PLAYER } from "../../game";
+import { useGameScoreboard } from "../../hooks/useGameScoreboard";
 import { GameResult, saveBestScore } from "./bestScore";
 import { BossBar } from "./BossBar";
 import { STREET_COLOR } from "./draw/scenery";
@@ -18,7 +19,7 @@ import { GameStats } from "./stats";
 
 const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null };
 
-export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();
   const windowRef = useRef<HTMLDivElement>(null);
   const [isStarted, setIsStarted] = useState(false);
@@ -29,6 +30,8 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   const [sound] = useState(() => createGameSound(openWebAudio));
   const [isMuted, setIsMuted] = useState(sound.isMuted);
+
+  const { scoreboard, startScoredGame, sendScore } = useGameScoreboard(sessionCode);
 
   useFocusOnOpen(windowRef);
   useEffect(() => sound.close, [sound]);
@@ -47,17 +50,24 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   // Le focus va à la fenêtre : la barre d'espace ne doit presser aucun bouton pendant la partie.
   const start = () => {
+    startScoredGame();
     sound.startGame();
     setIsStarted(true);
     windowRef.current?.focus();
   };
 
   const replay = () => {
+    startScoredGame();
     sound.startGame();
     setGameNumber(gameNumber + 1);
     setStats(STATS_AT_START);
     setResult(null);
     windowRef.current?.focus();
+  };
+
+  const endGame = (score: number) => {
+    setResult(saveBestScore(score));
+    sendScore(score, stats.wave);
   };
 
   const toggleMute = () => {
@@ -100,12 +110,12 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             onStats={setStats}
             onEvents={sound.playEvents}
             onPauseChange={sound.setPaused}
-            onGameOver={(score) => setResult(saveBestScore(score))}
+            onGameOver={endGame}
           />
           {isStarted && !result && <GameBoosts boosts={stats.boosts} />}
           {isStarted && !result && stats.boss && <BossBar {...stats.boss} />}
           {!isStarted && <StartScreen onStart={start} />}
-          {result && <EndScreen {...result} onReplay={replay} />}
+          {result && <EndScreen {...result} scoreboard={scoreboard} onReplay={replay} />}
         </div>
         {/* Le dernier contrôle de la fenêtre : à l'ouverture, le focus va au bouton Jouer. */}
         <div className="absolute right-tight top-tight flex gap-tight">

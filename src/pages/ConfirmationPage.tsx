@@ -245,7 +245,7 @@ export const ConfirmationPage = (userId: any) => {
             </div>
           )}
 
-          {isWaitingForSentOrder && <GameLauncher />}
+          {isWaitingForSentOrder && sessionCode && <GameLauncher sessionCode={sessionCode} />}
 
           {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
           {mustPayToBeIncluded && orderSummary}

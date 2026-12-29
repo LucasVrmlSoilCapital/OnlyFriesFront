@@ -6,7 +6,7 @@ import { useCanPlayGame } from "../../hooks/useCanPlayGame";
 // Le code du jeu n'est chargé qu'à l'ouverture de sa fenêtre.
 const GameWindow = lazy(() => import("./GameWindow").then((module) => ({ default: module.GameWindow })));
 
-export const GameLauncher: React.FC = () => {
+export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode }) => {
   const canPlay = useCanPlayGame();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -22,7 +22,7 @@ export const GameLauncher: React.FC = () => {
       <Button onClick={() => setIsOpen(true)}>Jouer en attendant</Button>
       {isOpen && (
         <Suspense fallback={<LoadingSpinner />}>
-          <GameWindow onClose={() => setIsOpen(false)} />
+          <GameWindow sessionCode={sessionCode} onClose={() => setIsOpen(false)} />
         </Suspense>
       )}
     </div>

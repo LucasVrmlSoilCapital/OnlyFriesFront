@@ -2,7 +2,9 @@ import React from "react";
 import { getDiagnosis } from "../../game";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
+import { ScoreboardState } from "../../hooks/useGameScoreboard";
 import { GameResult } from "./bestScore";
+import { EndScoreboard } from "./EndScoreboard";
 
 const CARD_CLASSES = `m-auto max-h-full space-y-tight overflow-y-auto p-between text-center ${BLOCK_CLASSES}`;
 const OVERLAY_CLASSES = "absolute inset-0 flex p-inside";
@@ -34,9 +36,11 @@ export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => (
   </div>
 );
 
-export const EndScreen: React.FC<GameResult & { onReplay: () => void }> = ({ score, bestScore, isRecord, onReplay }) => (
+type EndScreenProps = GameResult & { scoreboard: ScoreboardState; onReplay: () => void };
+
+export const EndScreen: React.FC<EndScreenProps> = ({ score, bestScore, isRecord, scoreboard, onReplay }) => (
   <div className={`bg-ink/30 ${OVERLAY_CLASSES}`}>
-    <div data-testid="game-end-screen" className={`w-full max-w-sm !mr-inside ${CARD_CLASSES}`}>
+    <div data-testid="game-end-screen" className={`w-full max-w-xl !mr-inside ${CARD_CLASSES}`}>
       <p className="font-display text-title uppercase">Vous êtes en bonne santé !</p>
       <p className="text-note">Quelle horreur.</p>
       <p className="font-display text-heading">
@@ -50,6 +54,8 @@ export const EndScreen: React.FC<GameResult & { onReplay: () => void }> = ({ sco
       <Button onClick={onReplay} autoFocus>
         Rejouer
       </Button>
+      {/* Sous le bouton : sur un écran bas, le focus ne fait pas défiler le score hors de vue. */}
+      <EndScoreboard scoreboard={scoreboard} />
     </div>
   </div>
 );

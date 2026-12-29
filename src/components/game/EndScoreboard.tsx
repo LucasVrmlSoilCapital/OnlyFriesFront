@@ -1,0 +1,50 @@
+import React, { useId } from "react";
+import { ScoreboardState } from "../../hooks/useGameScoreboard";
+import { ScoreLine } from "../../types/gameScore";
+
+const MESSAGES = {
+  sending: "Envoi du score…",
+  refused: "Le serveur a refusé ce score : il n'entre pas au classement.",
+  unavailable: "Le classement n'est pas disponible pour le moment.",
+};
+
+const NAMELESS_PLAYER = "Anonyme";
+
+export const EndScoreboard: React.FC<{ scoreboard: ScoreboardState }> = ({ scoreboard }) => {
+  if (scoreboard.status !== "shown") {
+    return <p className="text-note">{MESSAGES[scoreboard.status]}</p>;
+  }
+
+  const { session, allTime } = scoreboard.scoreboards;
+
+  return (
+    <div className="grid grid-cols-2 items-start gap-tight text-left">
+      <ScoreTable title="Cette session" lines={session} />
+      <ScoreTable title="Depuis toujours" lines={allTime} />
+    </div>
+  );
+};
+
+const ScoreTable: React.FC<{ title: string; lines: ScoreLine[] }> = ({ title, lines }) => {
+  const titleId = useId();
+
+  return (
+    <section aria-labelledby={titleId} className="rounded-sticker border-line border-ink bg-paper p-tight">
+      <h3 id={titleId} className="text-center font-display text-heading">
+        {title}
+      </h3>
+      <ol className="text-note">
+        {lines.map((line) => (
+          <li
+            key={line.rank}
+            aria-current={line.isMe ? "true" : undefined}
+            className={`flex justify-between gap-tight rounded-sticker px-tight ${line.isMe ? "bg-page font-bold" : ""}`}
+          >
+            <span className="truncate">{`${line.rank}. ${line.name ?? NAMELESS_PLAYER}${line.isMe ? " (vous)" : ""}`}</span>
+            <span>{line.score}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};

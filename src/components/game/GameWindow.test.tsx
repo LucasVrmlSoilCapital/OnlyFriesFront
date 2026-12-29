@@ -1,12 +1,29 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { endGameScore, startGameScore } from "../../api/gameScores";
+import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
 
 let mockAudio: FakeAudio;
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
+jest.mock("../../api/gameScores", () => ({ startGameScore: jest.fn(), endGameScore: jest.fn() }));
+
+const scoreboards = {
+  session: [
+    { rank: 1, name: "Grace Hopper", score: 900, isMe: false },
+    { rank: 2, name: "Ada Lovelace", score: 840, isMe: true },
+  ],
+  allTime: [
+    { rank: 1, name: "alan@example.com", score: 5000, isMe: false },
+    { rank: 8, name: "Ada Lovelace", score: 840, isMe: true },
+  ],
+};
+
 beforeEach(() => {
   mockAudio = createFakeAudio();
+  jest.mocked(startGameScore).mockReset().mockResolvedValue("token-1");
+  jest.mocked(endGameScore).mockReset().mockResolvedValue(scoreboards);
 });
 
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
@@ -92,7 +109,7 @@ describe("GameLauncher", () => {
 
   test("narrowing the window during a game keeps the game open", async () => {
     const screenSize = givenResizableScreen();
-    render(<GameLauncher />);
+    render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
     fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
 
@@ -103,7 +120,7 @@ describe("GameLauncher", () => {
   });
 
   test("Escape closes the game window even when the focus left it", async () => {
-    render(<GameLauncher />);
+    render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
     await screen.findByRole("dialog");
 
@@ -113,7 +130,7 @@ describe("GameLauncher", () => {
   });
 
   test("the button opens the game window, and the close button closes it", async () => {
-    render(<GameLauncher />);
+    render(<GameLauncher sessionCode="OPEN01" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
     fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
@@ -122,7 +139,7 @@ describe("GameLauncher", () => {
   });
 
   test("Escape closes the game window", async () => {
-    render(<GameLauncher />);
+    render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
     fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
@@ -136,7 +153,7 @@ describe("GameWindow", () => {
   beforeEach(() => localStorage.clear());
 
   test("the start screen names the controls, and the game waits", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     const dialog = screen.getByRole("dialog", { name: "Frites contre légumes" });
     expect(dialog).toHaveTextContent("Flèches ou ZQSD : se déplacer");
@@ -147,7 +164,7 @@ describe("GameWindow", () => {
   });
 
   test("one click on Jouer starts the game", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
@@ -156,7 +173,7 @@ describe("GameWindow", () => {
   });
 
   test("a game shows the vitamin bar, the cholesterol score, the wave and the burgers held", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
@@ -168,7 +185,7 @@ describe("GameWindow", () => {
   });
 
   test("an active sauce shows its effect and the seconds it has left", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces" }));
@@ -179,7 +196,7 @@ describe("GameWindow", () => {
   });
 
   test("the boss has its own life bar while it stands", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "affronter le boss" }));
@@ -191,7 +208,7 @@ describe("GameWindow", () => {
 
   test("the end screen shows the score, its diagnosis and the best score of this browser", () => {
     localStorage.setItem(BEST_SCORE_KEY, "2000");
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
 
@@ -204,7 +221,7 @@ describe("GameWindow", () => {
 
   test("a better score becomes the best score kept in this browser", () => {
     localStorage.setItem(BEST_SCORE_KEY, "500");
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
 
@@ -214,7 +231,7 @@ describe("GameWindow", () => {
 
   test("Rejouer starts a new game on a new stage", () => {
     mockStageCount = 0;
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
 
     fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
@@ -225,11 +242,105 @@ describe("GameWindow", () => {
   });
 });
 
+describe("the scoreboards of the game window", () => {
+  beforeEach(() => localStorage.clear());
+
+  const linesOf = (boardName: string) =>
+    within(screen.getByRole("region", { name: boardName })).getAllByRole("listitem");
+
+  test("Jouer starts a scored game of the session, and does not wait for the backend", () => {
+    jest.mocked(startGameScore).mockReturnValue(new Promise(() => {}));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    expect(startGameScore).toHaveBeenCalledWith("OPEN01");
+    expect(screen.getByText("partie en cours")).toBeInTheDocument();
+  });
+
+  test("the end screen sends the score and shows both scoreboards, the player's line marked", async () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(endGameScore).toHaveBeenCalledWith({ token: "token-1", score: 840, wave: 3 });
+    const [first, mine] = linesOf("Cette session");
+    expect(first).toHaveTextContent("1. Grace Hopper900");
+    expect(first).not.toHaveAttribute("aria-current");
+    expect(mine).toHaveTextContent("2. Ada Lovelace (vous)840");
+    expect(mine).toHaveAttribute("aria-current", "true");
+    expect(linesOf("Depuis toujours")[0]).toHaveTextContent("1. alan@example.com5000");
+    expect(linesOf("Depuis toujours")[1]).toHaveTextContent("8. Ada Lovelace (vous)840");
+  });
+
+  test("a person the backend knows no name of shows as Anonyme", async () => {
+    jest.mocked(endGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(linesOf("Cette session")[0]).toHaveTextContent("1. Anonyme840");
+  });
+
+  test("a refused score is said so, with the best score of this browser", async () => {
+    jest.mocked(endGameScore).mockRejectedValue(new ScoreRefusedError());
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.")).toBeInTheDocument();
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 840");
+    expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
+  });
+
+  test("a score that cannot be sent leaves the best score of this browser and says why", async () => {
+    jest.mocked(endGameScore).mockRejectedValue(new Error("boom"));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(await screen.findByText("Le classement n'est pas disponible pour le moment.")).toBeInTheDocument();
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 840");
+  });
+
+  test("a game the backend never started sends no score", async () => {
+    jest.mocked(startGameScore).mockRejectedValue(new Error("not found"));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(await screen.findByText("Le classement n'est pas disponible pour le moment.")).toBeInTheDocument();
+    expect(endGameScore).not.toHaveBeenCalled();
+  });
+
+  test("the answer about a game already replayed does not show on the next end screen", async () => {
+    let answerFirstGame = () => {};
+    jest
+      .mocked(endGameScore)
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirstGame = () => resolve(scoreboards))))
+      .mockReturnValue(new Promise(() => {}));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+    await waitFor(() => expect(endGameScore).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+
+    await act(async () => answerFirstGame());
+
+    expect(screen.getByText("Envoi du score…")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
+  });
+});
+
 describe("the sound of the game window", () => {
   beforeEach(() => localStorage.clear());
 
   test("no audio is opened before the click on Jouer", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     const isOpenBeforeClick = mockAudio.state.isOpen;
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
@@ -239,7 +350,7 @@ describe("the sound of the game window", () => {
   });
 
   test("what happens in the game is heard", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre un coup" }));
@@ -248,7 +359,7 @@ describe("the sound of the game window", () => {
   });
 
   test("the mute button turns the sound off and back on", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Couper le son" }));
@@ -261,7 +372,7 @@ describe("the sound of the game window", () => {
   });
 
   test("Rejouer brings the music of a new game", () => {
-    render(<GameWindow onClose={() => {}} />);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
     const isPlayingOnEndScreen = mockAudio.state.isMusicPlaying;
