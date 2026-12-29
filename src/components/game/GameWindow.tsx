@@ -1,0 +1,93 @@
+import React, { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Button } from "../design";
+import { BLOCK_CLASSES } from "../design/blockClasses";
+import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
+import { PLAYER } from "../../game";
+import { GameResult, saveBestScore } from "./bestScore";
+import { GameHud, GameStats } from "./GameHud";
+import { EndScreen, StartScreen } from "./GameScreens";
+import { GameStage } from "./GameStage";
+
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers };
+
+export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const titleId = useId();
+  const windowRef = useRef<HTMLDivElement>(null);
+  const [isStarted, setIsStarted] = useState(false);
+  // Change à chaque nouvelle partie : la scène repart de zéro.
+  const [gameNumber, setGameNumber] = useState(0);
+  const [stats, setStats] = useState(STATS_AT_START);
+  const [result, setResult] = useState<GameResult | null>(null);
+
+  useFocusOnOpen(windowRef);
+
+  // Sur la fenêtre du navigateur : un clic dans la marge sort le focus de la fenêtre de jeu.
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
+  // Le focus va à la fenêtre : la barre d'espace ne doit presser aucun bouton pendant la partie.
+  const start = () => {
+    setIsStarted(true);
+    windowRef.current?.focus();
+  };
+
+  const replay = () => {
+    setGameNumber(gameNumber + 1);
+    setStats(STATS_AT_START);
+    setResult(null);
+    windowRef.current?.focus();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Tab") {
+      wrapTabInside(event);
+    }
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[70] bg-ink/70 p-inside">
+      <div
+        ref={windowRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onKeyDown={handleKeyDown}
+        className={`relative flex h-full w-full select-none flex-col gap-tight p-tight text-left font-body text-body text-ink focus:outline-none ${BLOCK_CLASSES}`}
+      >
+        <div className="flex min-h-[2.5rem] flex-wrap items-center gap-section pl-tight pr-14">
+          <h2 id={titleId} className="font-display text-heading">
+            Frites contre légumes
+          </h2>
+          {isStarted && <GameHud {...stats} />}
+        </div>
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-block border-line border-ink bg-page">
+          <GameStage
+            key={gameNumber}
+            isStarted={isStarted}
+            onStats={setStats}
+            onGameOver={(score) => setResult(saveBestScore(score))}
+          />
+          {!isStarted && <StartScreen onStart={start} />}
+          {result && <EndScreen {...result} onReplay={replay} />}
+        </div>
+        {/* Le dernier contrôle de la fenêtre : à l'ouverture, le focus va au bouton Jouer. */}
+        <div className="absolute right-tight top-tight">
+          <Button variant="secondary" shape="round" aria-label="Fermer le jeu" onClick={onClose}>
+            ×
+          </Button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};

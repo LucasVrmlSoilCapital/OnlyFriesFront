@@ -30,10 +30,10 @@ describe("game clock", () => {
     expect(clock.ticksAt(60_100)).toBe(6);
   });
 
-  test("a long freeze is not caught up in one go", () => {
+  test("a long freeze is caught up for a quarter of a second only", () => {
     const clock = createClock();
     clock.ticksAt(0);
 
-    expect(clock.ticksAt(5000)).toBeLessThanOrEqual(15);
+    expect(clock.ticksAt(5000)).toBe(15);
   });
 });

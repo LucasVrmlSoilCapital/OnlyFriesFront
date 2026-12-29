@@ -1,0 +1,176 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { GameLauncher } from "./GameLauncher";
+import { GameWindow } from "./GameWindow";
+
+// jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
+// Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
+let mockStageCount = 0;
+jest.mock("./GameStage", () => ({
+  GameStage: ({
+    isStarted,
+    onStats,
+    onGameOver,
+  }: {
+    isStarted: boolean;
+    onStats: (stats: object) => void;
+    onGameOver: (score: number) => void;
+  }) => {
+    const [stageNumber] = jest.requireActual<typeof import("react")>("react").useState(() => ++mockStageCount);
+
+    return (
+    <div>
+      <p>{isStarted ? "partie en cours" : "partie en attente"}</p>
+      <p>scène {stageNumber}</p>
+      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2 })}>jouer un moment</button>
+      <button onClick={() => onGameOver(840)}>perdre à 840</button>
+    </div>
+    );
+  },
+}));
+
+const BEST_SCORE_KEY = "onlyfries.game.bestScore";
+
+const loseAt840 = () => {
+  fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+  fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+};
+
+// Un écran dont le test change la largeur : il prévient ceux qui écoutent, comme le navigateur.
+const givenResizableScreen = () => {
+  let isPlayable = true;
+  const listeners = new Set<() => void>();
+  window.matchMedia = () =>
+    ({
+      get matches() {
+        return isPlayable;
+      },
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }) as unknown as MediaQueryList;
+
+  return {
+    narrow: () => {
+      isPlayable = false;
+      act(() => listeners.forEach((listener) => listener()));
+    },
+  };
+};
+
+describe("GameLauncher", () => {
+  beforeEach(() => {
+    givenResizableScreen();
+    mockStageCount = 0;
+  });
+
+  test("narrowing the window during a game keeps the game open", async () => {
+    const screenSize = givenResizableScreen();
+    render(<GameLauncher />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
+
+    screenSize.narrow();
+
+    expect(screen.getByText("partie en cours")).toBeInTheDocument();
+    expect(screen.getByText("scène 1")).toBeInTheDocument();
+  });
+
+  test("Escape closes the game window even when the focus left it", async () => {
+    render(<GameLauncher />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    await screen.findByRole("dialog");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("the button opens the game window, and the close button closes it", async () => {
+    render(<GameLauncher />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("Escape closes the game window", async () => {
+    render(<GameLauncher />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("partie en attente")).not.toBeInTheDocument();
+  });
+});
+
+describe("GameWindow", () => {
+  beforeEach(() => localStorage.clear());
+
+  test("the start screen names the controls, and the game waits", () => {
+    render(<GameWindow onClose={() => {}} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Frites contre légumes" });
+    expect(dialog).toHaveTextContent("Flèches ou ZQSD : se déplacer");
+    expect(dialog).toHaveTextContent("Souris : viser");
+    expect(dialog).toHaveTextContent("Clic : tirer du ketchup");
+    expect(dialog).toHaveTextContent("Clic droit ou barre d'espace : lancer un burger");
+    expect(screen.getByText("partie en attente")).toBeInTheDocument();
+  });
+
+  test("one click on Jouer starts the game", () => {
+    render(<GameWindow onClose={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    expect(screen.getByText("partie en cours")).toBeInTheDocument();
+    expect(screen.queryByText("Souris : viser")).not.toBeInTheDocument();
+  });
+
+  test("a game shows the vitamin bar, the cholesterol score, the wave and the burgers held", () => {
+    render(<GameWindow onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
+
+    expect(screen.getByRole("meter", { name: "Vitamines" })).toHaveAttribute("aria-valuenow", "35");
+    expect(screen.getByTestId("game-score")).toHaveTextContent("Cholestérol 120");
+    expect(screen.getByTestId("game-wave")).toHaveTextContent("Vague 3");
+    expect(screen.getByTestId("game-burgers")).toHaveTextContent("Burgers 2");
+  });
+
+  test("the end screen shows the score, its diagnosis and the best score of this browser", () => {
+    localStorage.setItem(BEST_SCORE_KEY, "2000");
+    render(<GameWindow onClose={() => {}} />);
+
+    loseAt840();
+
+    const endScreen = screen.getByTestId("game-end-screen");
+    expect(endScreen).toHaveTextContent("Score de cholestérol : 840");
+    expect(endScreen).toHaveTextContent("Sang légèrement mayonnaise");
+    expect(endScreen).toHaveTextContent("Meilleur score : 2000");
+    expect(endScreen).not.toHaveTextContent("Nouveau record");
+  });
+
+  test("a better score becomes the best score kept in this browser", () => {
+    localStorage.setItem(BEST_SCORE_KEY, "500");
+    render(<GameWindow onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Nouveau record ! Meilleur score : 840");
+    expect(localStorage.getItem(BEST_SCORE_KEY)).toBe("840");
+  });
+
+  test("Rejouer starts a new game on a new stage", () => {
+    mockStageCount = 0;
+    render(<GameWindow onClose={() => {}} />);
+    loseAt840();
+
+    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+
+    expect(screen.queryByTestId("game-end-screen")).not.toBeInTheDocument();
+    expect(screen.getByText("partie en cours")).toBeInTheDocument();
+    expect(screen.getByText("scène 2")).toBeInTheDocument();
+  });
+});

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
+import { GameLauncher } from "../components/game";
 import { FriesLoader, LoadingSpinner } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
@@ -86,6 +87,10 @@ export const ConfirmationPage = (userId: any) => {
   const isOwnerOfPlacedGroupOrder = isMainUser && (isOrdered || hasJustConfirmedOrder);
 
   const isOwnerOfClosedSession = isMainUser && isClosed && !isOwnerOfPlacedGroupOrder;
+
+  // Le jeu fait patienter : il faut une commande, et rien à payer pour qu'elle parte.
+  const isStillToPay = isPayingParticipant && userTotal > 0 && !hasPaid;
+  const isWaitingForSentOrder = userItems.length > 0 && !isStillToPay;
 
   const getHeroMascot = () => {
     if (isOwnerOfPlacedGroupOrder) {
@@ -239,6 +244,8 @@ export const ConfirmationPage = (userId: any) => {
               )}
             </div>
           )}
+
+          {isWaitingForSentOrder && <GameLauncher />}
 
           {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
           {mustPayToBeIncluded && orderSummary}

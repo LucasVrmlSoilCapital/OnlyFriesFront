@@ -72,6 +72,23 @@ const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "G
 
 const closedOwnerSession = { ...ownerSession, is_closed: true };
 
+// jsdom n'a pas de matchMedia : l'écran répond à la requête sur le pointeur et sur la largeur minimale.
+const givenScreen = ({ hasFinePointer, width }: { hasFinePointer: boolean; width: number }) => {
+  window.matchMedia = (query: string) => {
+    const [, minimumWidth = "0"] = query.match(/min-width: (\d+)px/) ?? [];
+    const matches = (!query.includes("pointer: fine") || hasFinePointer) && width >= Number(minimumWidth);
+
+    return { matches, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
+  };
+};
+
+const gameButton = () => screen.queryByRole("button", { name: "Jouer en attendant" });
+
+const paidSession = {
+  ...sessionNotOrderedYet,
+  user_command: { ...sessionNotOrderedYet.user_command, has_refund: true },
+};
+
 const confirmThePayment = async () => {
   fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
@@ -85,6 +102,7 @@ describe("ConfirmationPage", () => {
     jest.spyOn(window, "confirm");
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
     (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
+    givenScreen({ hasFinePointer: true, width: 1440 });
   });
 
   test("a person can pay by QR code and mark their order as paid before the session is ordered", async () => {
@@ -923,5 +941,98 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("heading", { name: "Commande passée !" })).toBeInTheDocument();
     expect(closeSession).toHaveBeenCalledWith("OPEN01");
     expect(setSessionIsOrdered).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("a person who has paid can play while the group order is not placed yet", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+  });
+
+  test("a person who has paid can play once the group order is placed", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+  });
+
+  test("a person who has just paid gets the game at once", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+
+    await confirmThePayment();
+
+    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+  });
+
+  test("a person who still has to pay has no game", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("button", { name: "J'ai payé" });
+    expect(gameButton()).not.toBeInTheDocument();
+  });
+
+  test("the owner, who has nothing to pay, can play once their order is sent", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+  });
+
+  test("a person in a session paid by the company can play once their order is sent", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_paid_by_company: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+  });
+
+  test("the owner without an order of their own has no game", async () => {
+    const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: emptyCommand, users_command: [emptyCommand] },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Votre session est ouverte" });
+    expect(gameButton()).not.toBeInTheDocument();
+  });
+
+  test("a phone has no game", async () => {
+    givenScreen({ hasFinePointer: false, width: 375 });
+    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Commande payée !" });
+    expect(gameButton()).not.toBeInTheDocument();
+  });
+
+  test("a touch tablet has no game, even with a wide screen", async () => {
+    givenScreen({ hasFinePointer: false, width: 1440 });
+    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Commande payée !" });
+    expect(gameButton()).not.toBeInTheDocument();
+  });
+
+  test("a narrow window has no game, even with a mouse", async () => {
+    givenScreen({ hasFinePointer: true, width: 800 });
+    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Commande payée !" });
+    expect(gameButton()).not.toBeInTheDocument();
   });
 });

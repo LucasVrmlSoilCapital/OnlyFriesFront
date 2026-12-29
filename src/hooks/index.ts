@@ -16,4 +16,5 @@ export { useTooLatePageLogic } from './useTooLatePageLogic';
 export { useMenuLogic } from './useMenuLogic';
 export { useAddBounce } from './useAddBounce';
 export { useAppTopBarLogic } from './useAppTopBarLogic';
-export { useSepaQrLogic } from './useSepaQrLogic'; 
+export { useSepaQrLogic } from './useSepaQrLogic';
+export { useCanPlayGame } from './useCanPlayGame';
