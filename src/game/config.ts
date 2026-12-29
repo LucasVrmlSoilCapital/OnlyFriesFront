@@ -1,4 +1,4 @@
-import { EnemyKind, EnemySpec, Gun, Prop } from "./state";
+import { AimedGun, AmmunitionKind, EnemyKind, EnemySpec, Prop, RingGun } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -28,15 +28,25 @@ export const BOOSTS = {
   samurai: { ticks: 8 * TICKS_PER_SECOND, cooldownTicks: 5 },
 };
 
-export const CORN_GUN: Gun = { keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
+export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
+
+export const SPROUT_RING: RingGun = { type: "ring", cooldownTicks: 150 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
-  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, gun: null },
-  carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, gun: null },
-  corn: { radius: 20, health: 3, speed: 1.5, contactDamage: 10, points: 20, gun: CORN_GUN },
+  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null },
+  carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null },
+  corn: { radius: 20, health: 3, speed: 1.5, contactDamage: 10, points: 20, isBoss: false, gun: CORN_GUN },
+  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING },
 };
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
+
+export const SPROUT_LEAF = { speed: 4, radius: 12, damage: 15 };
+
+export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number; damage: number }> = {
+  kernel: CORN_KERNEL,
+  leaf: SPROUT_LEAF,
+};
 
 export const WAVES = {
   pauseTicks: 3 * TICKS_PER_SECOND,
@@ -47,6 +57,9 @@ export const WAVES = {
     broccoli: { firstWave: 2, count: 1, addedPerWave: 1 },
     corn: { firstWave: 3, count: 1, addedPerWave: 1 },
   },
+  // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Sa vie est multipliée
+  // par le numéro de sa venue.
+  boss: { everyWaves: 5, escortCarrots: 4 },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

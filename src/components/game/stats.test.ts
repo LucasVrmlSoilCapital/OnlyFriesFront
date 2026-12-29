@@ -1,4 +1,5 @@
-import { createGame, TICKS_PER_SECOND } from "../../game";
+import { createGame, ENEMIES, TICKS_PER_SECOND } from "../../game";
+import { addEnemy } from "../../game/testGames";
 import { statsOf } from "./stats";
 
 describe("the figures shown during a game", () => {
@@ -9,5 +10,24 @@ describe("the figures shown during a game", () => {
     const { boosts } = statsOf({ ...game, boostTicks });
 
     expect(boosts).toEqual([{ kind: "samurai", secondsLeft: 3 }]);
+  });
+
+  test("the life of the boss shows while it stands", () => {
+    const escorted = addEnemy(createGame(1), "broccoli", { x: 900, y: 900 });
+    const game = addEnemy(escorted, "sprout", { x: 100, y: 100 });
+    const [broccoli, sprout] = game.enemies;
+    const wounded = { ...game, enemies: [broccoli, { ...sprout, health: 25 }] };
+
+    const { boss } = statsOf(wounded);
+
+    expect(boss).toEqual({ health: 25, maxHealth: ENEMIES.sprout.health });
+  });
+
+  test("no boss life shows without a boss", () => {
+    const game = addEnemy(createGame(1), "broccoli", { x: 100, y: 100 });
+
+    const { boss } = statsOf(game);
+
+    expect(boss).toBeNull();
   });
 });

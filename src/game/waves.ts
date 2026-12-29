@@ -5,7 +5,7 @@ import { nextRandom } from "./random";
 import { Enemy, EnemyKind, GameState, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
-const ENEMY_KINDS = Object.keys(WAVES.enemies) as EnemyKind[];
+const ENEMY_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
 
 export const advanceWaves = (state: GameState): StepResult => {
   if (state.enemies.length > 0) {
@@ -24,11 +24,12 @@ const startNextWave = (state: GameState): StepResult => {
   const wave = state.waveNumber + 1;
   let { randomState, nextId } = state;
   const enemies: Enemy[] = [];
+  const hasBoss = isBossWave(wave);
 
   for (const kind of kindsOfWave(wave)) {
     const spawn = pickSpawnPoint(randomState, ENEMIES[kind].radius, state.player.position);
     randomState = spawn.randomState;
-    enemies.push(createEnemy({ id: nextId++, kind, position: spawn.position }));
+    enemies.push(createEnemy({ id: nextId++, kind, position: spawn.position, health: healthAt(kind, wave) }));
   }
 
   return {
@@ -40,12 +41,18 @@ const startNextWave = (state: GameState): StepResult => {
       waveNumber: wave,
       ticksBeforeNextWave: WAVES.pauseTicks,
     },
-    events: [{ type: "waveStart", wave }],
+    events: [{ type: "waveStart", wave }, ...(hasBoss ? [{ type: "bossArrived" as const, wave }] : [])],
   };
 };
 
-const kindsOfWave = (wave: number): EnemyKind[] =>
-  ENEMY_KINDS.flatMap((kind) => {
+const isBossWave = (wave: number): boolean => wave % WAVES.boss.everyWaves === 0;
+
+const kindsOfWave = (wave: number): EnemyKind[] => {
+  if (isBossWave(wave)) {
+    return ["sprout", ...new Array<EnemyKind>(WAVES.boss.escortCarrots).fill("carrot")];
+  }
+
+  return ENEMY_KINDS.flatMap((kind) => {
     const { firstWave, count, addedPerWave } = WAVES.enemies[kind];
     if (wave < firstWave) {
       return [];
@@ -53,6 +60,7 @@ const kindsOfWave = (wave: number): EnemyKind[] =>
 
     return new Array<EnemyKind>(count + addedPerWave * (wave - firstWave)).fill(kind);
   });
+};
 
 const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
   const side = nextRandom(randomState);
@@ -65,6 +73,12 @@ const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
   const position = isTooClose ? { x: MAP.width - onEdge.x, y: MAP.height - onEdge.y } : onEdge;
 
   return { position, randomState: along.randomState };
+};
+
+const healthAt = (kind: EnemyKind, wave: number): number => {
+  const { health, isBoss } = ENEMIES[kind];
+
+  return isBoss ? health * (wave / WAVES.boss.everyWaves) : health;
 };
 
 // Un point par bord de la carte.

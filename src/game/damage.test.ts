@@ -15,7 +15,7 @@ describe("vitamins", () => {
 
   test("a kernel that touches the player fills the vitamin bar and disappears", () => {
     const start = gameWithPlayerAt(center);
-    const kernel = { id: 90, position: { x: 530, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
+    const kernel = { id: 90, kind: "kernel" as const, position: { x: 530, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
     const game = { ...start, enemyShots: [kernel] };
 
     const { state } = play(game, 3);

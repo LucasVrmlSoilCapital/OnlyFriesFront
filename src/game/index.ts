@@ -1,3 +1,4 @@
+export { BOOST_KINDS } from "./boosts";
 export * from "./config";
 export { createGame } from "./createGame";
 export { getDiagnosis } from "./diagnosis";

@@ -1,4 +1,4 @@
-import { BOOSTS, CORN_KERNEL, KETCHUP } from "./config";
+import { AMMUNITION, BOOSTS, KETCHUP } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
 import { GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
@@ -58,7 +58,7 @@ export const moveShots = (state: GameState): StepResult => {
 export const moveEnemyShots = (state: GameState): StepResult => {
   const enemyShots = state.enemyShots
     .map((shot) => ({ ...shot, position: addPoints(shot.position, shot.velocity) }))
-    .filter((shot) => !isStopped(shot, CORN_KERNEL.radius));
+    .filter((shot) => !isStopped(shot, AMMUNITION[shot.kind].radius));
 
   return { state: { ...state, enemyShots }, events: [] };
 };

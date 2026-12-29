@@ -1,8 +1,13 @@
-import { BoostKind, BOOSTS, GameState, TICKS_PER_SECOND } from "../../game";
+import { BOOST_KINDS, BoostKind, ENEMIES, GameState, TICKS_PER_SECOND } from "../../game";
 
 export interface ActiveBoost {
   kind: BoostKind;
   secondsLeft: number;
+}
+
+export interface BossLife {
+  health: number;
+  maxHealth: number;
 }
 
 /** Les chiffres d'une partie affichés autour du dessin. */
@@ -12,17 +17,24 @@ export interface GameStats {
   wave: number;
   burgers: number;
   boosts: ActiveBoost[];
+  boss: BossLife | null;
 }
 
-export const statsOf = ({ player, cholesterolScore, waveNumber, boostTicks }: GameState): GameStats => ({
+export const statsOf = ({ player, cholesterolScore, waveNumber, boostTicks, enemies }: GameState): GameStats => ({
   vitamins: player.vitamins,
   score: cholesterolScore,
   wave: waveNumber,
   burgers: player.burgerCount,
   boosts: activeBoostsOf(boostTicks),
+  boss: bossLifeOf(enemies),
 });
 
+const bossLifeOf = (enemies: GameState["enemies"]): BossLife | null => {
+  const boss = enemies.find((enemy) => ENEMIES[enemy.kind].isBoss);
+
+  return boss === undefined ? null : { health: boss.health, maxHealth: boss.maxHealth };
+};
+
 const activeBoostsOf = (boostTicks: GameState["boostTicks"]): ActiveBoost[] =>
-  (Object.keys(BOOSTS) as BoostKind[])
-    .filter((kind) => boostTicks[kind] > 0)
+  BOOST_KINDS.filter((kind) => boostTicks[kind] > 0)
     .map((kind) => ({ kind, secondsLeft: Math.ceil(boostTicks[kind] / TICKS_PER_SECOND) }));

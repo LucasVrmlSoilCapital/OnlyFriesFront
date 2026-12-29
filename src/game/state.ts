@@ -32,9 +32,19 @@ export interface Player {
   protectedTicks: number;
 }
 
-export type EnemyKind = "broccoli" | "carrot" | "corn";
+/** Le chou de Bruxelles géant est le boss. */
+export type EnemyKind = "broccoli" | "carrot" | "corn" | "sprout";
 
-export interface Gun {
+export type Gun = AimedGun | RingGun;
+
+/** Une arme qui crache des projectiles tout autour du tireur, sans viser. */
+export interface RingGun {
+  type: "ring";
+  cooldownTicks: number;
+}
+
+export interface AimedGun {
+  type: "aimed";
   /** Distance au joueur que le tireur cherche à garder, à `tolerance` près. */
   keptDistance: number;
   tolerance: number;
@@ -48,6 +58,8 @@ export interface EnemySpec {
   speed: number;
   contactDamage: number;
   points: number;
+  /** Un boss a sa barre à l'écran et lâche toujours un objet. */
+  isBoss: boolean;
   gun: Gun | null;
 }
 
@@ -56,6 +68,7 @@ export interface Enemy {
   kind: EnemyKind;
   position: Point;
   health: number;
+  maxHealth: number;
   gunCooldownTicks: number;
 }
 
@@ -63,6 +76,13 @@ export interface Shot {
   id: number;
   position: Point;
   velocity: Point;
+}
+
+/** Le grain du maïs ou la feuille du chou. */
+export type AmmunitionKind = "kernel" | "leaf";
+
+export interface EnemyShot extends Shot {
+  kind: AmmunitionKind;
 }
 
 export interface ThrownBurger {
@@ -93,7 +113,7 @@ export interface GameState {
   player: Player;
   enemies: Enemy[];
   shots: Shot[];
-  enemyShots: Shot[];
+  enemyShots: EnemyShot[];
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
@@ -111,6 +131,7 @@ export type GameEvent =
   | { type: "pickup"; kind: DropKind; position: Point }
   | { type: "playerHit"; damage: number }
   | { type: "waveStart"; wave: number }
+  | { type: "bossArrived"; wave: number }
   | { type: "gameOver"; score: number };
 
 export interface StepResult {

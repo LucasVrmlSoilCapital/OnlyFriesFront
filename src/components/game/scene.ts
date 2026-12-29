@@ -42,11 +42,12 @@ type EffectContent =
   | { type: "blast"; position: Point; radius: number }
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
+  | { type: "boss" }
   | { type: "shake" };
 
 export type Effect = EffectContent & { age: number };
 
-export type Sauce = "ketchup" | "corn";
+export type Sauce = "ketchup" | "corn" | "leaf";
 
 export interface Stain {
   id: number;
@@ -74,6 +75,7 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   blast: 36,
   sparkle: 30,
   wave: 110,
+  boss: 110,
   shake: 16,
 };
 
@@ -106,7 +108,8 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const { state: game, events } = stepGame(scene.game, input);
   const stoppedShots = [
     ...stoppedShotsOf(scene.game.shots, game.shots, "ketchup"),
-    ...stoppedShotsOf(scene.game.enemyShots, game.enemyShots, "corn"),
+    ...stoppedShotsOf(kernelsOf(scene.game), game.enemyShots, "corn"),
+    ...stoppedShotsOf(leavesOf(scene.game), game.enemyShots, "leaf"),
   ];
   const ongoingEffects = scene.effects
     .map((effect) => ({ ...effect, age: effect.age + 1 }))
@@ -185,8 +188,16 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
 const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
   const { gun } = ENEMIES[kind];
 
-  return gun !== null && gunCooldownTicks <= CHARGING_TICKS && distanceBetween(position, player) <= gun.range;
+  if (gun === null || gunCooldownTicks > CHARGING_TICKS) {
+    return false;
+  }
+
+  return gun.type === "ring" || distanceBetween(position, player) <= gun.range;
 };
+
+const kernelsOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "kernel");
+
+const leavesOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "leaf");
 
 const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {
   const flyingIds = new Set(current.map((shot) => shot.id));
@@ -216,6 +227,11 @@ const effectsOf = (event: GameEvent): Effect[] => {
       return [{ type: "sparkle", position: event.position, kind: event.kind, age: 0 }];
     case "waveStart":
       return [{ type: "wave", wave: event.wave, age: 0 }];
+    case "bossArrived":
+      return [
+        { type: "boss", age: 0 },
+        { type: "shake", age: 0 },
+      ];
     case "playerHit":
       return [{ type: "shake", age: 0 }];
     default:

@@ -1,14 +1,23 @@
-import { BOOSTS, CORN_KERNEL, ENEMIES, PLAYER } from "./config";
+import { AMMUNITION, BOOSTS, ENEMIES, PLAYER } from "./config";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { Enemy, GameEvent, GameState, Point, Shot, StepResult } from "./state";
+import { AmmunitionKind, Enemy, EnemyShot, GameEvent, GameState, Gun, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
 
-export const createEnemy = ({ id, kind, position }: Pick<Enemy, "id" | "kind" | "position">): Enemy => {
-  const { health, gun } = ENEMIES[kind];
+const AMMUNITION_OF_GUN: Record<Gun["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf" };
 
-  return { id, kind, position, health, gunCooldownTicks: gun?.cooldownTicks ?? 0 };
+// Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
+const toPoint = ([x, y]: number[]): Point => ({ x, y });
+const RING_AIMS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(toPoint);
+const TURNED_RING_AIMS = [[2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]].map(toPoint);
+
+type NewEnemy = Pick<Enemy, "id" | "kind" | "position"> & { health?: number };
+
+export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health }: NewEnemy): Enemy => {
+  const { gun } = ENEMIES[kind];
+
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks: gun?.cooldownTicks ?? 0 };
 };
 
 export const moveEnemies = (state: GameState): StepResult => {
@@ -26,7 +35,7 @@ export const moveEnemies = (state: GameState): StepResult => {
 
 export const fireGuns = (state: GameState): StepResult => {
   let { nextId } = state;
-  const enemyShots: Shot[] = [...state.enemyShots];
+  const enemyShots: EnemyShot[] = [...state.enemyShots];
   const events: GameEvent[] = [];
   const target = state.player.position;
 
@@ -37,13 +46,14 @@ export const fireGuns = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
-    const isInRange = distanceBetween(enemy.position, target) <= gun.range;
-    if (cooldown > 0 || !isInRange) {
+    const velocities = cooldown > 0 ? [] : volleyOf(gun, { from: enemy.position, target, tick: state.tick });
+    if (velocities.length === 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 
-    const velocity = vectorTowards(enemy.position, target, CORN_KERNEL.speed);
-    enemyShots.push({ id: nextId++, position: enemy.position, velocity });
+    for (const velocity of velocities) {
+      enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
+    }
     events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
 
     return { ...enemy, gunCooldownTicks: gun.cooldownTicks };
@@ -52,14 +62,12 @@ export const fireGuns = (state: GameState): StepResult => {
   return { state: { ...state, nextId, enemies, enemyShots }, events };
 };
 
-const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
-
 // Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
 const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {
   const { speed, gun } = ENEMIES[kind];
   const distance = distanceBetween(position, player);
 
-  if (gun === null) {
+  if (gun?.type !== "aimed") {
     // Un peu plus près que le contact : l'arrondi ne doit pas faire manquer le coup.
     const stoppingDistance = ENEMIES[kind].radius + PLAYER.radius - CONTACT_OVERLAP;
     return vectorTowards(position, player, Math.min(speed, Math.max(0, distance - stoppingDistance)));
@@ -72,4 +80,28 @@ const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {
   }
 
   return { x: 0, y: 0 };
+};
+
+const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
+
+interface Volley {
+  from: Point;
+  target: Point;
+  tick: number;
+}
+
+/** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
+const volleyOf = (gun: Gun, { from, target, tick }: Volley): Point[] => {
+  if (gun.type === "ring") {
+    // Une volée sur deux est tournée : rester dans un trou ne suffit pas.
+    const isTurned = Math.floor(tick / gun.cooldownTicks) % 2 === 1;
+    const aims = isTurned ? TURNED_RING_AIMS : RING_AIMS;
+
+    return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
+  }
+  if (distanceBetween(from, target) > gun.range) {
+    return [];
+  }
+
+  return [vectorTowards(from, target, AMMUNITION.kernel.speed)];
 };

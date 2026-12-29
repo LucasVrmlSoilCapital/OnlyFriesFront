@@ -14,7 +14,7 @@ export interface MascotPose {
   recoil: number;
   isFlickering: boolean;
   /** La sauce samouraï agit : des flammes entourent la mascotte. */
-  isOnSamurai?: boolean;
+  isOnSamurai: boolean;
   /** Ticks écoulés depuis la fin de la partie. */
   ticksSinceOver: number;
 }
@@ -129,6 +129,33 @@ const drawLegs = (ctx: Ctx, stride: number) => {
   });
 };
 
+// Des flammes derrière le cornet, qui dansent.
+const drawFlames = (ctx: Ctx, frame: number) => {
+  [
+    { x: 40, y: 272, size: 1.5 },
+    { x: 222, y: 280, size: 1.3 },
+    { x: 8, y: 186, size: 1.9 },
+    { x: 252, y: 186, size: 1.9 },
+    { x: 24, y: 88, size: 1.6 },
+    { x: 236, y: 82, size: 1.6 },
+    { x: 130, y: 36, size: 1.5 },
+  ].forEach(({ x, y, size }, index) => {
+    const flicker = Math.sin(frame * 0.35 + index * 1.7);
+    withTransform(
+      ctx,
+      () => {
+        ctx.translate(x, y);
+        ctx.rotate((x < 130 ? -0.35 : 0.35) + flicker * 0.12);
+        ctx.scale(size, size * (1 + flicker * 0.2));
+      },
+      () => {
+        drawShape(ctx, new Path2D("M0 22Q-28 16 -22 -10Q-20 -2 -10 -4Q-20 -34 6 -56Q2 -30 18 -20Q30 -4 22 10Q16 22 0 22Z"), PALETTE.samurai, 5);
+        fillShape(ctx, new Path2D("M0 16Q-14 12 -9 -4Q-4 2 0 -2Q-4 -18 6 -28Q6 -12 12 -4Q16 14 0 16Z"), PALETTE.flame);
+      },
+    );
+  });
+};
+
 const drawFries = (ctx: Ctx, frame: number, sway: number, bend: number) => {
   FRIES.forEach((fry, index) => {
     const turn = fry.turn + Math.sin(frame * 0.09 + index) * sway + (index % 2 === 0 ? -bend : bend);
@@ -199,6 +226,12 @@ const drawFace = (ctx: Ctx, face: MascotFace, frame: number) => {
   }
 };
 
+const drawDotEye = (ctx: Ctx, x: number, y: number) => {
+  fillShape(ctx, ellipse(x, y, 10.5), INK);
+  fillShape(ctx, ellipse(x - 3.5, y - 3.5, 3.8), PALETTE.white);
+  fillShape(ctx, ellipse(x + 3, y + 3.5, 1.8), PALETTE.white);
+};
+
 // La sauce pique : yeux de braise, sourcils froncés, grand cri et vapeur qui sort.
 const drawFiredFace = (ctx: Ctx, frame: number) => {
   fillShape(ctx, ellipse(82, 205, 17, 12), PALETTE.ketchup);
@@ -212,38 +245,6 @@ const drawFiredFace = (ctx: Ctx, frame: number) => {
   drawShape(ctx, new Path2D(`M98 204q26 -8 52 0q-4 ${34 + roar} -26 ${34 + roar}t-26 -${34 + roar}z`), INK, 5);
   drawShape(ctx, new Path2D("M102 204q22 -7 44 0l-3 9q-19 -5 -38 0z"), PALETTE.white, 2.5);
   drawShape(ctx, new Path2D("M110 228q14 -12 28 0q-14 13 -28 0z"), PALETTE.ketchup, 2.5);
-};
-
-// Des flammes derrière le cornet, qui dansent.
-const drawFlames = (ctx: Ctx, frame: number) => {
-  [
-    { x: 46, y: 250, size: 1 },
-    { x: 214, y: 250, size: 1 },
-    { x: 26, y: 176, size: 1.25 },
-    { x: 234, y: 176, size: 1.25 },
-    { x: 58, y: 100, size: 1 },
-    { x: 202, y: 100, size: 1 },
-  ].forEach(({ x, y, size }, index) => {
-    const flicker = Math.sin(frame * 0.35 + index * 1.7);
-    withTransform(
-      ctx,
-      () => {
-        ctx.translate(x, y);
-        ctx.rotate((x < 130 ? -0.35 : 0.35) + flicker * 0.12);
-        ctx.scale(size, size * (1 + flicker * 0.2));
-      },
-      () => {
-        drawShape(ctx, new Path2D("M0 22Q-28 16 -22 -10Q-20 -2 -10 -4Q-20 -34 6 -56Q2 -30 18 -20Q30 -4 22 10Q16 22 0 22Z"), PALETTE.samurai, 5);
-        fillShape(ctx, new Path2D("M0 16Q-14 12 -9 -4Q-4 2 0 -2Q-4 -18 6 -28Q6 -12 12 -4Q16 14 0 16Z"), PALETTE.flame);
-      },
-    );
-  });
-};
-
-const drawDotEye = (ctx: Ctx, x: number, y: number) => {
-  fillShape(ctx, ellipse(x, y, 10.5), INK);
-  fillShape(ctx, ellipse(x - 3.5, y - 3.5, 3.8), PALETTE.white);
-  fillShape(ctx, ellipse(x + 3, y + 3.5, 1.8), PALETTE.white);
 };
 
 const drawFreeArm = (ctx: Ctx, face: MascotFace, stride: number) => {

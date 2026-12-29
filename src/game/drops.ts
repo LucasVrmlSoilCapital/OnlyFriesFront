@@ -11,13 +11,13 @@ export const removeDefeatedEnemies = (state: GameState): StepResult => {
   const defeated = state.enemies.filter((enemy) => enemy.health <= 0);
 
   for (const { id, kind, position } of defeated) {
-    const { points } = ENEMIES[kind];
+    const { points, isBoss } = ENEMIES[kind];
     cholesterolScore += points;
     events.push({ type: "enemyDefeated", enemyId: id, kind, position, points });
 
     const roll = nextRandom(randomState);
     randomState = roll.randomState;
-    const dropKind = dropKindFor(roll.value);
+    const dropKind = isBoss ? sureDropFor(roll.value) : dropKindFor(roll.value);
     if (dropKind !== null) {
       drops.push({ id: nextId++, kind: dropKind, position });
     }
@@ -69,6 +69,9 @@ const dropKindFor = (roll: number): DropKind | null => {
 
   return null;
 };
+
+// Le tirage choisit parmi les objets, à chances égales.
+const sureDropFor = (roll: number): DropKind => DROP_CHANCES[Math.floor(roll * DROP_CHANCES.length)].kind;
 
 const isWithinReach = (player: Player, drop: Drop): boolean =>
   circlesTouch(

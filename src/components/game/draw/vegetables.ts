@@ -12,7 +12,7 @@ export interface VegetablePose {
   seed: number;
   isWalking: boolean;
   /** La mayonnaise colle aux pieds : les jambes traînent. */
-  isStuck?: boolean;
+  isStuck: boolean;
 }
 
 interface Vegetable {
@@ -151,10 +151,58 @@ const drawCorn = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   strokeShape(ctx, new Path2D(`M-24 -46Q-70 -66 ${-92 - flap / 2} -136M24 -46Q70 -66 ${92 + flap / 2} -136`), 4.5, PALETTE.leaf);
 };
 
+// Le Roi Chou : un gros chou de Bruxelles en couches de feuilles, couronné.
+const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const flex = Math.sin(pose.frame * 0.1) * 5 + stride * 12;
+  const isCharging = pose.face === "charging";
+
+  // Les grandes feuilles du dos, comme une cape.
+  drawShape(ctx, new Path2D(`M-60 -60Q-160 -80 ${-150 - flex} -190Q-96 -190 -82 -150Z`), PALETTE.sproutShade);
+  drawShape(ctx, new Path2D(`M60 -60Q160 -80 ${150 + flex} -190Q96 -190 82 -150Z`), PALETTE.sproutShade);
+  drawShape(ctx, ellipse(0, -154, 112, 112), isCharging ? PALETTE.sproutShade : PALETTE.sprout);
+  // Les feuilles qui enveloppent le bas, l'une sur l'autre.
+  drawShape(ctx, new Path2D("M-108 -180Q-130 -70 -30 -46Q18 -40 26 -52Q-64 -74 -76 -200Z"), PALETTE.sproutLight);
+  drawShape(ctx, new Path2D("M108 -180Q130 -70 30 -46Q-18 -40 -26 -52Q64 -74 76 -200Z"), PALETTE.sproutLight);
+  strokeShape(ctx, new Path2D("M-98 -150q8 66 70 92M98 -150q-8 66 -70 92M-100 -120l22 -2M100 -120l-22 -2"), 6, PALETTE.sproutPale);
+  strokeShape(ctx, new Path2D("M-66 -232q26 -26 56 -28M40 -252q28 10 44 34"), 9, PALETTE.sproutLight);
+
+  drawCrown(ctx, Math.sin(pose.frame * 0.07) * 0.06 + (pose.face === "hurt" ? 0.35 : 0));
+  drawBossFace(ctx, pose);
+
+  const raise = isCharging ? 70 : 0;
+  const left = { x: -142 - flex / 2, y: -96 + flex - raise };
+  const right = { x: 142 + flex / 2, y: -96 - flex - raise };
+  drawLimb(ctx, new Path2D(`M-92 -100Q-134 -70 ${left.x} ${left.y}`), PALETTE.sproutPale, 24);
+  drawShape(ctx, ellipse(left.x, left.y, 33, 29), PALETTE.sproutPale);
+  drawLimb(ctx, new Path2D(`M92 -100Q134 -70 ${right.x} ${right.y}`), PALETTE.sproutPale, 24);
+  drawShape(ctx, ellipse(right.x, right.y, 33, 29), PALETTE.sproutPale);
+  [left, right].forEach(({ x, y }) => strokeShape(ctx, new Path2D(`M${x - 14} ${y - 6}v14M${x} ${y - 9}v17M${x + 14} ${y - 6}v14`), 5));
+};
+
+const drawCrown = (ctx: Ctx, tilt: number) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(4, -262);
+      ctx.rotate(tilt);
+    },
+    () => {
+      drawShape(ctx, new Path2D("M-48 6L-58 -52L-27 -26L0 -66L27 -26L58 -52L48 6Q0 -10 -48 6Z"), PALETTE.gold);
+      [
+        { x: -58, y: -52 },
+        { x: 0, y: -66 },
+        { x: 58, y: -52 },
+      ].forEach(({ x, y }) => drawShape(ctx, ellipse(x, y, 9), PALETTE.ketchup, 4));
+      drawShape(ctx, ellipse(0, -18, 9, 11), PALETTE.ketchup, 4);
+    },
+  );
+};
+
 const VEGETABLES: Record<EnemyKind, Vegetable> = {
   broccoli: { scale: 0.43, shadowWidth: 36, pace: 0.16, draw: drawBroccoli },
   carrot: { scale: 0.35, shadowWidth: 22, pace: 0.42, draw: drawCarrot },
   corn: { scale: 0.39, shadowWidth: 27, pace: 0.26, draw: drawCorn },
+  sprout: { scale: 0.62, shadowWidth: 68, pace: 0.11, draw: drawSprout },
 };
 
 interface FacePlace {
@@ -246,4 +294,90 @@ const FACES: Record<EnemyFace, FaceDrawing> = {
     drawShape(ctx, new Path2D("M-30 40q8 -24 30 -20q26 -4 30 20q-14 -8 -20 4q-10 -10 -20 0q-8 -12 -20 -4z"), PALETTE.white, 6);
     drawShape(ctx, star(spread + 40, -30, 17, frame * 0.2), PALETTE.page, 5);
   },
+};
+
+const drawBossEyes = (ctx: Ctx, frame: number, pupil: number) => {
+  const look = Math.sin(frame * 0.04) * 4;
+  [-1, 1].forEach((side) => {
+    drawShape(ctx, ellipse(side * 36, 0, 27, 23), PALETTE.gold, 6);
+    fillShape(ctx, ellipse(side * 36 - side * 4 + look, 4, pupil), PALETTE.ketchup);
+    fillShape(ctx, ellipse(side * 36 - side * 4 + look, 4, pupil / 2), INK);
+  });
+};
+
+// Un seul gros sourcil broussailleux, plus bas au milieu.
+const drawBossBrow = (ctx: Ctx, drop: number) => {
+  drawShape(ctx, new Path2D(`M-76 -44Q-40 -40 0 ${-8 + drop}Q40 -40 76 -44Q60 -20 30 -18L0 ${8 + drop}L-30 -18Q-60 -20 -76 -44Z`), PALETTE.ink, 4);
+};
+
+const BOSS_TEETH = "M-52 36Q0 20 52 36Q44 80 0 82Q-44 80 -52 36Z";
+
+const drawBossMouth = (ctx: Ctx) => {
+  drawShape(ctx, new Path2D(BOSS_TEETH), INK, 6);
+  drawShape(ctx, new Path2D("M-48 37l12 20l12 -23l12 21l12 -23l12 23l12 -21l12 23l12 -20q-48 -15 -96 0z"), PALETTE.white, 3);
+  drawShape(ctx, new Path2D("M-34 72l10 -17l12 19l12 -18l12 18l12 -19l10 17q-34 16 -68 0z"), PALETTE.white, 3);
+};
+
+const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
+  angry: (ctx, frame) => {
+    drawBossEyes(ctx, frame, 11);
+    drawBossBrow(ctx, Math.sin(frame * 0.09) * 4);
+    drawBossMouth(ctx);
+  },
+  // Les yeux fermés et le sourire en coin : le roi se moque.
+  blink: (ctx) => {
+    [-1, 1].forEach((side) => strokeShape(ctx, new Path2D(`M${side * 36 - 22} 2q22 14 44 0`), 9));
+    drawBossBrow(ctx, -2);
+    strokeShape(ctx, new Path2D("M-42 56Q6 70 46 38"), 9);
+    drawShape(ctx, new Path2D("M14 60l8 18l8 -22z"), PALETTE.white, 4);
+  },
+  grimace: (ctx, frame) => {
+    drawShape(ctx, ellipse(-36, 0, 29, 27), PALETTE.gold, 6);
+    fillShape(ctx, ellipse(-32, 2, 9), INK);
+    strokeShape(ctx, new Path2D("M16 -4l22 8l24 -10"), 9);
+    drawBossBrow(ctx, -6);
+    drawShape(ctx, new Path2D("M-46 36Q0 46 46 36Q34 70 0 70Q-34 70 -46 36Z"), INK, 6);
+    const wag = Math.sin(frame * 0.3) * 12;
+    drawShape(ctx, new Path2D(`M-20 56Q${-30 + wag} 118 ${4 + wag} 112Q${34 + wag} 106 22 56Z`), PALETTE.cheek, 6);
+    strokeShape(ctx, new Path2D(`M2 62q${wag / 2} 20 ${wag} 36`), 4);
+  },
+  // Les joues gonflées, les yeux exorbités, la fumée aux oreilles : la salve arrive.
+  charging: (ctx, frame) => {
+    drawBossEyes(ctx, frame * 8, 6);
+    drawBossBrow(ctx, 8);
+    const swell = 1 + Math.sin(frame * 0.6) * 0.08;
+    [-1, 1].forEach((side) => drawShape(ctx, ellipse(side * 58, 48, 34 * swell, 30 * swell), PALETTE.ketchupLight, 6));
+    drawShape(ctx, ellipse(0, 54, 19 * swell), INK, 7);
+    [-1, 1].forEach((side) => {
+      const rise = (frame * 2) % 26;
+      drawBlob(ctx, [ellipse(side * 122, -10 - rise, 15), ellipse(side * 138, -24 - rise, 11)], PALETTE.paper, 3);
+    });
+  },
+  stuck: (ctx, frame) => {
+    [-1, 1].forEach((side) => {
+      drawShape(ctx, ellipse(side * 36, 0, 27, 23), PALETTE.gold, 6);
+      strokeShape(ctx, ellipse(side * 36, 2, 13, 11, frame * 0.1), 4);
+      fillShape(ctx, ellipse(side * 36 + Math.cos(frame * 0.2) * 5, 2, 5), INK);
+    });
+    strokeShape(ctx, new Path2D("M-48 58q12 -18 24 0t24 0t24 0t24 0"), 9);
+    drawBlob(ctx, [ellipse(-18, -60, 46, 22), ellipse(30, -56, 26, 17), ellipse(-46, -40, 11, 22), ellipse(46, -44, 10, 16)], PALETTE.mayo, 5);
+  },
+  hurt: (ctx, frame) => {
+    [-1, 1].forEach((side) => {
+      strokeShape(ctx, new Path2D(`M${side * 62} -14L${side * 20} 2L${side * 62} 18`), 11);
+      drawShape(ctx, new Path2D(`M${side * 66} 16q${side * 16} 22 ${side * 2} 30q${side * -14} -4 ${side * -2} -30z`), PALETTE.tear, 4);
+    });
+    drawBossBrow(ctx, -14);
+    drawShape(ctx, new Path2D("M-50 46q50 -24 100 0q-8 26 -50 24q-42 2 -50 -24z"), PALETTE.white, 7);
+    strokeShape(ctx, new Path2D("M-46 50h92M-22 40v26M2 36v32M26 40v26"), 4);
+    drawShape(ctx, star(96, -54, 26, frame * 0.2), PALETTE.page, 6);
+  },
+};
+
+const drawBossFace = (ctx: Ctx, { face, frame }: VegetablePose) => {
+  withTransform(
+    ctx,
+    () => ctx.translate(8, -168),
+    () => BOSS_FACES[face](ctx, frame),
+  );
 };

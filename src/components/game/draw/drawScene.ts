@@ -1,8 +1,8 @@
 import { EnemyKind, MAP, Point } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { SHOT_HEIGHT, toScene, VIEW } from "../projection";
-import { EFFECT_TICKS, enemyFace, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
-import { drawCrosshair, drawDrop, drawEffect, drawKernel, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { Effect, EFFECT_TICKS, enemyFace, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
+import { drawCrosshair, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
@@ -68,19 +68,22 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCross
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
-        .forEach((shot) => drawKetchupShot(ctx, shot, frame, game.boostTicks.samurai > 0));
-      game.enemyShots.forEach((shot) => drawKernel(ctx, shot, frame));
+        .forEach((shot) => drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
+      game.enemyShots.forEach((shot) => drawEnemyShot(ctx, shot, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
-      scene.effects.filter((effect) => effect.type !== "wave").forEach((effect) => drawEffect(ctx, effect, frame));
+      scene.effects.filter((effect) => !isBanner(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerArrow(ctx, scene);
     },
   );
 
-  scene.effects.filter((effect) => effect.type === "wave").forEach((effect) => drawEffect(ctx, effect, frame));
+  scene.effects.filter(isBanner).forEach((effect) => drawEffect(ctx, effect, frame));
   if (showsCrosshair) {
     drawCrosshair(ctx, cursor, frame);
   }
 };
+
+// Les bannières ne tremblent pas avec la place.
+const isBanner = ({ type }: Effect): boolean => type === "wave" || type === "boss";
 
 const shake = (ctx: Ctx, { effects, frame }: Scene) => {
   const strongest = Math.max(
@@ -114,9 +117,9 @@ const spritesOf = (ctx: Ctx, scene: Scene, cursor: Point): Sprite[] => {
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
     depth: depthOf(position),
     draw: () => {
-      const enemy = { id: index, kind, position, health: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER };
+      const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER };
       const facing = toScene(position).x < toScene(game.player.position).x ? 1 : -1;
-      drawVegetable(ctx, kind, { ...toScene(position), face: enemyFace(scene, enemy), facing, isWalking: false, seed: index, frame });
+      drawVegetable(ctx, kind, { ...toScene(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, seed: index, frame });
     },
   }));
   // La partie finie, la mascotte tombée passe devant tout.

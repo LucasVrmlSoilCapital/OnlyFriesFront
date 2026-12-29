@@ -5,6 +5,7 @@ import { GameWindow } from "./GameWindow";
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
 // Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
 let mockStageCount = 0;
+const mockWoundedBoss = { health: 45, maxHealth: 60 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
   { kind: "samurai", secondsLeft: 4 },
@@ -25,9 +26,12 @@ jest.mock("./GameStage", () => ({
     <div>
       <p>{isStarted ? "partie en cours" : "partie en attente"}</p>
       <p>scène {stageNumber}</p>
-      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [] })}>jouer un moment</button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork })}>
+      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [], boss: null })}>jouer un moment</button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork, boss: null })}>
         ramasser les sauces
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], boss: mockWoundedBoss })}>
+        affronter le boss
       </button>
       <button onClick={() => onGameOver(840)}>perdre à 840</button>
     </div>
@@ -155,6 +159,17 @@ describe("GameWindow", () => {
     const [mayo, samurai] = screen.getAllByTestId("game-boost");
     expect(mayo).toHaveTextContent("Mayonnaise : légumes ralentis 6 s");
     expect(samurai).toHaveTextContent("Samouraï : tir en rafale 4 s");
+  });
+
+  test("the boss has its own life bar while it stands", () => {
+    render(<GameWindow onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "affronter le boss" }));
+
+    const bar = screen.getByRole("meter", { name: "Le Roi Chou" });
+    expect(bar).toHaveAttribute("aria-valuenow", "45");
+    expect(bar).toHaveAttribute("aria-valuemax", "60");
   });
 
   test("the end screen shows the score, its diagnosis and the best score of this browser", () => {

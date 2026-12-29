@@ -111,6 +111,23 @@ describe("the enemies' faces", () => {
   });
 });
 
+describe("the boss on screen", () => {
+  test("the boss puffs up before its ring, however far the mascot is", () => {
+    const corner = { x: 60, y: 60 };
+    const sprout = { ...createEnemy({ id: 1, kind: "sprout", position: { x: 940, y: 940 } }), gunCooldownTicks: 20 };
+
+    expect(enemyFace(sceneOf(gameWithPlayerAt(corner)), sprout)).toBe("charging");
+  });
+
+  test("a banner announces the boss when it arrives", () => {
+    const game = { ...gameWithPlayerAt(center), waveNumber: 4, ticksBeforeNextWave: 1 };
+
+    const scene = play(sceneOf(game), 1);
+
+    expect(scene.effects.map((effect) => effect.type)).toContain("boss");
+  });
+});
+
 describe("the traces of the fight", () => {
   test("a ketchup shot that hits leaves a stain on the floor", () => {
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });

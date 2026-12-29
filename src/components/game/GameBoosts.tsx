@@ -10,7 +10,7 @@ const BOOST_BADGES: Record<BoostKind, { label: string; color: string }> = {
 
 /** Les sauces à l'œuvre, avec le temps qu'il leur reste. */
 export const GameBoosts: React.FC<{ boosts: ActiveBoost[] }> = ({ boosts }) => (
-  <ul className="pointer-events-none absolute inset-x-0 bottom-tight flex justify-center gap-between">
+  <ul className="pointer-events-none absolute left-tight top-tight flex flex-col items-start gap-tight">
     {boosts.map(({ kind, secondsLeft }) => {
       const { label, color } = BOOST_BADGES[kind];
       const shareLeft = (secondsLeft * TICKS_PER_SECOND) / BOOSTS[kind].ticks;

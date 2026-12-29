@@ -1,22 +1,14 @@
 import React from "react";
 import { VITAMINS } from "../../game";
 import { PALETTE } from "./draw/pen";
+import { Meter } from "./Meter";
 import { GameStats } from "./stats";
 
-export const GameHud: React.FC<Omit<GameStats, "boosts">> = ({ vitamins, score, wave, burgers }) => (
+export const GameHud: React.FC<Omit<GameStats, "boosts" | "boss">> = ({ vitamins, score, wave, burgers }) => (
   <div className="flex flex-wrap items-center gap-between font-display">
     <div className="flex items-center gap-tight">
       <span>Vitamines</span>
-      <span
-        role="meter"
-        aria-label="Vitamines"
-        aria-valuemin={0}
-        aria-valuemax={VITAMINS.full}
-        aria-valuenow={vitamins}
-        className="block h-5 w-56 overflow-hidden rounded-full border-line border-ink bg-paper"
-      >
-        <span className="block h-full bg-ok transition-[width]" style={{ width: `${(100 * vitamins) / VITAMINS.full}%` }} />
-      </span>
+      <Meter label="Vitamines" value={vitamins} max={VITAMINS.full} className="h-5 w-56" fillClassName="bg-ok" />
     </div>
     <p data-testid="game-score">
       Cholestérol <span className="text-heading text-action">{score}</span>
