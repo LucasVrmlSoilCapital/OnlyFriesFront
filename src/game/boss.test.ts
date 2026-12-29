@@ -1,7 +1,7 @@
 import { ENEMIES, KETCHUP, PLAYER, SPROUT_LEAF, SPROUT_RING, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameEvent, GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, IDLE, play, podsOneTooManyForTheMap } from "./testGames";
 
 const center = { x: 500, y: 500 };
 
@@ -48,10 +48,33 @@ describe("the boss", () => {
 });
 
 describe("while the boss lives", () => {
+  const carrotsOf = (game: GameState) => game.enemies.filter((enemy) => enemy.kind === "carrot");
+
   test("the next wave does not come", () => {
     const { state } = play(gameWithBoss(), 3 * WAVES.intervalTicks);
 
     expect(state.waveNumber).toBe(5);
+  });
+
+  test("carrots keep arriving, a few at a time", () => {
+    const { escortEveryTicks } = WAVES.boss;
+
+    const beforeFirstEscort = play(gameWithBoss(), escortEveryTicks - 1).state;
+    const afterFirstEscort = play(beforeFirstEscort, 1).state;
+    const afterSecondEscort = play(afterFirstEscort, escortEveryTicks).state;
+
+    expect(carrotsOf(beforeFirstEscort)).toHaveLength(0);
+    expect(carrotsOf(afterFirstEscort)).toHaveLength(4);
+    expect(carrotsOf(afterSecondEscort)).toHaveLength(8);
+  });
+
+  test("no carrot joins the queue while other enemies wait for a place", () => {
+    const game = { ...gameWithBoss(), waitingEnemies: podsOneTooManyForTheMap() };
+
+    const { state } = play(game, 3 * WAVES.boss.escortEveryTicks);
+
+    // La carte est pleine : le boss et treize cosses.
+    expect(state.waitingEnemies).toEqual([{ kind: "peapod", health: 4 }]);
   });
 });
 
@@ -124,6 +147,17 @@ describe("beating the boss", () => {
 
     const { state } = play({ ...gameHeldByBoss, enemies: [], waitingEnemies: [] }, WAVES.pauseTicks);
 
+    expect(state.waveNumber).toBe(6);
+  });
+
+  test("the time before the next wave counts from the last carrots that joined the boss", () => {
+    const withEscort = play(gameWithBoss(), WAVES.boss.escortEveryTicks).state;
+    const carrotsLeft = { ...withEscort, enemies: withEscort.enemies.filter((enemy) => enemy.kind === "carrot") };
+
+    const justBeforeNextWave = play(carrotsLeft, WAVES.intervalTicks - 1);
+    const { state } = play(justBeforeNextWave.state, 1);
+
+    expect(justBeforeNextWave.state.waveNumber).toBe(5);
     expect(state.waveNumber).toBe(6);
   });
 

@@ -2,8 +2,8 @@ import { ENEMIES, MAP, WAVES } from "./config";
 import { createGame } from "./createGame";
 import { distanceBetween } from "./geometry";
 import { isInSight } from "./sight";
-import { EnemyKind, GameState, Point, WaitingEnemy } from "./state";
-import { kindsAtWave, play } from "./testGames";
+import { EnemyKind, GameState, Point } from "./state";
+import { kindsAtWave, play, podsOneTooManyForTheMap } from "./testGames";
 
 const countOf = (game: GameState, kind: EnemyKind): number =>
   game.enemies.filter((enemy) => enemy.kind === kind).length;
@@ -20,13 +20,12 @@ const beatAllEnemies = (game: GameState): GameState => ({ ...game, enemies: [] }
 
 const playUntilNextWave = (game: GameState) => play(beatAllEnemies(game), WAVES.pauseTicks);
 
-// Quatorze cosses quand la carte n'en tient que treize : la dernière attend. La mascotte ne craint rien.
+// La mascotte ne craint rien.
 const gameWithOnePodWaiting = (): GameState => {
-  const pods: WaitingEnemy[] = new Array(14).fill({ kind: "peapod", health: 4 });
   const start = createGame(1);
   const player = { ...start.player, protectedTicks: 10_000 };
 
-  return play({ ...start, player, waveNumber: 1, waitingEnemies: pods }, 1).state;
+  return play({ ...start, player, waveNumber: 1, waitingEnemies: podsOneTooManyForTheMap() }, 1).state;
 };
 
 const playerPositionsAcrossTheMap = () => {
