@@ -47,15 +47,13 @@ export const useGameLoop = (
 
   const resume = useCallback(() => {
     setIsPaused(false);
-    // Le bouton disparaît : la fenêtre reprend le focus, pour Échap.
-    canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
+    focusGameWindow(canvasRef);
   }, [canvasRef]);
 
   const chooseUpgrade = useCallback(
     (kind: UpgradeKind) => {
       controls.chooseUpgrade(kind);
-      // La carte disparaît : la fenêtre reprend le focus, pour Échap.
-      canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
+      focusGameWindow(canvasRef);
     },
     [canvasRef, controls],
   );
@@ -110,6 +108,10 @@ export const useGameLoop = (
 
   return { isPaused, resume, upgradesHeldAtChoice, chooseUpgrade };
 };
+
+// Le bouton cliqué disparaît : la fenêtre reprend le focus, pour Échap.
+const focusGameWindow = (canvasRef: React.RefObject<HTMLCanvasElement | null>) =>
+  canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
 
 /** Donne au canvas sa densité de pixels et renvoie de quoi y dessiner une image. */
 const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
