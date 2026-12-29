@@ -88,16 +88,23 @@ describe("GameStage", () => {
   });
 });
 
-// La boucle tourne : le test donne les images une à une.
+// Prépare la boucle du jeu dans jsdom et renvoie de quoi lui donner son image suivante.
+const installFrameDriver = () => {
+  const frameCallbacks: FrameRequestCallback[] = [];
+  let now = 0;
+  installFakeCanvas();
+  // jsdom n'a pas les polices que le décor attend.
+  Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => Promise.resolve([]) } });
+  jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
+
+  return () => act(() => frameCallbacks[frameCallbacks.length - 1]((now += 50)));
+};
+
 describe("a running GameStage", () => {
-  let frameCallbacks: FrameRequestCallback[] = [];
+  let nextFrame: () => void;
 
   beforeEach(() => {
-    frameCallbacks = [];
-    installFakeCanvas();
-    // jsdom n'a pas les polices que le décor attend.
-    Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => Promise.resolve([]) } });
-    jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
+    nextFrame = installFrameDriver();
   });
 
   test("the E key turns automatic shooting on, and the game window is told", () => {
@@ -105,7 +112,7 @@ describe("a running GameStage", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
 
     fireEvent.keyDown(window, { code: "KeyE" });
-    act(() => frameCallbacks[frameCallbacks.length - 1](16));
+    nextFrame();
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: true }));
   });
@@ -117,25 +124,19 @@ describe("a running GameStage", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.keyDown(window, { code: "KeyE" });
     fireEvent.keyDown(window, { key: "Escape" });
-    act(() => frameCallbacks[frameCallbacks.length - 1](16));
+    nextFrame();
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: false }));
   });
 });
 
 describe("a running GameStage that waits for an upgrade", () => {
-  let frameCallbacks: FrameRequestCallback[] = [];
-  let now = 0;
+  let nextFrame: () => void;
   const { createScene } = scene;
-
-  const nextFrame = () => act(() => frameCallbacks[frameCallbacks.length - 1]((now += 50)));
 
   beforeEach(() => {
     jest.useFakeTimers();
-    frameCallbacks = [];
-    installFakeCanvas();
-    Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => Promise.resolve([]) } });
-    jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
+    nextFrame = installFrameDriver();
     const waitingScene = {
       ...createScene(1),
       game: { ...gameWithPlayerAt({ x: 500, y: 500 }), upgradeOfferTicks: 0 },
