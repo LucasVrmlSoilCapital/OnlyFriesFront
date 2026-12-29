@@ -17,7 +17,7 @@ import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 
-const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null, isAutoShootingOn: false };
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null, isAutoShootingOn: false, sprintPercent: 100 };
 
 export const GameWindow: React.FC<{ sessionCode: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();

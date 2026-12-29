@@ -256,3 +256,30 @@ describe("the traces of the fight", () => {
     expect(later.effects.map((effect) => effect.type)).not.toContain("vanish");
   });
 });
+
+describe("the mascot that sprints", () => {
+  const sprinting: TickInput = { ...IDLE, move: { x: 1, y: 0 }, isSprintKeyHeld: true };
+  const start = () => sceneOf(gameWithPlayerAt(center));
+
+  test("shows that it runs while the sprint lasts", () => {
+    const running = play(start(), 10, sprinting);
+    const walking = play(running, 1, { ...sprinting, isSprintKeyHeld: false });
+
+    expect(running.mascot.runningToward).toBe(1);
+    expect(walking.mascot.runningToward).toBeNull();
+  });
+
+  test("raises dust behind it", () => {
+    const scene = play(start(), 10, sprinting);
+
+    expect(scene.effects.map((effect) => effect.type)).toContain("dust");
+  });
+
+  test("is heard once as it starts running", () => {
+    const first = play(start(), 1, sprinting);
+    const next = play(first, 1, sprinting);
+
+    expect(first.events).toContainEqual({ type: "sprintStart" });
+    expect(next.events).not.toContainEqual({ type: "sprintStart" });
+  });
+});

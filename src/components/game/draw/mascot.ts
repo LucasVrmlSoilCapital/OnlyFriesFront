@@ -8,6 +8,8 @@ export interface MascotPose {
   facing: 1 | -1;
   frame: number;
   isWalking: boolean;
+  /** Le côté vers lequel elle sprinte, `null` quand elle ne sprinte pas. */
+  runningToward: 1 | -1 | null;
   /** La direction visée, en radians sur le dessin. */
   aimAngle: number;
   /** Entre 0 et 1 : le recul du pot juste après un tir. */
@@ -21,6 +23,9 @@ export interface MascotPose {
 
 const MASCOT_SCALE = 0.42;
 const FALL_TICKS = 40;
+const RUNNING_PACE = 0.55;
+// En radians.
+const RUNNING_LEAN = 0.22;
 
 // Le repère du dessin de public/mascot/*.svg : les pieds sont en (130, 290).
 const FEET = { x: 130, y: 290 };
@@ -59,22 +64,28 @@ export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
 };
 
 const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
-  const { face, facing, frame, isWalking } = pose;
-  const stride = isWalking ? Math.sin(frame * 0.32) : 0;
-  const hop = isWalking ? Math.abs(Math.cos(frame * 0.32)) * 14 : 0;
+  const { face, facing, frame, isWalking, runningToward } = pose;
+  const pace = runningToward === null ? 0.32 : RUNNING_PACE;
+  const stride = isWalking ? Math.sin(frame * pace) : 0;
+  const hop = isWalking ? Math.abs(Math.cos(frame * pace)) * 14 : 0;
+  // Elle se penche dans sa course, même quand elle vise derrière elle : le repère est en miroir avec `facing`.
+  const lean = runningToward === null ? 0 : runningToward * facing * RUNNING_LEAN;
   const breath = isWalking ? 0 : Math.sin(frame * 0.07) * 0.022;
   const shiver = face === "hurt" ? Math.sin(frame * 2.2) * 7 : 0;
   // Le pot vise à droite : tourné vers la gauche, tout le personnage est en miroir.
   const aimAngle = facing === 1 ? pose.aimAngle : Math.PI - pose.aimAngle;
 
   ctx.scale(facing, 1);
+  if (runningToward !== null) {
+    drawSpeedLines(ctx, runningToward * facing, frame);
+  }
   drawLegs(ctx, stride);
 
   withTransform(
     ctx,
     () => {
       ctx.translate(shiver, -hop);
-      ctx.rotate(stride * 0.07 - (face === "hurt" ? 0.12 : 0));
+      ctx.rotate(stride * 0.07 + lean - (face === "hurt" ? 0.12 : 0));
       ctx.scale(1 - breath, 1 + breath);
       ctx.translate(-FEET.x, -FEET.y - LEG_HEIGHT);
     },
@@ -126,6 +137,14 @@ const drawLegs = (ctx: Ctx, stride: number) => {
     const footX = side * 22 + stride * side * 18;
     drawLimb(ctx, new Path2D(`M${side * 14} -52L${footX} ${-8 - lift}`), PALETTE.arm, 16);
     drawShape(ctx, ellipse(footX + 6, -6 - lift, 17, 10), PALETTE.ketchup);
+  });
+};
+
+// Des traits de vitesse dans le dos.
+const drawSpeedLines = (ctx: Ctx, side: number, frame: number) => {
+  [-190, -130, -75].forEach((y, index) => {
+    const start = 105 + ((frame * 9 + index * 31) % 50);
+    drawLimb(ctx, new Path2D(`M${-side * start} ${y}h${-side * (55 - index * 8)}`), PALETTE.paper, 7, 4);
   });
 };
 

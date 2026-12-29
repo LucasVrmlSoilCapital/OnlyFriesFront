@@ -95,6 +95,8 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       }
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
+      // La poussière reste au sol, derrière la mascotte.
+      scene.effects.filter(isOnFloor).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerRing(ctx, scene);
       spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen })
         .sort((one, other) => one.depth - other.depth)
@@ -105,7 +107,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
         .forEach((shot) => drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
       game.enemyShots.forEach((shot) => drawEnemyShot(ctx, shot, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
-      scene.effects.filter((effect) => !isBanner(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
+      scene.effects.filter((effect) => !isBanner(effect) && !isOnFloor(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerArrow(ctx, scene);
     },
   );
@@ -130,6 +132,8 @@ const isPointOnScreen = (position: Point, origin: Point): boolean => {
     y + top < origin.y + VIEW.height + SHAKE_REACH
   );
 };
+
+const isOnFloor = ({ type }: Effect): boolean => type === "dust";
 
 // Les bannières ne tremblent pas avec la place.
 const isBanner = ({ type }: Effect): boolean => type === "wave" || type === "boss";
@@ -196,6 +200,7 @@ const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
     face: mascotFace(scene),
     facing: mascot.facing,
     isWalking: mascot.isWalking,
+    runningToward: mascot.runningToward,
     aimAngle: Math.atan2(aimedPoint.y - (position.y - SHOT_HEIGHT), aimedPoint.x - position.x),
     isOnSamurai: game.boostTicks.samurai > 0 && !game.isOver,
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,

@@ -1,4 +1,4 @@
-export type SoundName = "shot" | "enemyHit" | "playerHit" | "explosion" | "pickup" | "wave" | "gameOver" | "train";
+export type SoundName = "shot" | "enemyHit" | "playerHit" | "explosion" | "pickup" | "wave" | "gameOver" | "train" | "sprint";
 
 /** De quoi faire du bruit : le navigateur, ou un faux dans les tests. */
 export interface GameAudio {

@@ -1,4 +1,4 @@
-import { createGame, ENEMIES, TICKS_PER_SECOND } from "../../game";
+import { createGame, ENEMIES, SPRINT, TICKS_PER_SECOND } from "../../game";
 import { addEnemy } from "../../game/testGames";
 import { statsOf } from "./stats";
 
@@ -29,5 +29,14 @@ describe("the figures shown during a game", () => {
     const { boss } = statsOf(game);
 
     expect(boss).toBeNull();
+  });
+
+  test("the sprint gauge shows as a percentage, in steps of five", () => {
+    const game = createGame(1);
+    const player = { ...game.player, sprintGauge: SPRINT.refillTicks / 3 };
+
+    const { sprintPercent } = statsOf({ ...game, player });
+
+    expect(sprintPercent).toBe(35);
   });
 });

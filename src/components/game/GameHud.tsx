@@ -4,11 +4,15 @@ import { PALETTE } from "./draw/pen";
 import { Meter } from "./Meter";
 import { GameStats } from "./stats";
 
-export const GameHud: React.FC<Omit<GameStats, "boosts" | "boss">> = ({ vitamins, score, wave, burgers, isAutoShootingOn }) => (
+export const GameHud: React.FC<Omit<GameStats, "boosts" | "boss">> = ({ vitamins, score, wave, burgers, isAutoShootingOn, sprintPercent }) => (
   <div className="flex flex-wrap items-center gap-between font-display">
     <div className="flex items-center gap-tight">
       <span>Vitamines</span>
       <Meter label="Vitamines" value={vitamins} max={VITAMINS.full} className="h-5 w-56" fillClassName="bg-ok" />
+    </div>
+    <div className="flex items-center gap-tight">
+      <span>Sprint</span>
+      <Meter label="Sprint" value={sprintPercent} max={100} className="h-5 w-28" fillClassName="bg-page" />
     </div>
     <p data-testid="game-score">
       Cholestérol <span className="text-heading text-action">{score}</span>

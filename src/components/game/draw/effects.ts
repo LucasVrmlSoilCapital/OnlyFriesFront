@@ -196,6 +196,8 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
       return drawBossBanner(ctx, effect.age, progress);
     case "peel":
       return drawBurst(ctx, effect.position, 40, [PALETTE.onion, PALETTE.onionPurple], 11, 70, progress);
+    case "dust":
+      return drawDust(ctx, effect.position, progress);
     case "shake":
       return;
   }
@@ -539,6 +541,20 @@ const drawPuffs = (ctx: Ctx, x: number, y: number, progress: number, spread: num
       ctx.globalAlpha = 1 - progress;
     },
     () => drawBlob(ctx, puffs, PALETTE.paper, 2),
+  );
+};
+
+// Deux nuages au ras du sol, qui gonflent et s'effacent.
+const drawDust = (ctx: Ctx, position: Point, progress: number) => {
+  const { x, y } = toView(position);
+  const size = 6 + progress * 12;
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 0.85 * (1 - progress);
+    },
+    () => drawBlob(ctx, [ellipse(x - 9, y - 4 - progress * 10, size), ellipse(x + 10, y - 2 - progress * 6, size * 0.75)], PALETTE.paper, 2),
   );
 };
 

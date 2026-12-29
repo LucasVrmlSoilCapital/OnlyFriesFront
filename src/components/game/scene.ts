@@ -34,6 +34,8 @@ export interface MascotLook {
   ticksSinceOver: number;
   isWalking: boolean;
   facing: Facing;
+  /** Le côté de l'écran vers lequel la mascotte sprinte, `null` quand elle ne sprinte pas. */
+  runningToward: Facing | null;
 }
 
 export interface EnemyLook {
@@ -51,10 +53,11 @@ type EffectContent =
   | { type: "wave"; wave: number }
   | { type: "boss" }
   | { type: "peel"; position: Point }
+  | { type: "dust"; position: Point }
   | { type: "shake" };
 
-/** Ce qu'un tick a fait : les événements des règles, et ceux du décor. */
-export type SceneEvent = GameEvent | { type: "trainWhistle" };
+/** Ce qu'un tick a fait : les événements des règles, et ceux que seule la scène connaît (le sifflet du train, le départ du sprint). */
+export type SceneEvent = GameEvent | { type: "trainWhistle" } | { type: "sprintStart" };
 
 export type Effect = EffectContent & { age: number };
 
@@ -93,10 +96,12 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   wave: 110,
   boss: 110,
   shake: 16,
+  dust: 24,
 };
 
 export const SHOOTING_TICKS = 14;
 const HURT_TICKS = 36;
+const TICKS_BETWEEN_DUST_PUFFS = 5;
 const HAPPY_TICKS = 50;
 const ENEMY_HURT_TICKS = 18;
 // Un tireur gonfle les joues juste avant de tirer.
@@ -118,7 +123,7 @@ export const createScene = (seed: number): Scene => {
     game,
     camera: sightCenter(game.player.position),
     frame: 0,
-    mascot: { shootingTicks: 0, hurtTicks: 0, happyTicks: 0, ticksSinceOver: 0, isWalking: false, facing: 1 },
+    mascot: { shootingTicks: 0, hurtTicks: 0, happyTicks: 0, ticksSinceOver: 0, isWalking: false, facing: 1, runningToward: null },
     enemyLooks: {},
     effects: [],
     stains: [],
@@ -138,24 +143,30 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const ongoingEffects = scene.effects
     .map((effect) => ({ ...effect, age: effect.age + 1 }))
     .filter((effect) => effect.age < EFFECT_TICKS[effect.type]);
+  const mascot = nextMascotLook(scene, game, events, input);
+  const frame = scene.frame + 1;
+  const isRaisingDust = mascot.runningToward !== null && frame % TICKS_BETWEEN_DUST_PUFFS === 0;
   const newEffects = [
     ...events.flatMap(effectsOf),
     ...peelsOf(scene.game, game),
+    ...(isRaisingDust ? [{ type: "dust" as const, position: scene.game.player.position, age: 0 }] : []),
     ...stoppedShots.map(({ position, splat }) => ({ type: "splash" as const, position, splat, age: 0 })),
   ];
   const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...blastStainsOf(events, game.tick)];
-
-  const frame = scene.frame + 1;
+  const soundOnlyEvents: SceneEvent[] = [
+    ...(isTrainWhistling(frame) ? [{ type: "trainWhistle" as const }] : []),
+    ...(mascot.runningToward !== null && scene.mascot.runningToward === null ? [{ type: "sprintStart" as const }] : []),
+  ];
 
   return {
     game,
     camera: followMascot(scene.camera, game.player.position),
     frame,
-    mascot: nextMascotLook(scene, game, events, input),
+    mascot,
     enemyLooks: nextEnemyLooks(scene, game, events),
     effects: [...ongoingEffects, ...newEffects],
     stains: [...scene.stains, ...newStains].slice(-MAXIMUM_STAINS),
-    events: isTrainWhistling(frame) ? [...events, { type: "trainWhistle" }] : events,
+    events: [...events, ...soundOnlyEvents],
   };
 };
 
@@ -292,6 +303,8 @@ const nextMascotLook = ({ game: previous, mascot }: Scene, game: GameState, even
   const hasShot = events.some((event) => event.type === "shotFired" && event.shooter === "player");
   const lookedAt = input.shootAt ?? game.player.position;
   const from = input.shootAt === null ? previous.player.position : game.player.position;
+  // La jauge ne baisse que quand la mascotte sprinte.
+  const isRunning = !game.isOver && game.player.sprintGauge < previous.player.sprintGauge;
 
   return {
     shootingTicks: hasShot || hasEvent("burgerThrown") ? SHOOTING_TICKS : countDown(mascot.shootingTicks),
@@ -300,6 +313,7 @@ const nextMascotLook = ({ game: previous, mascot }: Scene, game: GameState, even
     ticksSinceOver: game.isOver ? mascot.ticksSinceOver + 1 : 0,
     isWalking: !game.isOver && isElsewhere(previous.player.position, game.player.position),
     facing: facingFrom(from, lookedAt, mascot.facing),
+    runningToward: isRunning ? facingFrom(previous.player.position, game.player.position, mascot.runningToward ?? mascot.facing) : null,
   };
 };
 

@@ -20,6 +20,8 @@ const soundOf = (event: SceneEvent): SoundName[] => {
       return ["wave"];
     case "gameOver":
       return ["gameOver"];
+    case "sprintStart":
+      return ["sprint"];
     case "trainWhistle":
       return ["train"];
     default:

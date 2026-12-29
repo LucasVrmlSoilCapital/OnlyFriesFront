@@ -11,6 +11,7 @@ const OVERLAY_CLASSES = "absolute inset-0 flex p-inside";
 
 const CONTROLS = [
   "Flèches ou ZQSD : se déplacer",
+  "Maj (Shift) tenue : sprinter",
   "Souris : viser",
   "Clic : tirer du ketchup",
   "Clic droit ou barre d'espace : lancer un burger",

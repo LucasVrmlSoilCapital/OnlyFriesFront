@@ -46,6 +46,8 @@ const SOUND_VOICES: Record<SoundName, Voice[]> = {
     note("triangle", 0.44, 0.22, 349),
     note("triangle", 0.66, 0.7, 330, 247),
   ],
+  // Un « vroum » : un souffle qui monte.
+  sprint: [noise(0, 0.28, 300, 2400), note("sine", 0, 0.18, 180, 420, 0.5)],
   // Deux coups de sifflet à deux notes, puis quelques bouffées de la locomotive.
   train: [
     ...[0, 0.35].flatMap((delay) => [note("triangle", delay, 0.28, 587), note("triangle", delay, 0.28, 740, 740, 0.7)]),

@@ -1,4 +1,4 @@
-import { BOOST_KINDS, BoostKind, ENEMIES, GameState, TICKS_PER_SECOND } from "../../game";
+import { BOOST_KINDS, BoostKind, ENEMIES, GameState, SPRINT, TICKS_PER_SECOND } from "../../game";
 
 export interface ActiveBoost {
   kind: BoostKind;
@@ -19,7 +19,12 @@ export interface GameStats {
   boosts: ActiveBoost[];
   boss: BossLife | null;
   isAutoShootingOn: boolean;
+  /** Ce qu'il reste de la jauge de sprint. */
+  sprintPercent: number;
 }
+
+// La jauge avance par paliers : l'écran autour du dessin n'est pas refait à chaque tick.
+const SPRINT_PERCENT_STEP = 5;
 
 /** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */
 export const statsOf = (
@@ -33,6 +38,7 @@ export const statsOf = (
   boosts: activeBoostsOf(boostTicks),
   boss: bossLifeOf(enemies),
   isAutoShootingOn,
+  sprintPercent: Math.ceil((100 * player.sprintGauge) / SPRINT.refillTicks / SPRINT_PERCENT_STEP) * SPRINT_PERCENT_STEP,
 });
 
 const bossLifeOf = (enemies: GameState["enemies"]): BossLife | null => {

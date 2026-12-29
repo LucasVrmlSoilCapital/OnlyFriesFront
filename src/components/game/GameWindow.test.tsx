@@ -52,7 +52,9 @@ jest.mock("./GameStage", () => ({
     <div>
       <p>{isStarted ? "partie en cours" : "partie en attente"}</p>
       <p>scène {stageNumber}</p>
-      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [], boss: null })}>jouer un moment</button>
+      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [], boss: null, sprintPercent: 60 })}>
+        jouer un moment
+      </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork, boss: null })}>
         ramasser les sauces
       </button>
@@ -164,6 +166,7 @@ describe("GameWindow", () => {
     expect(dialog).toHaveTextContent("Clic : tirer du ketchup");
     expect(dialog).toHaveTextContent("Clic droit ou barre d'espace : lancer un burger");
     expect(dialog).toHaveTextContent("E : tir automatique, pour jouer sans souris");
+    expect(dialog).toHaveTextContent("Maj (Shift) tenue : sprinter");
     expect(screen.getByText("partie en attente")).toBeInTheDocument();
   });
 
@@ -186,6 +189,15 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("game-score")).toHaveTextContent("Cholestérol 120");
     expect(screen.getByTestId("game-wave")).toHaveTextContent("Vague 3");
     expect(screen.getByTestId("game-burgers")).toHaveTextContent("Burgers 2");
+  });
+
+  test("a game shows what is left of the sprint gauge", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
+
+    expect(screen.getByRole("meter", { name: "Sprint" })).toHaveAttribute("aria-valuenow", "60");
   });
 
   test("the screen says when automatic shooting is on", () => {
