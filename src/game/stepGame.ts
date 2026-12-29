@@ -1,0 +1,42 @@
+import { flyBurgers, throwBurger } from "./burgers";
+import { pickUpDrops, removeDefeatedEnemies } from "./drops";
+import { fireGuns, moveEnemies } from "./enemies";
+import { movePlayer } from "./player";
+import { endGameWhenFull, hurtPlayer } from "./playerHits";
+import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
+import { advanceWaves } from "./waves";
+import { GameState, StepResult, TickInput } from "./state";
+
+type TickPhase = (state: GameState, input: TickInput) => StepResult;
+
+// L'ordre compte : une phase voit ce que les précédentes ont fait pendant le même tick.
+const TICK_PHASES: TickPhase[] = [
+  movePlayer,
+  shootKetchup,
+  throwBurger,
+  moveEnemies,
+  fireGuns,
+  moveShots,
+  flyBurgers,
+  moveEnemyShots,
+  removeDefeatedEnemies,
+  pickUpDrops,
+  hurtPlayer,
+  advanceWaves,
+  endGameWhenFull,
+];
+
+export const stepGame = (state: GameState, input: TickInput): StepResult => {
+  if (state.isOver) {
+    return { state, events: [] };
+  }
+
+  let result: StepResult = { state: { ...state, tick: state.tick + 1 }, events: [] };
+
+  for (const phase of TICK_PHASES) {
+    const next = phase(result.state, input);
+    result = { state: next.state, events: [...result.events, ...next.events] };
+  }
+
+  return result;
+};

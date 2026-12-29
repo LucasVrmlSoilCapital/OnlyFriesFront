@@ -1,0 +1,25 @@
+import { MAP, PLAYER, WAVES } from "./config";
+import { GameState } from "./state";
+
+export const createGame = (seed: number): GameState => ({
+  tick: 0,
+  randomState: seed,
+  waveNumber: 0,
+  ticksBeforeNextWave: WAVES.pauseTicks,
+  nextId: 1,
+  player: {
+    position: { x: MAP.width / 2, y: MAP.height / 2 },
+    ketchupCooldownTicks: 0,
+    burgerCooldownTicks: 0,
+    burgerCount: PLAYER.startingBurgers,
+    vitamins: 0,
+    protectedTicks: 0,
+  },
+  enemies: [],
+  shots: [],
+  enemyShots: [],
+  thrownBurgers: [],
+  drops: [],
+  cholesterolScore: 0,
+  isOver: false,
+});

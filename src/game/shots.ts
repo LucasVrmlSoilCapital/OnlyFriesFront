@@ -1,0 +1,63 @@
+import { CORN_KERNEL, KETCHUP } from "./config";
+import { hurtEnemies, isHitBy } from "./enemyHits";
+import { addPoints, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
+import { GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
+import { tickDown } from "./tickDown";
+
+export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResult => {
+  const { player } = state;
+  const cooldown = tickDown(player.ketchupCooldownTicks);
+  const cooled = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
+  if (shootAt === null || cooldown > 0) {
+    return { state: cooled, events: [] };
+  }
+
+  const velocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
+  const shot = { id: state.nextId, position: player.position, velocity };
+
+  return {
+    state: {
+      ...cooled,
+      nextId: state.nextId + 1,
+      player: { ...player, ketchupCooldownTicks: KETCHUP.cooldownTicks },
+      shots: [...state.shots, shot],
+    },
+    events: [{ type: "shotFired", shooter: "player", position: player.position }],
+  };
+};
+
+export const moveShots = (state: GameState): StepResult => {
+  let enemies = state.enemies;
+  const shots: Shot[] = [];
+  const events: GameEvent[] = [];
+
+  for (const shot of state.shots) {
+    const moved = { ...shot, position: addPoints(shot.position, shot.velocity) };
+    if (isStopped(moved, KETCHUP.radius)) {
+      continue;
+    }
+
+    const target = enemies.find((enemy) => isHitBy(enemy, { position: moved.position, radius: KETCHUP.radius }));
+    if (target === undefined) {
+      shots.push(moved);
+      continue;
+    }
+
+    const hurt = hurtEnemies(enemies, [target], KETCHUP.damage);
+    enemies = hurt.enemies;
+    events.push(...hurt.events);
+  }
+
+  return { state: { ...state, enemies, shots }, events };
+};
+
+export const moveEnemyShots = (state: GameState): StepResult => {
+  const enemyShots = state.enemyShots
+    .map((shot) => ({ ...shot, position: addPoints(shot.position, shot.velocity) }))
+    .filter((shot) => !isStopped(shot, CORN_KERNEL.radius));
+
+  return { state: { ...state, enemyShots }, events: [] };
+};
+
+const isStopped = ({ position }: Shot, radius: number): boolean =>
+  isOutsideMap(position) || touchesProp({ position, radius });

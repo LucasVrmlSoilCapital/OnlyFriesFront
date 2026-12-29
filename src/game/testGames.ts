@@ -1,0 +1,37 @@
+import { createGame } from "./createGame";
+import { createEnemy } from "./enemies";
+import { stepGame } from "./stepGame";
+import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput } from "./state";
+
+export const IDLE: TickInput = { move: { x: 0, y: 0 }, shootAt: null, throwAt: null };
+
+export const gameWithPlayerAt = (position: Point): GameState => {
+  const game = createGame(1);
+
+  return { ...game, player: { ...game.player, position } };
+};
+
+export const addEnemy = (game: GameState, kind: EnemyKind, position: Point): GameState => {
+  const enemy = createEnemy({ id: game.nextId, kind, position });
+
+  return { ...game, nextId: game.nextId + 1, enemies: [...game.enemies, enemy] };
+};
+
+export const addDrop = (game: GameState, kind: DropKind, position: Point): GameState => {
+  const drop = { id: game.nextId, kind, position };
+
+  return { ...game, nextId: game.nextId + 1, drops: [...game.drops, drop] };
+};
+
+export const play = (start: GameState, ticks: number, input: TickInput = IDLE): StepResult => {
+  let state = start;
+  const events: GameEvent[] = [];
+
+  for (let tick = 0; tick < ticks; tick++) {
+    const result = stepGame(state, input);
+    state = result.state;
+    events.push(...result.events);
+  }
+
+  return { state, events };
+};

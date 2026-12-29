@@ -1,0 +1,77 @@
+import { CORN_GUN, CORN_KERNEL, ENEMIES, MAP } from "./config";
+import { distanceBetween } from "./geometry";
+import { addEnemy, gameWithPlayerAt, play } from "./testGames";
+
+const center = { x: 500, y: 500 };
+
+describe("enemies", () => {
+  test("the broccoli is the slow tough enemy and the carrot the fast weak one", () => {
+    let game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 100, y: 500 });
+    game = addEnemy(game, "carrot", { x: 900, y: 500 });
+
+    const { state } = play(game, 60);
+
+    const [broccoli, carrot] = state.enemies;
+    expect(broccoli.position.x).toBeCloseTo(100 + 60 * ENEMIES.broccoli.speed);
+    expect(carrot.position.x).toBeCloseTo(900 - 60 * ENEMIES.carrot.speed);
+    expect(carrot.position.x - 500).toBeLessThan(500 - broccoli.position.x);
+    expect(broccoli.health).toBeGreaterThan(carrot.health);
+  });
+
+  test("a prop blocks an enemy that walks into it", () => {
+    const barrel = MAP.props[0];
+    const game = addEnemy(
+      gameWithPlayerAt({ x: barrel.position.x + 100, y: barrel.position.y }),
+      "carrot",
+      { x: barrel.position.x - 100, y: barrel.position.y },
+    );
+
+    const { state } = play(game, 120);
+
+    expect(state.enemies[0].position).toEqual({
+      x: barrel.position.x - barrel.radius - ENEMIES.carrot.radius,
+      y: barrel.position.y,
+    });
+  });
+
+  test("the corn comes closer until it is at its distance from the player", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "corn", { x: 950, y: 500 });
+
+    const { state } = play(game, 300);
+
+    const distance = distanceBetween(center, state.enemies[0].position);
+    expect(distance).toBeLessThanOrEqual(CORN_GUN.keptDistance + CORN_GUN.tolerance);
+    expect(distance).toBeGreaterThanOrEqual(CORN_GUN.keptDistance - CORN_GUN.tolerance);
+  });
+
+  test("the corn backs away from a player who comes too close", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "corn", { x: 560, y: 500 });
+
+    const { state } = play(game, 10);
+
+    expect(state.enemies[0].position.x).toBeCloseTo(560 + 10 * ENEMIES.corn.speed);
+  });
+
+  test("the corn shoots a kernel at the player at a limited rate", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "corn", { x: 500 + CORN_GUN.keptDistance, y: 500 });
+
+    const { state, events } = play(game, CORN_GUN.cooldownTicks);
+
+    expect(events).toEqual([{ type: "shotFired", shooter: "enemy", position: state.enemies[0].position }]);
+    expect(state.enemyShots[0].velocity).toEqual({ x: -CORN_KERNEL.speed, y: 0 });
+  });
+
+  test("a prop stops a kernel before the player behind it", () => {
+    const barrel = MAP.props[0];
+    const behindBarrel = { x: barrel.position.x - 100, y: barrel.position.y };
+    const cornPosition = { x: behindBarrel.x + CORN_GUN.keptDistance, y: barrel.position.y };
+    const game = addEnemy(gameWithPlayerAt(behindBarrel), "corn", cornPosition);
+
+    const fired = play(game, CORN_GUN.cooldownTicks);
+    const { state } = play(fired.state, 60);
+
+    expect(fired.state.enemyShots).toHaveLength(1);
+    expect(state.enemyShots).toEqual([]);
+    expect(state.player.vitamins).toBe(0);
+  });
+});

@@ -1,0 +1,67 @@
+import { CORN_KERNEL, ENEMIES } from "./config";
+import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
+import { Enemy, GameEvent, GameState, Point, Shot, StepResult } from "./state";
+import { tickDown } from "./tickDown";
+
+export const createEnemy = ({ id, kind, position }: Pick<Enemy, "id" | "kind" | "position">): Enemy => {
+  const { health, gun } = ENEMIES[kind];
+
+  return { id, kind, position, health, gunCooldownTicks: gun?.cooldownTicks ?? 0 };
+};
+
+export const moveEnemies = (state: GameState): StepResult => {
+  const enemies = state.enemies.map((enemy) => {
+    const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
+    const position = moveWithinMap(enemyCircle, offsetOf(enemy, state.player.position));
+
+    return { ...enemy, position };
+  });
+
+  return { state: { ...state, enemies }, events: [] };
+};
+
+export const fireGuns = (state: GameState): StepResult => {
+  let { nextId } = state;
+  const enemyShots: Shot[] = [...state.enemyShots];
+  const events: GameEvent[] = [];
+  const target = state.player.position;
+
+  const enemies = state.enemies.map((enemy) => {
+    const { gun } = ENEMIES[enemy.kind];
+    if (gun === null) {
+      return enemy;
+    }
+
+    const cooldown = tickDown(enemy.gunCooldownTicks);
+    const isInRange = distanceBetween(enemy.position, target) <= gun.range;
+    if (cooldown > 0 || !isInRange) {
+      return { ...enemy, gunCooldownTicks: cooldown };
+    }
+
+    const velocity = vectorTowards(enemy.position, target, CORN_KERNEL.speed);
+    enemyShots.push({ id: nextId++, position: enemy.position, velocity });
+    events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
+
+    return { ...enemy, gunCooldownTicks: gun.cooldownTicks };
+  });
+
+  return { state: { ...state, nextId, enemies, enemyShots }, events };
+};
+
+// Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
+const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {
+  const { speed, gun } = ENEMIES[kind];
+  const distance = distanceBetween(position, player);
+
+  if (gun === null) {
+    return vectorTowards(position, player, Math.min(speed, distance));
+  }
+  if (distance > gun.keptDistance + gun.tolerance) {
+    return vectorTowards(position, player, speed);
+  }
+  if (distance < gun.keptDistance - gun.tolerance) {
+    return vectorTowards(position, player, -speed);
+  }
+
+  return { x: 0, y: 0 };
+};

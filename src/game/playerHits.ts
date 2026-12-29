@@ -1,0 +1,39 @@
+import { CORN_KERNEL, ENEMIES, PLAYER, VITAMINS } from "./config";
+import { isHitBy } from "./enemyHits";
+import { circlesTouch } from "./geometry";
+import { GameState, StepResult } from "./state";
+import { tickDown } from "./tickDown";
+
+export const hurtPlayer = (state: GameState): StepResult => {
+  const { player } = state;
+  const playerCircle = { position: player.position, radius: PLAYER.radius };
+  const touchingKernels = state.enemyShots.filter((shot) =>
+    circlesTouch(playerCircle, { position: shot.position, radius: CORN_KERNEL.radius }),
+  );
+  const touchingEnemies = state.enemies.filter((enemy) => isHitBy(enemy, playerCircle));
+
+  // Un grain qui touche la mascotte disparaît même quand elle est protégée.
+  const enemyShots = state.enemyShots.filter((shot) => !touchingKernels.includes(shot));
+  const protectedTicks = tickDown(player.protectedTicks);
+  const damages = [
+    ...touchingEnemies.map((enemy) => ENEMIES[enemy.kind].contactDamage),
+    ...touchingKernels.map(() => CORN_KERNEL.damage),
+  ];
+  if (protectedTicks > 0 || damages.length === 0) {
+    return { state: { ...state, enemyShots, player: { ...player, protectedTicks } }, events: [] };
+  }
+
+  const damage = Math.max(...damages);
+  const vitamins = Math.min(VITAMINS.full, player.vitamins + damage);
+  const hurt = { ...player, vitamins, protectedTicks: PLAYER.protectionTicks };
+
+  return { state: { ...state, enemyShots, player: hurt }, events: [{ type: "playerHit", damage }] };
+};
+
+export const endGameWhenFull = (state: GameState): StepResult => {
+  if (state.player.vitamins < VITAMINS.full) {
+    return { state, events: [] };
+  }
+
+  return { state: { ...state, isOver: true }, events: [{ type: "gameOver", score: state.cholesterolScore }] };
+};
