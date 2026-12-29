@@ -228,9 +228,20 @@ describe("GameWindow", () => {
 
     const endScreen = screen.getByTestId("game-end-screen");
     expect(endScreen).toHaveTextContent("Score de cholestérol : 840");
-    expect(endScreen).toHaveTextContent("Petit gras sous surveillance");
+    expect(endScreen).toHaveTextContent("Votre cholestérol :Petit gras sous surveillance");
     expect(endScreen).toHaveTextContent("Meilleur score : 2000");
     expect(endScreen).not.toHaveTextContent("Nouveau record");
+  });
+
+  test("the end screen says the vegetables won", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    const endScreen = screen.getByTestId("game-end-screen");
+    expect(endScreen).toHaveTextContent("Overdose de vitamines !");
+    expect(endScreen).toHaveTextContent("Les légumes vous ont eu.");
+    expect(endScreen).not.toHaveTextContent("bonne santé");
   });
 
   test("a better score becomes the best score kept in this browser", () => {
