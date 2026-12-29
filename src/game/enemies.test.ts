@@ -1,4 +1,4 @@
-import { CORN_GUN, CORN_KERNEL, ENEMIES, MAP, PLAYER } from "./config";
+import { CORN_GUN, CORN_KERNEL, ENEMIES, MAP, PLAYER, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { addEnemy, gameWithPlayerAt, play } from "./testGames";
 
@@ -104,5 +104,34 @@ describe("enemies", () => {
     expect(distance).toBeGreaterThan(ENEMIES.carrot.radius + PLAYER.radius - 2);
     expect(distance).toBeLessThanOrEqual(ENEMIES.carrot.radius + PLAYER.radius);
     expect(state.player.vitamins).toBeGreaterThan(0);
+  });
+});
+
+describe("the pace of the enemies", () => {
+  const carrotWalk = (waveNumber: number) => {
+    const game = { ...gameWithPlayerAt(center), waveNumber, ticksBeforeNextWave: 1000 };
+
+    const { state } = play(addEnemy(game, "carrot", { x: 900, y: 500 }), 30);
+
+    return 900 - state.enemies[0].position.x;
+  };
+
+  test("each wave makes the enemies a little faster", () => {
+    expect(carrotWalk(1)).toBeCloseTo(30 * ENEMIES.carrot.speed);
+    expect(carrotWalk(5)).toBeCloseTo(30 * ENEMIES.carrot.speed * (1 + 4 * WAVES.speed.addedPerWave));
+  });
+
+  test("the enemies stop getting faster at a ceiling", () => {
+    expect(carrotWalk(100)).toBeCloseTo(30 * ENEMIES.carrot.speed * WAVES.speed.highestFactor);
+  });
+
+  test("an enemy out of the player's sight hurries", () => {
+    const farAway = { x: 1900, y: 1900 };
+    const game = addEnemy(gameWithPlayerAt(center), "broccoli", farAway);
+
+    const { state } = play(game, 1);
+
+    const walked = distanceBetween(farAway, state.enemies[0].position);
+    expect(walked).toBeCloseTo(ENEMIES.broccoli.speed * WAVES.speed.hurryFactor);
   });
 });

@@ -80,6 +80,9 @@ export const WAVES = {
   intervalTicks: 18 * TICKS_PER_SECOND,
   // Ce qu'il reste à attendre quand tous les ennemis sont battus.
   pauseTicks: 3 * TICKS_PER_SECOND,
+  // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond. Hors de la vue du joueur,
+  // ils se pressent : la traversée de la carte ne fait pas attendre.
+  speed: { addedPerWave: 0.05, highestFactor: 1.8, hurryFactor: 2 },
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 2 },

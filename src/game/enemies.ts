@@ -1,6 +1,7 @@
-import { AMMUNITION, BOOSTS, ENEMIES, PLAYER } from "./config";
+import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { AmmunitionKind, Enemy, EnemyShot, GameEvent, GameState, Gun, Point, StepResult } from "./state";
+import { isInSight } from "./sight";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
@@ -21,11 +22,10 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
 };
 
 export const moveEnemies = (state: GameState): StepResult => {
-  const speedFactor = state.boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1;
   const enemies = state.enemies.map((enemy) => {
     const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
-    const offset = offsetOf(enemy, state.player.position);
-    const position = moveWithinMap(enemyCircle, scaledBy(offset, speedFactor));
+    const offset = offsetOf(enemy, state.player.position, walkingSpeed(enemy, state));
+    const position = moveWithinMap(enemyCircle, scaledBy(offset, mayoFactor(state)));
 
     return { ...enemy, position };
   });
@@ -62,9 +62,19 @@ export const fireGuns = (state: GameState): StepResult => {
   return { state: { ...state, nextId, enemies, enemyShots }, events };
 };
 
+const walkingSpeed = ({ kind, position }: Enemy, { waveNumber, player }: GameState): number => {
+  const { addedPerWave, highestFactor, hurryFactor } = WAVES.speed;
+  const waveFactor = Math.min(highestFactor, 1 + addedPerWave * Math.max(0, waveNumber - 1));
+  const hurry = isInSight(position, player.position) ? 1 : hurryFactor;
+
+  return ENEMIES[kind].speed * waveFactor * hurry;
+};
+
+const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1);
+
 // Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
-const offsetOf = ({ kind, position }: Enemy, player: Point): Point => {
-  const { speed, gun } = ENEMIES[kind];
+const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Point => {
+  const { gun } = ENEMIES[kind];
   const distance = distanceBetween(position, player);
 
   if (gun?.type !== "aimed") {
