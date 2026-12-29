@@ -438,6 +438,16 @@ describe("the scoreboards of the game window", () => {
     expect(screen.getByText("Nouveau record !")).toBeInTheDocument();
   });
 
+  test("Rejouer sits under the scoreboards", async () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    const board = await screen.findByRole("region", { name: "Depuis toujours" });
+
+    const replayButton = screen.getByRole("button", { name: "Rejouer" });
+    expect(board.compareDocumentPosition(replayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   test("a person the backend knows no name of shows as Anonyme", async () => {
     jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);

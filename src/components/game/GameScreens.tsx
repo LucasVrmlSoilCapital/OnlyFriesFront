@@ -48,7 +48,7 @@ export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...r
 
   return (
     <div className={`bg-ink/30 ${OVERLAY_CLASSES}`}>
-      <div data-testid="game-end-screen" className={`w-full max-w-xl !mr-inside ${CARD_CLASSES}`}>
+      <div data-testid="game-end-screen" className={`flex w-full max-w-2xl flex-col !mr-inside ${CARD_CLASSES}`}>
         <p className="font-display text-title uppercase">Overdose de vitamines !</p>
         <div className="relative mx-auto w-fit">
           <p className="font-display text-figure text-action">
@@ -60,11 +60,15 @@ export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...r
         <p className="-rotate-2 rounded-sticker border-line border-ink bg-page px-inside py-tight font-display text-heading shadow-hard-sm">
           {getDiagnosis(score)}
         </p>
-        <Button onClick={onReplay} autoFocus>
-          Rejouer
-        </Button>
-        {/* Sous le bouton : sur un écran bas, le focus ne fait pas défiler le score hors de vue. */}
-        <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
+        {/* Sur un écran bas, seuls les classements défilent : le score et le bouton restent en vue. */}
+        <div className="min-h-0 overflow-y-auto pt-tight">
+          <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
+        </div>
+        <div>
+          <Button onClick={onReplay} autoFocus>
+            Rejouer
+          </Button>
+        </div>
       </div>
     </div>
   );

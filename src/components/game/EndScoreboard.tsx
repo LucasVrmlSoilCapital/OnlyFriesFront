@@ -47,14 +47,18 @@ const ScoreTable: React.FC<{ title: string; lines: ScoreLine[] }> = ({ title, li
       <h3 id={titleId} className="text-center font-display text-heading">
         {title}
       </h3>
-      <ol className="text-note">
+      <ol>
         {lines.map((line) => (
           <li
             key={line.rank}
             aria-current={line.isMe ? "true" : undefined}
             className={`flex justify-between gap-tight rounded-sticker px-tight ${line.isMe ? "bg-page font-bold" : ""}`}
           >
-            <span className="truncate">{`${line.rank}. ${line.name ?? NAMELESS_PLAYER}${line.isMe ? " (vous)" : ""}`}</span>
+            {/* Un nom trop long est coupé, « (vous) » reste entier. */}
+            <span className="flex min-w-0">
+              <span className="truncate">{`${line.rank}. ${line.name ?? NAMELESS_PLAYER}`}</span>
+              {line.isMe && <span className="whitespace-pre"> (vous)</span>}
+            </span>
             <span>{line.score}</span>
           </li>
         ))}
