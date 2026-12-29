@@ -5,6 +5,7 @@ import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
 import { PLAYER } from "../../game";
 import { GameResult, saveBestScore } from "./bestScore";
+import { STREET_COLOR } from "./draw/scenery";
 import { GameHud, GameStats } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
 import { GameStage } from "./GameStage";
@@ -70,7 +71,7 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </h2>
           {isStarted && <GameHud {...stats} />}
         </div>
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-block border-line border-ink bg-page">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-block border-line border-ink" style={{ backgroundColor: STREET_COLOR }}>
           <GameStage
             key={gameNumber}
             isStarted={isStarted}

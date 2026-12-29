@@ -1,7 +1,7 @@
 import { Point } from "../../game";
 
 /** La taille du dessin, en pixels avant la mise à l'échelle de la fenêtre. */
-export const VIEW = { width: 1400, height: 780 };
+export const VIEW = { width: 1400, height: 815 };
 
 /** Un pixel du dessin pour une unité de la carte, le long de l'axe horizontal. */
 export const ISO_SCALE = 0.66;

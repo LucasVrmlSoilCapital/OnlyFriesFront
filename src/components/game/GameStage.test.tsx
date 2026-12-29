@@ -1,0 +1,38 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { GameStage } from "./GameStage";
+
+const startedStage = <GameStage isStarted onStats={() => {}} onGameOver={() => {}} />;
+
+describe("GameStage", () => {
+  // jsdom ne dessine pas : sans contexte, la scène n'écoute que le joueur.
+  beforeEach(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+
+  test("a game pauses when the window loses the focus, and Reprendre resumes it", () => {
+    render(startedStage);
+
+    fireEvent.blur(window);
+    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reprendre" }));
+
+    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+  });
+
+  test("a game pauses when the tab is hidden", () => {
+    jest.spyOn(document, "hidden", "get").mockReturnValue(true);
+    render(startedStage);
+
+    fireEvent(document, new Event("visibilitychange"));
+
+    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+  });
+
+  test("a game that has not started does not pause", () => {
+    render(<GameStage isStarted={false} onStats={() => {}} onGameOver={() => {}} />);
+
+    fireEvent.blur(window);
+
+    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+  });
+});

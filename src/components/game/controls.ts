@@ -36,7 +36,8 @@ const RELEASED: Button = { isHeld: false, wasPressed: false };
 
 export const createControls = (): Controls => {
   const heldKeys = new Set<string>();
-  let cursor = { x: VIEW.width / 2, y: VIEW.height / 2 };
+  // Avant que la souris bouge, le pot vise à droite de la mascotte.
+  let cursor = { x: VIEW.width, y: VIEW.height / 2 };
   let trigger = RELEASED;
   let burgerThrow = RELEASED;
 

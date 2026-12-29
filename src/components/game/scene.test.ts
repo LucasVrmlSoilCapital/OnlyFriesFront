@@ -71,6 +71,14 @@ describe("the enemies' faces", () => {
     expect(enemyFace(scene, scene.game.enemies[0])).toBe("hurt");
   });
 
+  test("the enemies jeer at a beaten mascot", () => {
+    const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });
+
+    const scene = play(sceneOf({ ...game, isOver: true }), 1);
+
+    expect(enemyFace(scene, scene.game.enemies[0])).toBe("grimace");
+  });
+
   test("a corn about to shoot puffs up", () => {
     const corn = { ...createEnemy({ id: 1, kind: "corn", position: east }), gunCooldownTicks: 20 };
 

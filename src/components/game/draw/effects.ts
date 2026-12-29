@@ -1,0 +1,301 @@
+import { BURGER, Drop, Point, Shot, ThrownBurger } from "../../../game";
+import { toScene, SHOT_HEIGHT, VIEW } from "../projection";
+import { Effect, EFFECT_TICKS, Sauce, Stain } from "../scene";
+import { FLOOR_RADIUS } from "./scenery";
+import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
+import { drawVegetable } from "./vegetables";
+
+const LINE = 2.5;
+const BURGER_ARC_HEIGHT = 150;
+const SAUCE_COLORS: Record<Sauce, string> = { ketchup: PALETTE.ketchup, corn: PALETTE.corn };
+const DEBRIS_COLORS = { broccoli: PALETTE.broccoli, carrot: PALETTE.carrot, corn: PALETTE.corn };
+const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
+
+export const drawStain = (ctx: Ctx, { id, position, sauce, size }: Stain) => {
+  const { x, y } = toScene(position);
+  const drops = Array.from({ length: 6 }, (_, index) => {
+    const angle = noise(id, index) * 2 * Math.PI;
+    const reach = (6 + noise(index, id) * 12) * size;
+    const radius = (2 + noise(id + index, 3) * 4) * size;
+
+    return ellipse(x + Math.cos(angle) * reach, y + (Math.sin(angle) * reach) / 2, radius, radius / 2);
+  });
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 0.55;
+    },
+    () => [ellipse(x, y, 11 * size, 5.5 * size), ...drops].forEach((drop) => fillShape(ctx, drop, SAUCE_COLORS[sauce])),
+  );
+};
+
+/** Une giclée de ketchup allongée dans le sens du tir, avec ses gouttes. */
+export const drawKetchupShot = (ctx: Ctx, { position, velocity }: Shot, frame: number) => {
+  const floor = toScene(position);
+  const ahead = toScene({ x: position.x + velocity.x, y: position.y + velocity.y });
+  const angle = Math.atan2(ahead.y - floor.y, ahead.x - floor.x);
+  fillShape(ctx, ellipse(floor.x, floor.y, 9, 4), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(angle);
+    },
+    () => {
+      const wobble = Math.sin(frame * 0.9) * 2;
+      drawBlob(
+        ctx,
+        [ellipse(0, 0, 11, 7.5), ellipse(-12, wobble / 2, 6, 5), ellipse(-22, -wobble, 3.5), ellipse(-30, wobble, 2.2)],
+        PALETTE.ketchup,
+        LINE,
+      );
+      fillShape(ctx, ellipse(3, -3, 4, 2), PALETTE.ketchupLight);
+    },
+  );
+};
+
+export const drawKernel = (ctx: Ctx, { id, position }: Shot, frame: number) => {
+  const floor = toScene(position);
+  fillShape(ctx, ellipse(floor.x, floor.y, 9, 4), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(frame * 0.25 + id);
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 0, 15), "rgba(255, 251, 239, 0.55)");
+      drawShape(ctx, new Path2D("M-8 -6Q0 -13 8 -6Q11 4 0 11Q-11 4 -8 -6Z"), PALETTE.corn, LINE);
+      fillShape(ctx, ellipse(-2, -3, 3), PALETTE.paper);
+    },
+  );
+};
+
+export const drawBurger = (ctx: Ctx, x: number, y: number, size: number, turn = 0) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      ctx.rotate(turn);
+      ctx.scale(size, size);
+    },
+    () => {
+      drawShape(ctx, new Path2D("M-18 6h36q0 11 -12 11h-12q-12 0 -12 -11z"), PALETTE.bun, LINE);
+      drawShape(ctx, roundedBox(-19, -1, 38, 9, 4), PALETTE.meat, LINE);
+      drawShape(ctx, new Path2D("M-17 0l8 7l6 -7z"), PALETTE.cheese, LINE);
+      drawShape(ctx, new Path2D("M-20 -1q5 7 10 0q5 7 10 0q5 7 10 0q5 7 10 0v-4h-40z"), PALETTE.lettuce, LINE);
+      drawShape(ctx, new Path2D("M-18 -5q0 -15 18 -15t18 15z"), PALETTE.bun, LINE);
+      [
+        { x: -8, y: -12 },
+        { x: 2, y: -15 },
+        { x: 9, y: -10 },
+      ].forEach((seed) => fillShape(ctx, ellipse(seed.x, seed.y, 2, 1.3), PALETTE.paper));
+    },
+  );
+};
+
+/** Le burger lancé, en cloche, et la cible au sol où il va tomber. */
+export const drawThrownBurger = (ctx: Ctx, { from, target, ticksLeft }: ThrownBurger, frame: number) => {
+  const progress = 1 - ticksLeft / BURGER.flightTicks;
+  const floor = toScene({ x: from.x + (target.x - from.x) * progress, y: from.y + (target.y - from.y) * progress });
+  const height = SHOT_HEIGHT * (1 - progress) + 4 * BURGER_ARC_HEIGHT * progress * (1 - progress);
+  drawTarget(ctx, target, frame);
+
+  fillShape(ctx, ellipse(floor.x, floor.y, 16, 7), SHADOW);
+  drawBurger(ctx, floor.x, floor.y - height, 1.15, progress * 9);
+};
+
+/** Un bonus à ramasser : il flotte au-dessus d'un halo. */
+export const drawDrop = (ctx: Ctx, { id, kind, position }: Drop, frame: number) => {
+  const { x, y } = toScene(position);
+  const lift = 14 + Math.sin(frame * 0.1 + id) * 5;
+  const pulse = 1 + Math.sin(frame * 0.15 + id) * 0.12;
+  fillShape(ctx, ellipse(x, y, 24 * pulse, 12 * pulse), "rgba(255, 251, 239, 0.75)");
+  strokeShape(ctx, ellipse(x, y, 24 * pulse, 12 * pulse), 2, PALETTE.page);
+  fillShape(ctx, ellipse(x, y, 11, 5), SHADOW);
+
+  if (kind === "burger") {
+    drawBurger(ctx, x, y - lift - 12, 1.1, Math.sin(frame * 0.06 + id) * 0.12);
+  } else {
+    drawFriesBox(ctx, x, y - lift);
+  }
+  const sparkle = (frame + id * 13) % 60;
+  if (sparkle < 24) {
+    drawShape(ctx, star(x + 19, y - lift - 24, 6 * Math.sin((sparkle / 24) * Math.PI), sparkle * 0.1), PALETTE.paper, 1.5);
+  }
+};
+
+export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
+  const progress = effect.age / EFFECT_TICKS[effect.type];
+
+  switch (effect.type) {
+    case "vanish":
+      return drawVanish(ctx, effect, progress, frame);
+    case "points":
+      return drawPoints(ctx, effect.position, effect.points, progress);
+    case "splash":
+      return drawBurst(ctx, effect.position, SHOT_HEIGHT * (1 - progress), [SAUCE_COLORS[effect.sauce]], 7, 26, progress);
+    case "blast":
+      return drawBlast(ctx, effect.position, effect.radius, progress);
+    case "sparkle":
+      return drawSparkle(ctx, effect.position, progress);
+    case "wave":
+      return drawWaveBanner(ctx, effect.wave, effect.age, progress);
+    case "shake":
+      return;
+  }
+};
+
+export const drawCrosshair = (ctx: Ctx, { x, y }: Point, frame: number) => {
+  const radius = 13 + Math.sin(frame * 0.12) * 1.5;
+  const marks = new Path2D(`M${x - radius - 7} ${y}h11M${x + radius - 4} ${y}h11M${x} ${y - radius - 7}v11M${x} ${y + radius - 4}v11`);
+  strokeShape(ctx, ellipse(x, y, radius), 6);
+  strokeShape(ctx, marks, 6);
+  strokeShape(ctx, ellipse(x, y, radius), 2.5, PALETTE.paper);
+  strokeShape(ctx, marks, 2.5, PALETTE.paper);
+  drawShape(ctx, ellipse(x, y, 3), PALETTE.ketchup, 2);
+};
+
+const drawTarget = (ctx: Ctx, target: Point, frame: number) => {
+  const { x, y } = toScene(target);
+  const width = BURGER.blastRadius * FLOOR_RADIUS * (0.94 + Math.sin(frame * 0.3) * 0.04);
+
+  withTransform(
+    ctx,
+    () => ctx.setLineDash([12, 9]),
+    () => {
+      ctx.lineDashOffset = -frame;
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 3, PALETTE.ketchup);
+    },
+  );
+};
+
+const drawFriesBox = (ctx: Ctx, x: number, y: number) => {
+  [-9, -2, 5].forEach((offset, index) => drawShape(ctx, roundedBox(x + offset - 1, y - 34 + (index % 2) * 5, 7, 22, 2), PALETTE.fry, LINE));
+  drawShape(ctx, polygon([{ x: x - 15, y: y - 20 }, { x: x + 15, y: y - 20 }, { x: x + 10, y }, { x: x - 10, y }]), PALETTE.ketchup, LINE);
+  strokeShape(ctx, new Path2D(`M${x - 6} ${y - 10}q6 6 12 0`), 2.5, PALETTE.page);
+};
+
+// Le légume battu tourne sur lui-même en rétrécissant, puis éclate en morceaux.
+const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "vanish" }>, progress: number, frame: number) => {
+  const { x, y } = toScene(position);
+  const spin = Math.min(1, age / 14);
+  if (spin < 1) {
+    withTransform(
+      ctx,
+      () => {
+        ctx.translate(x, y - spin * 34);
+        ctx.rotate(spin * 2.4);
+        ctx.scale(1 - spin * 0.7, 1 - spin * 0.7);
+      },
+      () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "hurt", facing: 1, frame, seed: 0, isWalking: false }),
+    );
+    return;
+  }
+
+  const burst = (progress - 0.35) / 0.65;
+  drawPuffs(ctx, x, y - 30, burst, 40);
+  drawBurst(ctx, position, 34, [DEBRIS_COLORS[kind], PALETTE.leafLight], 9, 50, burst);
+};
+
+const drawPoints = (ctx: Ctx, position: Point, points: number, progress: number) => {
+  const { x, y } = toScene(position, 76 + progress * 34);
+  drawShout(ctx, `+${points}`, x, y, 26, 1 - progress * progress, PALETTE.page);
+};
+
+// Des morceaux qui giclent autour d'un point et retombent.
+const drawBurst = (ctx: Ctx, position: Point, height: number, colors: string[], pieces: number, reach: number, progress: number) => {
+  const { x, y } = toScene(position, height);
+
+  for (let index = 0; index < pieces; index++) {
+    const angle = (index / pieces) * 2 * Math.PI + noise(index, position.x);
+    const distance = reach * (0.4 + noise(position.y, index) * 0.8) * progress;
+    const fall = 40 * progress * progress - 46 * Math.sin(progress * Math.PI) * noise(index, 7);
+    const size = (1 - progress) * (4 + noise(index, 9) * 4) + 1;
+    drawShape(ctx, ellipse(x + Math.cos(angle) * distance, y + (Math.sin(angle) * distance) / 2 + fall, size), colors[index % colors.length], 2);
+  }
+};
+
+const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) => {
+  const { x, y } = toScene(position);
+  const width = radius * FLOOR_RADIUS * Math.min(1, progress * 2.5);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 1 - progress;
+    },
+    () => {
+      fillShape(ctx, ellipse(x, y, width, width / 2), "rgba(255, 122, 92, 0.6)");
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 7, PALETTE.paper);
+      drawShape(ctx, star(x, y - 26, 30 + width * 0.5, progress * 1.5), PALETTE.page, 4);
+      drawShape(ctx, star(x, y - 26, 18 + width * 0.28, -progress * 2), PALETTE.ketchupLight, 3);
+    },
+  );
+  drawBurst(ctx, position, 30, INGREDIENT_COLORS, 16, radius * FLOOR_RADIUS * 1.2, progress);
+  drawPuffs(ctx, x, y - 20, progress, width);
+  drawShout(ctx, "SPLOTCH !", x, y - 80 - progress * 20, 38 * Math.min(1, progress * 5), 1 - progress * progress);
+};
+
+const drawSparkle = (ctx: Ctx, position: Point, progress: number) => {
+  const { x, y } = toScene(position, 30);
+  for (let index = 0; index < 6; index++) {
+    const angle = (index / 6) * 2 * Math.PI;
+    const reach = 18 + progress * 34;
+    drawShape(ctx, star(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach * 0.6 - progress * 24, 9 * (1 - progress), progress * 3), PALETTE.page, 2);
+  }
+};
+
+const drawWaveBanner = (ctx: Ctx, wave: number, age: number, progress: number) => {
+  // La bannière arrive vite, reste, puis repart vers le haut.
+  const arrival = Math.min(1, age / 14);
+  const departure = Math.max(0, (progress - 0.8) / 0.2);
+  const y = -60 + arrival * 122 - departure * 130;
+  const x = VIEW.width / 2;
+
+  drawShape(ctx, polygon([{ x: x - 190, y: y - 24 }, { x: x - 125, y: y - 24 }, { x: x - 125, y: y + 36 }, { x: x - 190, y: y + 36 }, { x: x - 165, y: y + 6 }]), PALETTE.ribbonTail, 3);
+  drawShape(ctx, polygon([{ x: x + 190, y: y - 24 }, { x: x + 125, y: y - 24 }, { x: x + 125, y: y + 36 }, { x: x + 190, y: y + 36 }, { x: x + 165, y: y + 6 }]), PALETTE.ribbonTail, 3);
+  drawShape(ctx, roundedBox(x - 142, y - 36, 284, 60, 12), PALETTE.ketchup, 3);
+  drawShout(ctx, `Vague ${wave}`, x, y - 4, 38, 1);
+};
+
+const drawPuffs = (ctx: Ctx, x: number, y: number, progress: number, spread: number) => {
+  const puffs = Array.from({ length: 5 }, (_, index) => {
+    const angle = (index / 5) * 2 * Math.PI;
+
+    return ellipse(x + Math.cos(angle) * spread * progress, y + Math.sin(angle) * spread * 0.6 * progress, 17 * (1 - progress) + 2);
+  });
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 1 - progress;
+    },
+    () => drawBlob(ctx, puffs, PALETTE.paper, 2),
+  );
+};
+
+const drawShout = (ctx: Ctx, text: string, x: number, y: number, size: number, opacity: number, color: string = PALETTE.paper) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      ctx.rotate(-0.08);
+      ctx.globalAlpha = opacity;
+    },
+    () => {
+      ctx.font = `${Math.max(1, size)}px "Lilita One", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(4, size / 5);
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.strokeText(text, 0, 0);
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+    },
+  );
+};

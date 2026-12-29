@@ -1,0 +1,265 @@
+import { MascotFace } from "../scene";
+import { Ctx, drawLimb, drawShape, ellipse, fillShape, INK, OUTLINE, PALETTE, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
+
+export interface MascotPose {
+  x: number;
+  y: number;
+  face: MascotFace;
+  facing: 1 | -1;
+  frame: number;
+  isWalking: boolean;
+  /** La direction visée, en radians sur le dessin. */
+  aimAngle: number;
+  /** Entre 0 et 1 : le recul du pot juste après un tir. */
+  recoil: number;
+  isFlickering: boolean;
+  /** Ticks écoulés depuis la fin de la partie. */
+  ticksSinceOver: number;
+}
+
+const MASCOT_SCALE = 0.42;
+const FALL_TICKS = 40;
+
+// Le repère du dessin de public/mascot/*.svg : les pieds sont en (130, 290).
+const FEET = { x: 130, y: 290 };
+// La hauteur dont le cornet est soulevé pour laisser voir les jambes.
+const LEG_HEIGHT = 30;
+
+const FRIES = [
+  { x: 70, y: 150, turn: -30, width: 28, height: 82 },
+  { x: 186, y: 150, turn: 21, width: 28, height: 100 },
+  { x: 98, y: 150, turn: -15, width: 32, height: 130 },
+  { x: 128, y: 150, turn: -4, width: 30, height: 108 },
+  { x: 158, y: 150, turn: 7, width: 34, height: 128 },
+  { x: 84, y: 152, turn: -21, width: 28, height: 62 },
+  { x: 172, y: 152, turn: 15, width: 30, height: 80 },
+  { x: 114, y: 154, turn: -8, width: 32, height: 90 },
+  { x: 144, y: 154, turn: 3, width: 28, height: 66 },
+];
+
+const CONE = "M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z";
+const EYES = [99, 149];
+
+export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
+  const { x, y, face, frame } = pose;
+  const fall = Math.min(1, pose.ticksSinceOver / FALL_TICKS);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      fillShape(ctx, ellipse(-44 * fall, 0, 28 + 24 * fall, 9 + 2 * fall), SHADOW);
+      ctx.scale(MASCOT_SCALE, MASCOT_SCALE);
+      ctx.globalAlpha = pose.isFlickering && Math.floor(frame / 4) % 2 === 0 ? 0.65 : 1;
+    },
+    () => (face === "over" ? drawFallenMascot(ctx, pose, fall) : drawStandingMascot(ctx, pose)),
+  );
+};
+
+const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
+  const { face, facing, frame, isWalking } = pose;
+  const stride = isWalking ? Math.sin(frame * 0.32) : 0;
+  const hop = isWalking ? Math.abs(Math.cos(frame * 0.32)) * 14 : 0;
+  const breath = isWalking ? 0 : Math.sin(frame * 0.07) * 0.022;
+  const shiver = face === "hurt" ? Math.sin(frame * 2.2) * 7 : 0;
+  // Le pot vise à droite : tourné vers la gauche, tout le personnage est en miroir.
+  const aimAngle = facing === 1 ? pose.aimAngle : Math.PI - pose.aimAngle;
+
+  ctx.scale(facing, 1);
+  drawLegs(ctx, stride);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(shiver, -hop);
+      ctx.rotate(stride * 0.07 - (face === "hurt" ? 0.12 : 0));
+      ctx.scale(1 - breath, 1 + breath);
+      ctx.translate(-FEET.x, -FEET.y - LEG_HEIGHT);
+    },
+    () => {
+      drawFries(ctx, frame, isWalking ? 3 : 1.2, face === "hurt" ? 10 : 0);
+      drawCone(ctx);
+      drawFace(ctx, face, frame);
+      drawFreeArm(ctx, face, stride);
+      drawPotArm(ctx, aimAngle, pose.recoil);
+      drawMoodMarks(ctx, face, frame);
+    },
+  );
+};
+
+// La partie est finie : la mascotte, en bonne santé, tombe à la renverse.
+const drawFallenMascot = (ctx: Ctx, { frame }: MascotPose, fall: number) => {
+  const bounce = fall < 1 ? Math.sin(fall * Math.PI) * 60 : 0;
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(0, -bounce);
+      ctx.rotate(-fall * 1.35);
+      ctx.translate(-FEET.x, -FEET.y - LEG_HEIGHT);
+    },
+    () => {
+      drawFries(ctx, frame, 0.6, 16);
+      drawCone(ctx);
+      fillShape(ctx, new Path2D(CONE), "rgba(109, 179, 82, 0.35)");
+      drawFace(ctx, "over", frame);
+      drawLimb(ctx, new Path2D("M84 226Q60 222 44 240"), PALETTE.arm, 17);
+      drawLimb(ctx, new Path2D("M176 226Q200 222 216 240"), PALETTE.arm, 17);
+      drawLimb(ctx, new Path2D("M112 268Q104 296 92 312"), PALETTE.arm, 16);
+      drawLimb(ctx, new Path2D("M148 268Q156 296 172 308"), PALETTE.arm, 16);
+    },
+  );
+
+  if (fall >= 1) {
+    drawDizzyStars(ctx, frame);
+  }
+};
+
+const drawLegs = (ctx: Ctx, stride: number) => {
+  [-1, 1].forEach((side) => {
+    const lift = Math.max(0, stride * side) * 22;
+    const footX = side * 22 + stride * side * 18;
+    drawLimb(ctx, new Path2D(`M${side * 14} -52L${footX} ${-8 - lift}`), PALETTE.arm, 16);
+    drawShape(ctx, ellipse(footX + 6, -6 - lift, 17, 10), PALETTE.ketchup);
+  });
+};
+
+const drawFries = (ctx: Ctx, frame: number, sway: number, bend: number) => {
+  FRIES.forEach((fry, index) => {
+    const turn = fry.turn + Math.sin(frame * 0.09 + index) * sway + (index % 2 === 0 ? -bend : bend);
+    withTransform(
+      ctx,
+      () => {
+        ctx.translate(fry.x, fry.y);
+        ctx.rotate((turn * Math.PI) / 180);
+      },
+      () => {
+        drawShape(ctx, roundedBox(-fry.width / 2, -fry.height, fry.width, fry.height + 20, 9), PALETTE.fry);
+        strokeShape(ctx, new Path2D(`M-6 ${15 - fry.height}v${fry.height / 4}`), 5, PALETTE.fryLight);
+      },
+    );
+  });
+};
+
+const drawCone = (ctx: Ctx) => {
+  drawShape(ctx, new Path2D(CONE), PALETTE.cone);
+  // Le pli est un trait d'encre à moitié transparent.
+  strokeShape(ctx, new Path2D("M176 148Q160 216 124 280"), 5, "rgba(52, 25, 10, 0.55)");
+};
+
+const drawFace = (ctx: Ctx, face: MascotFace, frame: number) => {
+  [82, 166].forEach((x) => fillShape(ctx, ellipse(x, 207, 12, 8), PALETTE.cheek));
+
+  if (face === "idle" || face === "glance" || face === "shooting") {
+    const gaze = face === "glance" ? Math.sin(frame * 0.08) * 8 : face === "shooting" ? 5 : 0;
+    EYES.forEach((x) => drawDotEye(ctx, x + gaze, 189));
+  }
+
+  switch (face) {
+    case "idle":
+      strokeShape(ctx, new Path2D("M111 204q13 14 26 0"), 6);
+      break;
+    case "glance":
+      strokeShape(ctx, new Path2D("M112 209q6 -7 12 0t12 0"), 5.5);
+      break;
+    case "blink":
+      EYES.forEach((x) => strokeShape(ctx, new Path2D(`M${x - 10} 190q10 5 20 0`), 6));
+      strokeShape(ctx, new Path2D("M111 204q13 14 26 0"), 6);
+      break;
+    case "shooting":
+      // Sourcils froncés et langue sortie : la mascotte s'applique.
+      strokeShape(ctx, new Path2D("M84 170L112 179M164 170L136 179"), 8);
+      drawShape(ctx, new Path2D("M106 201q19 -5 38 0q-3 23 -19 23t-19 -23z"), PALETTE.white, 5);
+      drawShape(ctx, new Path2D("M127 214q2 22 15 17q10 -7 2 -20z"), PALETTE.cheek, 4);
+      strokeShape(ctx, new Path2D("M108 209q17 5 34 0"), 4);
+      break;
+    case "hurt":
+      strokeShape(ctx, new Path2D("M89 180l20 10l-20 10M159 180l-20 10l20 10"), 7);
+      drawShape(ctx, new Path2D("M106 214q18 -22 36 0q-4 14 -18 12q-14 2 -18 -12z"), PALETTE.ketchup, 5);
+      drawShape(ctx, new Path2D("M184 158q-13 22 0 28q13 -6 0 -28z"), PALETTE.tear, 4);
+      break;
+    case "happy":
+      EYES.forEach((x) => strokeShape(ctx, new Path2D(`M${x - 11} 192q11 -17 22 0`), 7));
+      drawShape(ctx, new Path2D("M103 199q21 36 42 0z"), PALETTE.ketchup, 5);
+      fillShape(ctx, new Path2D("M115 213q9 -6 18 0q-9 8 -18 0z"), PALETTE.cheek);
+      break;
+    case "over":
+      EYES.forEach((x) => strokeShape(ctx, new Path2D(`M${x - 10} 180l20 20M${x + 10} 180l-20 20`), 7));
+      strokeShape(ctx, new Path2D("M104 212q10 -9 20 0t20 0"), 6);
+      drawShape(ctx, new Path2D("M126 212q0 30 14 28q14 -3 6 -28z"), PALETTE.cheek, 4.5);
+      break;
+  }
+};
+
+const drawDotEye = (ctx: Ctx, x: number, y: number) => {
+  fillShape(ctx, ellipse(x, y, 10.5), INK);
+  fillShape(ctx, ellipse(x - 3.5, y - 3.5, 3.8), PALETTE.white);
+  fillShape(ctx, ellipse(x + 3, y + 3.5, 1.8), PALETTE.white);
+};
+
+const drawFreeArm = (ctx: Ctx, face: MascotFace, stride: number) => {
+  if (face === "hurt") {
+    drawLimb(ctx, new Path2D("M80 224Q52 214 46 186"), PALETTE.arm, 17);
+  } else if (face === "happy") {
+    drawLimb(ctx, new Path2D("M80 224Q50 210 52 176"), PALETTE.arm, 17);
+  } else {
+    drawLimb(ctx, new Path2D(`M80 224Q${62 - stride * 8} 238 ${66 - stride * 22} 260`), PALETTE.arm, 17);
+  }
+};
+
+// Le bras tient un pot de ketchup souple, tourné vers le point visé.
+const drawPotArm = (ctx: Ctx, aimAngle: number, recoil: number) => {
+  const shoulder = { x: 184, y: 240 };
+  const reach = 46 - recoil * 18;
+  const hand = { x: shoulder.x + Math.cos(aimAngle) * reach, y: shoulder.y + Math.sin(aimAngle) * reach * 0.7 };
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(hand.x, hand.y);
+      ctx.rotate(aimAngle);
+      // Vers la gauche du personnage, le pot garde son étiquette à l'endroit.
+      ctx.scale(1 - recoil * 0.14, (Math.cos(aimAngle) < 0 ? -1 : 1) * (1 + recoil * 0.2));
+    },
+    () => drawSaucePot(ctx, recoil),
+  );
+
+  drawLimb(ctx, new Path2D(`M${shoulder.x} ${shoulder.y}Q${(shoulder.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
+  drawShape(ctx, ellipse(hand.x + 6, hand.y + 12, 16), PALETTE.arm);
+};
+
+const drawSaucePot = (ctx: Ctx, recoil: number) => {
+  drawShape(ctx, new Path2D("M68 -13L84 -9L84 9L68 13Z"), PALETTE.block);
+  drawShape(ctx, new Path2D("M84 -8L110 -3L110 3L84 8Z"), PALETTE.block);
+  drawShape(ctx, roundedBox(-22, -28, 92, 56, 20), PALETTE.ketchup);
+  drawShape(ctx, roundedBox(0, -18, 46, 36, 9), PALETTE.block, 5);
+  drawShape(ctx, ellipse(23, 2, 11), PALETTE.ketchup, 4);
+  strokeShape(ctx, new Path2D("M16 -9l7 4l7 -4M23 -12v7"), 4, PALETTE.leaf);
+  strokeShape(ctx, new Path2D("M-10 -19h48"), 5, PALETTE.ketchupLight);
+
+  if (recoil > 0.4) {
+    drawShape(ctx, star(124, 0, 24 * recoil, recoil * 3), PALETTE.ketchupLight, 4);
+  }
+};
+
+const drawMoodMarks = (ctx: Ctx, face: MascotFace, frame: number) => {
+  if (face === "happy") {
+    [
+      { x: 36, y: 90 },
+      { x: 226, y: 66 },
+      { x: 232, y: 160 },
+    ].forEach(({ x, y }, index) => {
+      drawShape(ctx, star(x, y - Math.sin(frame * 0.2 + index) * 8, 17, frame * 0.06), PALETTE.white, 4);
+    });
+  }
+  if (face === "hurt") {
+    strokeShape(ctx, new Path2D("M30 120l-22 -10M36 92l-16 -18M224 118l22 -10M218 90l16 -18"), OUTLINE);
+  }
+};
+
+const drawDizzyStars = (ctx: Ctx, frame: number) => {
+  [0, 1, 2].forEach((index) => {
+    const angle = frame * 0.07 + (index * 2 * Math.PI) / 3;
+    drawShape(ctx, star(-150 + Math.cos(angle) * 60, -130 + Math.sin(angle) * 20, 18, frame * 0.1), PALETTE.page, 5);
+  });
+};

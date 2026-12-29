@@ -1,5 +1,6 @@
 import React from "react";
 import { VITAMINS } from "../../game";
+import { PALETTE } from "./draw/pen";
 
 export interface GameStats {
   vitamins: number;
@@ -38,8 +39,8 @@ export const GameHud: React.FC<GameStats> = ({ vitamins, score, wave, burgers })
 
 const BurgerIcon: React.FC = () => (
   <svg aria-hidden="true" viewBox="0 0 24 22" className="h-5 w-6 stroke-ink" strokeWidth="2" strokeLinejoin="round">
-    <path d="M2 10Q2 2 12 2T22 10Z" fill="#E8A04C" />
-    <rect x="1.5" y="10" width="21" height="4" rx="2" fill="#7A3E1D" />
-    <path d="M2 14h20v1q0 5 -5 5H7q-5 0 -5 -5Z" fill="#E8A04C" />
+    <path d="M2 10Q2 2 12 2T22 10Z" fill={PALETTE.bun} />
+    <rect x="1.5" y="10" width="21" height="4" rx="2" fill={PALETTE.meat} />
+    <path d="M2 14h20v1q0 5 -5 5H7q-5 0 -5 -5Z" fill={PALETTE.bun} />
   </svg>
 );

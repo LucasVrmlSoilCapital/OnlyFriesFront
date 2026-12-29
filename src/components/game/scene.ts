@@ -75,7 +75,7 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   shake: 16,
 };
 
-const SHOOTING_TICKS = 14;
+export const SHOOTING_TICKS = 14;
 const HURT_TICKS = 36;
 const HAPPY_TICKS = 50;
 const ENEMY_HURT_TICKS = 18;
@@ -113,7 +113,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
     ...events.flatMap(effectsOf),
     ...stoppedShots.map(({ position, sauce }) => ({ type: "splash" as const, position, sauce, age: 0 })),
   ];
-  const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...events.flatMap(blastStainsOf(game))];
+  const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...blastStainsOf(events, game.tick)];
 
   return {
     game,
@@ -150,7 +150,11 @@ export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
   return "idle";
 };
 
-export const enemyFace = ({ frame, enemyLooks }: Scene, enemy: Enemy): EnemyFace => {
+export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): EnemyFace => {
+  // La partie est gagnée : les légumes se moquent.
+  if (game.isOver) {
+    return "grimace";
+  }
   if ((enemyLooks[enemy.id]?.hurtTicks ?? 0) > 0) {
     return "hurt";
   }
@@ -204,11 +208,11 @@ const effectsOf = (event: GameEvent): Effect[] => {
   }
 };
 
-// Une explosion laisse une grande flaque de sauce.
-const blastStainsOf =
-  (game: GameState) =>
-  (event: GameEvent): Stain[] =>
-    event.type === "explosion" ? [{ id: -game.tick, position: event.position, sauce: "ketchup", size: 4 }] : [];
+// Une explosion laisse une grande flaque de sauce. Son numéro négatif ne croise pas ceux des tirs.
+const blastStainsOf = (events: GameEvent[], tick: number): Stain[] =>
+  events.flatMap((event) =>
+    event.type === "explosion" ? [{ id: -tick, position: event.position, sauce: "ketchup", size: 4 }] : [],
+  );
 
 const nextMascotLook = ({ game: previous, mascot }: Scene, game: GameState, events: GameEvent[], input: TickInput) => {
   const hasEvent = (type: GameEvent["type"]) => events.some((event) => event.type === type);
@@ -235,7 +239,8 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
       const previous = scene.enemyLooks[id];
       const look: EnemyLook = {
         hurtTicks: hitIds.has(id) ? ENEMY_HURT_TICKS : countDown(previous?.hurtTicks ?? 0),
-        isWalking: !game.isOver && isElsewhere(previousPositions.get(id) ?? position, position),
+        // À la fin de la partie, les légumes sautillent sur place.
+        isWalking: game.isOver || isElsewhere(previousPositions.get(id) ?? position, position),
         facing: facingFrom(position, game.player.position, previous?.facing ?? 1),
       };
 

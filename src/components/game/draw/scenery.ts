@@ -1,0 +1,488 @@
+import { MAP, Point, Prop } from "../../../game";
+import { ISO_SCALE, toScene, VIEW } from "../projection";
+import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
+
+/** La couleur du trottoir autour de la place : aussi celle des marges de la fenêtre de jeu. */
+export const STREET_COLOR = "#B98C63";
+
+// Le contour du décor, en pixels : les personnages ont le même.
+const LINE = 2.5;
+
+// Un rayon sur la carte devient une ellipse : sa moitié horizontale, puis la moitié de celle-ci en hauteur.
+export const FLOOR_RADIUS = ISO_SCALE * Math.SQRT2;
+
+const TILES_PER_SIDE = 10;
+const CURB_HEIGHT = 18;
+const STAND = { backX: -140, frontX: -14, nearY: 870, farY: 420, height: 150 };
+const CHIMNEY = { x: -90, y: 500 };
+const GARLAND_POSTS = [40, 500, 1000];
+const GARLAND_Y = -40;
+
+interface Board {
+  /** La place du panneau le long du bord, sur la carte. */
+  x: number;
+  fill: string;
+  ink: string;
+  lines: string[];
+  fontSize: number;
+  firstLineY: number;
+  lineHeight: number;
+  /** La dernière ligne barrée : la maison ne sert pas de salade. */
+  strikesLastLine?: boolean;
+}
+
+const MENU_BOARD: Board = {
+  x: 150,
+  fill: "#3E4A41",
+  ink: PALETTE.paper,
+  lines: ["FRITES 3,00", "SAUCE 0,90", "SALADE 0,00"],
+  fontSize: 17,
+  firstLineY: -116,
+  lineHeight: 24,
+  strikesLastLine: true,
+};
+
+const PROTEST_BOARD: Board = {
+  x: 660,
+  fill: PALETTE.block,
+  ink: PALETTE.ketchup,
+  lines: ["NON AUX", "LÉGUMES !"],
+  fontSize: 23,
+  firstLineY: -102,
+  lineHeight: 30,
+};
+
+const HOUSE_COLORS = ["#C8664A", "#E9C9A0", "#D99A4E", "#9DB39A", "#8FAEBB", "#B9785C"];
+
+/** Tout ce qui ne bouge jamais : dessiné une seule fois. */
+export const drawBackdrop = (ctx: Ctx) => {
+  drawStreet(ctx);
+  drawHouses(ctx);
+  drawSquare(ctx);
+  drawFence(ctx);
+  drawStand(ctx);
+  drawStreetItems(ctx);
+};
+
+/** Ce qui bouge dans le décor, et les panneaux de la clôture, devant la guirlande. */
+export const drawLiveDecor = (ctx: Ctx, frame: number) => {
+  drawGarland(ctx, frame);
+  drawPennants(ctx, frame);
+  drawSteam(ctx, frame);
+  drawBoard(ctx, MENU_BOARD);
+  drawBoard(ctx, PROTEST_BOARD);
+};
+
+/** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
+export const drawProp = (ctx: Ctx, { kind, position, radius }: Prop, frame: number) => {
+  const { x, y } = toScene(position);
+  const width = radius * FLOOR_RADIUS;
+  fillShape(ctx, ellipse(x + 6, y + 4, width * 1.08, width * 0.54), SHADOW);
+
+  withTransform(
+    ctx,
+    () => ctx.translate(x, y),
+    () => (kind === "barrel" ? drawSauceBarrel(ctx, width, position.x < MAP.width / 2 ? "KETCHUP" : "MAYO") : drawTable(ctx, width, frame)),
+  );
+};
+
+const drawStreet = (ctx: Ctx) => {
+  ctx.fillStyle = STREET_COLOR;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+
+  for (let row = 0; row < 36; row++) {
+    drawCobbleRow(ctx, row);
+  }
+};
+
+// Une rangée de maisons à pignons derrière la place.
+const drawHouses = (ctx: Ctx) => {
+  for (let index = 0; index < 9; index++) {
+    const fromY = -330 + index * 170;
+    drawHouse(ctx, index, (along, height) => at(-290, fromY + along, height));
+  }
+  for (let index = 0; index < 9; index++) {
+    const fromX = -290 + index * 180;
+    drawHouse(ctx, index + 4, (along, height) => at(fromX + along, -270, height));
+  }
+};
+
+const drawSquare = (ctx: Ctx) => {
+  // La bordure : l'épaisseur de la place sur ses deux bords de devant.
+  const nearLeft = at(0, MAP.height);
+  const near = at(MAP.width, MAP.height);
+  const nearRight = at(MAP.width, 0);
+  const down = ({ x, y }: Point) => ({ x, y: y + CURB_HEIGHT });
+  drawShape(ctx, polygon([nearLeft, near, down(near), down(nearLeft)]), PALETTE.curb, LINE);
+  drawShape(ctx, polygon([near, nearRight, down(nearRight), down(near)]), "#8E6240", LINE);
+
+  for (let column = 0; column < TILES_PER_SIDE; column++) {
+    drawTileColumn(ctx, column);
+  }
+  for (let speck = 0; speck < 90; speck++) {
+    const place = at(noise(speck, 1) * 960 + 20, noise(speck, 2) * 960 + 20);
+    fillShape(ctx, ellipse(place.x, place.y, 2 + noise(speck, 3) * 3, 1 + noise(speck, 3) * 1.5), "#D4B47C");
+  }
+
+  drawFloorEmblem(ctx);
+  strokeShape(ctx, flatQuad(0, MAP.width, 0, MAP.height), LINE + 1);
+};
+
+// La clôture blanche du bord arrière droit.
+const drawFence = (ctx: Ctx) => {
+  [18, 42].forEach((height) => drawShape(ctx, wallAlongX(-18, 0, 1000, height, height + 7), PALETTE.paper, LINE));
+  for (let x = 12; x < 1000; x += 42) {
+    const picket = polygon([at(x, -16, 0), at(x + 20, -16, 0), at(x + 20, -16, 52), at(x + 10, -16, 64), at(x, -16, 52)]);
+    drawShape(ctx, picket, PALETTE.paper, LINE);
+  }
+};
+
+const drawStand = (ctx: Ctx) => {
+  const { backX, frontX, nearY, farY, height } = STAND;
+  drawShape(ctx, wallAlongX(nearY, backX, frontX, 0, height), "#E4C993", LINE);
+  drawShape(ctx, wallAlongY(frontX, farY, nearY, 0, height), PALETTE.block, LINE);
+  drawShape(ctx, flatQuad(backX, frontX, farY, nearY, height), "#C9A56B", LINE);
+  drawShape(ctx, wallAlongY(frontX, farY, nearY, 0, 26), PALETTE.ketchup, LINE);
+
+  // Le guichet, ses pots de sauce et le friteur.
+  drawShape(ctx, wallAlongY(frontX, farY + 70, nearY - 70, 58, 116), "#4A2A18", LINE);
+  drawCook(ctx);
+  drawShape(ctx, wallAlongY(frontX + 16, farY + 56, nearY - 56, 50, 60), PALETTE.wood, LINE);
+  [PALETTE.ketchup, PALETTE.page, PALETTE.paper].forEach((sauce, index) => {
+    const pot = at(frontX + 8, farY + 100 + index * 45, 60);
+    drawShape(ctx, roundedBox(pot.x - 7, pot.y - 22, 14, 22, 5), sauce, LINE);
+    drawShape(ctx, roundedBox(pot.x - 2, pot.y - 29, 4, 8, 1), sauce, LINE);
+  });
+
+  drawAwning(ctx);
+  drawSign(ctx);
+  drawShape(ctx, wallAlongY(CHIMNEY.x, CHIMNEY.y - 30, CHIMNEY.y + 30, height, height + 52), PALETTE.steel, LINE);
+};
+
+// Des sacs de patates, des caisses et un cône sur le trottoir de devant.
+const drawStreetItems = (ctx: Ctx) => {
+  drawSack(ctx, 120, 660, 1);
+  drawSack(ctx, 196, 704, 0.85);
+  drawSack(ctx, 82, 728, 0.9);
+
+  [
+    { x: 1240, y: 690 },
+    { x: 1300, y: 660 },
+    { x: 1270, y: 630 },
+  ].forEach(({ x, y }) => {
+    drawShape(ctx, roundedBox(x - 32, y - 14, 64, 34, 4), PALETTE.wood, LINE);
+    strokeShape(ctx, new Path2D(`M${x - 30} ${y - 2}h60M${x - 30} ${y + 9}h60`), 2, PALETTE.woodDark);
+    [-18, 0, 18].forEach((offset) => drawShape(ctx, roundedBox(x + offset - 6, y - 30, 12, 18, 4), PALETTE.ketchup, LINE));
+  });
+
+  drawShape(ctx, polygon([{ x: 1120, y: 750 }, { x: 1138, y: 706 }, { x: 1156, y: 750 }]), PALETTE.arm, LINE);
+  drawShape(ctx, roundedBox(1112, 746, 52, 9, 3), PALETTE.arm, LINE);
+  strokeShape(ctx, new Path2D("M1128 732h20"), 7, PALETTE.paper);
+};
+
+const drawGarland = (ctx: Ctx, frame: number) => {
+  GARLAND_POSTS.forEach((x) => {
+    drawLimb(ctx, new Path2D(`M${at(x, GARLAND_Y).x} ${at(x, GARLAND_Y).y}v-112`), PALETTE.woodDark, 5, LINE);
+  });
+
+  GARLAND_POSTS.slice(1).forEach((to, span) => {
+    const from = GARLAND_POSTS[span];
+    const start = at(from, GARLAND_Y, 110);
+    const end = at(to, GARLAND_Y, 110);
+    const sag = 34 + Math.sin(frame * 0.03 + span) * 3;
+    strokeShape(ctx, new Path2D(`M${start.x} ${start.y}Q${(start.x + end.x) / 2} ${(start.y + end.y) / 2 + sag * 2} ${end.x} ${end.y}`), 2);
+
+    for (let bulb = 1; bulb < 7; bulb++) {
+      const ratio = bulb / 7;
+      const x = start.x + (end.x - start.x) * ratio;
+      const y = start.y + (end.y - start.y) * ratio + 4 * sag * ratio * (1 - ratio) + 7;
+      const isBright = Math.sin(frame * 0.05 + bulb * 1.9 + span * 3) > 0;
+      const color = [PALETTE.ketchup, PALETTE.page, PALETTE.leafLight][(bulb + span) % 3];
+      if (isBright) {
+        fillShape(ctx, ellipse(x, y, 13), "rgba(255, 244, 190, 0.45)");
+      }
+      drawShape(ctx, ellipse(x, y, 5, 7), isBright ? color : "#B7A080", 2);
+    }
+  });
+};
+
+// Les fanions entre le toit de la friterie et le coin de la place.
+const drawPennants = (ctx: Ctx, frame: number) => {
+  const start = at(STAND.frontX, STAND.farY, STAND.height + 62);
+  const end = at(GARLAND_POSTS[0], GARLAND_Y, 112);
+
+  for (let index = 0; index < 6; index++) {
+    const ratio = (index + 0.5) / 6;
+    const x = start.x + (end.x - start.x) * ratio;
+    const y = start.y + (end.y - start.y) * ratio + 90 * ratio * (1 - ratio);
+    const flutter = Math.sin(frame * 0.11 + index * 1.3) * 5;
+    const flag = polygon([{ x: x - 11, y }, { x: x + 11, y: y - 2 }, { x: x + flutter, y: y + 25 }]);
+    drawShape(ctx, flag, index % 2 === 0 ? PALETTE.ketchup : PALETTE.page, 2);
+  }
+  strokeShape(ctx, new Path2D(`M${start.x} ${start.y}Q${(start.x + end.x) / 2} ${(start.y + end.y) / 2 + 45} ${end.x} ${end.y}`), 2);
+};
+
+const drawSteam = (ctx: Ctx, frame: number) => {
+  const mouth = at(CHIMNEY.x, CHIMNEY.y, STAND.height + 56);
+
+  [0, 1, 2, 3].forEach((index) => {
+    const age = ((frame + index * 35) % 140) / 140;
+    const x = mouth.x + Math.sin(age * 5 + index) * 8 + age * 26;
+    fillShape(ctx, ellipse(x, mouth.y - age * 90, 7 + age * 15), `rgba(255, 251, 239, ${0.75 * (1 - age)})`);
+  });
+};
+
+const drawBoard = (ctx: Ctx, { x, fill, ink, lines, fontSize, firstLineY, lineHeight, strikesLastLine }: Board) => {
+  const base = at(x, -30);
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(base.x, base.y);
+      // Le panneau suit le bord : il descend vers la droite.
+      ctx.transform(1, 0.5, 0, 1, 0, 0);
+    },
+    () => {
+      [10, 112].forEach((post) => drawShape(ctx, roundedBox(post, -70, 9, 70, 2), PALETTE.wood, LINE));
+      drawShape(ctx, roundedBox(0, -140, 132, 90, 8), fill, LINE);
+      ctx.fillStyle = ink;
+      ctx.font = `${fontSize}px "Lilita One", sans-serif`;
+      ctx.textAlign = "center";
+      lines.forEach((line, index) => ctx.fillText(line, 66, firstLineY + index * lineHeight));
+      if (strikesLastLine) {
+        strokeShape(ctx, new Path2D("M22 -75L110 -73"), 2, PALETTE.ketchup);
+      }
+    },
+  );
+};
+
+const drawSauceBarrel = (ctx: Ctx, width: number, sauce: "KETCHUP" | "MAYO") => {
+  const depth = width / 2;
+  const height = 66;
+  const color = sauce === "KETCHUP" ? PALETTE.ketchup : PALETTE.page;
+  const body = new Path2D(
+    `M${-width} ${-height}Q${-width - 8} ${-height / 2} ${-width} 0A${width} ${depth} 0 0 0 ${width} 0Q${width + 8} ${-height / 2} ${width} ${-height}Z`,
+  );
+  drawShape(ctx, body, color, LINE);
+  [-height + 12, -10].forEach((band) => {
+    strokeShape(ctx, new Path2D(`M${-width - 3} ${band}Q0 ${band + depth * 1.3} ${width + 3} ${band}`), 7);
+    strokeShape(ctx, new Path2D(`M${-width - 3} ${band}Q0 ${band + depth * 1.3} ${width + 3} ${band}`), 3, PALETTE.steel);
+  });
+  drawShape(ctx, ellipse(0, -height, width, depth), PALETTE.steel, LINE);
+  drawShape(ctx, ellipse(0, -height, width - 7, depth - 4), color, LINE);
+  // Une coulure de sauce par-dessus le bord.
+  drawShape(ctx, new Path2D(`M${-width * 0.6} ${-height + 12}q6 2 8 16q4 8 9 0q0 -14 8 -12q4 -6 -2 -9z`), color, LINE);
+
+  drawShape(ctx, roundedBox(-width * 0.72, -height / 2 - 3, width * 1.44, 22, 6), PALETTE.paper, LINE);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = '16px "Lilita One", sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(sauce, 0, -height / 2 + 9, width * 1.3);
+};
+
+const drawTable = (ctx: Ctx, width: number, frame: number) => {
+  const depth = width / 2;
+  const top = -42;
+  drawShape(ctx, ellipse(0, 0, width * 0.42, depth * 0.42), PALETTE.woodDark, LINE);
+  drawShape(ctx, roundedBox(-8, top, 16, -top, 4), PALETTE.wood, LINE);
+  drawShape(ctx, ellipse(0, top + 8, width, depth), PALETTE.woodDark, LINE);
+
+  const cloth = ellipse(0, top, width, depth);
+  drawShape(ctx, cloth, PALETTE.paper, LINE);
+  withTransform(
+    ctx,
+    () => ctx.clip(cloth),
+    () => {
+      for (let line = -3; line <= 3; line++) {
+        strokeShape(ctx, new Path2D(`M${line * 30 - 50} ${top - 35}l100 70M${line * 30 + 50} ${top - 35}l-100 70`), 8, "rgba(212, 46, 23, 0.45)");
+      }
+    },
+  );
+  strokeShape(ctx, cloth, LINE);
+
+  // Un cornet oublié et deux gobelets.
+  [-14, -4, 6].forEach((x, index) => {
+    drawShape(ctx, roundedBox(x - 5, top - 42 + (index % 2) * 6, 9, 24, 3), PALETTE.fry, LINE);
+  });
+  drawShape(ctx, polygon([{ x: -22, y: top - 24 }, { x: 16, y: top - 24 }, { x: -3, y: top + 4 }]), PALETTE.cone, LINE);
+  [-34, 30].forEach((x) => {
+    drawShape(ctx, polygon([{ x: x - 9, y: top - 20 }, { x: x + 9, y: top - 20 }, { x: x + 6, y: top + 6 }, { x: x - 6, y: top + 6 }]), PALETTE.ketchup, LINE);
+    const bubble = (frame * 0.4 + x) % 16;
+    fillShape(ctx, ellipse(x, top - 22 - bubble, 2), PALETTE.paper);
+  });
+};
+
+const drawCobbleRow = (ctx: Ctx, row: number) => {
+  for (let column = 0; column < 34; column++) {
+    const x = column * 44 + (row % 2) * 22 + noise(row, column) * 6;
+    const y = row * 23 + noise(column, row) * 5;
+    const shade = noise(row * 3, column * 7) > 0.5 ? "#C2966C" : "#AD825B";
+    fillShape(ctx, ellipse(x, y, 18, 9), shade);
+  }
+};
+
+const drawHouse = (ctx: Ctx, index: number, place: (along: number, height: number) => Point) => {
+  const width = 164;
+  const height = 120 + noise(index, 5) * 70;
+  const facade = polygon([
+    place(0, 0),
+    place(width, 0),
+    place(width, height),
+    place(width * 0.8, height),
+    place(width * 0.8, height + 24),
+    place(width * 0.62, height + 24),
+    place(width * 0.62, height + 48),
+    place(width * 0.38, height + 48),
+    place(width * 0.38, height + 24),
+    place(width * 0.2, height + 24),
+    place(width * 0.2, height),
+    place(0, height),
+  ]);
+  drawShape(ctx, facade, HOUSE_COLORS[index % HOUSE_COLORS.length], LINE);
+
+  for (let floor = 28; floor < height - 30; floor += 52) {
+    drawHouseFloor(ctx, place, { index, floor, width });
+  }
+};
+
+const at = (x: number, y: number, height = 0): Point => toScene({ x, y }, height);
+
+const drawTileColumn = (ctx: Ctx, column: number) => {
+  const side = MAP.width / TILES_PER_SIDE;
+
+  for (let row = 0; row < TILES_PER_SIDE; row++) {
+    const tile = flatQuad(column * side, (column + 1) * side, row * side, (row + 1) * side);
+    const shade = (column + row) % 2 === 0 ? PALETTE.paving : "#EDD29E";
+    fillShape(ctx, tile, noise(column, row) > 0.82 ? "#E7C98F" : shade);
+    strokeShape(ctx, tile, 1.5, "#CFAC74");
+  }
+};
+
+// Une rosace de pavés au milieu de la place, discrète sous les personnages.
+const drawFloorEmblem = (ctx: Ctx) => {
+  const center = at(MAP.width / 2, MAP.height / 2);
+  const wedges = 16;
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(center.x, center.y);
+      ctx.scale(1, 0.5);
+      ctx.globalAlpha = 0.45;
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 0, 150), "#E2BE7E");
+      for (let index = 0; index < wedges; index += 2) {
+        const from = (index / wedges) * 2 * Math.PI;
+        const to = ((index + 1) / wedges) * 2 * Math.PI;
+        const wedge = new Path2D();
+        wedge.moveTo(0, 0);
+        wedge.arc(0, 0, 130, from, to);
+        fillShape(ctx, wedge, "#D9A95F");
+      }
+      fillShape(ctx, ellipse(0, 0, 46), PALETTE.paving);
+      [150, 130, 46].forEach((radius) => strokeShape(ctx, ellipse(0, 0, radius), 4, PALETTE.curb));
+    },
+  );
+};
+
+const flatQuad = (fromX: number, toX: number, fromY: number, toY: number, height = 0) =>
+  polygon([at(fromX, fromY, height), at(toX, fromY, height), at(toX, toY, height), at(fromX, toY, height)]);
+
+/** Un pan de mur le long de l'axe x de la carte : il regarde vers le bas à gauche. */
+const wallAlongX = (y: number, fromX: number, toX: number, bottom: number, top: number) =>
+  polygon([at(fromX, y, bottom), at(toX, y, bottom), at(toX, y, top), at(fromX, y, top)]);
+
+/** Un pan de mur le long de l'axe y de la carte : il regarde vers le bas à droite. */
+const wallAlongY = (x: number, fromY: number, toY: number, bottom: number, top: number) =>
+  polygon([at(x, fromY, bottom), at(x, toY, bottom), at(x, toY, top), at(x, fromY, top)]);
+
+// La tête d'un friteur à moustache derrière son guichet.
+const drawCook = (ctx: Ctx) => {
+  const head = at(STAND.frontX, 690, 80);
+  drawShape(ctx, ellipse(head.x, head.y, 17, 19), "#F0C08C", LINE);
+  drawShape(ctx, roundedBox(head.x - 16, head.y - 36, 32, 20, 8), PALETTE.white, LINE);
+  [-6, 6].forEach((offset) => fillShape(ctx, ellipse(head.x + offset, head.y - 4, 2.5), PALETTE.ink));
+  strokeShape(ctx, new Path2D(`M${head.x - 11} ${head.y + 8}q5 -6 11 0q6 -6 11 0`), 4);
+};
+
+const drawAwning = (ctx: Ctx) => {
+  const { frontX, nearY, farY } = STAND;
+  const stripes = 9;
+  const stripeWidth = (nearY - farY) / stripes;
+
+  for (let index = 0; index < stripes; index++) {
+    const from = farY + index * stripeWidth;
+    const to = from + stripeWidth;
+    const fill = index % 2 === 0 ? PALETTE.ketchup : PALETTE.block;
+    const slope = polygon([at(frontX, from, 142), at(frontX, to, 142), at(frontX + 56, to, 118), at(frontX + 56, from, 118)]);
+    drawShape(ctx, slope, fill, LINE);
+
+    const left = at(frontX + 56, to, 118);
+    const right = at(frontX + 56, from, 118);
+    const scallop = new Path2D(
+      `M${left.x} ${left.y}Q${(left.x + right.x) / 2} ${(left.y + right.y) / 2 + 22} ${right.x} ${right.y}Z`,
+    );
+    drawShape(ctx, scallop, fill, LINE);
+  }
+};
+
+const drawSign = (ctx: Ctx) => {
+  const { frontX, nearY, farY, height } = STAND;
+  drawShape(ctx, wallAlongY(frontX, farY + 30, nearY - 30, height + 6, height + 62), PALETTE.page, LINE);
+
+  const start = at(frontX, (farY + nearY) / 2, height + 34);
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(start.x, start.y);
+      // Le texte suit le mur : il monte vers la droite.
+      ctx.transform(1, -0.5, 0, 1, 0, 0);
+    },
+    () => {
+      ctx.font = '32px "Lilita One", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 6;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.strokeText("FRITERIE ONLYFRIES", 0, 0, 215);
+      ctx.fillStyle = PALETTE.paper;
+      ctx.fillText("FRITERIE ONLYFRIES", 0, 0, 215);
+    },
+  );
+};
+
+const drawSack = (ctx: Ctx, x: number, y: number, size: number) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 30, 46, 12), SHADOW);
+      drawShape(ctx, new Path2D("M-24 -30Q-52 4 -38 28Q0 40 38 28Q52 4 24 -30Q10 -20 -24 -30Z"), "#D9B47A", LINE);
+      drawShape(ctx, new Path2D("M-24 -30Q-18 -48 -6 -36Q4 -52 14 -36Q28 -44 24 -30Q0 -20 -24 -30Z"), "#C79F63", LINE);
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = '15px "Lilita One", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("PATATES", 0, 12);
+    },
+  );
+};
+
+const drawHouseFloor = (
+  ctx: Ctx,
+  place: (along: number, height: number) => Point,
+  { index, floor, width }: { index: number; floor: number; width: number },
+) => {
+  [0.15, 0.6].forEach((start) => {
+    const window = polygon([
+      place(width * start, floor),
+      place(width * (start + 0.25), floor),
+      place(width * (start + 0.25), floor + 32),
+      place(width * start, floor + 32),
+    ]);
+    drawShape(ctx, window, noise(index, floor + start) > 0.55 ? "#FFE28A" : "#6E5A55", LINE);
+  });
+};
