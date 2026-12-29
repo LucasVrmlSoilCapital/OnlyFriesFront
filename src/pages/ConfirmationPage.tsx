@@ -114,6 +114,10 @@ export const ConfirmationPage = (userId: any) => {
       return { title: "Commandes clôturées", text: "Passez la commande sur Fritzy, puis confirmez-la en bas de page." };
     }
 
+    if (isMainUser && userItems.length === 0) {
+      return { title: "Votre session est ouverte", text: "Vous êtes l'administrateur de cette session." };
+    }
+
     if (isMainUser) {
       return {
         title: "Commande ajoutée !",

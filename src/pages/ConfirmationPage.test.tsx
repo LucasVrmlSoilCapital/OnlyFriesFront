@@ -880,4 +880,48 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
   });
+
+  test("an owner who orders nothing reads that their session is open", async () => {
+    const emptyCommand = { ...ownerSession.user_command, items: [] };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...ownerSession, user_command: emptyCommand, users_command: [emptyCommand] },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Votre session est ouverte");
+    expect(screen.getByText("Vous êtes l'administrateur de cette session.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Commande ajoutée !" })).not.toBeInTheDocument();
+  });
+
+  test("while the session is open, an owner with an order reads that their order is added", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Commande ajoutée !");
+    expect(
+      screen.getByText(
+        "Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès."
+      )
+    ).toBeInTheDocument();
+  });
+
+  test("an owner who orders nothing closes the session and confirms the group order", async () => {
+    const emptyCommand = { ...ownerSession.user_command, items: [] };
+    const paidParticipantCommand = { ...ownerSession.user_command, user_id: "grace", user_name: "Grace Hopper", has_refund: true };
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { ...ownerSession, user_command: emptyCommand, users_command: [emptyCommand, paidParticipantCommand] },
+    });
+    (closeSession as jest.Mock).mockResolvedValue({});
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
+    await confirmTheGroupOrder();
+
+    expect(await screen.findByRole("heading", { name: "Commande passée !" })).toBeInTheDocument();
+    expect(closeSession).toHaveBeenCalledWith("OPEN01");
+    expect(setSessionIsOrdered).toHaveBeenCalledWith("OPEN01");
+  });
 });
