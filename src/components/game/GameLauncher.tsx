@@ -1,11 +1,9 @@
-import React, { lazy, Suspense, useEffect, useRef, useState, useTransition } from "react";
+import React, { Suspense, useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useCanPlayGame } from "../../hooks/useCanPlayGame";
+import { LazyGameWindow } from "./LazyGameWindow";
 import { SessionPodium } from "./SessionPodium";
-
-// Le code du jeu n'est chargé qu'à l'ouverture de sa fenêtre.
-const GameWindow = lazy(() => import("./GameWindow").then((module) => ({ default: module.GameWindow })));
 
 export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode }) => {
   const canPlay = useCanPlayGame();
@@ -40,7 +38,7 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
         Jouer en attendant
       </Button>
       <Suspense fallback={null}>
-        {isOpen && <GameWindow sessionCode={sessionCode} onClose={() => setIsOpen(false)} />}
+        {isOpen && <LazyGameWindow sessionCode={sessionCode} onClose={() => setIsOpen(false)} />}
       </Suspense>
     </div>
   );
