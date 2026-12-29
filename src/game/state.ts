@@ -140,6 +140,8 @@ export interface Enemy {
   volleysFired: number;
   /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
   dash: Dash | null;
+  /** Vrai quand un boss a déjà appelé sa garde. */
+  hasCalledGuard: boolean;
   /** `null` pour un légume qui ne saute pas. */
   jump: Jump | null;
 }

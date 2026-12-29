@@ -3,6 +3,7 @@ import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
+import { callGuard } from "./guard";
 import { movePlayer } from "./player";
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
@@ -23,6 +24,7 @@ const TICK_PHASES: TickPhase[] = [
   moveShots,
   flyBurgers,
   moveEnemyShots,
+  callGuard,
   unleashDefeatPowers,
   removeDefeatedEnemies,
   // Avant le ramassage : un bonus pris pendant ce tick garde toute sa durée pour les suivants.

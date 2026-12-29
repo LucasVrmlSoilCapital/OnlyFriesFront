@@ -135,8 +135,8 @@ export const WAVES = {
     onion: { firstWave: 8, count: 1, addedPerWave: 0.3 },
   },
   // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Sa vie est multipliée
-  // par le numéro de sa venue.
-  boss: { everyWaves: 5, escortCarrots: 4 },
+  // par le numéro de sa venue. Tombé à `guardAtHealthShare` de sa vie, il appelle une fois sa garde de petits pois.
+  boss: { everyWaves: 5, escortCarrots: 4, guardAtHealthShare: 0.5 },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

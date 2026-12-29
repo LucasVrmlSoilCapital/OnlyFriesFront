@@ -146,12 +146,43 @@ describe("the boss's attack", () => {
   });
 });
 
+describe("the boss's guard", () => {
+  const peasOf = (game: GameState) => game.enemies.filter((enemy) => enemy.kind === "pea");
+  const bossWithLife = (health: number): GameState => {
+    const game = addGroundedBoss(gameWithPlayerAt(center), { x: 900, y: 500 });
+
+    return { ...game, enemies: [{ ...game.enemies[0], health }] };
+  };
+
+  test("stays away while the boss keeps more than half of its life", () => {
+    const { state } = play(bossWithLife(ENEMIES.sprout.health / 2 + 1), 1);
+
+    expect(peasOf(state)).toHaveLength(0);
+  });
+
+  test("comes as six peas around the boss at half its life", () => {
+    const { state } = play(bossWithLife(ENEMIES.sprout.health / 2), 1);
+
+    const distances = peasOf(state).map((pea) => distanceBetween(pea.position, state.enemies[0].position));
+    expect(distances).toHaveLength(6);
+    expect(Math.max(...distances)).toBeLessThan(2 * ENEMIES.sprout.radius);
+  });
+
+  test("is called only once", () => {
+    const gameWithGuardCalled = play(bossWithLife(ENEMIES.sprout.health / 2), 1).state;
+
+    const { state } = play({ ...gameWithGuardCalled, enemies: gameWithGuardCalled.enemies.filter((enemy) => enemy.kind === "sprout") }, 60);
+
+    expect(peasOf(state)).toHaveLength(0);
+  });
+});
+
 describe("beating the boss", () => {
   const position: Point = { x: 650, y: 500 };
 
   const beatBoss = (seed: number) => {
     const start = addEnemy(gameWithPlayerAt(center), "sprout", position);
-    const weakened = { ...start, randomState: seed, enemies: [{ ...start.enemies[0], health: KETCHUP.damage }] };
+    const weakened = { ...start, randomState: seed, enemies: [{ ...start.enemies[0], health: KETCHUP.damage, hasCalledGuard: true }] };
 
     return play(weakened, 10, { ...IDLE, shootAt: position });
   };
