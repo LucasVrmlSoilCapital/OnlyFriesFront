@@ -117,6 +117,26 @@ describe("the signs on the map", () => {
   });
 });
 
+describe("the banner of a wave", () => {
+  const bannerOf = (wave: number) => writtenIn(pictureAfter({ ...sceneWithoutShot, effects: [{ type: "wave", wave, age: 20 }] }));
+
+  test.each([
+    { wave: 1, newcomer: "la carotte" },
+    { wave: 2, newcomer: "le brocoli" },
+    { wave: 3, newcomer: "le maïs" },
+    { wave: 4, newcomer: "la tomate" },
+    { wave: 6, newcomer: "les petits pois" },
+    { wave: 7, newcomer: "le piment" },
+    { wave: 8, newcomer: "l'oignon" },
+  ])("names the newcomer of wave $wave", ({ wave, newcomer }) => {
+    expect(bannerOf(wave)).toContain(`Nouveau : ${newcomer} !`);
+  });
+
+  test("names no newcomer once every kind has come", () => {
+    expect(bannerOf(9)).not.toContain("Nouveau");
+  });
+});
+
 // Le décalage sous lequel chaque trait d'une image est peint.
 const shiftsIn = (picture: string[], method: string) =>
   picture

@@ -1,4 +1,4 @@
-import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, ONION_LAYERS, Point, Shot, ThrownBurger } from "../../../game";
+import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
@@ -462,18 +462,58 @@ const drawSparkle = (ctx: Ctx, position: Point, kind: DropKind, progress: number
   }
 };
 
-const drawWaveBanner = (ctx: Ctx, wave: number, age: number, progress: number) =>
+// Le nom que la bannière donne à un type d'ennemi à sa première vague. Le boss a sa propre bannière.
+const NEWCOMER_NAMES: Record<keyof typeof WAVES.enemies, string> = {
+  carrot: "la carotte",
+  broccoli: "le brocoli",
+  corn: "le maïs",
+  tomato: "la tomate",
+  peapod: "les petits pois",
+  chili: "le piment",
+  onion: "l'oignon",
+};
+
+const drawWaveBanner = (ctx: Ctx, wave: number, age: number, progress: number) => {
   drawRibbon(ctx, `Vague ${wave}`, 142, age, progress);
+
+  const newcomer = newcomerOf(wave);
+  if (newcomer) {
+    drawNewcomerLabel(ctx, `Nouveau : ${newcomer} !`, ribbonY(age, progress) + 52);
+  }
+};
+
+const newcomerOf = (wave: number): string | undefined => {
+  const kinds = Object.keys(NEWCOMER_NAMES) as (keyof typeof NEWCOMER_NAMES)[];
+  const kind = kinds.find((each) => WAVES.enemies[each].firstWave === wave);
+
+  return kind && NEWCOMER_NAMES[kind];
+};
+
+// Une étiquette sous le ruban de la vague.
+const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
+  const x = VIEW.width / 2;
+  drawShape(ctx, roundedBox(x - 170, y - 20, 340, 40, 10), PALETTE.page, 3);
+  ctx.fillStyle = INK;
+  ctx.font = '26px "Lilita One", sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y + 1, 320);
+};
 
 // Plus large et par-dessus la bannière de la vague : le roi se présente.
 const drawBossBanner = (ctx: Ctx, age: number, progress: number) =>
   drawRibbon(ctx, "Le Roi Chou arrive !", 230, age, progress);
 
-const drawRibbon = (ctx: Ctx, text: string, halfWidth: number, age: number, progress: number) => {
-  // La bannière arrive vite, reste, puis repart vers le haut.
+// La bannière arrive vite, reste, puis repart vers le haut.
+const ribbonY = (age: number, progress: number) => {
   const arrival = Math.min(1, age / 14);
   const departure = Math.max(0, (progress - 0.8) / 0.2);
-  const y = -60 + arrival * 122 - departure * 130;
+
+  return -60 + arrival * 122 - departure * 130;
+};
+
+const drawRibbon = (ctx: Ctx, text: string, halfWidth: number, age: number, progress: number) => {
+  const y = ribbonY(age, progress);
   const x = VIEW.width / 2;
 
   [-1, 1].forEach((side) => {
