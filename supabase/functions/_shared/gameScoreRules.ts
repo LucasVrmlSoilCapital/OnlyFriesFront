@@ -73,8 +73,9 @@ export interface PlayerScore {
   score: number;
 }
 
-export interface SessionScore extends PlayerScore {
-  sessionId: number;
+export interface GameScore extends PlayerScore {
+  // `null` pour une partie jouée hors session.
+  sessionId: number | null;
 }
 
 export interface RankedScore extends PlayerScore {
@@ -97,19 +98,24 @@ export const rankScores = (scores: PlayerScore[], playerId: string): RankedScore
   return ranked.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
 };
 
-/** Les classements de fin de partie. */
+/** Les classements de fin de partie. Une partie hors session n'a que le classement de toujours. */
 export const rankScoreboards = (
-  scores: SessionScore[],
-  { sessionId, playerId }: { sessionId: number; playerId: string },
-): { sessionTop: RankedScore[]; allTimeTop: RankedScore[] } => {
+  scores: GameScore[],
+  { sessionId, playerId }: { sessionId: number | null; playerId: string },
+): { sessionTop: RankedScore[] | null; allTimeTop: RankedScore[] } => {
+  const allTimeTop = rankScores(scores, playerId);
+  if (sessionId === null) {
+    return { sessionTop: null, allTimeTop };
+  }
+
   const sessionScores = scores.filter((score) => score.sessionId === sessionId);
 
-  return { sessionTop: rankScores(sessionScores, playerId), allTimeTop: rankScores(scores, playerId) };
+  return { sessionTop: rankScores(sessionScores, playerId), allTimeTop };
 };
 
 /** Les trois premiers d'une session : la ligne du joueur n'y est pas ajoutée quand elle est plus loin. */
 export const rankPodium = (
-  scores: SessionScore[],
+  scores: GameScore[],
   { sessionId, playerId }: { sessionId: number; playerId: string },
 ): RankedScore[] => {
   const sessionScores = scores.filter((score) => score.sessionId === sessionId);

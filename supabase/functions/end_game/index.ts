@@ -15,7 +15,7 @@ const corsHeaders = {
 // Le front reconnaît un score refusé à ce statut, quel que soit le motif.
 const REFUSED_STATUS = 422;
 
-/** Enregistre le score d'une partie commencée et rend les classements de la session et de toujours. */
+/** Enregistre le score d'une partie commencée et rend les classements de toujours et de sa session, s'il y en a une. */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("OK", { headers: corsHeaders });
 
@@ -66,9 +66,12 @@ Deno.serve(async (req) => {
   try {
     const scores = await readEndedScores(supabase);
     const { sessionTop, allTimeTop } = rankScoreboards(scores, { sessionId: playedGame.sessionId, playerId: requesterId });
-    const names = await readNames(supabase, [...sessionTop, ...allTimeTop]);
+    const names = await readNames(supabase, [...(sessionTop ?? []), ...allTimeTop]);
 
-    return json({ session_top: withNames(sessionTop, names), all_time_top: withNames(allTimeTop, names) }, 200);
+    return json(
+      { session_top: sessionTop && withNames(sessionTop, names), all_time_top: withNames(allTimeTop, names) },
+      200,
+    );
   } catch (error) {
     return json({ message: (error as Error).message }, 500);
   }

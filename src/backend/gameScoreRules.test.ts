@@ -2,8 +2,8 @@ import {
   checkEndOfGame,
   HIGHEST_POINTS_PER_SECOND,
   isInSession,
-  rankPodium,
   rankScoreboards,
+  rankPodium,
   rankScores,
   scoreboardNameOf,
 } from "../../supabase/functions/_shared/gameScoreRules";
@@ -127,13 +127,21 @@ describe("the scoreboards at the end of a game", () => {
   const scores = [
     { userId: "ada", sessionId: 7, score: 500 },
     { userId: "grace", sessionId: 8, score: 900 },
+    { userId: "linus", sessionId: null, score: 700 },
   ];
 
   test("a game of a session gets the scoreboard of that session and the all-time scoreboard", () => {
     const { sessionTop, allTimeTop } = rankScoreboards(scores, { sessionId: 7, playerId: "ada" });
 
     expect(sessionTop).toEqual([{ userId: "ada", score: 500, rank: 1, isMe: true }]);
-    expect(allTimeTop.map((line) => line.userId)).toEqual(["grace", "ada"]);
+    expect(allTimeTop.map((line) => line.userId)).toEqual(["grace", "linus", "ada"]);
+  });
+
+  test("a game with no session has no session scoreboard, and its score counts in the all-time scoreboard", () => {
+    const { sessionTop, allTimeTop } = rankScoreboards(scores, { sessionId: null, playerId: "linus" });
+
+    expect(sessionTop).toBeNull();
+    expect(allTimeTop[1]).toEqual({ userId: "linus", score: 700, rank: 2, isMe: true });
   });
 });
 

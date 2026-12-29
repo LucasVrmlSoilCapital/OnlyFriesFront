@@ -1,12 +1,12 @@
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { RankedScore, scoreboardNameOf, SessionScore } from "./gameScoreRules.ts";
+import { RankedScore, scoreboardNameOf, GameScore } from "./gameScoreRules.ts";
 
 // L'API ne rend pas plus de lignes que cela par requête.
 const ROWS_PER_PAGE = 1000;
 
 /** Tous les scores des parties finies, dans l'ordre où ils ont été faits. */
-export async function readEndedScores(supabase: SupabaseClient): Promise<SessionScore[]> {
-  const scores: SessionScore[] = [];
+export async function readEndedScores(supabase: SupabaseClient): Promise<GameScore[]> {
+  const scores: GameScore[] = [];
 
   for (let firstRow = 0; ; firstRow += ROWS_PER_PAGE) {
     const { data, error } = await supabase
