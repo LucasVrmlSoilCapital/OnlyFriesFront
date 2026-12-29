@@ -229,6 +229,16 @@ describe("the podium of the session", () => {
 
     expect(screen.queryByRole("region", { name: "Podium de la session" })).not.toBeInTheDocument();
   });
+
+  test("when the podium cannot be read, the block offers the game without it", async () => {
+    jest.mocked(getSessionPodium).mockRejectedValue(new Error("boom"));
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+    await receivePodiumAnswer();
+
+    expect(screen.getByRole("button", { name: "Jouer en attendant" })).toBeEnabled();
+    expect(screen.queryByRole("region", { name: "Podium de la session" })).not.toBeInTheDocument();
+  });
 });
 
 describe("GameWindow", () => {
