@@ -112,7 +112,7 @@ export const WAVES = {
   // fait pas attendre.
   speed: { addedPerWave: 0.05, highestFactor: 1.5, hurryFactor: 2 },
   // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
-  healthAddedPerWave: 0.06,
+  healthAddedPerWave: 0.15,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 1 },
@@ -126,7 +126,7 @@ export const WAVES = {
   // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Tant que le boss est sur la
   // carte, d'autres carottes arrivent tous les `escortEveryTicks` ticks. La vie du boss est multipliée par le numéro
   // de sa venue.
-  boss: { everyWaves: 5, escortCarrots: 4, escortEveryTicks: 8 * TICKS_PER_SECOND },
+  boss: { everyWaves: 5, escortCarrots: 4, escortEveryTicks: 4 * TICKS_PER_SECOND },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

@@ -18,7 +18,7 @@ describe("the life of the enemies", () => {
     const late = livesAtWave(11, "carrot");
 
     expect(new Set(early)).toEqual(new Set([2]));
-    expect(new Set(late)).toEqual(new Set([3]));
+    expect(new Set(late)).toEqual(new Set([5]));
   });
 
   test("grows for the peas of a late pod too", () => {
@@ -27,6 +27,6 @@ describe("the life of the enemies", () => {
 
     const { state } = play(beaten, 1);
 
-    expect(state.enemies.map((enemy) => enemy.health)).toEqual([2, 2, 2]);
+    expect(state.enemies.map((enemy) => enemy.health)).toEqual([3, 3, 3]);
   });
 });
