@@ -27,10 +27,12 @@ export const createFakeContext = (pictureOf: (source: HTMLCanvasElement) => stri
     fillText: (text: string, x: number, y: number) => paint("fillText", text, x, y),
     strokeText: (text: string, x: number, y: number) => paint("strokeText", text, x, y),
     // Un canvas vide ne peint rien.
-    drawImage: (source: HTMLCanvasElement) => {
+    drawImage: (source: HTMLCanvasElement, ...place: number[]) => {
       const sourcePicture = pictureOf(source);
       if (sourcePicture.length > 0) {
-        paint("drawImage");
+        paint("drawImage", ...place);
+        // Ce que montre l'image posée se voit aussi.
+        marks.push(...sourcePicture);
       }
     },
     // Un effacement partiel ou décalé laisse une partie de l'image : il ne compte pas.
@@ -46,7 +48,8 @@ export const createFakeContext = (pictureOf: (source: HTMLCanvasElement) => stri
       transform = savedTransforms.pop() ?? transform;
     },
     translate: (x: number, y: number) => {
-      transform = { ...transform, shift: { x: transform.shift.x + x, y: transform.shift.y + y } };
+      const { shift, scale } = transform;
+      transform = { ...transform, shift: { x: shift.x + x * scale.x, y: shift.y + y * scale.y } };
     },
     scale: (x: number, y: number) => {
       transform = { ...transform, scale: { x: transform.scale.x * x, y: transform.scale.y * y } };
@@ -54,7 +57,10 @@ export const createFakeContext = (pictureOf: (source: HTMLCanvasElement) => stri
     clip: ignore,
     rotate: ignore,
     transform: ignore,
-    setTransform: ignore,
+    setTransform: (a: number, _b: number, _c: number, d: number, e: number, f: number) => {
+      transform = { shift: { x: e, y: f }, scale: { x: a, y: d } };
+    },
+    getTransform: () => ({ a: transform.scale.x, d: transform.scale.y, e: transform.shift.x, f: transform.shift.y }),
     setLineDash: ignore,
   };
 

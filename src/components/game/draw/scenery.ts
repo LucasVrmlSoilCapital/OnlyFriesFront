@@ -4,6 +4,7 @@ import { drawFields } from "./fields";
 import { ISO_SCALE, toView } from "../projection";
 import { drawRailway, drawTrain } from "./railway";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
+import { SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 
 /** La couleur du trottoir autour de la place : aussi celle des marges de la fenêtre de jeu. */
@@ -18,6 +19,8 @@ export const FLOOR_RADIUS = ISO_SCALE * Math.SQRT2;
 const TILES_PER_SIDE = 20;
 const CURB_HEIGHT = 18;
 const STAND = { backX: -140, frontX: -14, nearY: 1270, farY: 820, height: 150 };
+// La place de la friterie sur le dessin de la carte, store et cheminée compris.
+const STAND_BOX = { left: -950, right: -480, top: -10, bottom: 460 };
 const CHIMNEY = { x: -90, y: 900 };
 const GARLAND_POSTS = [40, 500, 1000, 1500, 1960];
 // Le poteau du bord gauche qui tient les fanions de la friterie.
@@ -66,6 +69,17 @@ const BOARDS: Board[] = [
   { ...JOKE_BOARD, position: { x: 330, y: -30 }, edge: "right", fill: PALETTE.block, ink: PALETTE.ink, lines: ["SALADE :", "EN RUPTURE DEPUIS", "L'OUVERTURE"] },
 ];
 
+// La place de chaque décor autour de son pied, et la durée au bout de laquelle son mouvement se répète,
+// en ticks : zéro pour un décor qui ne bouge pas.
+const PROP_PICTURES: Record<Prop["kind"], { box: SpriteBox; loopTicks: number }> = {
+  barrel: { box: { left: -60, right: 70, top: -100, bottom: 40 }, loopTicks: 0 },
+  table: { box: { left: -75, right: 80, top: -100, bottom: 45 }, loopTicks: 40 },
+  sacks: { box: { left: -90, right: 90, top: -100, bottom: 50 }, loopTicks: 0 },
+  crates: { box: { left: -70, right: 70, top: -100, bottom: 45 }, loopTicks: 0 },
+  fountain: { box: { left: -95, right: 100, top: -150, bottom: 55 }, loopTicks: 45 },
+};
+const PROP_TICKS_PER_POSE = 2;
+
 const COBBLE = { width: 44, rowHeight: 23 };
 const HOUSE_COLORS = ["#C8664A", "#E9C9A0", "#D99A4E", "#9DB39A", "#8FAEBB", "#B9785C"];
 
@@ -81,40 +95,56 @@ export const drawBackdrop = (ctx: Ctx) => {
 };
 
 /** Ce qui est redessiné à chaque image, derrière les personnages. */
-export const drawLiveDecor = (ctx: Ctx, frame: number) => {
+export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => {
   // Le train d'abord : la friterie le cache en partie.
-  drawTrain(ctx, frame);
-  drawStand(ctx);
+  drawTrain(ctx, spriteCache, frame);
+  // La friterie et les panneaux ne bougent pas : une image de chacun est gardée.
+  spriteCache.draw(ctx, { key: "stand", box: STAND_BOX, paint: drawStand }, { x: 0, y: 0, isMirrored: false });
   drawGarland(ctx, frame);
   drawPennants(ctx, frame);
   drawSteam(ctx, frame);
-  BOARDS.forEach((board) => drawBoard(ctx, board));
+  BOARDS.forEach((board) => drawKeptBoard(ctx, spriteCache, board));
 };
 
 /** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
-export const drawProp = (ctx: Ctx, { kind, position, radius }: Prop, frame: number) => {
-  const { x, y } = toView(position);
+export const drawProp = (ctx: Ctx, spriteCache: SpriteCache, { kind, position, radius }: Prop, frame: number) => {
   const width = radius * FLOOR_RADIUS;
-  fillShape(ctx, ellipse(x + 6, y + 4, width * 1.08, width * 0.54), SHADOW);
+  const sauce = position.x < MAP.width / 2 ? "KETCHUP" : "MAYO";
+  const { box, loopTicks } = PROP_PICTURES[kind];
+  const poseTime = loopTicks === 0 ? 0 : (frame % loopTicks) - (frame % loopTicks) % PROP_TICKS_PER_POSE;
+  const key = [kind, width, kind === "barrel" ? sauce : "", poseTime].join(" ");
+  const paint = (spriteCtx: Ctx) => {
+    fillShape(spriteCtx, ellipse(6, 4, width * 1.08, width * 0.54), SHADOW);
+    switch (kind) {
+      case "barrel":
+        return drawSauceBarrel(spriteCtx, width, sauce);
+      case "table":
+        return drawTable(spriteCtx, width, poseTime);
+      case "sacks":
+        return drawSackPile(spriteCtx, width);
+      case "crates":
+        return drawCrateStack(spriteCtx, width);
+      case "fountain":
+        return drawSauceFountain(spriteCtx, width, poseTime);
+    }
+  };
 
-  withTransform(
-    ctx,
-    () => ctx.translate(x, y),
-    () => {
-      switch (kind) {
-        case "barrel":
-          return drawSauceBarrel(ctx, width, position.x < MAP.width / 2 ? "KETCHUP" : "MAYO");
-        case "table":
-          return drawTable(ctx, width, frame);
-        case "sacks":
-          return drawSackPile(ctx, width);
-        case "crates":
-          return drawCrateStack(ctx, width);
-        case "fountain":
-          return drawSauceFountain(ctx, width, frame);
-      }
-    },
-  );
+  spriteCache.draw(ctx, { key, box, paint }, { ...toView(position), isMirrored: false });
+};
+
+const drawKeptBoard = (ctx: Ctx, spriteCache: SpriteCache, board: Board) => {
+  const { position, lines } = board;
+  const atOrigin = { ...board, position: { x: 0, y: 0 } };
+  const sprite = { key: lines.join(" "), box: boardBox(board), paint: (spriteCtx: Ctx) => drawBoard(spriteCtx, atOrigin) };
+
+  spriteCache.draw(ctx, sprite, { ...toView(position), isMirrored: false });
+};
+
+// Le panneau penche avec son bord : sa droite monte ou descend de la moitié de sa largeur.
+const boardBox = ({ width, edge }: Board): SpriteBox => {
+  const rise = width / 2;
+
+  return { left: -10, right: width + 10, top: -150 - (edge === "left" ? rise : 0), bottom: 10 + (edge === "right" ? rise : 0) };
 };
 
 const drawStreet = (ctx: Ctx) => {
@@ -374,7 +404,8 @@ const drawTable = (ctx: Ctx, width: number, frame: number) => {
   drawShape(ctx, polygon([{ x: -22, y: top - 24 }, { x: 16, y: top - 24 }, { x: -3, y: top + 4 }]), PALETTE.cone, LINE);
   [-34, 30].forEach((x) => {
     drawShape(ctx, polygon([{ x: x - 9, y: top - 20 }, { x: x + 9, y: top - 20 }, { x: x + 6, y: top + 6 }, { x: x - 6, y: top + 6 }]), PALETTE.ketchup, LINE);
-    const bubble = (frame * 0.4 + x) % 16;
+    // Les bulles montent de 16 pixels une fois par boucle de la table.
+    const bubble = ((frame * 16) / PROP_PICTURES.table.loopTicks + x) % 16;
     fillShape(ctx, ellipse(x, top - 22 - bubble, 2), PALETTE.paper);
   });
 };
@@ -408,7 +439,9 @@ const drawSauceFountain = (ctx: Ctx, width: number, frame: number) => {
   drawShape(ctx, ellipse(0, rim, width, depth), PALETTE.paper, LINE);
   drawShape(ctx, ellipse(0, rim, width - 10, depth - 6), PALETTE.ketchup, LINE);
   [0, 1].forEach((ripple) => {
-    const age = ((frame + ripple * 45) % 90) / 90;
+    // Deux ronds décalés d'une boucle de la fontaine : au bout d'une boucle, l'un a pris la place de l'autre.
+    const { loopTicks } = PROP_PICTURES.fountain;
+    const age = ((frame + ripple * loopTicks) % (2 * loopTicks)) / (2 * loopTicks);
     strokeShape(ctx, ellipse(0, rim, 16 + age * (width - 30), 8 + age * (depth - 16)), 2, PALETTE.ketchupLight);
   });
 
@@ -416,7 +449,8 @@ const drawSauceFountain = (ctx: Ctx, width: number, frame: number) => {
   drawShape(ctx, ellipse(0, rim - 58, 30, 12), PALETTE.paper, LINE);
   drawShape(ctx, ellipse(0, rim - 60, 23, 8), PALETTE.ketchup, LINE);
 
-  const spurt = 30 + Math.sin(frame * 0.14) * 6;
+  // Un aller-retour par boucle de la fontaine.
+  const spurt = 30 + Math.sin((frame * 2 * Math.PI) / PROP_PICTURES.fountain.loopTicks) * 6;
   [-1, 1].forEach((side) => {
     const jet = new Path2D(`M0 ${rim - 64}Q${side * 26} ${rim - 64 - spurt} ${side * 46} ${rim - 6}`);
     drawLimb(ctx, jet, PALETTE.ketchup, 4, 2);

@@ -4,6 +4,7 @@ import { Controls, createControls, GAME_KEYS } from "../components/game/controls
 import { createBackdrop, drawScene, FrameView } from "../components/game/draw/drawScene";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
+import { createSpriteCache } from "../components/game/draw/spriteCache";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
 
 // Le temps de voir la mascotte tomber avant l'écran de fin.
@@ -93,15 +94,17 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) =
   canvas.height = VIEW.height * pixelRatio;
 
   let backdrop = createBackdrop(pixelRatio);
+  let spriteCache = createSpriteCache(pixelRatio);
   // Les textes du décor attendent la police du projet.
   document.fonts.load('20px "Lilita One"').then(() => {
     backdrop = createBackdrop(pixelRatio);
+    spriteCache = createSpriteCache(pixelRatio);
   });
 
   return {
-    draw: (scene: Scene, aim: Omit<FrameView, "backdrop">) => {
+    draw: (scene: Scene, aim: Omit<FrameView, "backdrop" | "spriteCache">) => {
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      drawScene(ctx, scene, { backdrop, ...aim });
+      drawScene(ctx, scene, { backdrop, spriteCache, ...aim });
     },
   };
 };

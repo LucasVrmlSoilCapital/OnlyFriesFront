@@ -2,6 +2,7 @@
 import { toView } from "../projection";
 import { TRAIN_LENGTH, trainHeadAt } from "../train";
 import { Ctx, drawShape, ellipse, fillShape, noise, PALETTE, roundedBox, strokeShape, withTransform } from "./pen";
+import { SpriteCache } from "./spriteCache";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
 
 const LINE = 2.5;
@@ -10,6 +11,9 @@ const RAIL_XS = [-291, -247];
 const PLATFORM = { fromX: -430, toX: -336, fromY: 300, toY: 860, height: 14 };
 const STATION = { fromX: -560, toX: -440, fromY: 380, toY: 720, height: 110 };
 const CAR_X = { from: -306, to: -234 };
+// La place des deux parties du train autour du point qui suit son avant.
+const LOCOMOTIVE_BOX = { left: -200, right: 90, top: -130, bottom: 110 };
+const WAGONS_BOX = { left: -540, right: -90, top: -40, bottom: 310 };
 
 interface Box {
   fromX: number;
@@ -27,17 +31,19 @@ export const drawRailway = (ctx: Ctx) => {
   drawPlatform(ctx);
 };
 
-export const drawTrain = (ctx: Ctx, frame: number) => {
+export const drawTrain = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => {
   const head = trainHeadAt(frame);
   if (head === null) {
     return;
   }
 
-  // Du plus loin au plus près : chaque wagon passe devant celui qui le précède.
-  drawLocomotive(ctx, head, frame);
-  drawPotatoWagon(ctx, head + 250, frame);
-  drawTankWagon(ctx, head + 430);
-  drawPassengerCar(ctx, head + 620, head + TRAIN_LENGTH);
+  // La locomotive et les wagons gardent leur image. La fumée et les patates bougent : elles sont redessinées à
+  // chaque fois. L'ordre va du plus loin au plus près.
+  const place = { ...trainAnchor(head), isMirrored: false };
+  spriteCache.draw(ctx, { key: "locomotive", box: LOCOMOTIVE_BOX, paint: paintFromHead(drawLocomotive) }, place);
+  drawSmoke(ctx, head, frame);
+  drawPotatoes(ctx, head + 250, frame);
+  spriteCache.draw(ctx, { key: "wagons", box: WAGONS_BOX, paint: paintFromHead(drawWagons) }, place);
 };
 
 const drawTrack = (ctx: Ctx) => {
@@ -112,26 +118,51 @@ const drawPlatform = (ctx: Ctx) => {
   });
 };
 
-const drawLocomotive = (ctx: Ctx, head: number, frame: number) => {
+// Le point du dessin qui suit l'avant du train.
+const trainAnchor = (head: number) => toView({ x: CAR_X.from, y: head });
+
+// Dessine une partie du train, avant à la place 0, avec le point d'ancrage en (0, 0).
+const paintFromHead = (draw: (ctx: Ctx, head: number) => void) => (ctx: Ctx) => {
+  const anchor = trainAnchor(0);
+  ctx.translate(-anchor.x, -anchor.y);
+  draw(ctx, 0);
+};
+
+const drawWagons = (ctx: Ctx, head: number) => {
+  drawPotatoWagon(ctx, head + 250);
+  drawTankWagon(ctx, head + 430);
+  drawPassengerCar(ctx, head + 620, head + TRAIN_LENGTH);
+};
+
+const drawLocomotive = (ctx: Ctx, head: number) => {
   drawCarBox(ctx, head, head + 150, { bottom: 20, top: 76 }, { front: "#2F5A45", side: "#3E7359", top: "#56906F" });
   drawCarBox(ctx, head + 150, head + 230, { bottom: 20, top: 112 }, { front: "#8E2416", side: PALETTE.ketchup, top: "#7F4A26" });
   drawShape(ctx, wallAlongY(CAR_X.to, head + 166, head + 212, 68, 100), "#FFE28A", LINE);
   drawWheels(ctx, [head + 30, head + 90, head + 190]);
 
-  const chimney = toView({ x: -270, y: head + 36 }, 76);
+  const chimney = chimneyOf(head);
   drawShape(ctx, roundedBox(chimney.x - 9, chimney.y - 34, 18, 36, 3), PALETTE.ink, LINE);
+};
+
+const chimneyOf = (head: number) => toView({ x: -270, y: head + 36 }, 76);
+
+const drawSmoke = (ctx: Ctx, head: number, frame: number) => {
+  const chimney = chimneyOf(head);
   [0, 1, 2, 3].forEach((puff) => {
     const age = ((frame + puff * 12) % 48) / 48;
     fillShape(ctx, ellipse(chimney.x - age * 50, chimney.y - 40 - age * 56, 9 + age * 18), `rgba(255, 251, 239, ${0.85 * (1 - age)})`);
   });
 };
 
-const drawPotatoWagon = (ctx: Ctx, fromY: number, frame: number) => {
-  const toY = fromY + 160;
+const drawPotatoes = (ctx: Ctx, fromY: number, frame: number) => {
   for (let potato = 0; potato < 9; potato++) {
     const place = toView({ x: CAR_X.from + 18 + noise(potato, 1) * 40, y: fromY + 14 + potato * 16 }, 62 + noise(potato, 2) * 12);
     drawShape(ctx, ellipse(place.x, place.y + Math.sin(frame * 0.4 + potato), 13, 10, noise(potato, 3)), "#D9B47A", LINE);
   }
+};
+
+const drawPotatoWagon = (ctx: Ctx, fromY: number) => {
+  const toY = fromY + 160;
   drawCarBox(ctx, fromY, toY, { bottom: 20, top: 58 }, { front: PALETTE.woodDark, side: PALETTE.wood, top: "rgba(0, 0, 0, 0)" });
   drawWheels(ctx, [fromY + 30, toY - 30]);
 };

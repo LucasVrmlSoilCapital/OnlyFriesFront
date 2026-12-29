@@ -1,5 +1,6 @@
 import { EnemyKind } from "../../../game";
 import { EnemyFace } from "../scene";
+import { SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawBlob, drawLimb, drawShape, ellipse, fillShape, INK, PALETTE, star, strokeShape, withTransform, SHADOW } from "./pen";
 
 export interface VegetablePose {
@@ -21,6 +22,8 @@ export interface VegetablePose {
 
 interface Vegetable {
   scale: number;
+  /** La place de son dessin autour de ses pieds, toutes poses confondues. */
+  box: SpriteBox;
   shadowWidth: number;
   /** La vitesse des jambes. */
   pace: number;
@@ -28,17 +31,25 @@ interface Vegetable {
 }
 
 const STUCK_PACE_FACTOR = 0.35;
+// Tous les mouvements d'un légume se répètent au bout de cette durée, en ticks : ses poses sont en nombre fini.
+const LOOP_TICKS = 60;
+// Une pose gardée sert deux ticks : les légumes s'animent à trente poses par seconde.
+const TICKS_PER_POSE = 2;
+// Les cycles des vapeurs et des larmes sont des parts entières de la boucle : sinon ils sauteraient quand elle recommence.
+const CHILI_STEAM_CYCLE = LOOP_TICKS / 2;
+const TEAR_FALL_CYCLE = LOOP_TICKS / 3;
+const BOSS_STEAM_CYCLE = LOOP_TICKS / 3;
 
 // Les pieds d'un légume sont en (0, 0).
 export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) => {
   const { scale, shadowWidth, pace, draw } = VEGETABLES[kind];
-  const time = pose.frame + pose.seed * 17;
-  const stepTime = time * pace * (pose.isStuck ? STUCK_PACE_FACTOR : 1);
-  const stride = pose.isWalking ? Math.sin(stepTime) : 0;
-  const hop = pose.isWalking && !pose.isStuck ? Math.abs(Math.cos(stepTime)) * 12 : 0;
-  const breath = Math.sin(time * 0.09) * 0.028;
+  const time = timeOf(pose);
+  const stepSpeed = loopingSpeed(pace * (pose.isStuck ? STUCK_PACE_FACTOR : 1));
+  const stride = pose.isWalking ? Math.sin(time * stepSpeed) : 0;
+  const hop = pose.isWalking && !pose.isStuck ? Math.abs(Math.cos(time * stepSpeed)) * 12 : 0;
+  const breath = loopingSine(time, 0.09) * 0.028;
   const recoil = pose.face === "hurt" ? 0.16 : 0;
-  const shiver = pose.face === "charging" || pose.face === "hurt" ? Math.sin(time * 2.4) * 5 : 0;
+  const shiver = pose.face === "charging" || pose.face === "hurt" ? loopingSine(time, 2.4) * 5 : 0;
 
   withTransform(
     ctx,
@@ -62,6 +73,30 @@ export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) =>
   );
 };
 
+/** Comme `drawVegetable`, avec une image gardée d'une pose à l'autre : pour une foule. */
+export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: EnemyKind, pose: VegetablePose) => {
+  const { face, isWalking, isStuck, isSwollen, lostLayers } = pose;
+  const time = timeOf(pose) % LOOP_TICKS;
+  const poseTime = time - (time % TICKS_PER_POSE);
+  const key = [kind, face, isWalking, isStuck, isSwollen, lostLayers, poseTime].join(" ");
+  // Le dessin tourné vers la gauche est le miroir de l'autre : une seule image sert aux deux.
+  const paint = (spriteCtx: Ctx) => drawVegetable(spriteCtx, kind, { ...pose, x: 0, y: 0, facing: 1, frame: poseTime, seed: 0 });
+
+  spriteCache.draw(ctx, { key, box: VEGETABLES[kind].box, paint }, { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
+};
+
+const timeOf = ({ frame, seed }: VegetablePose): number => frame + seed * 17;
+
+/** La vitesse la plus proche de `speed`, en radians par tick, qui fait un nombre entier de tours par boucle. */
+const loopingSpeed = (speed: number): number => {
+  const turns = Math.max(1, Math.round((speed * LOOP_TICKS) / (2 * Math.PI)));
+
+  return (turns * 2 * Math.PI) / LOOP_TICKS;
+};
+
+/** Le sinus d'un mouvement qui se répète avec la boucle. */
+const loopingSine = (time: number, speed: number): number => Math.sin(time * loopingSpeed(speed));
+
 const drawVegetableLegs = (ctx: Ctx, stride: number) => {
   [-1, 1].forEach((side) => {
     const lift = Math.max(0, stride * side) * 24;
@@ -77,7 +112,7 @@ const drawFist = (ctx: Ctx, arm: string, hand: { x: number; y: number }, color: 
 };
 
 const drawBroccoli = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const swing = stride * 16 + Math.sin(pose.frame * 0.12) * 6;
+  const swing = stride * 16 + loopingSine(pose.frame, 0.12) * 6;
   drawShape(ctx, new Path2D("M-52 -148L52 -148Q46 -88 58 -52Q0 -28 -58 -52Q-46 -88 -52 -148Z"), PALETTE.stem);
 
   const florets = [
@@ -103,7 +138,7 @@ const drawBroccoli = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 };
 
 const drawCarrot = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const sway = Math.sin(pose.frame * 0.2) * 0.14 - stride * 0.1;
+  const sway = loopingSine(pose.frame, 0.2) * 0.14 - stride * 0.1;
 
   [-0.55, 0.05, 0.6].forEach((tilt, index) => {
     withTransform(
@@ -131,7 +166,7 @@ const drawCarrot = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 const COB = "M-60 -100Q-66 -228 0 -250Q66 -228 60 -100Q52 -48 0 -46Q-52 -48 -60 -100Z";
 
 const drawCorn = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const flap = Math.sin(pose.frame * 0.13) * 8 + stride * 10;
+  const flap = loopingSine(pose.frame, 0.13) * 8 + stride * 10;
 
   // La barbe du maïs, au sommet.
   strokeShape(ctx, new Path2D(`M-6 -246q-20 -30 -44 ${-24 + flap / 2}M2 -250q0 -36 ${18 + flap} -46M8 -244q28 -22 48 ${-8 - flap / 2}`), 14);
@@ -161,8 +196,8 @@ const TOMATO_LEAVES =
 // Une tomate ronde et trop mûre. Blessée, elle gonfle et se fend : ses pépins vont gicler.
 const drawTomato = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const { isSwollen } = pose;
-  const swell = isSwollen ? 1.1 + Math.sin(pose.frame * 0.5) * 0.05 : 1;
-  const swing = stride * 18 + Math.sin(pose.frame * 0.14) * 7;
+  const swell = isSwollen ? 1.1 + loopingSine(pose.frame, 0.5) * 0.05 : 1;
+  const swing = stride * 18 + loopingSine(pose.frame, 0.14) * 7;
 
   withTransform(
     ctx,
@@ -195,8 +230,8 @@ const POD = "M-8 -248Q78 -214 70 -130Q62 -62 4 -40Q-70 -56 -72 -136Q-70 -214 -8 
 
 // Une cosse entrouverte en haut : ses petits pois regardent dehors.
 const drawPeaPod = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const swing = stride * 20 + Math.sin(pose.frame * 0.15) * 6;
-  const wobble = Math.sin(pose.frame * 0.17) * 4;
+  const swing = stride * 20 + loopingSine(pose.frame, 0.15) * 6;
+  const wobble = loopingSine(pose.frame, 0.17) * 4;
 
   drawShape(ctx, new Path2D(POD), PALETTE.leafLight);
   // La fente, d'où dépassent les trois petits pois.
@@ -226,7 +261,7 @@ const drawPeaHead = (ctx: Ctx, x: number, y: number, radius: number) => {
 
 // Un petit pois lâché : une boule verte qui rebondit, avec la même colère que les grands.
 const drawPea = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const swing = stride * 30 + Math.sin(pose.frame * 0.25) * 10;
+  const swing = stride * 30 + loopingSine(pose.frame, 0.25) * 10;
 
   drawShape(ctx, ellipse(0, -128, 86, 82), PALETTE.lettuce);
   strokeShape(ctx, new Path2D("M-58 -158q12 -28 42 -34"), 13, PALETTE.stem);
@@ -243,11 +278,11 @@ const CHILI = "M-58 -202Q-4 -232 56 -204Q84 -150 52 -96Q30 -54 -26 -34Q-60 -24 -
 // Un piment sec et nerveux, à la pointe recourbée. En prenant son élan, il fume par la tête.
 const drawChili = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const isCharging = pose.face === "charging";
-  const pump = stride * 30 + Math.sin(pose.frame * 0.3) * 8;
+  const pump = stride * 30 + loopingSine(pose.frame, 0.3) * 8;
 
   if (isCharging) {
     [-1, 1].forEach((side) => {
-      const rise = (pose.frame * 3 + side * 9) % 34;
+      const rise = (pose.frame * 3 + side * 9) % CHILI_STEAM_CYCLE;
       drawBlob(ctx, [ellipse(side * 62, -222 - rise, 17 - rise / 4), ellipse(side * 84, -238 - rise, 12 - rise / 5)], PALETTE.paper, 3.5);
     });
   }
@@ -278,8 +313,8 @@ const ONION_SKINS = [
 const drawOnion = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const { lostLayers } = pose;
   const { fill, lines, size } = ONION_SKINS[lostLayers];
-  const swing = stride * 18 + Math.sin(pose.frame * 0.11) * 6;
-  const sway = Math.sin(pose.frame * 0.09) * 6;
+  const swing = stride * 18 + loopingSine(pose.frame, 0.11) * 6;
+  const sway = loopingSine(pose.frame, 0.09) * 6;
 
   withTransform(
     ctx,
@@ -312,7 +347,7 @@ const drawOnion = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 const drawOnionTears = (ctx: Ctx, frame: number, lostLayers: number) => {
   const length = 16 + lostLayers * 5;
   [-1, 1].forEach((side) => {
-    const fall = (frame + (side > 0 ? 11 : 0)) % 24;
+    const fall = (frame + (side > 0 ? 11 : 0)) % TEAR_FALL_CYCLE;
     const x = 8 + side * 52;
     const y = -108 + fall * 2;
     drawShape(ctx, new Path2D(`M${x} ${y}q${length / 2} ${length} 0 ${length + 6}q${-length / 2} -6 0 ${-length - 6}z`), PALETTE.tear, 3.5);
@@ -321,7 +356,7 @@ const drawOnionTears = (ctx: Ctx, frame: number, lostLayers: number) => {
 
 // Le Roi Chou : un gros chou de Bruxelles en couches de feuilles, couronné.
 const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const flex = Math.sin(pose.frame * 0.1) * 5 + stride * 12;
+  const flex = loopingSine(pose.frame, 0.1) * 5 + stride * 12;
   const isCharging = pose.face === "charging";
 
   // Les grandes feuilles du dos, comme une cape.
@@ -334,7 +369,7 @@ const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   strokeShape(ctx, new Path2D("M-98 -150q8 66 70 92M98 -150q-8 66 -70 92M-100 -120l22 -2M100 -120l-22 -2"), 6, PALETTE.sproutPale);
   strokeShape(ctx, new Path2D("M-66 -232q26 -26 56 -28M40 -252q28 10 44 34"), 9, PALETTE.sproutLight);
 
-  drawCrown(ctx, Math.sin(pose.frame * 0.07) * 0.06 + (pose.face === "hurt" ? 0.35 : 0));
+  drawCrown(ctx, loopingSine(pose.frame, 0.07) * 0.06 + (pose.face === "hurt" ? 0.35 : 0));
   drawBossFace(ctx, pose);
 
   const raise = isCharging ? 70 : 0;
@@ -366,16 +401,23 @@ const drawCrown = (ctx: Ctx, tilt: number) => {
   );
 };
 
+const boxAround = (halfWidth: number, top: number, bottom: number): SpriteBox => ({
+  left: -halfWidth,
+  right: halfWidth,
+  top,
+  bottom,
+});
+
 const VEGETABLES: Record<EnemyKind, Vegetable> = {
-  broccoli: { scale: 0.43, shadowWidth: 36, pace: 0.16, draw: drawBroccoli },
-  carrot: { scale: 0.35, shadowWidth: 22, pace: 0.42, draw: drawCarrot },
-  tomato: { scale: 0.39, shadowWidth: 33, pace: 0.2, draw: drawTomato },
-  corn: { scale: 0.39, shadowWidth: 27, pace: 0.26, draw: drawCorn },
-  peapod: { scale: 0.39, shadowWidth: 29, pace: 0.22, draw: drawPeaPod },
-  pea: { scale: 0.24, shadowWidth: 16, pace: 0.5, draw: drawPea },
-  chili: { scale: 0.37, shadowWidth: 24, pace: 0.34, draw: drawChili },
-  onion: { scale: 0.46, shadowWidth: 40, pace: 0.18, draw: drawOnion },
-  sprout: { scale: 0.62, shadowWidth: 68, pace: 0.11, draw: drawSprout },
+  broccoli: { scale: 0.43, box: boxAround(80, -140, 17), shadowWidth: 36, pace: 0.16, draw: drawBroccoli },
+  carrot: { scale: 0.35, box: boxAround(60, -120, 13), shadowWidth: 22, pace: 0.42, draw: drawCarrot },
+  tomato: { scale: 0.39, box: boxAround(71, -123, 16), shadowWidth: 33, pace: 0.2, draw: drawTomato },
+  corn: { scale: 0.39, box: boxAround(64, -131, 14), shadowWidth: 27, pace: 0.26, draw: drawCorn },
+  peapod: { scale: 0.39, box: boxAround(63, -122, 15), shadowWidth: 29, pace: 0.22, draw: drawPeaPod },
+  pea: { scale: 0.24, box: boxAround(48, -70, 11), shadowWidth: 16, pace: 0.5, draw: drawPea },
+  chili: { scale: 0.37, box: boxAround(60, -119, 13), shadowWidth: 24, pace: 0.34, draw: drawChili },
+  onion: { scale: 0.46, box: boxAround(81, -153, 19), shadowWidth: 40, pace: 0.18, draw: drawOnion },
+  sprout: { scale: 0.62, box: boxAround(139, -229, 28), shadowWidth: 68, pace: 0.11, draw: drawSprout },
 };
 
 interface FacePlace {
@@ -399,7 +441,7 @@ const drawVegetableFace = (ctx: Ctx, { face, frame }: VegetablePose, { y, spread
 type FaceDrawing = (ctx: Ctx, spread: number, frame: number) => void;
 
 const drawAngryEyes = (ctx: Ctx, spread: number, frame: number) => {
-  const look = Math.sin(frame * 0.05) * 2;
+  const look = loopingSine(frame, 0.05) * 2;
   [-1, 1].forEach((side) => {
     drawShape(ctx, ellipse(side * spread, 0, 17, 18), PALETTE.white, 5.5);
     fillShape(ctx, ellipse(side * spread + 4 + look, 3, 7.5), INK);
@@ -417,7 +459,7 @@ const drawBrows = (ctx: Ctx, spread: number, drop: number) => {
 const FACES: Record<EnemyFace, FaceDrawing> = {
   angry: (ctx, spread, frame) => {
     drawAngryEyes(ctx, spread, frame);
-    drawBrows(ctx, spread, Math.sin(frame * 0.11) * 2);
+    drawBrows(ctx, spread, loopingSine(frame, 0.11) * 2);
     drawShape(ctx, new Path2D("M-28 43Q0 18 28 43Q0 36 -28 43Z"), PALETTE.white, 6);
     strokeShape(ctx, new Path2D("M-9 33v7M9 33v7"), 4);
   },
@@ -430,7 +472,7 @@ const FACES: Record<EnemyFace, FaceDrawing> = {
     drawAngryEyes(ctx, spread, frame * 6);
     drawBrows(ctx, spread, -3);
     drawShape(ctx, new Path2D("M-28 27Q0 36 28 27Q20 52 0 52Q-20 52 -28 27Z"), INK, 6);
-    const wag = Math.sin(frame * 0.35) * 8;
+    const wag = loopingSine(frame, 0.35) * 8;
     drawShape(ctx, new Path2D(`M-12 42Q${-18 + wag} 78 ${2 + wag} 74Q${20 + wag} 70 14 42Z`), PALETTE.cheek, 5);
   },
   charging: (ctx, spread) => {
@@ -445,14 +487,14 @@ const FACES: Record<EnemyFace, FaceDrawing> = {
     [-1, 1].forEach((side) => {
       drawShape(ctx, ellipse(side * spread, 0, 17, 18), PALETTE.white, 5.5);
       // Les yeux tournent, chacun dans son sens.
-      const turn = frame * 0.12 * side;
+      const turn = frame * loopingSpeed(0.12) * side;
       fillShape(ctx, ellipse(side * spread + Math.cos(turn) * 6, Math.sin(turn) * 6, 6.5), INK);
       drawShape(ctx, new Path2D(`M${side * spread - 18} -2q18 -26 36 0z`), PALETTE.stem, 5);
     });
     drawBrows(ctx, spread, -12);
     strokeShape(ctx, new Path2D("M-26 36q7 -10 13 0t13 0t13 0t13 0"), 6);
     // Une giclée de mayonnaise sur le front, qui coule.
-    const drip = 8 + Math.abs(Math.sin(frame * 0.06)) * 16;
+    const drip = 8 + Math.abs(loopingSine(frame, 0.06)) * 16;
     drawBlob(
       ctx,
       [ellipse(-8, -48, 26, 14), ellipse(18, -46, 16, 11), ellipse(-24, -40 + drip / 2, 7, drip), ellipse(22, -40 + drip / 4, 6, drip / 2 + 4)],
@@ -465,12 +507,12 @@ const FACES: Record<EnemyFace, FaceDrawing> = {
       strokeShape(ctx, new Path2D(`M${side * (spread + 14)} -11L${side * (spread - 11)} 1L${side * (spread + 14)} 13`), 8);
     });
     drawShape(ctx, new Path2D("M-30 40q8 -24 30 -20q26 -4 30 20q-14 -8 -20 4q-10 -10 -20 0q-8 -12 -20 -4z"), PALETTE.white, 6);
-    drawShape(ctx, star(spread + 40, -30, 17, frame * 0.2), PALETTE.page, 5);
+    drawShape(ctx, star(spread + 40, -30, 17, frame * loopingSpeed(0.2)), PALETTE.page, 5);
   },
 };
 
 const drawBossEyes = (ctx: Ctx, frame: number, pupil: number) => {
-  const look = Math.sin(frame * 0.04) * 4;
+  const look = loopingSine(frame, 0.04) * 4;
   [-1, 1].forEach((side) => {
     drawShape(ctx, ellipse(side * 36, 0, 27, 23), PALETTE.gold, 6);
     fillShape(ctx, ellipse(side * 36 - side * 4 + look, 4, pupil), PALETTE.ketchup);
@@ -494,7 +536,7 @@ const drawBossMouth = (ctx: Ctx) => {
 const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
   angry: (ctx, frame) => {
     drawBossEyes(ctx, frame, 11);
-    drawBossBrow(ctx, Math.sin(frame * 0.09) * 4);
+    drawBossBrow(ctx, loopingSine(frame, 0.09) * 4);
     drawBossMouth(ctx);
   },
   // Les yeux fermés et le sourire en coin : le roi se moque.
@@ -510,7 +552,7 @@ const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
     strokeShape(ctx, new Path2D("M16 -4l22 8l24 -10"), 9);
     drawBossBrow(ctx, -6);
     drawShape(ctx, new Path2D("M-46 36Q0 46 46 36Q34 70 0 70Q-34 70 -46 36Z"), INK, 6);
-    const wag = Math.sin(frame * 0.3) * 12;
+    const wag = loopingSine(frame, 0.3) * 12;
     drawShape(ctx, new Path2D(`M-20 56Q${-30 + wag} 118 ${4 + wag} 112Q${34 + wag} 106 22 56Z`), PALETTE.cheek, 6);
     strokeShape(ctx, new Path2D(`M2 62q${wag / 2} 20 ${wag} 36`), 4);
   },
@@ -518,19 +560,19 @@ const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
   charging: (ctx, frame) => {
     drawBossEyes(ctx, frame * 8, 6);
     drawBossBrow(ctx, 8);
-    const swell = 1 + Math.sin(frame * 0.6) * 0.08;
+    const swell = 1 + loopingSine(frame, 0.6) * 0.08;
     [-1, 1].forEach((side) => drawShape(ctx, ellipse(side * 58, 48, 34 * swell, 30 * swell), PALETTE.ketchupLight, 6));
     drawShape(ctx, ellipse(0, 54, 19 * swell), INK, 7);
     [-1, 1].forEach((side) => {
-      const rise = (frame * 2) % 26;
+      const rise = (frame * 2) % BOSS_STEAM_CYCLE;
       drawBlob(ctx, [ellipse(side * 122, -10 - rise, 15), ellipse(side * 138, -24 - rise, 11)], PALETTE.paper, 3);
     });
   },
   stuck: (ctx, frame) => {
     [-1, 1].forEach((side) => {
       drawShape(ctx, ellipse(side * 36, 0, 27, 23), PALETTE.gold, 6);
-      strokeShape(ctx, ellipse(side * 36, 2, 13, 11, frame * 0.1), 4);
-      fillShape(ctx, ellipse(side * 36 + Math.cos(frame * 0.2) * 5, 2, 5), INK);
+      strokeShape(ctx, ellipse(side * 36, 2, 13, 11, frame * loopingSpeed(0.1)), 4);
+      fillShape(ctx, ellipse(side * 36 + Math.cos(frame * loopingSpeed(0.2)) * 5, 2, 5), INK);
     });
     strokeShape(ctx, new Path2D("M-48 58q12 -18 24 0t24 0t24 0t24 0"), 9);
     drawBlob(ctx, [ellipse(-18, -60, 46, 22), ellipse(30, -56, 26, 17), ellipse(-46, -40, 11, 22), ellipse(46, -44, 10, 16)], PALETTE.mayo, 5);
@@ -543,7 +585,7 @@ const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
     drawBossBrow(ctx, -14);
     drawShape(ctx, new Path2D("M-50 46q50 -24 100 0q-8 26 -50 24q-42 2 -50 -24z"), PALETTE.white, 7);
     strokeShape(ctx, new Path2D("M-46 50h92M-22 40v26M2 36v32M26 40v26"), 4);
-    drawShape(ctx, star(96, -54, 26, frame * 0.2), PALETTE.page, 6);
+    drawShape(ctx, star(96, -54, 26, frame * loopingSpeed(0.2)), PALETTE.page, 6);
   },
 };
 

@@ -9,7 +9,8 @@ import { drawCrosshair, drawDash, drawDrop, drawEffect, drawEnemyShot, drawKetch
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
-import { drawVegetable } from "./vegetables";
+import { drawKeptVegetable } from "./vegetables";
+import { SpriteCache } from "./spriteCache";
 
 interface Sprite {
   /** Ce qui est plus bas à l'écran est devant : la somme des coordonnées de la carte. */
@@ -24,6 +25,8 @@ export interface FrameView {
   /** Le tir automatique vise à la place du curseur. */
   isAutoShootingOn?: boolean;
   showsCrosshair: boolean;
+  /** Les dessins déjà tracés, gardés pour les images suivantes, à la densité du canvas. */
+  spriteCache: SpriteCache;
 }
 
 // Avant la partie, trois légumes guettent la mascotte.
@@ -36,6 +39,8 @@ const LURKERS: { kind: EnemyKind; position: Point }[] = [
 const RECOIL_TICKS = 6;
 const ARROW_HEIGHT = 138;
 const SHOT_HIDDEN_DISTANCE = 45;
+// La place la plus grande que prend un dessin autour de son point au sol : celle du boss.
+const DRAWING_REACH = { halfWidth: 150, top: -250, bottom: 80 };
 // Le décor est bien plus grand que l'écran : sa mémoire est bornée sur les écrans denses.
 const HIGHEST_BACKDROP_PIXEL_RATIO = 1.5;
 
@@ -61,10 +66,13 @@ export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
   return canvas;
 };
 
-export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShootingOn, showsCrosshair }: FrameView) => {
+export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShootingOn, showsCrosshair, spriteCache }: FrameView) => {
   const { game, frame } = scene;
 
   const origin = cameraOrigin(scene.camera);
+  // Ce qui est hors de l'écran n'est pas dessiné.
+  const isOnScreen = ({ position }: { position: Point }) => isPointOnScreen(position, origin);
+  const enemiesOnScreen = game.enemies.filter(isOnScreen);
   const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
   // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
   const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
@@ -80,14 +88,15 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
     },
     () => {
       ctx.drawImage(backdrop, BACKDROP_AREA.x, BACKDROP_AREA.y, BACKDROP_AREA.width, BACKDROP_AREA.height);
-      drawLiveDecor(ctx, frame);
-      scene.stains.forEach((stain) => drawStain(ctx, stain));
+      drawLiveDecor(ctx, spriteCache, frame);
+      scene.stains.filter(isOnScreen).forEach((stain) => drawStain(ctx, stain));
       if (game.boostTicks.mayo > 0) {
-        game.enemies.forEach((enemy) => drawMayoPuddle(ctx, enemy, frame));
+        enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, enemy, frame));
       }
+      // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
       drawPlayerRing(ctx, scene);
-      spritesOf(ctx, scene, aimedPoint)
+      spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen })
         .sort((one, other) => one.depth - other.depth)
         .forEach((sprite) => sprite.draw());
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
@@ -110,6 +119,18 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   }
 };
 
+const isPointOnScreen = (position: Point, origin: Point): boolean => {
+  const { x, y } = toView(position);
+  const { halfWidth, top, bottom } = DRAWING_REACH;
+
+  return (
+    x + halfWidth > origin.x - SHAKE_REACH &&
+    x - halfWidth < origin.x + VIEW.width + SHAKE_REACH &&
+    y + bottom > origin.y - SHAKE_REACH &&
+    y + top < origin.y + VIEW.height + SHAKE_REACH
+  );
+};
+
 // Les bannières ne tremblent pas avec la place.
 const isBanner = ({ type }: Effect): boolean => type === "wave" || type === "boss";
 
@@ -121,17 +142,23 @@ const shake = (ctx: Ctx, { effects, frame }: Scene) => {
   ctx.translate((noise(frame, 1) - 0.5) * 2 * SHAKE_REACH * strongest, (noise(frame, 2) - 0.5) * 2 * SHAKE_REACH * strongest);
 };
 
-const spritesOf = (ctx: Ctx, scene: Scene, aimedPoint: Point): Sprite[] => {
+interface SpriteSetting {
+  aimedPoint: Point;
+  spriteCache: SpriteCache;
+  isOnScreen: (thing: { position: Point }) => boolean;
+}
+
+const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen }: SpriteSetting): Sprite[] => {
   const { game, frame } = scene;
   const depthOf = ({ x, y }: Point) => x + y;
 
-  const props = MAP.props.map((prop) => ({ depth: depthOf(prop.position), draw: () => drawProp(ctx, prop, frame) }));
-  const drops = game.drops.map((drop) => ({ depth: depthOf(drop.position), draw: () => drawDrop(ctx, drop, frame) }));
-  const enemies = game.enemies.map((enemy) => ({
+  const props = MAP.props.filter(isOnScreen).map((prop) => ({ depth: depthOf(prop.position), draw: () => drawProp(ctx, spriteCache, prop, frame) }));
+  const drops = game.drops.filter(isOnScreen).map((drop) => ({ depth: depthOf(drop.position), draw: () => drawDrop(ctx, drop, frame) }));
+  const enemies = game.enemies.filter(isOnScreen).map((enemy) => ({
     depth: depthOf(enemy.position),
     draw: () => {
       const look = scene.enemyLooks[enemy.id];
-      drawVegetable(ctx, enemy.kind, {
+      drawKeptVegetable(ctx, spriteCache, enemy.kind, {
         ...toView(enemy.position),
         face: enemyFace(scene, enemy),
         facing: look?.facing ?? 1,
@@ -149,7 +176,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, aimedPoint: Point): Sprite[] => {
     draw: () => {
       const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER, dash: null };
       const facing = toView(position).x < toView(game.player.position).x ? 1 : -1;
-      drawVegetable(ctx, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, seed: index, frame });
+      drawKeptVegetable(ctx, spriteCache, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, seed: index, frame });
     },
   }));
   // La partie finie, la mascotte tombée passe devant tout.

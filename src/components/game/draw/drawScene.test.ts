@@ -8,6 +8,7 @@ import { VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
+import { createSpriteCache } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
 const flyingShot = { id: 1, position: { x: 800, y: 500 }, velocity: { x: 12, y: 0 } };
@@ -26,7 +27,7 @@ const pictureAfter = (...scenes: Scene[]) => {
   const lostBackdrop = document.createElement("canvas");
 
   const { ctx } = canvases.contextOf(canvas);
-  scenes.forEach((scene) => drawScene(ctx, scene, { backdrop: lostBackdrop, cursor: center, showsCrosshair: false }));
+  scenes.forEach((scene) => drawScene(ctx, scene, { backdrop: lostBackdrop, cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) }));
 
   return canvases.contextOf(canvas).picture();
 };
@@ -34,7 +35,7 @@ const pictureAfter = (...scenes: Scene[]) => {
 const pictureOfFrame = (scene: Scene, backdrop: HTMLCanvasElement) => {
   const canvas = document.createElement("canvas");
   const { ctx } = canvases.contextOf(canvas);
-  drawScene(ctx, scene, { backdrop, cursor: center, showsCrosshair: false });
+  drawScene(ctx, scene, { backdrop, cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
 
   return canvases.contextOf(canvas).picture();
 };
@@ -160,7 +161,8 @@ describe("what a frame shows of the larger map", () => {
     const picture = pictureOfFrame({ ...sceneWithoutShot, camera }, createBackdrop(1));
 
     const { x, y } = cameraOrigin(camera);
-    expect(shiftsIn(picture, "drawImage")).toEqual([{ x: -x, y: -y }]);
+    // La première image posée est celle du décor fixe.
+    expect(shiftsIn(picture, "drawImage")[0]).toEqual({ x: -x, y: -y });
   });
 
   test("has an arrow at the edge for an enemy out of view", () => {
