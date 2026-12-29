@@ -386,6 +386,58 @@ describe("the scoreboards of the game window", () => {
     expect(screen.getByTestId("game-end-screen")).not.toHaveTextContent("Meilleur score");
   });
 
+  test("a score that beats the player's best shows the new record badge", async () => {
+    localStorage.setItem(BEST_SCORE_KEY, "500");
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(screen.getByText("Nouveau record !")).toBeInTheDocument();
+  });
+
+  test("a score under the player's best of all time shows no badge, even as the best of this browser", async () => {
+    localStorage.setItem(BEST_SCORE_KEY, "500");
+    jest.mocked(sendGameScore).mockResolvedValue({ session: [], allTime: [{ rank: 1, name: "Ada Lovelace", score: 3000, isMe: true }] });
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+  });
+
+  test("no badge shows while the score is being sent", () => {
+    localStorage.setItem(BEST_SCORE_KEY, "500");
+    jest.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+  });
+
+  test("a score under the best of this browser shows no badge, even as the player's best of all time", async () => {
+    localStorage.setItem(BEST_SCORE_KEY, "2000");
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+  });
+
+  test("with no scoreboard, a score that beats the best of this browser shows the badge", async () => {
+    localStorage.setItem(BEST_SCORE_KEY, "500");
+    jest.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByText("Le classement n'est pas disponible pour le moment.");
+
+    expect(screen.getByText("Nouveau record !")).toBeInTheDocument();
+  });
+
   test("a person the backend knows no name of shows as Anonyme", async () => {
     jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);

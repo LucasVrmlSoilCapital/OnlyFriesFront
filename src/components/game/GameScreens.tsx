@@ -2,8 +2,9 @@ import React from "react";
 import { getDiagnosis } from "../../game";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
+import { STICKER_CLASSES } from "../design/stickerClasses";
 import { ScoreboardState } from "../../hooks/useGameScoreboard";
-import { GameResult } from "./bestScore";
+import { beatsPlayerBest, GameResult } from "./bestScore";
 import { EndScoreboard } from "./EndScoreboard";
 
 const CARD_CLASSES = `m-auto max-h-full space-y-tight overflow-y-auto p-between text-center ${BLOCK_CLASSES}`;
@@ -41,22 +42,30 @@ export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => (
 
 type EndScreenProps = GameResult & { scoreboard: ScoreboardState; onReplay: () => void };
 
-export const EndScreen: React.FC<EndScreenProps> = ({ score, bestScore, scoreboard, onReplay }) => (
-  <div className={`bg-ink/30 ${OVERLAY_CLASSES}`}>
-    <div data-testid="game-end-screen" className={`w-full max-w-xl !mr-inside ${CARD_CLASSES}`}>
-      <p className="font-display text-title uppercase">Overdose de vitamines !</p>
-      <p className="font-display text-figure text-action">
-        <span className="sr-only">Score de cholestérol : </span>
-        {score}
-      </p>
-      <p className="-rotate-2 rounded-sticker border-line border-ink bg-page px-inside py-tight font-display text-heading shadow-hard-sm">
-        {getDiagnosis(score)}
-      </p>
-      <Button onClick={onReplay} autoFocus>
-        Rejouer
-      </Button>
-      {/* Sous le bouton : sur un écran bas, le focus ne fait pas défiler le score hors de vue. */}
-      <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
+export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...result }) => {
+  const { score, bestScore } = result;
+  const isPlayerRecord = beatsPlayerBest(result, scoreboard);
+
+  return (
+    <div className={`bg-ink/30 ${OVERLAY_CLASSES}`}>
+      <div data-testid="game-end-screen" className={`w-full max-w-xl !mr-inside ${CARD_CLASSES}`}>
+        <p className="font-display text-title uppercase">Overdose de vitamines !</p>
+        <div className="relative mx-auto w-fit">
+          <p className="font-display text-figure text-action">
+            <span className="sr-only">Score de cholestérol : </span>
+            {score}
+          </p>
+          {isPlayerRecord && <p className={`absolute left-full top-0 whitespace-nowrap ${STICKER_CLASSES}`}>Nouveau record !</p>}
+        </div>
+        <p className="-rotate-2 rounded-sticker border-line border-ink bg-page px-inside py-tight font-display text-heading shadow-hard-sm">
+          {getDiagnosis(score)}
+        </p>
+        <Button onClick={onReplay} autoFocus>
+          Rejouer
+        </Button>
+        {/* Sous le bouton : sur un écran bas, le focus ne fait pas défiler le score hors de vue. */}
+        <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
+      </div>
     </div>
-  </div>
-);
+  );
+};
