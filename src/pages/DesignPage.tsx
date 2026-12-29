@@ -97,7 +97,7 @@ const SPACING_TOKENS: { name: keyof typeof spacing.steps; role: string; barClass
 ];
 
 const TEXT_SIZE_TOKENS: { name: keyof typeof textSizes; role: string; sampleClass: string }[] = [
-  { name: "figure", role: "Un chiffre seul, en grand, en display", sampleClass: "font-display text-figure" },
+  { name: "figure", role: "Un nombre seul, en grand, en display", sampleClass: "font-display text-figure" },
   { name: "title", role: "Le titre de la page, en display", sampleClass: "font-display text-title" },
   { name: "heading", role: "Un titre de section, en display", sampleClass: "font-display text-heading" },
   { name: "body", role: "Le texte par défaut", sampleClass: "text-body" },
