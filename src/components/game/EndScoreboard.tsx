@@ -10,9 +10,23 @@ const MESSAGES = {
 
 const NAMELESS_PLAYER = "Anonyme";
 
-export const EndScoreboard: React.FC<{ scoreboard: ScoreboardState }> = ({ scoreboard }) => {
+interface EndScoreboardProps {
+  scoreboard: ScoreboardState;
+  bestScore: number;
+}
+
+export const EndScoreboard: React.FC<EndScoreboardProps> = ({ scoreboard, bestScore }) => {
+  if (scoreboard.status === "sending") {
+    return <p>{MESSAGES.sending}</p>;
+  }
+
   if (scoreboard.status !== "shown") {
-    return <p className="text-note">{MESSAGES[scoreboard.status]}</p>;
+    return (
+      <div>
+        <p>{`Meilleur score : ${bestScore}`}</p>
+        <p>{MESSAGES[scoreboard.status]}</p>
+      </div>
+    );
   }
 
   const { session, allTime } = scoreboard.scoreboards;

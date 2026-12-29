@@ -298,17 +298,6 @@ describe("GameWindow", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  test("the end screen shows the score, its diagnosis and the best score of this browser", () => {
-    localStorage.setItem(BEST_SCORE_KEY, "2000");
-    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-
-    loseAt840();
-
-    const endScreen = screen.getByTestId("game-end-screen");
-    expect(endScreen).toHaveTextContent("Meilleur score : 2000");
-    expect(endScreen).not.toHaveTextContent("Nouveau record");
-  });
-
   test("the score stands alone above its diagnosis, and only a screen reader hears what the number is", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
@@ -337,7 +326,6 @@ describe("GameWindow", () => {
 
     loseAt840();
 
-    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Nouveau record ! Meilleur score : 840");
     expect(localStorage.getItem(BEST_SCORE_KEY)).toBe("840");
   });
 
@@ -388,6 +376,16 @@ describe("the scoreboards of the game window", () => {
     expect(linesOf("Depuis toujours")[1]).toHaveTextContent("8. Ada Lovelace (vous)840");
   });
 
+  test("with the scoreboards shown, the end screen has no line for the best score of this browser", async () => {
+    localStorage.setItem(BEST_SCORE_KEY, "2000");
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(screen.getByTestId("game-end-screen")).not.toHaveTextContent("Meilleur score");
+  });
+
   test("a person the backend knows no name of shows as Anonyme", async () => {
     jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
@@ -400,23 +398,25 @@ describe("the scoreboards of the game window", () => {
 
   test("the end screen says that the score is refused, and shows the best score of this browser", async () => {
     jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    localStorage.setItem(BEST_SCORE_KEY, "2000");
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
 
     expect(await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.")).toBeInTheDocument();
-    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 840");
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 2000");
     expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
   });
 
   test("when the score cannot be sent, the end screen says the scoreboard is unavailable and keeps the best score of this browser", async () => {
     jest.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
+    localStorage.setItem(BEST_SCORE_KEY, "2000");
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
 
     expect(await screen.findByText("Le classement n'est pas disponible pour le moment.")).toBeInTheDocument();
-    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 840");
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 2000");
   });
 
   test("a game the backend never started sends no score", async () => {
