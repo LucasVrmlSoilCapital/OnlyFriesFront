@@ -5,7 +5,7 @@ describe("MessageScreen", () => {
   test("a yellow page shows the mascot, the title and the text", () => {
     render(
       <MessageScreen
-        mascot={<img alt="La mascotte est perdue" />}
+        mascot={<img alt="Bintje a perdu son chemin" />}
         title="Rien ici"
         text="Repartez de l'accueil."
         onGoToStartPage={() => {}}
@@ -13,7 +13,7 @@ describe("MessageScreen", () => {
     );
 
     expect(screen.getByTestId("message-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
-    expect(screen.getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje a perdu son chemin" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Rien ici" })).toBeInTheDocument();
     expect(screen.getByText("Repartez de l'accueil.")).toBeInTheDocument();
   });

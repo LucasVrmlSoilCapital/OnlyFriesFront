@@ -43,7 +43,7 @@ const COLOR_TOKENS: { name: keyof typeof colors; role: string; swatchClass: stri
   { name: "ok", role: "Payé, ouvert, réussi", swatchClass: "bg-ok" },
   { name: "disabled", role: "Le fond d'un contrôle désactivé", swatchClass: "bg-disabled" },
   { name: "disabled-ink", role: "Le texte d'un contrôle désactivé", swatchClass: "bg-disabled-ink" },
-  { name: "fry", role: "Les frites, comme celles de la mascotte", swatchClass: "bg-fry" },
+  { name: "fry", role: "Les frites, comme celles de Bintje", swatchClass: "bg-fry" },
 ];
 
 const FONT_TOKENS = [
@@ -349,7 +349,7 @@ const MascotSection: React.FC = () => (
     <ul className="grid grid-cols-2 gap-between sm:grid-cols-3">
       {MASCOT_VERSIONS.map(({ name, situation }) => (
         <li key={name} aria-label={`mascot-${name}`}>
-          <img src={`/mascot/${name}.svg`} alt={`La mascotte, version ${name}`} className="mx-auto h-40" />
+          <img src={`/mascot/${name}.svg`} alt={`Bintje, version ${name}`} className="mx-auto h-40" />
           <div className="mt-tight space-y-tight">
             <p className="font-bold">{name}</p>
             <p className="text-note">{situation}</p>
@@ -521,7 +521,7 @@ const MessageScreenStates: React.FC = () => (
       {/* Cet espace compense la marge négative de l'écran : sans lui, l'écran déborde sur le haut de la carte. */}
       <div className="pt-6">
         <MessageScreen
-          mascot={<img src="/mascot/sad.svg" alt="La mascotte pleure, ses frites sont ramollies" className="mx-auto h-40" />}
+          mascot={<img src="/mascot/sad.svg" alt="Bintje pleure, ses frites sont ramollies" className="mx-auto h-40" />}
           title="Trop tard, les commandes sont clôturées"
           text="Camille Dupont a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !"
           onGoToStartPage={() => {}}

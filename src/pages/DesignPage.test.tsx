@@ -11,7 +11,7 @@ const colorTokens = [
   { name: "ok", role: "Payé, ouvert, réussi", hex: "#26793F" },
   { name: "disabled", role: "Le fond d'un contrôle désactivé", hex: "#E3D5B0" },
   { name: "disabled-ink", role: "Le texte d'un contrôle désactivé", hex: "#6B5B47" },
-  { name: "fry", role: "Les frites, comme celles de la mascotte", hex: "#FFB627" },
+  { name: "fry", role: "Les frites, comme celles de Bintje", hex: "#FFB627" },
 ];
 
 const spacingTokens = [
@@ -116,6 +116,15 @@ describe("DesignPage", () => {
       expect(textSizeItem).toHaveTextContent(role);
       expect(textSizeItem).toHaveTextContent(value);
       expect(textSizeItem).toHaveTextContent("Une grande mitraillette");
+    }
+  });
+
+  test("the image of each version of the mascot is described with the name Bintje", () => {
+    render(<DesignPage />);
+
+    for (const { name } of mascotVersions) {
+      const versionItem = screen.getByRole("listitem", { name: `mascot-${name}` });
+      expect(within(versionItem).getByRole("img")).toHaveAccessibleName(`Bintje, version ${name}`);
     }
   });
 
@@ -365,10 +374,10 @@ describe("DesignPage", () => {
 
     const welcomeItem = screen.getByRole("listitem", { name: "mascot-welcome-animated" });
     expect(welcomeItem).toHaveTextContent("Accueil : le bras salue deux fois");
-    expect(within(welcomeItem).getByRole("img", { name: "La mascotte salue de la main" })).toBeInTheDocument();
+    expect(within(welcomeItem).getByRole("img", { name: "Bintje salue de la main" })).toBeInTheDocument();
     const asleepItem = screen.getByRole("listitem", { name: "mascot-asleep-animated" });
     expect(asleepItem).toHaveTextContent("Friterie fermée : les « z z z » montent en boucle");
-    expect(within(asleepItem).getByRole("img", { name: "La mascotte dort" })).toBeInTheDocument();
+    expect(within(asleepItem).getByRole("img", { name: "Bintje dort" })).toBeInTheDocument();
   });
 
   test("the lost mascot is shown with its question mark tilting", () => {
@@ -376,7 +385,7 @@ describe("DesignPage", () => {
 
     const lostItem = screen.getByRole("listitem", { name: "mascot-lost-animated" });
     expect(lostItem).toHaveTextContent("Perdu : le point d'interrogation penche en boucle");
-    expect(within(lostItem).getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
+    expect(within(lostItem).getByRole("img", { name: "Bintje a perdu son chemin" })).toBeInTheDocument();
     expect(within(lostItem).getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-mark-tilt");
   });
 
@@ -385,7 +394,7 @@ describe("DesignPage", () => {
 
     const screenItem = screen.getByRole("listitem", { name: "message-screen" });
     expect(screenItem).toHaveTextContent("Un message et le retour à l'accueil");
-    expect(within(screenItem).getByRole("img", { name: "La mascotte pleure, ses frites sont ramollies" })).toBeInTheDocument();
+    expect(within(screenItem).getByRole("img", { name: "Bintje pleure, ses frites sont ramollies" })).toBeInTheDocument();
     expect(within(screenItem).getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
     expect(screenItem).toHaveTextContent(
       "Camille Dupont a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !"

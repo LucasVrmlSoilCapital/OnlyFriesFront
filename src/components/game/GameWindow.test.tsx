@@ -124,6 +124,12 @@ describe("GameLauncher", () => {
     mockStageCount = 0;
   });
 
+  test("the intro of the game calls the mascot Bintje", () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    expect(screen.getByText("Les légumes attaquent la friterie. Bintje a besoin de vous.")).toBeInTheDocument();
+  });
+
   // Le code de la fenêtre ne se charge qu'une fois par fichier de test : ce test doit l'ouvrir le premier.
   test("while the game loads, its button alone shows it and takes no second click", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);

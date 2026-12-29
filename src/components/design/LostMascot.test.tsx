@@ -5,7 +5,7 @@ describe("LostMascot", () => {
   test("the mascot is announced as an image of a lost mascot", () => {
     render(<LostMascot />);
 
-    expect(screen.getByRole("img", { name: "La mascotte est perdue" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje a perdu son chemin" })).toBeInTheDocument();
   });
 
   test("the question mark tilts around its dot in a loop, when motion is not reduced", () => {

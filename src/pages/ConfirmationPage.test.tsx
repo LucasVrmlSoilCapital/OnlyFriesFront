@@ -280,7 +280,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("La mascotte tend la main, un euro dans chaque œil");
+    const mascot = await screen.findByAltText("Bintje tend la main, un euro dans chaque œil");
     expect(mascot).toHaveAttribute("src", "/mascot/to-pay.svg");
   });
 
@@ -292,7 +292,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
+    const mascot = await screen.findByAltText("Bintje serre un cœur dans ses bras");
     expect(mascot).toHaveAttribute("src", "/mascot/hug.svg");
   });
 
@@ -301,7 +301,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("La mascotte pleure, ses frites sont ramollies");
+    const mascot = await screen.findByAltText("Bintje pleure, ses frites sont ramollies");
     expect(mascot).toHaveAttribute("src", "/mascot/sad.svg");
   });
 
@@ -461,7 +461,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("La mascotte tend la main, un euro dans chaque œil");
+    const mascot = await screen.findByAltText("Bintje tend la main, un euro dans chaque œil");
     const backLink = screen.getByRole("link", { name: "Retour au menu" });
     expect(backLink.compareDocumentPosition(mascot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(backLink).not.toHaveClass("absolute");
@@ -487,7 +487,7 @@ describe("ConfirmationPage", () => {
 
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
 
-    const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
+    const mascot = await screen.findByAltText("Bintje serre un cœur dans ses bras");
     expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
   });
 
@@ -499,7 +499,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("La mascotte serre un cœur dans ses bras");
+    const mascot = await screen.findByAltText("Bintje serre un cœur dans ses bras");
     expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
   });
 
@@ -586,11 +586,11 @@ describe("ConfirmationPage", () => {
     (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
-    expect(await screen.findByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(await screen.findByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
 
     await confirmTheGroupOrder();
 
-    const mascot = await screen.findByAltText("La mascotte porte la commande dans un sac");
+    const mascot = await screen.findByAltText("Bintje porte la commande dans un sac");
     expect(mascot).toHaveAttribute("src", "/mascot/carrying.svg");
     expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
@@ -612,7 +612,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("La mascotte porte la commande dans un sac");
+    const mascot = await screen.findByAltText("Bintje porte la commande dans un sac");
     expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
     expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
@@ -625,7 +625,7 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
     expect(screen.getByText("Passez la commande sur Fritzy, puis confirmez-la en bas de page.")).toBeInTheDocument();
-    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
   });
@@ -652,7 +652,7 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
-    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
   });
 
   test("the top of the owner's page follows a closing made on another device", async () => {
@@ -682,7 +682,7 @@ describe("ConfirmationPage", () => {
     });
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
-    expect(screen.getByAltText("La mascotte porte la commande dans un sac")).not.toHaveClass(
+    expect(screen.getByAltText("Bintje porte la commande dans un sac")).not.toHaveClass(
       "motion-safe:animate-mascot-bounce"
     );
     jest.useRealTimers();
@@ -696,7 +696,7 @@ describe("ConfirmationPage", () => {
     await confirmTheGroupOrder();
 
     await screen.findByRole("alert");
-    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
   });
 
@@ -708,7 +708,7 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
     expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
-    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toHaveAttribute("src", "/mascot/hug.svg");
+    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toHaveAttribute("src", "/mascot/hug.svg");
   });
 
   test("a participant who did not mark their order as paid reads that it is too late, with no way to pay", async () => {
@@ -724,7 +724,7 @@ describe("ConfirmationPage", () => {
         "Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez Grace Hopper tout de suite."
       )
     ).toBeInTheDocument();
-    expect(screen.getByAltText("La mascotte pleure, ses frites sont ramollies")).toHaveAttribute("src", "/mascot/sad.svg");
+    expect(screen.getByAltText("Bintje pleure, ses frites sont ramollies")).toHaveAttribute("src", "/mascot/sad.svg");
     expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
   });
@@ -745,7 +745,7 @@ describe("ConfirmationPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
     expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
-    expect(screen.getByAltText("La mascotte serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
   });
 
   test("an owner without a name is named by their email in a closed session", async () => {

@@ -96,18 +96,18 @@ export const ConfirmationPage = (userId: any) => {
 
   const getHeroMascot = () => {
     if (isOwnerOfPlacedGroupOrder) {
-      return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
+      return { src: "/mascot/carrying.svg", alt: "Bintje porte la commande dans un sac" };
     }
 
     if (isOrderLeftOut || isUnpaidParticipantInClosedSession) {
-      return { src: "/mascot/sad.svg", alt: "La mascotte pleure, ses frites sont ramollies" };
+      return { src: "/mascot/sad.svg", alt: "Bintje pleure, ses frites sont ramollies" };
     }
 
     if (mustPayToBeIncluded) {
-      return { src: "/mascot/to-pay.svg", alt: "La mascotte tend la main, un euro dans chaque œil" };
+      return { src: "/mascot/to-pay.svg", alt: "Bintje tend la main, un euro dans chaque œil" };
     }
 
-    return { src: "/mascot/hug.svg", alt: "La mascotte serre un cœur dans ses bras" };
+    return { src: "/mascot/hug.svg", alt: "Bintje serre un cœur dans ses bras" };
   };
 
   const heroMascot = getHeroMascot();

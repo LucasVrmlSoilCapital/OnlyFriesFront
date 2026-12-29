@@ -4,7 +4,7 @@ import React from "react";
 export const WelcomeMascot: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     role="img"
-    aria-label="La mascotte salue de la main"
+    aria-label="Bintje salue de la main"
     className={className}
     viewBox="-30 0 320 300"
     fill="none"

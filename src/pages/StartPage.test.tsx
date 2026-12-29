@@ -222,8 +222,8 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bienvenue sur OnlyFries !");
-    expect(screen.getByRole("img", { name: "La mascotte salue de la main" })).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "La mascotte dort" })).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje salue de la main" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Bintje dort" })).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -241,7 +241,7 @@ describe("StartPage", () => {
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("img", { name: "La mascotte salue de la main" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje salue de la main" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -250,8 +250,8 @@ describe("StartPage", () => {
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("img", { name: "La mascotte dort" })).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "La mascotte salue de la main" })).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje dort" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Bintje salue de la main" })).not.toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("FERMÉ");
     expect(screen.getByRole("alert")).toHaveTextContent(
       "La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30."

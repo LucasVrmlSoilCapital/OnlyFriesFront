@@ -36,7 +36,7 @@ describe("TooLatePage", () => {
       await screen.findByText("Grace Hopper a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !")
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "La mascotte pleure, ses frites sont ramollies" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: "Bintje pleure, ses frites sont ramollies" })).toHaveAttribute(
       "src",
       "/mascot/sad.svg"
     );

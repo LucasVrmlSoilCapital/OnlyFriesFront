@@ -18,7 +18,7 @@ export const TooLatePage = () => {
 
   return (
     <MessageScreen
-      mascot={<img src="/mascot/sad.svg" alt="La mascotte pleure, ses frites sont ramollies" className="mx-auto h-40" />}
+      mascot={<img src="/mascot/sad.svg" alt="Bintje pleure, ses frites sont ramollies" className="mx-auto h-40" />}
       title="Trop tard, les commandes sont clôturées"
       text={message}
       onGoToStartPage={() => navigate("/")}

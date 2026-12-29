@@ -4,7 +4,7 @@ import React from "react";
 export const LostMascot: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     role="img"
-    aria-label="La mascotte est perdue"
+    aria-label="Bintje a perdu son chemin"
     className={className}
     viewBox="-30 0 320 300"
     fill="none"

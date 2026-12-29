@@ -5,7 +5,7 @@ describe("AsleepMascot", () => {
   test("the mascot is announced as an image of it sleeping", () => {
     render(<AsleepMascot />);
 
-    expect(screen.getByRole("img", { name: "La mascotte dort" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje dort" })).toBeInTheDocument();
   });
 
   test("the z z z rise in a loop, when motion is not reduced", () => {
