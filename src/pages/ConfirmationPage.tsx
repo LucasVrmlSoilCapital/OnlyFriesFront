@@ -92,6 +92,8 @@ export const ConfirmationPage = (userId: any) => {
   const isStillToPay = isPayingParticipant && userTotal > 0 && !hasPaid;
   const isWaitingForSentOrder = userItems.length > 0 && !isStillToPay;
 
+  const gameBlock = isWaitingForSentOrder && sessionCode && <GameLauncher sessionCode={sessionCode} />;
+
   const getHeroMascot = () => {
     if (isOwnerOfPlacedGroupOrder) {
       return { src: "/mascot/carrying.svg", alt: "La mascotte porte la commande dans un sac" };
@@ -245,7 +247,7 @@ export const ConfirmationPage = (userId: any) => {
             </div>
           )}
 
-          {isWaitingForSentOrder && sessionCode && <GameLauncher sessionCode={sessionCode} />}
+          {!isMainUser && gameBlock}
 
           {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
           {mustPayToBeIncluded && orderSummary}
@@ -260,6 +262,12 @@ export const ConfirmationPage = (userId: any) => {
             onSessionStateChange={applySessionState}
           />
         </div>
+      )}
+
+      {/* Sur la page du propriétaire, le jeu et son podium ne doivent pas repousser les commandes */}
+      {isMainUser && gameBlock && (
+        // Sur un téléphone, le jeu n'affiche rien : sa colonne ne doit pas laisser un vide.
+        <div className={`pb-section text-center empty:hidden ${TOP_COLUMN_CLASSES}`}>{gameBlock}</div>
       )}
     </div>
   );

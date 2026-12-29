@@ -987,6 +987,16 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
   });
 
+  test("on the owner's page, the game comes below the session section", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+
+    render(<ConfirmationPage userId="ada" />);
+    const button = await screen.findByRole("button", { name: "Jouer en attendant" });
+
+    const sessionSection = screen.getByTestId("session-section");
+    expect(sessionSection.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   test("a person in a session paid by the company can play once their order is sent", async () => {
     (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_paid_by_company: true } });
 
