@@ -1,0 +1,106 @@
+// Règles des scores du jeu, en fonctions simples : les tests du front les lancent aussi.
+
+// Doit suivre les réglages du jeu (highestPointsPerSecond) : un test du front compare les deux.
+export const HIGHEST_POINTS_PER_SECOND = 160;
+
+// Un jeton gardé des heures n'ouvre pas un score sans limite.
+const LONGEST_COUNTED_SECONDS = 30 * 60;
+
+const LINES_PER_SCOREBOARD = 5;
+
+export interface StartedGame {
+  userId: string;
+  startedAtMs: number;
+  isEnded: boolean;
+}
+
+/** La fin de partie annoncée par le navigateur : le score et la vague ne sont pas encore vérifiés. */
+export interface EndOfGame {
+  userId: string;
+  score: unknown;
+  wave: unknown;
+  nowMs: number;
+}
+
+export type Refusal = "unknown_game" | "other_player" | "already_ended" | "invalid_score" | "score_too_high";
+
+export type Verdict<Game extends StartedGame> = { refusal: Refusal } | { refusal: null; game: Game };
+
+export const checkEndOfGame = <Game extends StartedGame>(
+  game: Game | null,
+  { userId, score, wave, nowMs }: EndOfGame,
+): Verdict<Game> => {
+  if (game === null) {
+    return { refusal: "unknown_game" };
+  }
+  if (game.userId !== userId) {
+    return { refusal: "other_player" };
+  }
+  if (game.isEnded) {
+    return { refusal: "already_ended" };
+  }
+  if (!isCount(score) || !isCount(wave)) {
+    return { refusal: "invalid_score" };
+  }
+  if (score > highestScoreAfter(nowMs - game.startedAtMs)) {
+    return { refusal: "score_too_high" };
+  }
+
+  return { refusal: null, game };
+};
+
+interface Membership {
+  userId: string;
+  ownerId: string;
+  hasOrder: boolean;
+}
+
+export const isInSession = ({ userId, ownerId, hasOrder }: Membership): boolean => userId === ownerId || hasOrder;
+
+export interface PlayerScore {
+  userId: string;
+  score: number;
+}
+
+export interface RankedScore extends PlayerScore {
+  rank: number;
+  isMe: boolean;
+}
+
+/**
+ * Le meilleur score de chaque personne, du plus haut au plus bas : les cinq premiers, puis la ligne du joueur
+ * quand elle est plus loin. Les scores arrivent dans l'ordre où ils ont été faits.
+ */
+export const rankScores = (scores: PlayerScore[], playerId: string): RankedScore[] => {
+  const ranked = bestOfEach(scores).map(({ userId, score }, index) => ({
+    userId,
+    score,
+    rank: index + 1,
+    isMe: userId === playerId,
+  }));
+
+  return ranked.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
+};
+
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+const highestScoreAfter = (elapsedMs: number): number => {
+  const countedSeconds = Math.min(elapsedMs / 1000, LONGEST_COUNTED_SECONDS);
+
+  return Math.floor(countedSeconds * HIGHEST_POINTS_PER_SECOND);
+};
+
+// Le tri garde l'ordre d'arrivée entre deux scores égaux : le premier fait reste devant.
+const bestOfEach = (scores: PlayerScore[]): PlayerScore[] => {
+  const highestFirst = [...scores].sort((first, second) => second.score - first.score);
+
+  const bestByPlayer = new Map<string, PlayerScore>();
+  highestFirst.forEach((entry) => {
+    if (!bestByPlayer.has(entry.userId)) {
+      bestByPlayer.set(entry.userId, entry);
+    }
+  });
+
+  return Array.from(bestByPlayer.values());
+};
