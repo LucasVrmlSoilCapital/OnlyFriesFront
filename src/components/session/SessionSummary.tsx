@@ -2,6 +2,7 @@ import React from "react";
 import { Banner, Button, ButtonLink } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { formatPrice } from "../../utils/formatPrice";
+import { FritzySetupHelp } from "./FritzySetupHelp";
 import type { FailedOwnerStep } from "../../hooks/useSessionDetails";
 import type { MenuFailure } from "../../types/menu";
 
@@ -75,9 +76,12 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
 
     return (
       fritzyLink && (
-        <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
-          Commander sur Fritzy
-        </ButtonLink>
+        <>
+          <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
+            Commander sur Fritzy
+          </ButtonLink>
+          {isMainUser && <FritzySetupHelp />}
+        </>
       )
     );
   };

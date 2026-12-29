@@ -71,6 +71,16 @@ const clickReopenButton = async () =>
 
 const findConfirmButton = () => screen.findByRole("button", { name: confirmButtonName });
 
+const helpLinkName = "Première commande sur Fritzy ?";
+
+const openFritzySetupHelp = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: helpLinkName }));
+
+  return screen.getByRole("dialog");
+};
+
+const helpSteps = (help: HTMLElement) => within(help).getAllByRole("listitem");
+
 const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre commande|Commande)$/ });
 
 describe("SessionDetailsPage", () => {
@@ -168,6 +178,112 @@ describe("SessionDetailsPage", () => {
 
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "bob-fries"]);
     jest.useRealTimers();
+  });
+
+  test("the owner of a closed session opens the help for a first order on Fritzy, then closes it", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+
+    const help = await openFritzySetupHelp();
+    fireEvent.click(within(help).getByRole("button", { name: "Fermer" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("a participant never sees the help for a first order on Fritzy", async () => {
+    const ownOrder = orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" });
+    (getSession as jest.Mock).mockResolvedValue({
+      session: { code: "OPEN01", is_ordered: false, is_closed: true, user_command: ownOrder, users_command: [] },
+    });
+
+    render(<SessionDetailsPage userId="ada" />);
+
+    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    expect(screen.queryByRole("button", { name: helpLinkName })).not.toBeInTheDocument();
+  });
+
+  test("the help says why the install is needed, and that it is done once on a computer", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+
+    const help = await openFritzySetupHelp();
+
+    expect(
+      within(help).getByText(
+        "Pour que le panier Fritzy se remplisse tout seul avec la commande, faites ces étapes une seule fois, sur un ordinateur."
+      )
+    ).toBeInTheDocument();
+  });
+
+  test("the first step of the help installs Tampermonkey, with a link for Chrome and one for Firefox", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+
+    const help = await openFritzySetupHelp();
+
+    const [installTampermonkey] = helpSteps(help);
+    expect(installTampermonkey).toHaveTextContent(
+      "Installez Tampermonkey : ouvrez le lien de votre navigateur, cliquez sur « Ajouter à Google Chrome » ou « Ajouter à Firefox », puis confirmez dans la fenêtre qui s'affiche."
+    );
+    const chromeLink = within(installTampermonkey).getByRole("link", { name: "Tampermonkey pour Chrome" });
+    expect(chromeLink).toHaveAttribute(
+      "href",
+      "https://chromewebstore.google.com/detail/dhdgffkkebhmkfjojejmpbldmpobfkfo"
+    );
+    expect(chromeLink).toHaveAttribute("target", "_blank");
+    const firefoxLink = within(installTampermonkey).getByRole("link", { name: "Tampermonkey pour Firefox" });
+    expect(firefoxLink).toHaveAttribute("href", "https://addons.mozilla.org/fr/firefox/addon/tampermonkey/");
+    expect(firefoxLink).toHaveAttribute("target", "_blank");
+  });
+
+  test("the second step of the help allows user scripts, on Chrome only", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+
+    const help = await openFritzySetupHelp();
+
+    expect(helpSteps(help)[1]).toHaveTextContent(
+      "Sur Chrome seulement (avec Firefox, passez à l'étape 3) : cliquez sur la pièce de puzzle en haut à droite, faites un clic droit sur Tampermonkey, choisissez « Gérer l'extension », puis activez « Autoriser les scripts utilisateur »."
+    );
+  });
+
+  test("the third step of the help installs the script from a link opened in a new tab", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+
+    const help = await openFritzySetupHelp();
+
+    expect(helpSteps(help)).toHaveLength(3);
+    const installScript = helpSteps(help)[2];
+    expect(installScript).toHaveTextContent(
+      "Ouvrez le lien ci-dessous, puis cliquez sur « Installer » dans l'onglet qui s'ouvre."
+    );
+    const scriptLink = within(installScript).getByRole("link", { name: "Installer le script Fritzy" });
+    expect(scriptLink).toHaveAttribute("href", "/fritzy-prefill.user.js");
+    expect(scriptLink).toHaveAttribute("target", "_blank");
+  });
+
+  test("no quotation mark of the help can stand alone at the end or the start of a line", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    render(<SessionDetailsPage userId="owner" />);
+
+    const help = await openFritzySetupHelp();
+
+    // Seule une espace insécable empêche la coupure : toHaveTextContent la confondrait avec une espace simple.
+    expect(help.textContent).toContain("«\u00a0Autoriser les scripts utilisateur\u00a0»");
+    expect(help.textContent).not.toMatch(/« | »/);
   });
 
   test("the participants are one list, each with one badge: paid, not paid, no order, or nothing to pay for the owner", async () => {
