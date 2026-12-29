@@ -21,11 +21,12 @@ export const saveBestScore = (score: number): GameResult => {
 
 /**
  * Dit si ce score est un record : il bat le meilleur score de ce navigateur, et aucun score du joueur dans le classement
- * de toujours, qui garde aussi les parties jouées dans un autre navigateur, ne le dépasse.
+ * de toujours, qui garde aussi les parties jouées dans un autre navigateur, ne le dépasse. Un score refusé n'est
+ * jamais un record.
  */
 export const beatsPlayerBest = ({ score, isRecord }: GameResult, scoreboard: ScoreboardState): boolean => {
   // Le badge attend la réponse : il ne doit pas apparaître puis disparaître.
-  if (scoreboard.status === "sending") {
+  if (scoreboard.status === "sending" || scoreboard.status === "refused") {
     return false;
   }
 

@@ -470,6 +470,17 @@ describe("the scoreboards of the game window", () => {
     expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
   });
 
+  test("a refused score shows no new record badge, even as the best of this browser", async () => {
+    localStorage.setItem(BEST_SCORE_KEY, "500");
+    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.");
+
+    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+  });
+
   test("when the score cannot be sent, the end screen says the scoreboard is unavailable and keeps the best score of this browser", async () => {
     jest.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
     localStorage.setItem(BEST_SCORE_KEY, "2000");
