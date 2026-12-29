@@ -1,6 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { requestGameToken } from "../../api/gameScores";
 import { MessageModal } from "../design";
 import { HiddenGameLauncher } from "./HiddenGameLauncher";
+import { createFakeAudio } from "./sound/fakeAudio";
+
+jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
+jest.mock("../../api/gameScores", () => ({ requestGameToken: jest.fn(), sendGameScore: jest.fn() }));
+// jsdom ne dessine pas : la scène du jeu n'est pas montée.
+jest.mock("./GameStage", () => ({ GameStage: () => null }));
+
+let mockAudio = createFakeAudio();
 
 // jsdom n'a pas de matchMedia : l'écran dit s'il peut jouer.
 const givenScreen = ({ canPlay }: { canPlay: boolean }) => {
@@ -12,7 +22,13 @@ const pressSlash = (target: Element = document.body) => fireEvent.keyDown(target
 
 const commandField = () => screen.getByRole("textbox", { name: "Votre message" });
 
-beforeEach(() => givenScreen({ canPlay: true }));
+const enterCommand = (command: string) => userEvent.type(commandField(), `${command}{enter}`);
+
+beforeEach(() => {
+  givenScreen({ canPlay: true });
+  mockAudio = createFakeAudio();
+  jest.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
+});
 
 describe("opening the command line", () => {
   test("pressing / opens the command line, with the focus in its empty field", () => {
@@ -82,5 +98,20 @@ describe("when / opens nothing", () => {
     fireEvent.keyDown(document.body, { key: "/", metaKey: true });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("the secret word", () => {
+  test("bintje, whatever its case and the spaces around, closes the command line and opens the game without a session", async () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand("  BinTje ");
+
+    expect(await screen.findByRole("dialog", { name: "Frites contre légumes" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Le passe-plat" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    expect(requestGameToken).toHaveBeenCalledWith(undefined);
   });
 });
