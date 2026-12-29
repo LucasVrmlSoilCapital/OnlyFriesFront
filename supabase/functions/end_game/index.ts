@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { checkEndOfGame, PlayerScore, RankedScore, rankScores } from "../_shared/gameScoreRules.ts";
+import { checkEndOfGame, PlayerScore, RankedScore, rankScores, scoreboardNameOf } from "../_shared/gameScoreRules.ts";
 
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
@@ -123,15 +123,14 @@ async function readEndedScores(supabase: SupabaseClient) {
   }
 }
 
-/** Le nom que l'application montre pour chaque personne : son nom, sinon son email. */
+/** Le nom de chaque personne au classement, `null` quand son compte n'en donne aucun. */
 async function readNames(supabase: SupabaseClient, lines: RankedScore[]) {
   const userIds = [...new Set(lines.map((line) => line.userId))];
   const profiles = await Promise.all(userIds.map((userId) => supabase.auth.admin.getUserById(userId)));
 
   return new Map(
     profiles.map(({ data }, index) => {
-      const user = data.user;
-      const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || null;
+      const name = data.user && scoreboardNameOf(data.user);
 
       return [userIds[index], name];
     }),
