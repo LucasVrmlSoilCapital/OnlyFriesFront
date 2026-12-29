@@ -51,4 +51,13 @@ describe("ketchup shots", () => {
 
     expect(state.shots).toEqual([]);
   });
+
+  test("a shot aimed exactly at the player is not fired", () => {
+    const game = gameWithPlayerAt({ x: 500, y: 500 });
+
+    const { state, events } = play(game, 1, { ...IDLE, shootAt: { x: 500, y: 500 } });
+
+    expect(state.shots).toEqual([]);
+    expect(events).toEqual([]);
+  });
 });

@@ -1,6 +1,6 @@
 import { CORN_KERNEL, KETCHUP } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
-import { addPoints, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
+import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
 import { GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
 import { tickDown } from "./tickDown";
 
@@ -8,7 +8,8 @@ export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResu
   const { player } = state;
   const cooldown = tickDown(player.ketchupCooldownTicks);
   const cooled = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
-  if (shootAt === null || cooldown > 0) {
+  // Un tir visant la mascotte elle-même n'a pas de direction : il resterait sur place.
+  if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || cooldown > 0) {
     return { state: cooled, events: [] };
   }
 
