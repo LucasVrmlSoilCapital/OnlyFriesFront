@@ -97,6 +97,16 @@ export const rankScores = (scores: PlayerScore[], playerId: string): RankedScore
   return ranked.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
 };
 
+/** Les classements de fin de partie. */
+export const rankScoreboards = (
+  scores: SessionScore[],
+  { sessionId, playerId }: { sessionId: number; playerId: string },
+): { sessionTop: RankedScore[]; allTimeTop: RankedScore[] } => {
+  const sessionScores = scores.filter((score) => score.sessionId === sessionId);
+
+  return { sessionTop: rankScores(sessionScores, playerId), allTimeTop: rankScores(scores, playerId) };
+};
+
 /** Les trois premiers d'une session : la ligne du joueur n'y est pas ajoutée quand elle est plus loin. */
 export const rankPodium = (
   scores: SessionScore[],

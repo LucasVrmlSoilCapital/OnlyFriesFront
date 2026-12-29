@@ -3,6 +3,7 @@ import {
   HIGHEST_POINTS_PER_SECOND,
   isInSession,
   rankPodium,
+  rankScoreboards,
   rankScores,
   scoreboardNameOf,
 } from "../../supabase/functions/_shared/gameScoreRules";
@@ -119,6 +120,20 @@ describe("the podium of a session", () => {
       { userId: "grace", score: 700, rank: 2, isMe: false },
       { userId: "alan", score: 600, rank: 3, isMe: false },
     ]);
+  });
+});
+
+describe("the scoreboards at the end of a game", () => {
+  const scores = [
+    { userId: "ada", sessionId: 7, score: 500 },
+    { userId: "grace", sessionId: 8, score: 900 },
+  ];
+
+  test("a game of a session gets the scoreboard of that session and the all-time scoreboard", () => {
+    const { sessionTop, allTimeTop } = rankScoreboards(scores, { sessionId: 7, playerId: "ada" });
+
+    expect(sessionTop).toEqual([{ userId: "ada", score: 500, rank: 1, isMe: true }]);
+    expect(allTimeTop.map((line) => line.userId)).toEqual(["grace", "ada"]);
   });
 });
 
