@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Button } from "../design";
+import { GameEvent } from "../../game";
 import { VIEW } from "./projection";
 import { GameStats } from "./stats";
 import { useGameLoop } from "../../hooks/useGameLoop";
@@ -7,7 +8,9 @@ import { useGameLoop } from "../../hooks/useGameLoop";
 interface GameStageProps {
   isStarted: boolean;
   /** L'écran de fin est affiché. */
-  isOver?: boolean;
+  isOver: boolean;
+  onEvents: (events: GameEvent[]) => void;
+  onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
 }

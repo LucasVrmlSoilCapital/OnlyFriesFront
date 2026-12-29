@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Point } from "../game";
+import { GameEvent, Point } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, GAME_KEYS } from "../components/game/controls";
 import { createBackdrop, drawScene } from "../components/game/draw/drawScene";
@@ -14,7 +14,9 @@ const HIGHEST_PIXEL_RATIO = 2;
 
 interface GameLoopCallbacks {
   isStarted: boolean;
-  isOver?: boolean;
+  isOver: boolean;
+  onEvents: (events: GameEvent[]) => void;
+  onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
 }
@@ -60,11 +62,11 @@ export const useGameLoop = (
     let frameRequest = 0;
 
     const playFrame = (now: number) => {
-      const { isStarted, isPaused: isStopped, onStats, onGameOver } = latest.current;
+      const { isStarted, isPaused: isStopped, onStats, onGameOver, onEvents } = latest.current;
       if (isStopped) {
         clock.pause();
       } else {
-        scene = playTicks(scene, clock.ticksAt(now), isStarted, controls);
+        scene = playTicks(scene, clock.ticksAt(now), { isStarted, controls, onEvents });
       }
 
       view.draw(scene, controls.cursor(), isStarted && !scene.game.isOver);
@@ -76,6 +78,8 @@ export const useGameLoop = (
 
     return () => cancelAnimationFrame(frameRequest);
   }, [canvasRef, seed, controls]);
+
+  useEffect(() => latest.current.onPauseChange(isPaused), [isPaused]);
 
   useEffect(() => listenToPlayer(canvasRef, controls, () => latest.current.isStarted, pause), [canvasRef, controls, pause]);
 
@@ -120,10 +124,18 @@ const createReporter = () => {
   };
 };
 
-const playTicks = (start: Scene, ticks: number, isStarted: boolean, controls: Controls): Scene => {
+type TickSetting = Pick<GameLoopCallbacks, "isStarted" | "onEvents"> & { controls: Controls };
+
+const playTicks = (start: Scene, ticks: number, { isStarted, controls, onEvents }: TickSetting): Scene => {
   let scene = start;
   for (let tick = 0; tick < ticks; tick++) {
-    scene = isStarted ? advanceScene(scene, controls.readTickInput()) : advanceIdleScene(scene);
+    if (!isStarted) {
+      scene = advanceIdleScene(scene);
+      continue;
+    }
+
+    scene = advanceScene(scene, controls.readTickInput());
+    onEvents(scene.events);
   }
 
   return scene;

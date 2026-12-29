@@ -65,6 +65,8 @@ export interface Scene {
   enemyLooks: Record<number, EnemyLook>;
   effects: Effect[];
   stains: Stain[];
+  /** Ce que le dernier tick a fait. */
+  events: GameEvent[];
 }
 
 /** La durée de chaque effet, en ticks. */
@@ -99,6 +101,7 @@ export const createScene = (seed: number): Scene => ({
   enemyLooks: {},
   effects: [],
   stains: [],
+  events: [],
 });
 
 /** Une image avant le début de la partie : rien ne se joue, les personnages vivent. */
@@ -127,6 +130,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
     enemyLooks: nextEnemyLooks(scene, game, events),
     effects: [...ongoingEffects, ...newEffects],
     stains: [...scene.stains, ...newStains].slice(-MAXIMUM_STAINS),
+    events,
   };
 };
 
@@ -184,21 +188,6 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   return "angry";
 };
 
-// Hors de portée, un tireur ne tire pas, même quand son arme est prête.
-const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
-  const { gun } = ENEMIES[kind];
-
-  if (gun === null || gunCooldownTicks > CHARGING_TICKS) {
-    return false;
-  }
-
-  return gun.type === "ring" || distanceBetween(position, player) <= gun.range;
-};
-
-const kernelsOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "kernel");
-
-const leavesOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "leaf");
-
 const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {
   const flyingIds = new Set(current.map((shot) => shot.id));
 
@@ -210,6 +199,10 @@ const stoppedShotsOf = (previous: Shot[], current: Shot[], sauce: Sauce) => {
       sauce,
     }));
 };
+
+const kernelsOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "kernel");
+
+const leavesOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "leaf");
 
 const effectsOf = (event: GameEvent): Effect[] => {
   switch (event.type) {
@@ -278,6 +271,17 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
       return [id, look];
     }),
   );
+};
+
+// Hors de portée, un tireur ne tire pas, même quand son arme est prête.
+const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
+  const { gun } = ENEMIES[kind];
+
+  if (gun === null || gunCooldownTicks > CHARGING_TICKS) {
+    return false;
+  }
+
+  return gun.type === "ring" || distanceBetween(position, player) <= gun.range;
 };
 
 const countDown = (ticks: number): number => Math.max(0, ticks - 1);

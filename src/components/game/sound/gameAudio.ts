@@ -1,0 +1,9 @@
+export type SoundName = "shot" | "enemyHit" | "playerHit" | "explosion" | "pickup" | "wave" | "gameOver";
+
+/** De quoi faire du bruit : le navigateur, ou un faux dans les tests. */
+export interface GameAudio {
+  play: (name: SoundName) => void;
+  startMusic: () => void;
+  stopMusic: () => void;
+  close: () => void;
+}

@@ -1,0 +1,107 @@
+import { SoundName } from "./gameAudio";
+import { SOUND_VOLUMES } from "./volumes";
+
+/** Une note ou un bruit : quand, combien de temps et de quelle hauteur à quelle hauteur il glisse. */
+interface Voice {
+  wave: OscillatorType | "noise";
+  /** En secondes après le début du son. */
+  delay: number;
+  duration: number;
+  /** En hertz : la hauteur de la note, ou la coupure du filtre pour un bruit. */
+  from: number;
+  to: number;
+  /** La part du volume du son donnée à cette voix. */
+  level: number;
+}
+
+const note = (wave: OscillatorType, delay: number, duration: number, from: number, to = from, level = 1): Voice => ({
+  wave,
+  delay,
+  duration,
+  from,
+  to,
+  level,
+});
+
+const noise = (delay: number, duration: number, from: number, to: number, level = 1): Voice => ({
+  wave: "noise",
+  delay,
+  duration,
+  from,
+  to,
+  level,
+});
+
+const SOUND_VOICES: Record<SoundName, Voice[]> = {
+  // Le « splurt » du pot : un souffle et une note qui tombe.
+  shot: [noise(0, 0.07, 1800, 500), note("triangle", 0, 0.08, 420, 140)],
+  enemyHit: [note("square", 0, 0.06, 300, 160, 0.5), noise(0, 0.05, 900, 400)],
+  playerHit: [note("sawtooth", 0, 0.25, 220, 70), noise(0, 0.12, 1200, 200, 0.6)],
+  explosion: [noise(0, 0.5, 2200, 90), note("sine", 0, 0.35, 120, 40)],
+  pickup: [note("sine", 0, 0.09, 660), note("sine", 0.08, 0.16, 990)],
+  wave: [note("triangle", 0, 0.14, 392), note("triangle", 0.12, 0.14, 523), note("triangle", 0.24, 0.3, 659)],
+  gameOver: [
+    note("triangle", 0, 0.22, 392),
+    note("triangle", 0.22, 0.22, 370),
+    note("triangle", 0.44, 0.22, 349),
+    note("triangle", 0.66, 0.7, 330, 247),
+  ],
+};
+
+const ATTACK_SECONDS = 0.005;
+const SILENCE = 0.001;
+
+export const playSound = (context: BaseAudioContext, name: SoundName) => {
+  for (const voice of SOUND_VOICES[name]) {
+    playVoice(context, context.destination, voice, context.currentTime, SOUND_VOLUMES[name]);
+  }
+};
+
+/** Joue une voix dans `destination`, à partir de l'instant `startAt` du contexte. */
+export const playVoice = (
+  context: BaseAudioContext,
+  destination: AudioNode,
+  voice: Voice,
+  startAt: number,
+  volume: number,
+) => {
+  const at = startAt + voice.delay;
+  const end = at + voice.duration;
+  const gain = context.createGain();
+  // Une montée et une descente douces : pas de clic.
+  gain.gain.setValueAtTime(SILENCE, at);
+  gain.gain.linearRampToValueAtTime(volume * voice.level, at + ATTACK_SECONDS);
+  gain.gain.exponentialRampToValueAtTime(SILENCE, end);
+  gain.connect(destination);
+
+  const { source, pitch, output } = voice.wave === "noise" ? createNoise(context, voice.duration) : createTone(context, voice.wave);
+  pitch.setValueAtTime(voice.from, at);
+  pitch.exponentialRampToValueAtTime(voice.to, end);
+  output.connect(gain);
+  source.start(at);
+  source.stop(end);
+};
+
+const createTone = (context: BaseAudioContext, wave: OscillatorType) => {
+  const oscillator = context.createOscillator();
+  oscillator.type = wave;
+
+  return { source: oscillator, pitch: oscillator.frequency, output: oscillator as AudioNode };
+};
+
+// Un souffle : du hasard passé dans un filtre qui se ferme.
+const createNoise = (context: BaseAudioContext, duration: number) => {
+  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let index = 0; index < samples.length; index++) {
+    samples[index] = Math.random() * 2 - 1;
+  }
+
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  const filter = context.createBiquadFilter();
+  filter.type = "lowpass";
+  source.connect(filter);
+
+  return { source, pitch: filter.frequency, output: filter as AudioNode };
+};

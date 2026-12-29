@@ -128,6 +128,14 @@ describe("the boss on screen", () => {
   });
 });
 
+describe("what a tick did", () => {
+  test("a scene carries the events of its last tick, for the sounds", () => {
+    const scene = play(sceneOf(gameWithPlayerAt(center)), 1, { ...IDLE, shootAt: east });
+
+    expect(scene.events).toEqual([{ type: "shotFired", shooter: "player", position: center }]);
+  });
+});
+
 describe("the traces of the fight", () => {
   test("a ketchup shot that hits leaves a stain on the floor", () => {
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });

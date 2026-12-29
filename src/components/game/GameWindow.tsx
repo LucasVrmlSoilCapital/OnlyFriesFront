@@ -11,6 +11,9 @@ import { GameBoosts } from "./GameBoosts";
 import { GameHud } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
 import { GameStage } from "./GameStage";
+import { MuteButton } from "./MuteButton";
+import { createGameSound } from "./sound/gameSound";
+import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 
 const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], boss: null };
@@ -24,7 +27,11 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [stats, setStats] = useState(STATS_AT_START);
   const [result, setResult] = useState<GameResult | null>(null);
 
+  const [sound] = useState(() => createGameSound(openWebAudio));
+  const [isMuted, setIsMuted] = useState(sound.isMuted);
+
   useFocusOnOpen(windowRef);
+  useEffect(() => sound.close, [sound]);
 
   // Sur la fenêtre du navigateur : un clic dans la marge sort le focus de la fenêtre de jeu.
   useEffect(() => {
@@ -40,15 +47,26 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   // Le focus va à la fenêtre : la barre d'espace ne doit presser aucun bouton pendant la partie.
   const start = () => {
+    sound.startGame();
     setIsStarted(true);
     windowRef.current?.focus();
   };
 
   const replay = () => {
+    sound.startGame();
     setGameNumber(gameNumber + 1);
     setStats(STATS_AT_START);
     setResult(null);
     windowRef.current?.focus();
+  };
+
+  const toggleMute = () => {
+    sound.setMuted(!isMuted);
+    setIsMuted(!isMuted);
+    // En pleine partie, la barre d'espace ne doit pas presser ce bouton à nouveau.
+    if (isStarted && !result) {
+      windowRef.current?.focus();
+    }
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -68,7 +86,7 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         onKeyDown={handleKeyDown}
         className={`relative flex h-full w-full select-none flex-col gap-tight p-tight text-left font-body text-body text-ink focus:outline-none ${BLOCK_CLASSES}`}
       >
-        <div className="flex min-h-[2.5rem] flex-wrap items-center gap-section pl-tight pr-14">
+        <div className="flex min-h-[2.5rem] flex-wrap items-center gap-section pl-tight pr-28">
           <h2 id={titleId} className="font-display text-heading">
             Frites contre légumes
           </h2>
@@ -80,6 +98,8 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             isStarted={isStarted}
             isOver={result !== null}
             onStats={setStats}
+            onEvents={sound.playEvents}
+            onPauseChange={sound.setPaused}
             onGameOver={(score) => setResult(saveBestScore(score))}
           />
           {isStarted && !result && <GameBoosts boosts={stats.boosts} />}
@@ -88,7 +108,8 @@ export const GameWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           {result && <EndScreen {...result} onReplay={replay} />}
         </div>
         {/* Le dernier contrôle de la fenêtre : à l'ouverture, le focus va au bouton Jouer. */}
-        <div className="absolute right-tight top-tight">
+        <div className="absolute right-tight top-tight flex gap-tight">
+          <MuteButton isMuted={isMuted} onToggle={toggleMute} />
           <Button variant="secondary" shape="round" aria-label="Fermer le jeu" onClick={onClose}>
             ×
           </Button>

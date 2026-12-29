@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
+import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
+
+let mockAudio: FakeAudio;
+jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
+beforeEach(() => {
+  mockAudio = createFakeAudio();
+});
 
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
 // Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
@@ -15,7 +22,9 @@ jest.mock("./GameStage", () => ({
     isStarted,
     onStats,
     onGameOver,
+    onEvents,
   }: {
+    onEvents: (events: object[]) => void;
     isStarted: boolean;
     onStats: (stats: object) => void;
     onGameOver: (score: number) => void;
@@ -33,7 +42,15 @@ jest.mock("./GameStage", () => ({
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], boss: mockWoundedBoss })}>
         affronter le boss
       </button>
-      <button onClick={() => onGameOver(840)}>perdre à 840</button>
+      <button
+        onClick={() => {
+          onEvents([{ type: "gameOver", score: 840 }]);
+          onGameOver(840);
+        }}
+      >
+        perdre à 840
+      </button>
+      <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
     </div>
     );
   },
@@ -205,5 +222,53 @@ describe("GameWindow", () => {
     expect(screen.queryByTestId("game-end-screen")).not.toBeInTheDocument();
     expect(screen.getByText("partie en cours")).toBeInTheDocument();
     expect(screen.getByText("scène 2")).toBeInTheDocument();
+  });
+});
+
+describe("the sound of the game window", () => {
+  beforeEach(() => localStorage.clear());
+
+  test("no audio is opened before the click on Jouer", () => {
+    render(<GameWindow onClose={() => {}} />);
+    const isOpenBeforeClick = mockAudio.state.isOpen;
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    expect(isOpenBeforeClick).toBe(false);
+    expect(mockAudio.state.isMusicPlaying).toBe(true);
+  });
+
+  test("what happens in the game is heard", () => {
+    render(<GameWindow onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "prendre un coup" }));
+
+    expect(mockAudio.played).toEqual(["playerHit"]);
+  });
+
+  test("the mute button turns the sound off and back on", () => {
+    render(<GameWindow onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Couper le son" }));
+    fireEvent.click(screen.getByRole("button", { name: "prendre un coup" }));
+    const playedWhileMuted = [...mockAudio.played];
+    fireEvent.click(screen.getByRole("button", { name: "Remettre le son" }));
+
+    expect(playedWhileMuted).toEqual([]);
+    expect(mockAudio.state.isMusicPlaying).toBe(true);
+  });
+
+  test("Rejouer brings the music of a new game", () => {
+    render(<GameWindow onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+    const isPlayingOnEndScreen = mockAudio.state.isMusicPlaying;
+
+    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+
+    expect(isPlayingOnEndScreen).toBe(false);
+    expect(mockAudio.state.isMusicPlaying).toBe(true);
   });
 });
