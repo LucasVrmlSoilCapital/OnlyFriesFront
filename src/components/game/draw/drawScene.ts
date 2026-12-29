@@ -1,11 +1,11 @@
-import { EnemyKind, MAP, Point } from "../../../game";
+import { EnemyKind, lostLayersOf, MAP, Point } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
-import { Effect, EFFECT_TICKS, enemyFace, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
+import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
 import { drawArrow } from "./arrowBadge";
-import { drawCrosshair, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { drawCrosshair, drawDash, drawDrop, drawEffect, drawEnemyShot, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
@@ -81,6 +81,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, showsCross
       if (game.boostTicks.mayo > 0) {
         game.enemies.forEach((enemy) => drawMayoPuddle(ctx, enemy, frame));
       }
+      game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
       drawPlayerRing(ctx, scene);
       spritesOf(ctx, scene, aimedPoint)
         .sort((one, other) => one.depth - other.depth)
@@ -133,6 +134,8 @@ const spritesOf = (ctx: Ctx, scene: Scene, aimedPoint: Point): Sprite[] => {
         isWalking: look?.isWalking ?? false,
         seed: enemy.id,
         isStuck: game.boostTicks.mayo > 0,
+        isSwollen: isAboutToBurst(enemy),
+        lostLayers: lostLayersOf(enemy),
         frame,
       });
     },
@@ -140,9 +143,9 @@ const spritesOf = (ctx: Ctx, scene: Scene, aimedPoint: Point): Sprite[] => {
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
     depth: depthOf(position),
     draw: () => {
-      const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER };
+      const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER, dash: null };
       const facing = toView(position).x < toView(game.player.position).x ? 1 : -1;
-      drawVegetable(ctx, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, seed: index, frame });
+      drawVegetable(ctx, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, seed: index, frame });
     },
   }));
   // La partie finie, la mascotte tombée passe devant tout.

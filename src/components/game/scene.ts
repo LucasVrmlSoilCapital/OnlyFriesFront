@@ -1,4 +1,5 @@
 import {
+  AMMUNITION,
   AmmunitionKind,
   createGame,
   DropKind,
@@ -7,6 +8,7 @@ import {
   EnemyKind,
   GameEvent,
   GameState,
+  lostLayersOf,
   Point,
   Shot,
   sightCenter,
@@ -48,6 +50,7 @@ type EffectContent =
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
   | { type: "boss" }
+  | { type: "peel"; position: Point }
   | { type: "shake" };
 
 /** Ce qu'un tick a fait : les événements des règles, et ceux du décor. */
@@ -85,6 +88,7 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   points: 55,
   splash: 22,
   blast: 36,
+  peel: 30,
   sparkle: 30,
   wave: 110,
   boss: 110,
@@ -97,6 +101,9 @@ const HAPPY_TICKS = 50;
 const ENEMY_HURT_TICKS = 18;
 // Un tireur gonfle les joues juste avant de tirer.
 const CHARGING_TICKS = 30;
+// Sous cette part de sa vie, la tomate gonfle : elle va éclater.
+const SWOLLEN_HEALTH_SHARE = 0.5;
+const AMMUNITION_KINDS = Object.keys(AMMUNITION) as AmmunitionKind[];
 const MAXIMUM_STAINS = 70;
 
 // Au repos, la mascotte cligne des yeux puis regarde sur le côté, en boucle.
@@ -126,14 +133,14 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const { state: game, events } = stepGame(scene.game, input);
   const stoppedShots = [
     ...stoppedShotsOf(scene.game.shots, game.shots, "ketchup"),
-    ...stoppedShotsOf(kernelsOf(scene.game), game.enemyShots, "kernel"),
-    ...stoppedShotsOf(leavesOf(scene.game), game.enemyShots, "leaf"),
+    ...AMMUNITION_KINDS.flatMap((kind) => stoppedShotsOf(shotsOfKind(scene.game, kind), game.enemyShots, kind)),
   ];
   const ongoingEffects = scene.effects
     .map((effect) => ({ ...effect, age: effect.age + 1 }))
     .filter((effect) => effect.age < EFFECT_TICKS[effect.type]);
   const newEffects = [
     ...events.flatMap(effectsOf),
+    ...peelsOf(scene.game, game),
     ...stoppedShots.map(({ position, splat }) => ({ type: "splash" as const, position, splat, age: 0 })),
   ];
   const newStains = [...stoppedShots.map((stopped) => ({ ...stopped, size: 1 })), ...blastStainsOf(events, game.tick)];
@@ -192,7 +199,10 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   if ((enemyLooks[enemy.id]?.hurtTicks ?? 0) > 0) {
     return "hurt";
   }
-  if (isAboutToShoot(enemy, game.player.position)) {
+  if (enemy.dash?.phase === "dashing") {
+    return "grimace";
+  }
+  if (enemy.dash?.phase === "windup" || isAboutToShoot(enemy, game.player.position) || isAboutToBurst(enemy)) {
     return "charging";
   }
   if (game.boostTicks.mayo > 0) {
@@ -210,6 +220,9 @@ export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): Ene
   return "angry";
 };
 
+export const isAboutToBurst = ({ kind, health, maxHealth }: Enemy): boolean =>
+  ENEMIES[kind].power?.type === "burst" && health <= maxHealth * SWOLLEN_HEALTH_SHARE;
+
 const stoppedShotsOf = (previous: Shot[], current: Shot[], splat: SplatKind) => {
   const flyingIds = new Set(current.map((shot) => shot.id));
 
@@ -222,9 +235,8 @@ const stoppedShotsOf = (previous: Shot[], current: Shot[], splat: SplatKind) => 
     }));
 };
 
-const kernelsOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "kernel");
-
-const leavesOf = ({ enemyShots }: GameState) => enemyShots.filter((shot) => shot.kind === "leaf");
+const shotsOfKind = ({ enemyShots }: GameState, kind: AmmunitionKind) =>
+  enemyShots.filter((shot) => shot.kind === kind);
 
 const effectsOf = (event: GameEvent): Effect[] => {
   switch (event.type) {
@@ -252,6 +264,14 @@ const effectsOf = (event: GameEvent): Effect[] => {
     default:
       return [];
   }
+};
+
+const peelsOf = (previous: GameState, current: GameState): Effect[] => {
+  const previousLostLayersById = new Map(previous.enemies.map((enemy) => [enemy.id, lostLayersOf(enemy)]));
+
+  return current.enemies
+    .filter((enemy) => lostLayersOf(enemy) > (previousLostLayersById.get(enemy.id) ?? 0))
+    .map(({ position }) => ({ type: "peel", position, age: 0 }));
 };
 
 // Une explosion laisse une grande flaque de sauce. Son numéro négatif ne croise pas ceux des tirs.

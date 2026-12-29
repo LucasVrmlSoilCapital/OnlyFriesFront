@@ -33,7 +33,7 @@ export interface Player {
 }
 
 /** Le chou de Bruxelles géant est le boss. */
-export type EnemyKind = "broccoli" | "carrot" | "corn" | "sprout";
+export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "sprout";
 
 export type Gun = AimedGun | RingGun;
 
@@ -52,6 +52,46 @@ export interface AimedGun {
   cooldownTicks: number;
 }
 
+/** Ce qu'un légume fait de plus que marcher et tirer. */
+export type Power = BurstPower | SplitPower | DashPower | LayersPower;
+
+/** Battu, le légume éclate en une couronne de projectiles. */
+export interface BurstPower {
+  type: "burst";
+  ammunition: AmmunitionKind;
+}
+
+/** Battu, le légume libère d'autres légumes. */
+export interface SplitPower {
+  type: "split";
+  into: EnemyKind;
+}
+
+/** À portée, le légume prend son élan puis fonce tout droit là où se tenait la mascotte. */
+export interface DashPower {
+  type: "dash";
+  range: number;
+  windupTicks: number;
+  dashTicks: number;
+  dashSpeed: number;
+  /** Le temps de marche avant de pouvoir recommencer. */
+  restTicks: number;
+}
+
+export interface Dash {
+  phase: "windup" | "dashing" | "resting";
+  ticksLeft: number;
+  /** La direction de la charge, de longueur 1, fixée au début de l'élan. */
+  direction: Point;
+}
+
+/** La vie du légume est partagée en couches égales ; chaque couche perdue le fait marcher plus vite. */
+export interface LayersPower {
+  type: "layers";
+  count: number;
+  addedSpeed: number;
+}
+
 export interface EnemySpec {
   radius: number;
   health: number;
@@ -61,6 +101,7 @@ export interface EnemySpec {
   /** Un boss a sa barre à l'écran et lâche toujours un objet. */
   isBoss: boolean;
   gun: Gun | null;
+  power: Power | null;
 }
 
 export interface Enemy {
@@ -70,6 +111,8 @@ export interface Enemy {
   health: number;
   maxHealth: number;
   gunCooldownTicks: number;
+  /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
+  dash: Dash | null;
 }
 
 export interface Shot {
@@ -78,11 +121,13 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Le grain du maïs ou la feuille du chou. */
-export type AmmunitionKind = "kernel" | "leaf";
+/** Le grain du maïs, la feuille du chou ou le pépin de la tomate. */
+export type AmmunitionKind = "kernel" | "leaf" | "seed";
 
 export interface EnemyShot extends Shot {
   kind: AmmunitionKind;
+  /** Les ticks de vol qu'il reste à un projectile à courte portée. */
+  ticksLeft?: number;
 }
 
 export interface ThrownBurger {

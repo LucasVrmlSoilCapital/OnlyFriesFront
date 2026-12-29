@@ -1,7 +1,7 @@
 import { AMMUNITION, BOOSTS, KETCHUP } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
-import { GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
+import { EnemyShot, GameEvent, GameState, Shot, StepResult, TickInput } from "./state";
 import { tickDown } from "./tickDown";
 
 export const shootKetchup = (state: GameState, { shootAt }: TickInput): StepResult => {
@@ -57,10 +57,19 @@ export const moveShots = (state: GameState): StepResult => {
 
 export const moveEnemyShots = (state: GameState): StepResult => {
   const enemyShots = state.enemyShots
-    .map((shot) => ({ ...shot, position: addPoints(shot.position, shot.velocity) }))
-    .filter((shot) => !isStopped(shot, AMMUNITION[shot.kind].radius));
+    .map(advancedEnemyShot)
+    .filter((shot) => shot.ticksLeft !== 0 && !isStopped(shot, AMMUNITION[shot.kind].radius));
 
   return { state: { ...state, enemyShots }, events: [] };
+};
+
+const advancedEnemyShot = (shot: EnemyShot): EnemyShot => {
+  const position = addPoints(shot.position, shot.velocity);
+  if (shot.ticksLeft === undefined) {
+    return { ...shot, position };
+  }
+
+  return { ...shot, position, ticksLeft: shot.ticksLeft - 1 };
 };
 
 const isStopped = ({ position }: Shot, radius: number): boolean =>

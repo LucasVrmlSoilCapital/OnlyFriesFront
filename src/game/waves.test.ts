@@ -1,5 +1,6 @@
 import { ENEMIES, MAP, WAVES } from "./config";
 import { createGame } from "./createGame";
+import { distanceBetween } from "./geometry";
 import { isInSight } from "./sight";
 import { EnemyKind, GameState, Point } from "./state";
 import { play } from "./testGames";
@@ -69,13 +70,25 @@ describe("waves", () => {
     const firstWave = play(createGame(1), WAVES.pauseTicks).state;
     const unharmed = { ...firstWave, player: { ...firstWave.player, protectedTicks: 2 * WAVES.intervalTicks } };
 
-    const before = play(unharmed, WAVES.intervalTicks - 1);
-    const { state, events } = play(before.state, 1);
+    const justBeforeNextWave = play(unharmed, WAVES.intervalTicks - 1);
+    const { state, events } = play(justBeforeNextWave.state, 1);
 
-    expect(before.state.waveNumber).toBe(1);
+    expect(justBeforeNextWave.state.waveNumber).toBe(1);
     expect(events).toContainEqual({ type: "waveStart", wave: 2 });
     expect(state.enemies.slice(0, 4).map((enemy) => enemy.id)).toEqual(firstWave.enemies.map((enemy) => enemy.id));
     expect(state.enemies.length).toBeGreaterThan(4);
+  });
+
+  test("the enemies of a wave reach a mascot in the middle before the next one comes", () => {
+    const start = createGame(1);
+    const player = { ...start.player, protectedTicks: 10_000 };
+    const game = { ...start, waveNumber: 1, player };
+
+    const { state } = play(game, WAVES.pauseTicks + WAVES.intervalTicks - 1);
+
+    const farthest = Math.max(...state.enemies.map((enemy) => distanceBetween(player.position, enemy.position)));
+    expect(state.waveNumber).toBe(2);
+    expect(farthest).toBeLessThan(150);
   });
 
   test("a short pause separates a beaten wave from the next one", () => {
@@ -93,7 +106,7 @@ describe("waves", () => {
     const second = playUntilNextWave(first).state;
     const third = playUntilNextWave(second).state;
 
-    expect(countByKind(second)).toEqual({ broccoli: 1, carrot: 6, corn: 0 });
-    expect(countByKind(third)).toEqual({ broccoli: 2, carrot: 8, corn: 1 });
+    expect(countByKind(second)).toEqual({ broccoli: 1, carrot: 5, corn: 0 });
+    expect(countByKind(third)).toEqual({ broccoli: 1, carrot: 7, corn: 1 });
   });
 });

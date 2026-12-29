@@ -1,4 +1,4 @@
-import { AimedGun, AmmunitionKind, EnemyKind, EnemySpec, Prop, RingGun } from "./state";
+import { AimedGun, AmmunitionKind, BurstPower, DashPower, EnemyKind, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -59,25 +59,42 @@ export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance:
 
 export const SPROUT_RING: RingGun = { type: "ring", cooldownTicks: 150 };
 
+export const TOMATO_BURST: BurstPower = { type: "burst", ammunition: "seed" };
+
+export const PEAPOD_SPLIT: SplitPower = { type: "split", into: "pea" };
+
+export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36, dashTicks: 28, dashSpeed: 11, restTicks: 90 };
+
+export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
+
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
-  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null },
-  carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null },
-  corn: { radius: 20, health: 3, speed: 1.5, contactDamage: 10, points: 20, isBoss: false, gun: CORN_GUN },
-  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING },
+  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null, power: null },
+  carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null, power: null },
+  tomato: { radius: 24, health: 3, speed: 1.4, contactDamage: 15, points: 20, isBoss: false, gun: null, power: TOMATO_BURST },
+  corn: { radius: 20, health: 3, speed: 1.5, contactDamage: 10, points: 20, isBoss: false, gun: CORN_GUN, power: null },
+  peapod: { radius: 24, health: 4, speed: 1.2, contactDamage: 15, points: 20, isBoss: false, gun: null, power: PEAPOD_SPLIT },
+  pea: { radius: 12, health: 1, speed: 2.6, contactDamage: 6, points: 5, isBoss: false, gun: null, power: null },
+  chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
+  onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
+  sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: null },
 };
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 
 export const SPROUT_LEAF = { speed: 4, radius: 12, damage: 15 };
 
-export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number; damage: number }> = {
+export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
+
+/** `reachTicks` limite le vol : sans lui, le projectile file jusqu'à un décor ou au bord de la carte. */
+export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number; damage: number; reachTicks?: number }> = {
   kernel: CORN_KERNEL,
   leaf: SPROUT_LEAF,
+  seed: TOMATO_SEED,
 };
 
 export const WAVES = {
   // La vague suivante arrive après ce temps, même s'il reste des ennemis : il couvre leur trajet depuis les bords.
-  intervalTicks: 18 * TICKS_PER_SECOND,
+  intervalTicks: 20 * TICKS_PER_SECOND,
   // Ce qu'il reste à attendre quand tous les ennemis sont battus.
   pauseTicks: 3 * TICKS_PER_SECOND,
   // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond. Hors de la vue du joueur,
@@ -85,9 +102,13 @@ export const WAVES = {
   speed: { addedPerWave: 0.05, highestFactor: 1.8, hurryFactor: 2 },
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
-    carrot: { firstWave: 1, count: 4, addedPerWave: 2 },
-    broccoli: { firstWave: 2, count: 1, addedPerWave: 1 },
-    corn: { firstWave: 3, count: 1, addedPerWave: 1 },
+    carrot: { firstWave: 1, count: 4, addedPerWave: 1.5 },
+    broccoli: { firstWave: 2, count: 1, addedPerWave: 0.5 },
+    corn: { firstWave: 3, count: 1, addedPerWave: 0.5 },
+    tomato: { firstWave: 4, count: 2, addedPerWave: 0.5 },
+    peapod: { firstWave: 6, count: 2, addedPerWave: 0.5 },
+    chili: { firstWave: 7, count: 2, addedPerWave: 0.5 },
+    onion: { firstWave: 8, count: 1, addedPerWave: 0.5 },
   },
   // Toutes les `everyWaves` vagues, le boss remplace la vague, avec quelques carottes. Sa vie est multipliée
   // par le numéro de sa venue.

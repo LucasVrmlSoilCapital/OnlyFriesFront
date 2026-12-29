@@ -7,6 +7,8 @@ const BOSS_BADGE_RADIUS = 32;
 // Les légumes dessinés ont à peu près la même taille ; le boss est bien plus grand.
 const HEAD_SCALE = 0.32;
 const BOSS_HEAD_SCALE = 0.25;
+// Le petit pois est bien plus petit que les autres : sans grossissement, son médaillon paraît vide.
+const PEA_HEAD_SCALE = 0.55;
 
 /** Un médaillon avec la tête du légume, et une pointe tournée vers l'ennemi. */
 export const drawArrow = (ctx: Ctx, { x, y, angle, kind, isBoss }: Arrow, frame: number) => {
@@ -28,7 +30,7 @@ export const drawArrow = (ctx: Ctx, { x, y, angle, kind, isBoss }: Arrow, frame:
   drawShape(ctx, badge, isBoss ? PALETTE.gold : PALETTE.paper, 2.5);
   // Le dessin du légume part de ses pieds, donc son origine est en bas du médaillon. L'échelle le réduit à la
   // taille du médaillon.
-  const scale = isBoss ? BOSS_HEAD_SCALE : HEAD_SCALE;
+  const scale = headScaleOf(kind, isBoss);
   withTransform(
     ctx,
     () => {
@@ -36,7 +38,15 @@ export const drawArrow = (ctx: Ctx, { x, y, angle, kind, isBoss }: Arrow, frame:
       ctx.translate(x, y + radius * 0.8);
       ctx.scale(scale, scale);
     },
-    () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "angry", facing: 1, isWalking: false, isStuck: false, seed: 0, frame: 0 }),
+    () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "angry", facing: 1, isWalking: false, isStuck: false, seed: 0, frame: 0, isSwollen: false, lostLayers: 0 }),
   );
   strokeShape(ctx, badge, isBoss ? 4 : 2.5);
+};
+
+const headScaleOf = (kind: Arrow["kind"], isBoss: boolean): number => {
+  if (isBoss) {
+    return BOSS_HEAD_SCALE;
+  }
+
+  return kind === "pea" ? PEA_HEAD_SCALE : HEAD_SCALE;
 };

@@ -1,6 +1,8 @@
 import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
+import { nextDash } from "./dash";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { AmmunitionKind, Enemy, EnemyShot, GameEvent, GameState, Gun, Point, StepResult } from "./state";
+import { AmmunitionKind, Dash, Enemy, EnemyShot, GameEvent, GameState, Gun, Point, StepResult } from "./state";
+import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
 import { tickDown } from "./tickDown";
 
@@ -10,7 +12,7 @@ const AMMUNITION_OF_GUN: Record<Gun["type"], AmmunitionKind> = { aimed: "kernel"
 
 // Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
-const RING_AIMS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(toPoint);
+export const RING_AIMS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(toPoint);
 const TURNED_RING_AIMS = [[2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]].map(toPoint);
 
 type NewEnemy = Pick<Enemy, "id" | "kind" | "position"> & { health?: number };
@@ -18,16 +20,17 @@ type NewEnemy = Pick<Enemy, "id" | "kind" | "position"> & { health?: number };
 export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health }: NewEnemy): Enemy => {
   const { gun } = ENEMIES[kind];
 
-  return { id, kind, position, health, maxHealth: health, gunCooldownTicks: gun?.cooldownTicks ?? 0 };
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks: gun?.cooldownTicks ?? 0, dash: null };
 };
 
 export const moveEnemies = (state: GameState): StepResult => {
   const enemies = state.enemies.map((enemy) => {
     const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
-    const offset = offsetOf(enemy, state.player.position, walkingSpeed(enemy, state));
+    const dash = nextDash(enemy, state.player.position);
+    const offset = dashOffsetOf(enemy.kind, dash) ?? offsetOf(enemy, state.player.position, walkingSpeed(enemy, state));
     const position = moveWithinMap(enemyCircle, scaledBy(offset, mayoFactor(state)));
 
-    return { ...enemy, position };
+    return { ...enemy, position, dash };
   });
 
   return { state: { ...state, enemies }, events: [] };
@@ -62,15 +65,15 @@ export const fireGuns = (state: GameState): StepResult => {
   return { state: { ...state, nextId, enemies, enemyShots }, events };
 };
 
-const walkingSpeed = ({ kind, position }: Enemy, { waveNumber, player }: GameState): number => {
-  const { addedPerWave, highestFactor, hurryFactor } = WAVES.speed;
-  const waveFactor = Math.min(highestFactor, 1 + addedPerWave * Math.max(0, waveNumber - 1));
-  const hurry = isInSight(position, player.position) ? 1 : hurryFactor;
+// Pendant l'élan et la charge, le légume ne marche pas : `null` quand il marche.
+const dashOffsetOf = (kind: Enemy["kind"], dash: Dash | null): Point | null => {
+  const { power } = ENEMIES[kind];
+  if (power?.type !== "dash" || dash === null || dash.phase === "resting") {
+    return null;
+  }
 
-  return ENEMIES[kind].speed * waveFactor * hurry;
+  return scaledBy(dash.direction, dash.phase === "dashing" ? power.dashSpeed : 0);
 };
-
-const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1);
 
 // Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
 const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Point => {
@@ -92,7 +95,23 @@ const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Poin
   return { x: 0, y: 0 };
 };
 
+const walkingSpeed = (enemy: Enemy, { waveNumber, player }: GameState): number => {
+  const { addedPerWave, highestFactor, hurryFactor } = WAVES.speed;
+  const waveFactor = Math.min(highestFactor, 1 + addedPerWave * Math.max(0, waveNumber - 1));
+  const hurry = isInSight(enemy.position, player.position) ? 1 : hurryFactor;
+
+  return (ENEMIES[enemy.kind].speed + speedGainedFromLostLayers(enemy)) * waveFactor * hurry;
+};
+
+const speedGainedFromLostLayers = (enemy: Enemy): number => {
+  const { power } = ENEMIES[enemy.kind];
+
+  return power?.type === "layers" ? lostLayersOf(enemy) * power.addedSpeed : 0;
+};
+
 const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
+
+const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1);
 
 interface Volley {
   shooterPosition: Point;

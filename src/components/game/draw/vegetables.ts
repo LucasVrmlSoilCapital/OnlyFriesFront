@@ -13,6 +13,10 @@ export interface VegetablePose {
   isWalking: boolean;
   /** La mayonnaise colle aux pieds : les jambes traînent. */
   isStuck: boolean;
+  /** La tomate blessée gonfle avant d'éclater. */
+  isSwollen: boolean;
+  /** Les couches que l'oignon a perdues. */
+  lostLayers: number;
 }
 
 interface Vegetable {
@@ -151,6 +155,170 @@ const drawCorn = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   strokeShape(ctx, new Path2D(`M-24 -46Q-70 -66 ${-92 - flap / 2} -136M24 -46Q70 -66 ${92 + flap / 2} -136`), 4.5, PALETTE.leaf);
 };
 
+const TOMATO_LEAVES =
+  "M0 -226L-18 -206L-64 -222L-44 -196L-78 -180L-30 -190L-14 -168L4 -192L30 -172L32 -196L76 -184L46 -206L62 -228L18 -208Z";
+
+// Une tomate ronde et trop mûre. Blessée, elle gonfle et se fend : ses pépins vont gicler.
+const drawTomato = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const { isSwollen } = pose;
+  const swell = isSwollen ? 1.1 + Math.sin(pose.frame * 0.5) * 0.05 : 1;
+  const swing = stride * 18 + Math.sin(pose.frame * 0.14) * 7;
+
+  withTransform(
+    ctx,
+    () => {
+      // La tomate gonfle depuis sa base.
+      ctx.translate(0, -46);
+      ctx.scale(swell, swell);
+      ctx.translate(0, 46);
+    },
+    () => {
+      drawShape(ctx, ellipse(0, -126, 100, 84), isSwollen ? PALETTE.tomatoRipe : PALETTE.tomato);
+      strokeShape(ctx, new Path2D("M-70 -158q-18 30 -8 56M70 -158q14 22 12 42"), 9, PALETTE.tomatoShade);
+      strokeShape(ctx, new Path2D("M-62 -174q14 -18 36 -20"), 11, PALETTE.ketchupLight);
+      if (isSwollen) {
+        strokeShape(ctx, new Path2D("M-96 -112l24 8l-10 14l22 12M94 -138l-22 6l8 16l-20 8"), 6);
+      }
+      drawVegetableFace(ctx, pose, { y: -126, spread: 28, size: 1.08 });
+      drawShape(ctx, new Path2D(TOMATO_LEAVES), PALETTE.leaf);
+      strokeShape(ctx, new Path2D("M0 -206q-4 -28 16 -40"), 16);
+      strokeShape(ctx, new Path2D("M0 -206q-4 -28 16 -40"), 6, PALETTE.leafLight);
+    },
+  );
+  const left = { x: -112 - swing / 2, y: -96 + swing };
+  const right = { x: 112 - swing / 2, y: -96 - swing };
+  drawFist(ctx, `M-84 -96Q-106 -76 ${left.x} ${left.y}`, left, PALETTE.tomatoShade);
+  drawFist(ctx, `M84 -96Q106 -76 ${right.x} ${right.y}`, right, PALETTE.tomatoShade);
+};
+
+const POD = "M-8 -248Q78 -214 70 -130Q62 -62 4 -40Q-70 -56 -72 -136Q-70 -214 -8 -248Z";
+
+// Une cosse entrouverte en haut : ses petits pois regardent dehors.
+const drawPeaPod = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const swing = stride * 20 + Math.sin(pose.frame * 0.15) * 6;
+  const wobble = Math.sin(pose.frame * 0.17) * 4;
+
+  drawShape(ctx, new Path2D(POD), PALETTE.leafLight);
+  // La fente, d'où dépassent les trois petits pois.
+  drawShape(ctx, new Path2D("M-4 -238Q44 -204 42 -168Q-2 -150 -40 -170Q-42 -208 -4 -238Z"), PALETTE.broccoli, 5);
+  [
+    { x: -2, y: -212 - wobble },
+    { x: -20, y: -184 + wobble },
+    { x: 22, y: -184 - wobble / 2 },
+  ].forEach(({ x, y }) => drawPeaHead(ctx, x, y, 19));
+  drawShape(ctx, new Path2D("M-72 -150Q-30 -176 8 -166Q50 -154 70 -170Q68 -62 4 -40Q-70 -56 -72 -150Z"), PALETTE.lettuce);
+  strokeShape(ctx, new Path2D("M-54 -120q4 40 40 62"), 8, PALETTE.leafLight);
+  // La queue en tire-bouchon.
+  strokeShape(ctx, new Path2D(`M-8 -248q-4 -22 14 -28q18 -4 16 ${10 + wobble / 2}q-6 10 -14 2`), 7, PALETTE.leaf);
+
+  drawVegetableFace(ctx, pose, { y: -114, spread: 25, size: 0.95 });
+  const left = { x: -92 - swing / 2, y: -100 + swing };
+  const right = { x: 92 - swing / 2, y: -100 - swing };
+  drawFist(ctx, `M-60 -100Q-84 -80 ${left.x} ${left.y}`, left, PALETTE.lettuce);
+  drawFist(ctx, `M60 -100Q84 -80 ${right.x} ${right.y}`, right, PALETTE.lettuce);
+};
+
+// La tête d'un petit pois encore dans sa cosse.
+const drawPeaHead = (ctx: Ctx, x: number, y: number, radius: number) => {
+  drawShape(ctx, ellipse(x, y, radius), PALETTE.stem, 5);
+  [-1, 1].forEach((side) => fillShape(ctx, ellipse(x + 2 + side * 6, y - 1, 3.5), INK));
+};
+
+// Un petit pois lâché : une boule verte qui rebondit, avec la même colère que les grands.
+const drawPea = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const swing = stride * 30 + Math.sin(pose.frame * 0.25) * 10;
+
+  drawShape(ctx, ellipse(0, -128, 86, 82), PALETTE.lettuce);
+  strokeShape(ctx, new Path2D("M-58 -158q12 -28 42 -34"), 13, PALETTE.stem);
+  strokeShape(ctx, new Path2D("M2 -208q-6 -30 22 -36M4 -208q10 -20 34 -14"), 11, PALETTE.leaf);
+  drawVegetableFace(ctx, pose, { y: -130, spread: 30, size: 1.2 });
+  const left = { x: -108, y: -112 + swing };
+  const right = { x: 108, y: -112 - swing };
+  drawFist(ctx, `M-78 -104Q-96 -94 ${left.x} ${left.y}`, left, PALETTE.lettuce);
+  drawFist(ctx, `M78 -104Q96 -94 ${right.x} ${right.y}`, right, PALETTE.lettuce);
+};
+
+const CHILI = "M-58 -202Q-4 -232 56 -204Q84 -150 52 -96Q30 -54 -26 -34Q-60 -24 -86 -44Q-44 -52 -36 -84Q-72 -138 -58 -202Z";
+
+// Un piment sec et nerveux, à la pointe recourbée. En prenant son élan, il fume par la tête.
+const drawChili = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const isCharging = pose.face === "charging";
+  const pump = stride * 30 + Math.sin(pose.frame * 0.3) * 8;
+
+  if (isCharging) {
+    [-1, 1].forEach((side) => {
+      const rise = (pose.frame * 3 + side * 9) % 34;
+      drawBlob(ctx, [ellipse(side * 62, -222 - rise, 17 - rise / 4), ellipse(side * 84, -238 - rise, 12 - rise / 5)], PALETTE.paper, 3.5);
+    });
+  }
+  drawShape(ctx, new Path2D(CHILI), isCharging ? PALETTE.chiliHot : PALETTE.chili);
+  strokeShape(ctx, new Path2D("M-44 -186q-10 36 4 66"), 10, PALETTE.ketchupLight);
+  strokeShape(ctx, new Path2D("M48 -128q-12 34 -42 58"), 8, PALETTE.tomatoShade);
+  // La calotte verte et sa queue.
+  drawShape(ctx, new Path2D("M-62 -198Q-52 -234 -2 -236Q50 -234 62 -198L38 -208L22 -188L2 -212L-20 -188L-38 -210Z"), PALETTE.leaf);
+  strokeShape(ctx, new Path2D(`M-2 -234q-2 -30 ${26 + pump / 6} -40`), 24);
+  strokeShape(ctx, new Path2D(`M-2 -234q-2 -30 ${26 + pump / 6} -40`), 10, PALETTE.leafLight);
+
+  drawVegetableFace(ctx, pose, { y: -144, spread: 24, size: 0.98 });
+  const left = { x: -82, y: -108 + pump };
+  const right = { x: 92, y: -108 - pump };
+  drawFist(ctx, `M-46 -102Q-70 -90 ${left.x} ${left.y}`, left, PALETTE.chiliHot);
+  drawFist(ctx, `M46 -102Q70 -90 ${right.x} ${right.y}`, right, PALETTE.chiliHot);
+};
+
+const BULB = "M0 -252Q8 -222 46 -206Q104 -176 98 -116Q90 -46 0 -40Q-90 -46 -98 -116Q-104 -176 -46 -206Q-8 -222 0 -252Z";
+
+// Les couches d'un oignon, de la peau au cœur : chacune est plus petite que la précédente.
+const ONION_SKINS = [
+  { fill: PALETTE.onion, lines: PALETTE.onionShade, size: 1 },
+  { fill: PALETTE.onionPurple, lines: PALETTE.onionPurpleShade, size: 0.87 },
+  { fill: PALETTE.onionCore, lines: PALETTE.stem, size: 0.74 },
+];
+
+const drawOnion = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const { lostLayers } = pose;
+  const { fill, lines, size } = ONION_SKINS[lostLayers];
+  const swing = stride * 18 + Math.sin(pose.frame * 0.11) * 6;
+  const sway = Math.sin(pose.frame * 0.09) * 6;
+
+  withTransform(
+    ctx,
+    () => {
+      // L'oignon rétrécit vers sa base.
+      ctx.translate(0, -40);
+      ctx.scale(size, size);
+      ctx.translate(0, 40);
+    },
+    () => {
+      // Les tiges vertes et les racines.
+      strokeShape(ctx, new Path2D(`M-4 -244q-14 -30 ${-30 + sway} -36M4 -244q0 -34 ${24 + sway} -44`), 24);
+      strokeShape(ctx, new Path2D(`M-4 -244q-14 -30 ${-30 + sway} -36M4 -244q0 -34 ${24 + sway} -44`), 10, PALETTE.leafLight);
+      drawShape(ctx, new Path2D(BULB), fill);
+      strokeShape(ctx, new Path2D("M-12 -226Q-92 -150 -44 -50M12 -226Q92 -150 44 -50M-58 -186Q-86 -130 -76 -82M58 -186Q86 -130 76 -82"), 6, lines);
+      strokeShape(ctx, new Path2D("M-26 -40l-8 16M-6 -38l-2 18M16 -39l6 16"), 6);
+      // Un lambeau de peau qui se décolle.
+      drawShape(ctx, new Path2D(`M70 -190q40 ${4 + sway} 46 42q-24 -18 -40 -6z`), lines, 5);
+      drawVegetableFace(ctx, pose, { y: -126, spread: 28, size: 1.1 });
+      // Il pleure de rage, à chaque couche perdue un peu plus fort.
+      drawOnionTears(ctx, pose.frame, lostLayers);
+    },
+  );
+  const left = { x: (-108 - swing / 2) * size, y: -96 + swing };
+  const right = { x: (108 - swing / 2) * size, y: -96 - swing };
+  drawFist(ctx, `M${-78 * size} -94Q${-102 * size} -74 ${left.x} ${left.y}`, left, fill);
+  drawFist(ctx, `M${78 * size} -94Q${102 * size} -74 ${right.x} ${right.y}`, right, fill);
+};
+
+const drawOnionTears = (ctx: Ctx, frame: number, lostLayers: number) => {
+  const length = 16 + lostLayers * 5;
+  [-1, 1].forEach((side) => {
+    const fall = (frame + (side > 0 ? 11 : 0)) % 24;
+    const x = 8 + side * 52;
+    const y = -108 + fall * 2;
+    drawShape(ctx, new Path2D(`M${x} ${y}q${length / 2} ${length} 0 ${length + 6}q${-length / 2} -6 0 ${-length - 6}z`), PALETTE.tear, 3.5);
+  });
+};
+
 // Le Roi Chou : un gros chou de Bruxelles en couches de feuilles, couronné.
 const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flex = Math.sin(pose.frame * 0.1) * 5 + stride * 12;
@@ -201,7 +369,12 @@ const drawCrown = (ctx: Ctx, tilt: number) => {
 const VEGETABLES: Record<EnemyKind, Vegetable> = {
   broccoli: { scale: 0.43, shadowWidth: 36, pace: 0.16, draw: drawBroccoli },
   carrot: { scale: 0.35, shadowWidth: 22, pace: 0.42, draw: drawCarrot },
+  tomato: { scale: 0.39, shadowWidth: 33, pace: 0.2, draw: drawTomato },
   corn: { scale: 0.39, shadowWidth: 27, pace: 0.26, draw: drawCorn },
+  peapod: { scale: 0.39, shadowWidth: 29, pace: 0.22, draw: drawPeaPod },
+  pea: { scale: 0.24, shadowWidth: 16, pace: 0.5, draw: drawPea },
+  chili: { scale: 0.37, shadowWidth: 24, pace: 0.34, draw: drawChili },
+  onion: { scale: 0.46, shadowWidth: 40, pace: 0.18, draw: drawOnion },
   sprout: { scale: 0.62, shadowWidth: 68, pace: 0.11, draw: drawSprout },
 };
 

@@ -1,4 +1,4 @@
-import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Point, Shot, ThrownBurger } from "../../../game";
+import { BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, ONION_LAYERS, Point, Shot, ThrownBurger } from "../../../game";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
@@ -7,8 +7,23 @@ import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
 const BURGER_ARC_HEIGHT = 150;
-const SPLAT_COLORS: Record<SplatKind, string> = { ketchup: PALETTE.ketchup, kernel: PALETTE.corn, leaf: PALETTE.sprout };
-const DEBRIS_COLORS = { broccoli: PALETTE.broccoli, carrot: PALETTE.carrot, corn: PALETTE.corn, sprout: PALETTE.sprout };
+const SPLAT_COLORS: Record<SplatKind, string> = {
+  ketchup: PALETTE.ketchup,
+  kernel: PALETTE.corn,
+  leaf: PALETTE.sprout,
+  seed: PALETTE.tomato,
+};
+const DEBRIS_COLORS = {
+  broccoli: PALETTE.broccoli,
+  carrot: PALETTE.carrot,
+  tomato: PALETTE.tomato,
+  corn: PALETTE.corn,
+  peapod: PALETTE.lettuce,
+  pea: PALETTE.stem,
+  chili: PALETTE.chili,
+  onion: PALETTE.onion,
+  sprout: PALETTE.sprout,
+};
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
 const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = {
   fries: null,
@@ -60,8 +75,7 @@ export const drawKetchupShot = (ctx: Ctx, shot: Shot, { frame, isSpicy }: { fram
   );
 };
 
-export const drawEnemyShot = (ctx: Ctx, shot: EnemyShot, frame: number) =>
-  shot.kind === "kernel" ? drawKernel(ctx, shot, frame) : drawLeafBall(ctx, shot, frame);
+export const drawEnemyShot = (ctx: Ctx, shot: EnemyShot, frame: number) => ENEMY_SHOTS[shot.kind](ctx, shot, frame);
 
 export const drawBurger = (ctx: Ctx, x: number, y: number, size: number, turn = 0) => {
   withTransform(
@@ -127,6 +141,27 @@ export const drawDrop = (ctx: Ctx, { id, kind, position }: Drop, frame: number) 
   }
 };
 
+/** La charge d'un légume, au sol : la ligne qu'il va suivre pendant l'élan, des traînées derrière lui ensuite. */
+export const drawDash = (ctx: Ctx, { kind, position, dash }: Enemy, frame: number) => {
+  const { power } = ENEMIES[kind];
+  if (power?.type !== "dash" || dash === null || dash.phase === "resting") {
+    return;
+  }
+
+  const pointAhead = (distance: number) =>
+    toView({ x: position.x + dash.direction.x * distance, y: position.y + dash.direction.y * distance });
+  if (dash.phase === "windup") {
+    drawDashAim(ctx, pointAhead(ENEMIES[kind].radius), pointAhead(power.dashSpeed * power.dashTicks), frame);
+    return;
+  }
+
+  [-14, 0, 14].forEach((offset, index) => {
+    const from = pointAhead(-30 - index * 6);
+    const to = pointAhead(-100 - ((frame * 7 + index * 23) % 40));
+    strokeShape(ctx, new Path2D(`M${from.x} ${from.y - 30 + offset}L${to.x} ${to.y - 30 + offset}`), 5, PALETTE.paper);
+  });
+};
+
 /** La flaque où un légume patauge. */
 export const drawMayoPuddle = (ctx: Ctx, { id, kind, position }: Enemy, frame: number) => {
   const { x, y } = toView(position);
@@ -159,6 +194,8 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
       return drawWaveBanner(ctx, effect.wave, effect.age, progress);
     case "boss":
       return drawBossBanner(ctx, effect.age, progress);
+    case "peel":
+      return drawBurst(ctx, effect.position, 40, [PALETTE.onion, PALETTE.onionPurple], 11, 70, progress);
     case "shake":
       return;
   }
@@ -172,6 +209,32 @@ export const drawCrosshair = (ctx: Ctx, { x, y }: Point, frame: number) => {
   strokeShape(ctx, ellipse(x, y, radius), 2.5, PALETTE.paper);
   strokeShape(ctx, marks, 2.5, PALETTE.paper);
   drawShape(ctx, ellipse(x, y, 3), PALETTE.ketchup, 2);
+};
+
+// Un pépin dans sa pulpe, pointe en arrière.
+const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
+  const { floor, angle } = headingOf(shot);
+  fillShape(ctx, ellipse(floor.x, floor.y, 9, 4), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(angle);
+    },
+    () => {
+      const wobble = Math.sin(frame * 0.8 + shot.id) * 2;
+      fillShape(ctx, ellipse(0, 0, 16), "rgba(255, 251, 239, 0.55)");
+      drawBlob(ctx, [ellipse(0, 0, 11), ellipse(-13, wobble, 5), ellipse(-22, -wobble, 3)], PALETTE.tomato, LINE);
+      drawShape(ctx, new Path2D("M7 0Q3 -7 -6 0Q3 7 7 0Z"), PALETTE.seed, 1.5);
+    },
+  );
+};
+
+const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: number) => void> = {
+  kernel: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
+  leaf: (ctx, shot, frame) => drawLeafBall(ctx, shot, frame),
+  seed: drawSeed,
 };
 
 /** Le point du sol sous un tir et la direction où il file, sur le dessin. */
@@ -227,6 +290,28 @@ const drawLeafBall = (ctx: Ctx, shot: Shot, frame: number) => {
       strokeShape(ctx, new Path2D("M-10 -8L-1 -3M10 -8L1 -3"), 3);
       strokeShape(ctx, new Path2D("M-4 8q4 -4 8 0"), 2);
     },
+  );
+};
+
+// Un trait en pointillés qui avance vers sa pointe : il laisse le temps de s'écarter.
+const drawDashAim = (ctx: Ctx, from: Point, to: Point, frame: number) => {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x);
+
+  withTransform(
+    ctx,
+    () => ctx.setLineDash([18, 12]),
+    () => {
+      ctx.lineDashOffset = -frame * 3;
+      strokeShape(ctx, new Path2D(`M${from.x} ${from.y}L${to.x} ${to.y}`), 6, PALETTE.ketchup);
+    },
+  );
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(to.x, to.y);
+      ctx.rotate(angle);
+    },
+    () => drawShape(ctx, polygon([{ x: 16, y: 0 }, { x: -6, y: -12 }, { x: -6, y: 12 }]), PALETTE.ketchup, 2.5),
   );
 };
 
@@ -310,7 +395,7 @@ const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "
         ctx.rotate(spin * 2.4);
         ctx.scale(1 - spin * 0.7, 1 - spin * 0.7);
       },
-      () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "hurt", facing: 1, frame, seed: 0, isWalking: false, isStuck: false }),
+      () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "hurt", facing: 1, frame, seed: 0, isWalking: false, isStuck: false, isSwollen: true, lostLayers: ONION_LAYERS.count - 1 }),
     );
     return;
   }

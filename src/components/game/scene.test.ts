@@ -116,6 +116,27 @@ describe("the enemies' faces", () => {
 
     expect(enemyFace(sceneOf(gameWithPlayerAt(center)), corn)).not.toBe("charging");
   });
+
+  test("a tomato about to burst puffs up", () => {
+    const tomato = { ...createEnemy({ id: 1, kind: "tomato", position: east }), health: 1 };
+
+    expect(enemyFace(sceneOf(gameWithPlayerAt(center)), tomato)).toBe("charging");
+  });
+});
+
+describe("the chili's dash on screen", () => {
+  const chiliInPhase = (phase: "windup" | "dashing") => ({
+    ...createEnemy({ id: 1, kind: "chili", position: east }),
+    dash: { phase, ticksLeft: 10, direction: { x: -1, y: 0 } },
+  });
+
+  test("a chili winding up puffs up", () => {
+    expect(enemyFace(sceneOf(gameWithPlayerAt(center)), chiliInPhase("windup"))).toBe("charging");
+  });
+
+  test("a chili that dashes yells", () => {
+    expect(enemyFace(sceneOf(gameWithPlayerAt(center)), chiliInPhase("dashing"))).toBe("grimace");
+  });
 });
 
 describe("the boss on screen", () => {
@@ -190,6 +211,16 @@ describe("the train behind a scene", () => {
 });
 
 describe("the traces of the fight", () => {
+  test("an onion that loses a layer sheds its peel", () => {
+    const position = { x: 600, y: 500 };
+    const start = addEnemy(gameWithPlayerAt(center), "onion", position);
+    const atTheEndOfItsLayer = { ...start, enemies: [{ ...start.enemies[0], health: 7 }] };
+
+    const scene = play(sceneOf(atTheEndOfItsLayer), 8, { ...IDLE, shootAt: position });
+
+    expect(scene.effects.map((effect) => effect.type)).toContain("peel");
+  });
+
   test("a ketchup shot that hits leaves a stain on the floor", () => {
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 600, y: 500 });
     const fired = play(sceneOf(game), 1, { ...IDLE, shootAt: { x: 600, y: 500 } });

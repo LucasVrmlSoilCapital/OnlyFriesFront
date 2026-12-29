@@ -1,3 +1,4 @@
+import { WAVES } from "./config";
 import { createGame } from "./createGame";
 import { createEnemy } from "./enemies";
 import { stepGame } from "./stepGame";
@@ -34,4 +35,11 @@ export const play = (start: GameState, ticks: number, input: TickInput = IDLE): 
   }
 
   return { state, events };
+};
+
+/** Les sortes d'ennemis qui arrivent à cette vague, sur une place vide. */
+export const kindsAtWave = (wave: number): EnemyKind[] => {
+  const game = { ...createGame(1), waveNumber: wave - 1 };
+
+  return play(game, WAVES.pauseTicks).state.enemies.map((enemy) => enemy.kind);
 };
