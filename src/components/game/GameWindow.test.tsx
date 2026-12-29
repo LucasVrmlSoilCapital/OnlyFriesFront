@@ -112,6 +112,38 @@ describe("GameLauncher", () => {
     mockStageCount = 0;
   });
 
+  // Le code de la fenêtre ne se charge qu'une fois par fichier de test : ce test doit l'ouvrir le premier.
+  test("while the game loads, its button alone shows it and takes no second click", async () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    const button = screen.getByRole("button", { name: "Jouer en attendant" });
+
+    fireEvent.click(button);
+
+    expect(button).toBeDisabled();
+    expect(within(button).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.getAllByRole("status", { name: "Chargement" })).toHaveLength(1);
+
+    const closeButton = await screen.findByRole("button", { name: "Fermer le jeu" });
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+
+    fireEvent.click(closeButton);
+
+    expect(button).toBeEnabled();
+    expect(button).toHaveAccessibleName("Jouer en attendant");
+  });
+
+  // Le navigateur retire le focus d'un bouton occupé, pas jsdom : ici le clic ne donne le focus à rien.
+  test("closing the game window gives the focus back to its button", async () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    const button = screen.getByRole("button", { name: "Jouer en attendant" });
+    fireEvent.click(button);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+
+    expect(button).toHaveFocus();
+  });
+
   test("narrowing the window during a game keeps the game open", async () => {
     const screenSize = givenResizableScreen();
     render(<GameLauncher sessionCode="OPEN01" />);
