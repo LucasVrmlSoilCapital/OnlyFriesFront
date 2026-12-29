@@ -101,6 +101,33 @@ describe("the boss's attack", () => {
     expect(leafDirections(second.state)).not.toEqual(leafDirections(first.state));
   });
 
+  const bossRightAfterARing = (health: number) => {
+    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+    const readyToFire = { ...game, enemies: [{ ...game.enemies[0], health, gunCooldownTicks: 1 }] };
+
+    return { ...play(readyToFire, 1).state, enemyShots: [] };
+  };
+
+  test("the next ring comes 2.5 s later at full life", () => {
+    const game = bossRightAfterARing(ENEMIES.sprout.health);
+
+    const justBefore = play(game, 2.5 * TICKS_PER_SECOND - 1);
+    const { events } = play(justBefore.state, 1);
+
+    expect(justBefore.events.map((event) => event.type)).not.toContain("shotFired");
+    expect(events.map((event) => event.type)).toContain("shotFired");
+  });
+
+  test("the next ring comes about 1.2 s later when the boss is nearly beaten", () => {
+    const game = bossRightAfterARing(1);
+
+    const justBefore = play(game, 1.2 * TICKS_PER_SECOND);
+    const { events } = play(justBefore.state, 1);
+
+    expect(justBefore.events.map((event) => event.type)).not.toContain("shotFired");
+    expect(events.map((event) => event.type)).toContain("shotFired");
+  });
+
   test("a leaf that hits the mascot fills the vitamin bar", () => {
     const start = gameWithPlayerAt(center);
     const leaf = { id: 99, kind: "leaf" as const, position: center, velocity: { x: 0, y: 0 } };

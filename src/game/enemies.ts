@@ -23,7 +23,7 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
   const jump = power?.type === "jump" ? { phase: "resting" as const, ticksLeft: power.restTicks } : null;
   const gunCooldownTicks = gun?.cooldownTicks ?? 0;
 
-  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, dash: null, jump };
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, volleysFired: 0, dash: null, jump };
 };
 
 /** La vie d'un ennemi qui arrive à cette vague. */
@@ -64,7 +64,7 @@ export const fireGuns = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
-    const velocities = cooldown > 0 ? [] : volleyOf(gun, { shooterPosition: enemy.position, target, tick: state.tick });
+    const velocities = cooldown > 0 ? [] : volleyOf(gun, enemy, target);
     if (velocities.length === 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
@@ -74,7 +74,7 @@ export const fireGuns = (state: GameState): StepResult => {
     }
     events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
 
-    return { ...enemy, gunCooldownTicks: gun.cooldownTicks };
+    return { ...enemy, gunCooldownTicks: cooldownAfterVolley(gun, enemy), volleysFired: enemy.volleysFired + 1 };
   });
 
   return { state: { ...state, nextId, enemies, enemyShots }, events };
@@ -142,24 +142,28 @@ const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y
 
 const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1);
 
-interface Volley {
-  shooterPosition: Point;
-  target: Point;
-  tick: number;
-}
-
 /** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
-const volleyOf = (gun: Gun, { shooterPosition, target, tick }: Volley): Point[] => {
+const volleyOf = (gun: Gun, { position, volleysFired }: Enemy, target: Point): Point[] => {
   if (gun.type === "ring") {
     // Une volée sur deux est tournée : rester dans un trou ne suffit pas.
-    const isTurned = Math.floor(tick / gun.cooldownTicks) % 2 === 1;
-    const aims = isTurned ? TURNED_RING_AIMS : RING_AIMS;
+    const aims = volleysFired % 2 === 1 ? TURNED_RING_AIMS : RING_AIMS;
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
-  if (distanceBetween(shooterPosition, target) > gun.range) {
+  if (distanceBetween(position, target) > gun.range) {
     return [];
   }
 
-  return [vectorTowards(shooterPosition, target, AMMUNITION.kernel.speed)];
+  return [vectorTowards(position, target, AMMUNITION.kernel.speed)];
+};
+
+// L'attente raccourcit en proportion de la vie perdue.
+const cooldownAfterVolley = (gun: Gun, { health, maxHealth }: Enemy): number => {
+  if (gun.type !== "ring") {
+    return gun.cooldownTicks;
+  }
+
+  const { cooldownTicks, nearDeathCooldownTicks } = gun;
+
+  return Math.round(nearDeathCooldownTicks + ((cooldownTicks - nearDeathCooldownTicks) * health) / maxHealth);
 };

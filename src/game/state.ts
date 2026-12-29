@@ -46,7 +46,9 @@ export type Gun = AimedGun | RingGun;
 /** Une arme qui crache des projectiles tout autour du tireur, sans viser. */
 export interface RingGun {
   type: "ring";
+  /** L'attente entre deux anneaux à pleine vie. Elle raccourcit avec la vie du tireur. */
   cooldownTicks: number;
+  nearDeathCooldownTicks: number;
 }
 
 export interface AimedGun {
@@ -135,6 +137,7 @@ export interface Enemy {
   health: number;
   maxHealth: number;
   gunCooldownTicks: number;
+  volleysFired: number;
   /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
   dash: Dash | null;
   /** `null` pour un légume qui ne saute pas. */
