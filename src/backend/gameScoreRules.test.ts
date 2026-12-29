@@ -5,6 +5,7 @@ import {
   rankScoreboards,
   rankPodium,
   rankScores,
+  readSessionOfNewGame,
   scoreboardNameOf,
 } from "../../supabase/functions/_shared/gameScoreRules";
 import { highestPointsPerSecond } from "../game";
@@ -67,6 +68,18 @@ describe("who can play for a session", () => {
     expect(isInSession({ userId: "grace", ownerId: "grace", hasOrder: false })).toBe(true);
     expect(isInSession({ userId: "ada", ownerId: "grace", hasOrder: true })).toBe(true);
     expect(isInSession({ userId: "alan", ownerId: "grace", hasOrder: false })).toBe(false);
+  });
+});
+
+describe("the session of a game being started", () => {
+  const readSession = async (code: string) => ({ id: code === "OPEN01" ? 7 : 8 });
+
+  test("a game started with a session code belongs to the session of that code", async () => {
+    await expect(readSessionOfNewGame("OPEN01", readSession)).resolves.toEqual({ id: 7 });
+  });
+
+  test("a game started without a session code belongs to no session", async () => {
+    await expect(readSessionOfNewGame(undefined, readSession)).resolves.toEqual({ id: null });
   });
 });
 

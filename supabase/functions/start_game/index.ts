@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { readSessionOfNewGame } from "../_shared/gameScoreRules.ts";
 import { readMemberSession } from "../_shared/memberSession.ts";
 
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
@@ -16,14 +17,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("OK", { headers: corsHeaders });
 
   const body = await safeJson(req);
-  if (!body?.code) return json({ message: "'code' is required" }, 400);
 
   const { data: auth, error: authError } = await createCallerClient(req).auth.getUser();
   if (authError || !auth.user) return json({ message: "Unauthorized" }, 401);
   const requesterId = auth.user.id;
 
   const supabase = createAdminClient();
-  const session = await readMemberSession(supabase, body.code, requesterId);
+  const session = await readSessionOfNewGame(body?.code, (code) => readMemberSession(supabase, code, requesterId));
   if ("refusal" in session) return json({ message: session.refusal.message }, session.refusal.status);
 
   // L'heure de la fonction, comme à la fin de la partie : la durée ne dépend que d'une horloge.

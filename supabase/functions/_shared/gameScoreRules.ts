@@ -59,6 +59,12 @@ interface Membership {
 
 export const isInSession = ({ userId, ownerId, hasOrder }: Membership): boolean => userId === ownerId || hasOrder;
 
+/** La session de la partie, lue par `readSession` quand un code est donné. Sans code, la partie n'en a aucune. */
+export const readSessionOfNewGame = async <Session>(
+  code: string | undefined,
+  readSession: (code: string) => Promise<Session>,
+): Promise<Session | { id: null }> => (code ? readSession(code) : { id: null });
+
 export interface Account {
   email?: string;
   user_metadata?: { full_name?: string; name?: string };

@@ -85,6 +85,16 @@ The scoreboard of the mini game goes live with one migration and two function de
 
 Until then, the game plays and shows the best score of the browser.
 
+### Game without a session
+
+A game that belongs to no session goes live with one migration, two function deploys and then the merge of the front, in this order:
+
+1. Run `supabase/migrations/20261231000000_allow_game_score_without_session.sql`.
+2. Deploy `start_game` and `end_game`.
+3. Merge the front.
+
+Without the migration, `start_game` fails to store a game that has no session. The two functions still accept the calls of the previous front. A front merged before the deploys cannot send the score of a game without a session.
+
 ### Friterie of a session
 
 The choice of the friterie goes live with one migration, two function deploys and then the merge of the front, in this order:
