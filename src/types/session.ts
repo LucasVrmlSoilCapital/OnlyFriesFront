@@ -24,6 +24,8 @@ export interface UserCommand {
   user_id: string;
   user_email: string;
   user_name: string | null;
+  // Absent tant que la fonction get_session du serveur ne le donne pas
+  user_accessory_ids?: string[];
   has_refund: boolean;
   items: Item[];
 }
@@ -32,6 +34,7 @@ export interface SessionUser {
   id: string;
   email: string;
   name: string | null;
+  accessoryIds: string[];
   has_ordered: boolean;
   has_paid: boolean;
 }

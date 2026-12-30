@@ -6,7 +6,8 @@ import { BINTJE_COLORS, Cone, RestPoseFries } from "./bintjeParts";
 
 export interface ProfilePictureProps {
   accessoryIds: readonly string[];
-  label: string;
+  // Sans libellé, l'image est un décor, caché aux lecteurs d'écran : le texte à côté d'elle nomme la personne.
+  label?: string;
   className?: string;
 }
 
@@ -18,8 +19,9 @@ export const ProfilePicture: React.FC<ProfilePictureProps> = ({ accessoryIds, la
 
   return (
     <span
-      role="img"
+      role={label ? "img" : undefined}
       aria-label={label}
+      aria-hidden={label ? undefined : true}
       className={`block shrink-0 overflow-hidden rounded-full border-line border-ink bg-block ${className}`}
     >
       <svg

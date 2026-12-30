@@ -5,6 +5,7 @@ import { getRestaurant } from "../api/restaurant";
 import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
+import { drawnLayersOf } from "../components/design/testPictureLayers";
 
 jest.mock("../api/menu");
 jest.mock("../api/restaurant");
@@ -353,6 +354,24 @@ describe("SessionDetailsPage", () => {
 
     await screen.findByRole("region", { name: "Statut des participants" });
     expect(participantLines()).toEqual(["ownerRien à payer", "adaPayé", "bobPas payé", "cleoPas de commande"]);
+  });
+
+  test("each person of the list shows their own picture, the plain head when they chose nothing", async () => {
+    const ownerOrder = orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" });
+    const adaOrder = orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" });
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([
+        { ...ownerOrder, user_accessory_ids: [] },
+        { ...adaOrder, user_accessory_ids: ["crown", "red-background"] },
+      ])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const list = await screen.findByRole("region", { name: "Statut des participants" });
+    const [owner, ada] = within(list).getAllByRole("listitem");
+    expect(drawnLayersOf(owner)).toEqual(["layer-head"]);
+    expect(drawnLayersOf(ada)).toEqual(["layer-red-background", "layer-head", "layer-crown"]);
   });
 
   test("each badge of a participant has the style of its status", async () => {

@@ -9,4 +9,10 @@ describe("ProfilePicture", () => {
     const picture = screen.getByRole("img", { name: "Camille" });
     expect(drawnLayersOf(picture)).toEqual(["layer-red-background", "layer-head", "layer-sunglasses", "layer-moustache", "layer-crown"]);
   });
+
+  test("a picture without a label is not read by a screen reader", () => {
+    render(<ProfilePicture accessoryIds={[]} />);
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
 });

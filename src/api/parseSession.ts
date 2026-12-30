@@ -22,6 +22,7 @@ const toSessionUser = (command: UserCommand): SessionUser => ({
   id: command.user_id,
   email: command.user_email,
   name: command.user_name,
+  accessoryIds: command.user_accessory_ids ?? [],
   has_ordered: hasItems(command),
   has_paid: command.has_refund,
 });

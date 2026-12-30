@@ -23,6 +23,7 @@ export type ParticipantStatus = "paid" | "unpaid" | "ordered" | "nothingToPay" |
 export interface Participant {
   id: string;
   name: string;
+  accessoryIds: string[];
   status: ParticipantStatus;
 }
 
@@ -216,6 +217,7 @@ export const useSessionDetails = (
   const participants: Participant[] = allUsers.map((user) => ({
     id: user.id,
     name: user.name || user.email,
+    accessoryIds: user.accessoryIds,
     status: getParticipantStatus(user),
   }));
 
