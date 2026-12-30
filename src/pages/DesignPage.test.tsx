@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { drawnLayersOf } from "../components/design/testPictureLayers";
 import { ACCESSORY_GROUPS } from "../config/accessories";
 import { DesignPage } from "./DesignPage";
 
@@ -671,16 +672,14 @@ describe("DesignPage", () => {
   test("the profile picture is shown plain and with each accessory alone", () => {
     render(<DesignPage />);
 
-    const drawnLayers = (picture: HTMLElement) =>
-      within(picture).getAllByTestId(/^layer-/).map((layer) => layer.dataset.testid);
     const picturesOf = (name: string) => within(screen.getByRole("listitem", { name })).getAllByRole("img");
 
-    expect(picturesOf("picture-plain").map(drawnLayers)).toEqual([["layer-head"], ["layer-head"]]);
+    expect(picturesOf("picture-plain").map(drawnLayersOf)).toEqual([["layer-head"], ["layer-head"]]);
     for (const { id: groupId, accessories } of ACCESSORY_GROUPS) {
       for (const { id, name } of accessories) {
         const layers = groupId === "background" ? [`layer-${id}`, "layer-head"] : ["layer-head", `layer-${id}`];
         expect(screen.getByRole("listitem", { name: `picture-${id}` })).toHaveTextContent(name);
-        expect(picturesOf(`picture-${id}`).map(drawnLayers)).toEqual([layers, layers]);
+        expect(picturesOf(`picture-${id}`).map(drawnLayersOf)).toEqual([layers, layers]);
       }
     }
   });

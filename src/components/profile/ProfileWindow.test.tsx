@@ -4,6 +4,7 @@ import { AuthProvider } from "../../contexts/AuthContext";
 import { supabase } from "../../api/supabase";
 import { NICKNAME_MAX_LENGTH } from "../../config/nickname";
 import { NICKNAME_MAX_LENGTH as backendNicknameMaxLength } from "../../../supabase/functions/_shared/accountName";
+import { drawnLayersOf } from "../design/testPictureLayers";
 import { AppTopBar } from "../layout";
 
 jest.mock("../../api/supabase", () => ({
@@ -49,11 +50,6 @@ const openProfile = async (accountButtonName: string) => {
   fireEvent.click(await screen.findByRole("button", { name: accountButtonName }));
   fireEvent.click(screen.getByRole("button", { name: "Mon profil" }));
 };
-
-const drawnLayersOf = (element: HTMLElement) =>
-  within(element)
-    .getAllByTestId(/^layer-/)
-    .map((layer) => layer.dataset.testid);
 
 const nicknameField = () => screen.getByRole("textbox", { name: "Pseudo" });
 
