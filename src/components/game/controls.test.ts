@@ -1,4 +1,4 @@
-import { createControls, GAME_KEYS } from "./controls";
+import { createControls, gameKeyOf } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
 
 // La caméra en haut à gauche du dessin de la carte : un point de l'écran est ce même point du dessin.
@@ -13,19 +13,30 @@ describe("game controls", () => {
     expect(controls.readTickInput(NO_SCROLL).move).toEqual({ x: -1, y: -1 });
   });
 
-  // Les codes désignent la place de la touche : ce sont Z, Q, S et D sur un clavier français.
-  test("Z, Q, S and D move like the four arrows", () => {
-    const moveFor = (code: string) => {
+  test("the letters z, q, s and d move like the four arrows", () => {
+    const moveFor = (gameKey: string) => {
       const controls = createControls();
-      controls.pressKey(code);
+      controls.pressKey(gameKey);
 
       return controls.readTickInput(NO_SCROLL).move;
     };
 
-    expect(moveFor("KeyW")).toEqual(moveFor("ArrowUp"));
-    expect(moveFor("KeyA")).toEqual({ x: -1, y: 1 });
-    expect(moveFor("KeyS")).toEqual({ x: 1, y: 1 });
-    expect(moveFor("KeyD")).toEqual({ x: 1, y: -1 });
+    expect(moveFor("z")).toEqual(moveFor("ArrowUp"));
+    expect(moveFor("q")).toEqual({ x: -1, y: 1 });
+    expect(moveFor("s")).toEqual({ x: 1, y: 1 });
+    expect(moveFor("d")).toEqual({ x: 1, y: -1 });
+  });
+
+  test("the letters w and a move too, for a QWERTY keyboard", () => {
+    const moveFor = (gameKey: string) => {
+      const controls = createControls();
+      controls.pressKey(gameKey);
+
+      return controls.readTickInput(NO_SCROLL).move;
+    };
+
+    expect(moveFor("w")).toEqual({ x: -1, y: -1 });
+    expect(moveFor("a")).toEqual({ x: -1, y: 1 });
   });
 
   test("two arrows move between their two directions", () => {
@@ -42,6 +53,16 @@ describe("game controls", () => {
     controls.pressKey("ArrowUp");
 
     controls.releaseKey("ArrowUp");
+
+    expect(controls.readTickInput(NO_SCROLL).move).toEqual({ x: 0, y: 0 });
+  });
+
+  test("a letter pressed as a capital and released as a small letter no longer moves", () => {
+    const controls = createControls();
+    // Les deux événements désignent une touche du jeu : `!` écarte le cas sans touche.
+    controls.pressKey(gameKeyOf({ key: "Z", code: "KeyW" })!);
+
+    controls.releaseKey(gameKeyOf({ key: "z", code: "KeyW" })!);
 
     expect(controls.readTickInput(NO_SCROLL).move).toEqual({ x: 0, y: 0 });
   });
@@ -107,7 +128,6 @@ describe("game controls", () => {
     const withRight = controls.readTickInput(NO_SCROLL).isSprintKeyHeld;
 
     expect([withLeft, released, withRight]).toEqual([true, false, true]);
-    expect(GAME_KEYS).toEqual(expect.arrayContaining(["ShiftLeft", "ShiftRight"]));
   });
 
   test("a chosen upgrade is read by one tick only", () => {
@@ -129,7 +149,6 @@ describe("game controls", () => {
 
     expect(["Digit1", "Digit2", "Digit3"].map(chosenWith)).toEqual(["multiShot", "blast", "sprint"]);
     expect(["Numpad1", "Numpad2", "Numpad3"].map(chosenWith)).toEqual(["multiShot", "blast", "sprint"]);
-    expect(GAME_KEYS).toEqual(expect.arrayContaining(["Digit1", "Digit2", "Digit3"]));
   });
 
   test("releasing everything stops moving and shooting", () => {
@@ -143,13 +162,39 @@ describe("game controls", () => {
   });
 });
 
+describe("the keys the game reads", () => {
+  test("a letter is read as typed, whatever the place of its key", () => {
+    expect(gameKeyOf({ key: "z", code: "KeyW" })).toBe("z");
+    expect(gameKeyOf({ key: "z", code: "KeyK" })).toBe("z");
+    expect(gameKeyOf({ key: "e", code: "KeyD" })).toBe("e");
+  });
+
+  test("a capital is read like its small letter", () => {
+    expect(gameKeyOf({ key: "Z", code: "KeyW" })).toBe("z");
+    expect(gameKeyOf({ key: "E", code: "KeyE" })).toBe("e");
+  });
+
+  test("a key that types another letter is not read for its place", () => {
+    expect(gameKeyOf({ key: "k", code: "KeyW" })).toBeUndefined();
+  });
+
+  test("arrows, the space bar, Shift and digits are read by the place of their key", () => {
+    expect(gameKeyOf({ key: "ArrowUp", code: "ArrowUp" })).toBe("ArrowUp");
+    expect(gameKeyOf({ key: " ", code: "Space" })).toBe("Space");
+    expect(gameKeyOf({ key: "Shift", code: "ShiftRight" })).toBe("ShiftRight");
+    // Sur un clavier français, la touche du 1 tape « & » sans Maj.
+    expect(gameKeyOf({ key: "&", code: "Digit1" })).toBe("Digit1");
+    expect(gameKeyOf({ key: "End", code: "Numpad1" })).toBe("Numpad1");
+  });
+});
+
 describe("automatic shooting, for a player without a mouse", () => {
   const nearestEnemy = { x: 900, y: 400 };
 
   const controlsWithAutoShootingOn = () => {
     const controls = createControls();
-    controls.pressKey("KeyE");
-    controls.releaseKey("KeyE");
+    controls.pressKey("e");
+    controls.releaseKey("e");
 
     return controls;
   };
@@ -190,7 +235,7 @@ describe("automatic shooting, for a player without a mouse", () => {
   test("E pressed again turns it off", () => {
     const controls = controlsWithAutoShootingOn();
 
-    controls.pressKey("KeyE");
+    controls.pressKey("e");
 
     expect(controls.isAutoShootingOn()).toBe(false);
     expect(controls.readTickInput(NO_SCROLL, nearestEnemy).shootAt).toBeNull();
@@ -199,8 +244,8 @@ describe("automatic shooting, for a player without a mouse", () => {
   test("E kept down does not switch it back and forth", () => {
     const controls = createControls();
 
-    controls.pressKey("KeyE");
-    controls.pressKey("KeyE");
+    controls.pressKey("e");
+    controls.pressKey("e");
 
     expect(controls.isAutoShootingOn()).toBe(true);
   });

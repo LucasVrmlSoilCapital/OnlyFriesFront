@@ -236,7 +236,7 @@ describe("automatic shooting", () => {
     const gameWithFarEnemy = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 500, y: 900 });
     const scene = sceneOf(addEnemy(gameWithFarEnemy, "broccoli", { x: 700, y: 500 }));
     const controls = createControls();
-    controls.pressKey("KeyE");
+    controls.pressKey("e");
 
     const [shot] = advanceSceneWithControls(scene, controls).game.shots;
 

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { GameState, isAwaitingUpgrade, UpgradeKind } from "../game";
 import { createClock } from "../components/game/clock";
-import { Controls, createControls, GAME_KEYS } from "../components/game/controls";
+import { Controls, createControls, gameKeyOf } from "../components/game/controls";
 import { createBackdrop, drawScene, FrameView } from "../components/game/draw/drawScene";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
@@ -209,16 +209,17 @@ const listenToPlayer = (
   };
 
   const onKey = (event: KeyboardEvent) => {
-    if (!isPlaying() || !GAME_KEYS.includes(event.code)) {
+    const gameKey = gameKeyOf(event);
+    if (!isPlaying() || !gameKey) {
       return;
     }
 
     // La page derrière ne défile pas, et la barre d'espace ne presse aucun bouton.
     event.preventDefault();
     if (event.type === "keydown") {
-      controls.pressKey(event.code);
+      controls.pressKey(gameKey);
     } else {
-      controls.releaseKey(event.code);
+      controls.releaseKey(gameKey);
     }
   };
 

@@ -2,17 +2,18 @@ import { MoveDirection, Point, TickInput, UPGRADE_KINDS, UpgradeKind } from "../
 import { drawingPointAt } from "./camera";
 import { SHOT_HEIGHT, toMap, VIEW } from "./projection";
 
-// Les codes désignent la place de la touche : KeyW, KeyA, KeyS et KeyD sont Z, Q, S et D sur un clavier français.
+// Une touche du jeu est soit la lettre tapée, soit le code, qui désigne la place de la touche.
+// Z, Q, S et D déplacent la mascotte. W et A aussi, pour jouer avec WASD sur un clavier QWERTY.
 const DIRECTION_KEYS = {
-  up: ["ArrowUp", "KeyW"],
-  down: ["ArrowDown", "KeyS"],
-  left: ["ArrowLeft", "KeyA"],
-  right: ["ArrowRight", "KeyD"],
+  up: ["ArrowUp", "z", "w"],
+  down: ["ArrowDown", "s"],
+  left: ["ArrowLeft", "q", "a"],
+  right: ["ArrowRight", "d"],
 };
 const THROW_KEY = "Space";
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 // Allume et éteint le tir automatique sur l'ennemi le plus proche, pour jouer sans souris.
-const AUTO_SHOOTING_KEY = "KeyE";
+const AUTO_SHOOTING_KEY = "e";
 
 // Les chiffres choisissent les améliorations dans l'ordre où elles sont proposées.
 const UPGRADE_KEYS = new Map<string, UpgradeKind>(
@@ -22,11 +23,15 @@ const UPGRADE_KEYS = new Map<string, UpgradeKind>(
   ]),
 );
 
-export const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, ...SPRINT_KEYS, ...Array.from(UPGRADE_KEYS.keys())];
+const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, ...SPRINT_KEYS, ...Array.from(UPGRADE_KEYS.keys())];
+
+/** La touche du jeu qu'un événement du clavier désigne, s'il en désigne une. Une majuscule vaut sa minuscule. */
+export const gameKeyOf = ({ key, code }: Pick<KeyboardEvent, "key" | "code">): string | undefined =>
+  [key.toLowerCase(), code].find((gameKey) => GAME_KEYS.includes(gameKey));
 
 export interface Controls {
-  pressKey: (code: string) => void;
-  releaseKey: (code: string) => void;
+  pressKey: (gameKey: string) => void;
+  releaseKey: (gameKey: string) => void;
   /** Vise un point de l'écran. */
   aimAt: (point: Point) => void;
   pressTrigger: () => void;
@@ -73,23 +78,23 @@ export const createControls = (): Controls => {
   };
 
   return {
-    pressKey: (code) => {
+    pressKey: (gameKey) => {
       // Une touche tenue se répète : seul le premier appui bascule le tir automatique.
-      if (code === AUTO_SHOOTING_KEY && !heldKeys.has(code)) {
+      if (gameKey === AUTO_SHOOTING_KEY && !heldKeys.has(gameKey)) {
         isAutoShootingOn = !isAutoShootingOn;
       }
-      heldKeys.add(code);
-      if (code === THROW_KEY) {
+      heldKeys.add(gameKey);
+      if (gameKey === THROW_KEY) {
         pressThrow();
       }
-      const upgrade = UPGRADE_KEYS.get(code);
+      const upgrade = UPGRADE_KEYS.get(gameKey);
       if (upgrade) {
         chooseUpgrade(upgrade);
       }
     },
-    releaseKey: (code) => {
-      heldKeys.delete(code);
-      if (code === THROW_KEY) {
+    releaseKey: (gameKey) => {
+      heldKeys.delete(gameKey);
+      if (gameKey === THROW_KEY) {
         releaseThrow();
       }
     },
@@ -126,7 +131,7 @@ export const createControls = (): Controls => {
       chosenUpgrade = undefined;
 
       const move = moveOf(heldKeys);
-      const isSprintKeyHeld = SPRINT_KEYS.some((code) => heldKeys.has(code));
+      const isSprintKeyHeld = SPRINT_KEYS.some((gameKey) => heldKeys.has(gameKey));
       if (isAutoShootingOn) {
         return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld, ...choice };
       }
@@ -148,7 +153,7 @@ export const createControls = (): Controls => {
 
 // La carte est vue de biais : le haut de l'écran est la direction (-1, -1), la droite (1, -1).
 const moveOf = (heldKeys: Set<string>): MoveDirection => {
-  const oneIfHeld = (codes: string[]) => (codes.some((code) => heldKeys.has(code)) ? 1 : 0);
+  const oneIfHeld = (gameKeys: string[]) => (gameKeys.some((gameKey) => heldKeys.has(gameKey)) ? 1 : 0);
   const rightward = oneIfHeld(DIRECTION_KEYS.right) - oneIfHeld(DIRECTION_KEYS.left);
   const downward = oneIfHeld(DIRECTION_KEYS.down) - oneIfHeld(DIRECTION_KEYS.up);
 

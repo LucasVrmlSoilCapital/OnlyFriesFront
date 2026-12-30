@@ -121,11 +121,11 @@ describe("a running GameStage", () => {
     nextFrame = installFrameDriver();
   });
 
-  test("the E key turns automatic shooting on, and the game window is told", () => {
+  test("the letter e turns automatic shooting on, wherever its key is, and the game window is told", () => {
     const onStats = jest.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
 
-    fireEvent.keyDown(window, { code: "KeyE" });
+    fireEvent.keyDown(window, { key: "e", code: "KeyK" });
     nextFrame();
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: true }));
@@ -146,7 +146,7 @@ describe("a running GameStage", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
 
     fireEvent.keyDown(window, { key: "Escape" });
-    fireEvent.keyDown(window, { code: "KeyE" });
+    fireEvent.keyDown(window, { key: "e", code: "KeyE" });
     fireEvent.keyDown(window, { key: "Escape" });
     nextFrame();
 
