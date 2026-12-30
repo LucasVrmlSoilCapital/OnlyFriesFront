@@ -91,6 +91,9 @@ jest.mock("./GameStage", () => ({
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0 } })}>
         améliorer la mascotte
       </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
+        tirer six fois
+      </button>
     </div>
     );
   },
@@ -406,6 +409,28 @@ describe("GameWindow", () => {
     const [mayo, samurai] = screen.getAllByTestId("game-boost");
     expect(mayo).toHaveTextContent("Mayonnaise : légumes ralentis 6 s");
     expect(samurai).toHaveTextContent("Samouraï : tir en rafale 4 s");
+  });
+
+  test("a game shows the ketchup left as the level of a pot, with the number of shots above it", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "tirer six fois" }));
+
+    const meter = screen.getByRole("meter", { name: "Ketchup" });
+    expect(meter).toHaveAttribute("aria-valuenow", "18");
+    expect(meter).toHaveAttribute("aria-valuemax", "24");
+    expect(screen.getByTestId("ketchup-pot")).toHaveTextContent("18");
+    expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.75)" });
+  });
+
+  test("no pot of ketchup shows outside a game", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+    expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
+
+    loseAt840();
+
+    expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
   });
 
   test("the boss has its own life bar while it stands", () => {

@@ -1,4 +1,4 @@
-import { createGame, ENEMIES, SPRINT, TICKS_PER_SECOND } from "../../game";
+import { createGame, ENEMIES, KETCHUP, SPRINT, TICKS_PER_SECOND } from "../../game";
 import { addEnemy } from "../../game/testGames";
 import { statsOf } from "./stats";
 
@@ -43,6 +43,25 @@ describe("the figures shown during a game", () => {
     const { bosses } = statsOf(game);
 
     expect(bosses).toEqual([]);
+  });
+
+  test("the shots left in the pot show, with no reload running", () => {
+    const game = createGame(1);
+    const player = { ...game.player, shotsLeft: 7 };
+
+    const { shotsLeft, reloadPercent } = statsOf({ ...game, player });
+
+    expect(shotsLeft).toBe(7);
+    expect(reloadPercent).toBeNull();
+  });
+
+  test("a running reload shows how far it is as a percentage, in steps of ten", () => {
+    const game = createGame(1);
+    const player = { ...game.player, shotsLeft: 0, reloadTicksLeft: (KETCHUP.reloadTicks * 3) / 4 };
+
+    const { reloadPercent } = statsOf({ ...game, player });
+
+    expect(reloadPercent).toBe(30);
   });
 
   test("the sprint gauge shows as a percentage, in steps of five", () => {

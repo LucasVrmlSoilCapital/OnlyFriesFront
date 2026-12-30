@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
-import { PLAYER } from "../../game";
+import { KETCHUP, PLAYER } from "../../game";
 import { useGameScoreboard } from "../../hooks/useGameScoreboard";
 import { GameResult, saveBestScore } from "./bestScore";
 import { BossBars } from "./BossBars";
@@ -11,13 +11,14 @@ import { GameBoosts } from "./GameBoosts";
 import { GameHud } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
 import { GameStage } from "./GameStage";
+import { KetchupPot } from "./KetchupPot";
 import { MuteButton } from "./MuteButton";
 import { UpgradesHeld } from "./UpgradesHeld";
 import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 
-const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0 } };
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0 } };
 
 export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();
@@ -125,6 +126,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
           />
           {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
           {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
+          {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} />}
           {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}
           {!isStarted && <StartScreen onStart={start} />}
           {result && <EndScreen {...result} scoreboard={scoreboard} onReplay={replay} />}

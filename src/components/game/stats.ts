@@ -1,4 +1,4 @@
-import { BOOST_KINDS, BoostKind, BossKind, ENEMIES, GameState, SPRINT, TICKS_PER_SECOND } from "../../game";
+import { BOOST_KINDS, BoostKind, BossKind, ENEMIES, GameState, KETCHUP, SPRINT, TICKS_PER_SECOND } from "../../game";
 
 export interface ActiveBoost {
   kind: BoostKind;
@@ -17,6 +17,10 @@ export interface GameStats {
   score: number;
   wave: number;
   burgers: number;
+  /** Les tirs qui restent dans le pot de ketchup. */
+  shotsLeft: number;
+  /** L'avancée du rechargement du pot, `null` quand le pot ne se recharge pas. */
+  reloadPercent: number | null;
   boosts: ActiveBoost[];
   /** Les boss au combat, dans leur ordre d'arrivée. */
   bosses: BossLife[];
@@ -28,6 +32,11 @@ export interface GameStats {
 
 // La jauge avance par paliers : l'écran autour du dessin n'est pas refait à chaque tick.
 const SPRINT_PERCENT_STEP = 5;
+const RELOAD_PERCENT_STEP = 10;
+
+/** La part du rechargement du pot déjà faite, de 0 à 1, `null` quand le pot ne se recharge pas. */
+const reloadProgressOf = ({ reloadTicksLeft }: GameState["player"]): number | null =>
+  reloadTicksLeft === 0 ? null : (KETCHUP.reloadTicks - reloadTicksLeft) / KETCHUP.reloadTicks;
 
 /** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */
 export const statsOf = (
@@ -38,12 +47,20 @@ export const statsOf = (
   score: cholesterolScore,
   wave: waveNumber,
   burgers: player.burgerCount,
+  shotsLeft: player.shotsLeft,
+  reloadPercent: reloadPercentOf(player),
   boosts: activeBoostsOf(boostTicks),
   bosses: bossLivesOf(enemies),
   upgrades,
   isAutoShootingOn,
   sprintPercent: steppedPercentOf(player.sprintGauge, SPRINT.refillTicks, SPRINT_PERCENT_STEP),
 });
+
+const reloadPercentOf = (player: GameState["player"]): number | null => {
+  const reloadProgress = reloadProgressOf(player);
+
+  return reloadProgress === null ? null : steppedPercentOf(reloadProgress, 1, RELOAD_PERCENT_STEP);
+};
 
 // Arrondi au palier du dessus.
 const steppedPercentOf = (part: number, whole: number, step: number): number => Math.ceil((100 * part) / whole / step) * step;
