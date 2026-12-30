@@ -18,3 +18,4 @@ export { useAddBounce } from './useAddBounce';
 export { useAppTopBarLogic } from './useAppTopBarLogic';
 export { useSepaQrLogic } from './useSepaQrLogic';
 export { useCanPlayGame } from './useCanPlayGame';
+export { useProfileWindowLogic } from './useProfileWindowLogic';

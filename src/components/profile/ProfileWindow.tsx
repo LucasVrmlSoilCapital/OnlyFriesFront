@@ -1,7 +1,7 @@
-import React, { useId, useState } from "react";
-import { saveNickname } from "../../api/auth";
+import React, { useId } from "react";
 import { NICKNAME_MAX_LENGTH } from "../../config/nickname";
-import { Button, Field, ModalWindow } from "../design";
+import { useProfileWindowLogic } from "../../hooks";
+import { Banner, Button, Field, ModalWindow } from "../design";
 
 interface ProfileWindowProps {
   currentNickname: string;
@@ -9,14 +9,11 @@ interface ProfileWindowProps {
 }
 
 export const ProfileWindow: React.FC<ProfileWindowProps> = ({ currentNickname, onClose }) => {
-  const [nickname, setNickname] = useState(currentNickname);
+  const { nickname, setNickname, isSaving, hasSaveFailed, handleSave } = useProfileWindowLogic({
+    currentNickname,
+    onSaved: onClose,
+  });
   const formId = useId();
-
-  const saveAndClose = async (event: React.FormEvent) => {
-    event.preventDefault();
-    await saveNickname(nickname);
-    onClose();
-  };
 
   return (
     <ModalWindow
@@ -28,19 +25,24 @@ export const ProfileWindow: React.FC<ProfileWindowProps> = ({ currentNickname, o
             Annuler
           </Button>
           {/* Le bouton est hors du formulaire : l'attribut form l'y rattache, et Entrée dans le champ enregistre. */}
-          <Button type="submit" form={formId}>
+          <Button type="submit" form={formId} busy={isSaving}>
             Enregistrer
           </Button>
         </>
       }
     >
-      <form id={formId} onSubmit={saveAndClose}>
+      <form id={formId} onSubmit={handleSave} className="space-y-between">
         <Field
           label="Pseudo"
           value={nickname}
           onChange={(event) => setNickname(event.target.value)}
           maxLength={NICKNAME_MAX_LENGTH}
         />
+        {hasSaveFailed && (
+          <Banner variant="alert" tag="ERREUR">
+            Le pseudo n'a pas pu être enregistré. Réessayez.
+          </Banner>
+        )}
       </form>
     </ModalWindow>
   );

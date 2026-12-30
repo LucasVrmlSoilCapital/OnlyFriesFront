@@ -128,6 +128,31 @@ describe("the profile window", () => {
     expect(screen.getByRole("button", { name: "camille@example.com" })).toHaveTextContent(/^C$/);
   });
 
+  test("a failed save says so and keeps the window open, with the nickname typed", async () => {
+    signIn({ full_name: "Camille" });
+    auth.updateUser.mockResolvedValue({ data: { user: null }, error: { message: "refused" } });
+    renderTopBar();
+    await openProfile("Camille");
+
+    typeAndSaveNickname("Cam");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le pseudo n'a pas pu être enregistré. Réessayez.");
+    expect(screen.getByRole("dialog", { name: "Mon profil" })).toBeInTheDocument();
+    expect(nicknameField()).toHaveValue("Cam");
+    expect(screen.getByRole("button", { name: "Camille" })).toBeInTheDocument();
+  });
+
+  test("while the nickname is being saved, Enregistrer takes no second click", async () => {
+    signIn({ full_name: "Camille" });
+    auth.updateUser.mockReturnValue(new Promise(() => {}));
+    renderTopBar();
+    await openProfile("Camille");
+
+    typeAndSaveNickname("Cam");
+
+    expect(screen.getByRole("button", { name: /Enregistrer/ })).toBeDisabled();
+  });
+
   test("the field takes 24 characters at most", async () => {
     signIn({});
     renderTopBar();
