@@ -1,4 +1,5 @@
 import React from "react";
+import { Cone } from "./bintjeParts";
 
 // Le dessin de public/mascot/lost.svg, écrit dans la page pour animer un de ses groupes.
 export const LostMascot: React.FC<{ className?: string }> = ({ className }) => (
@@ -24,8 +25,7 @@ export const LostMascot: React.FC<{ className?: string }> = ({ className }) => (
     <g transform="translate(170 152) rotate(26)"><rect x="-14.0" y="-66" width="28" height="86" rx="9" fill="#FFB627"/><path d="M-6 -51v17" stroke="#FFDB80" strokeWidth="5"/></g>
     <g transform="translate(124 154) rotate(-6)"><rect x="-15.0" y="-74" width="30" height="94" rx="9" fill="#FFB627"/><path d="M-6 -59v19" stroke="#FFDB80" strokeWidth="5"/></g>
     </g>
-    <path d="M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z" fill="#E8BE86"/>
-    <path d="M176 148Q160 216 124 280" strokeWidth="5" strokeOpacity=".55"/>
+    <Cone />
     <g><g><circle cx="96" cy="189" r="9.5" fill="#34190A" stroke="none"/><circle cx="91.0" cy="185.0" r="3.4" fill="#fff" stroke="none"/><circle cx="97.2" cy="191.8" r="1.6" fill="#fff" stroke="none"/></g><g><circle cx="146" cy="189" r="9.5" fill="#34190A" stroke="none"/><circle cx="141.0" cy="185.0" r="3.4" fill="#fff" stroke="none"/><circle cx="147.2" cy="191.8" r="1.6" fill="#fff" stroke="none"/></g><ellipse cx="82" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><ellipse cx="166" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><path d="M113 205q5.5 -6 11 0t11 0" strokeWidth="5.5"/></g>
     <g><path d="M84 228Q62 232 54 214" strokeWidth="32"/><path d="M84 228Q62 232 54 214" stroke="#F2941C" strokeWidth="18"/></g>
     <g><path d="M176 228Q198 232 206 214" strokeWidth="32"/><path d="M176 228Q198 232 206 214" stroke="#F2941C" strokeWidth="18"/></g>

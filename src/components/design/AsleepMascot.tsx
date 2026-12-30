@@ -1,4 +1,5 @@
 import React from "react";
+import { Cone } from "./bintjeParts";
 
 // Le dessin de public/mascot/asleep.svg, écrit dans la page pour animer un de ses groupes.
 export const AsleepMascot: React.FC<{ className?: string }> = ({ className }) => (
@@ -24,8 +25,7 @@ export const AsleepMascot: React.FC<{ className?: string }> = ({ className }) =>
     <g transform="translate(120 154) rotate(20)"><rect x="-15.0" y="-76" width="30" height="96" rx="9" fill="#FFB627"/><path d="M-6 -61v19" stroke="#FFDB80" strokeWidth="5"/></g>
     <g transform="translate(150 154) rotate(24)"><rect x="-14.0" y="-70" width="28" height="90" rx="9" fill="#FFB627"/><path d="M-6 -55v18" stroke="#FFDB80" strokeWidth="5"/></g>
     </g>
-    <path d="M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z" fill="#E8BE86"/>
-    <path d="M176 148Q160 216 124 280" strokeWidth="5" strokeOpacity=".55"/>
+    <Cone />
     <g><g><path d="M90 189q9 9 18 0" strokeWidth="5.5"/></g><g><path d="M140 189q9 9 18 0" strokeWidth="5.5"/></g><ellipse cx="82" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><ellipse cx="166" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><circle cx="124" cy="205" r="4.5" fill="#D42E17" strokeWidth="4.5"/></g>
     <g><path d="M90 228Q98 241 111 238" strokeWidth="31"/><path d="M90 228Q98 241 111 238" stroke="#F2941C" strokeWidth="17"/></g>
     <g><path d="M170 228Q162 241 149 238" strokeWidth="31"/><path d="M170 228Q162 241 149 238" stroke="#F2941C" strokeWidth="17"/></g>
