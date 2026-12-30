@@ -4,6 +4,7 @@ import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
+import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
@@ -252,6 +253,7 @@ const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
     isOnSamurai: game.boostTicks.samurai > 0 && !game.isOver,
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,
+    reloadProgress: reloadProgressOf(game.player),
     ticksSinceOver: mascot.ticksSinceOver,
   });
 };

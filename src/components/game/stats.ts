@@ -35,7 +35,7 @@ const SPRINT_PERCENT_STEP = 5;
 const RELOAD_PERCENT_STEP = 10;
 
 /** La part du rechargement du pot déjà faite, de 0 à 1, `null` quand le pot ne se recharge pas. */
-const reloadProgressOf = ({ reloadTicksLeft }: GameState["player"]): number | null =>
+export const reloadProgressOf = ({ reloadTicksLeft }: GameState["player"]): number | null =>
   reloadTicksLeft === 0 ? null : (KETCHUP.reloadTicks - reloadTicksLeft) / KETCHUP.reloadTicks;
 
 /** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */

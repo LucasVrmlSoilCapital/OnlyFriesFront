@@ -1,4 +1,4 @@
-import { BossKind, Point, sightCenter } from "../../../game";
+import { BossKind, KETCHUP, Point, sightCenter } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -8,6 +8,7 @@ import { VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
+import { PALETTE } from "./pen";
 import { createSpriteCache, SpriteCache } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
@@ -317,5 +318,56 @@ describe("the frames drawn one after the other", () => {
     const paintCountOfDecorAlone = paintCountOfLaterFrame(sceneWithoutEnemy);
 
     expect(paintCountWithEnemy - paintCountOfDecorAlone).toBe(1);
+  });
+});
+
+describe("Bintje during a reload", () => {
+  // La mascotte au milieu d'un rechargement, ou sans rechargement, avec le même pot.
+  const sceneWithReloadTicksLeft = (reloadTicksLeft: number): Scene => {
+    const game = gameWithPlayerAt(center);
+
+    return { ...sceneWithoutShot, game: { ...game, player: { ...game.player, shotsLeft: 0, reloadTicksLeft } } };
+  };
+
+  test("holds her pot another way than when she does not reload", () => {
+    const idle = sceneWithReloadTicksLeft(0);
+    const reloading = sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 2);
+
+    const picture = pictureOfFrame(reloading, document.createElement("canvas"));
+
+    expect(picture).not.toEqual(pictureOfFrame(idle, document.createElement("canvas")));
+  });
+
+  // Les couleurs des aplats d'une image, dans l'ordre où ils sont peints.
+  const fillColorsOf = (scene: Scene) => {
+    const colors: string[] = [];
+    const { ctx } = canvases.contextOf(document.createElement("canvas"));
+    const fill = ctx.fill.bind(ctx);
+    ctx.fill = ((path: Path2D) => {
+      colors.push(String(ctx.fillStyle));
+      fill(path);
+    }) as typeof ctx.fill;
+    drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
+
+    return colors;
+  };
+
+  // Seule la main du pot est un aplat de la couleur des bras.
+  test("passes the hand of the pot behind the cone", () => {
+    const idle = fillColorsOf(sceneWithReloadTicksLeft(0));
+    const halfway = fillColorsOf(sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 2));
+
+    expect(idle.indexOf(PALETTE.arm)).toBeGreaterThan(idle.indexOf(PALETTE.cone));
+    expect(halfway).toContain(PALETTE.arm);
+    expect(halfway.indexOf(PALETTE.arm)).toBeLessThan(halfway.indexOf(PALETTE.cone));
+  });
+
+  test("puts away a pot with no ketchup in it, and brings out one full of it", () => {
+    const ketchupFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.ketchup).length;
+
+    const puttingAway = ketchupFillCount(sceneWithReloadTicksLeft((KETCHUP.reloadTicks * 3) / 4));
+    const bringingOut = ketchupFillCount(sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 4));
+
+    expect(bringingOut).toBe(puttingAway + 1);
   });
 });

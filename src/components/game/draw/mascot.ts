@@ -1,5 +1,5 @@
 import { MascotFace } from "../scene";
-import { aimingHandAt, POT_SHOULDER } from "./potHold";
+import { POT_SHOULDER, PotHold, potHoldAt } from "./potHold";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, INK, OUTLINE, PALETTE, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
 
 export interface MascotPose {
@@ -15,6 +15,8 @@ export interface MascotPose {
   aimAngle: number;
   /** Entre 0 et 1 : le recul du pot juste après un tir. */
   recoil: number;
+  /** Entre 0 et 1 : l'avancée du rechargement du pot, `null` quand il ne se recharge pas. */
+  reloadProgress: number | null;
   isFlickering: boolean;
   /** La sauce samouraï agit : des flammes entourent la mascotte. */
   isOnSamurai: boolean;
@@ -47,6 +49,8 @@ const FRIES = [
 
 const CONE = "M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z";
 const EYES = [99, 149];
+// Un pot vide est écrasé dans sa main : cela se voit sans la couleur.
+const EMPTY_POT_SQUASH = 0.62;
 
 export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
   const { x, y, face, frame } = pose;
@@ -75,6 +79,7 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
   const shiver = face === "hurt" ? Math.sin(frame * 2.2) * 7 : 0;
   // Le pot vise à droite : tourné vers la gauche, tout le personnage est en miroir.
   const aimAngle = facing === 1 ? pose.aimAngle : Math.PI - pose.aimAngle;
+  const potHold = potHoldAt({ reloadProgress: pose.reloadProgress, aimAngle, recoil: pose.recoil });
 
   ctx.scale(facing, 1);
   if (runningToward !== null) {
@@ -94,11 +99,17 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
       if (pose.isOnSamurai) {
         drawFlames(ctx, frame);
       }
+      // Dans le dos, le bras et le pot passent derrière le cornet.
+      if (potHold.isBehindBack) {
+        drawPotArm(ctx, potHold);
+      }
       drawFries(ctx, frame, isWalking ? 3 : 1.2, face === "hurt" ? 10 : 0);
       drawCone(ctx);
       drawFace(ctx, face, frame);
       drawFreeArm(ctx, face, stride);
-      drawPotArm(ctx, aimAngle, pose.recoil);
+      if (!potHold.isBehindBack) {
+        drawPotArm(ctx, potHold);
+      }
       drawMoodMarks(ctx, face, frame);
     },
   );
@@ -278,28 +289,29 @@ const drawFreeArm = (ctx: Ctx, face: MascotFace, stride: number) => {
 };
 
 // Le bras tient un pot de ketchup souple, tourné vers le point visé.
-const drawPotArm = (ctx: Ctx, aimAngle: number, recoil: number) => {
-  const hand = aimingHandAt(aimAngle, recoil);
-
+const drawPotArm = (ctx: Ctx, { hand, angle, recoil, isEmpty }: PotHold) => {
   withTransform(
     ctx,
     () => {
       ctx.translate(hand.x, hand.y);
-      ctx.rotate(aimAngle);
+      ctx.rotate(angle);
       // Vers la gauche du personnage, le pot garde son étiquette à l'endroit.
-      ctx.scale(1 - recoil * 0.14, (Math.cos(aimAngle) < 0 ? -1 : 1) * (1 + recoil * 0.2));
+      ctx.scale(1 - recoil * 0.14, (Math.cos(angle) < 0 ? -1 : 1) * (1 + recoil * 0.2));
+      if (isEmpty) {
+        ctx.scale(1, EMPTY_POT_SQUASH);
+      }
     },
-    () => drawSaucePot(ctx, recoil),
+    () => drawSaucePot(ctx, { recoil, bodyColor: isEmpty ? PALETTE.paper : PALETTE.ketchup }),
   );
 
   drawLimb(ctx, new Path2D(`M${POT_SHOULDER.x} ${POT_SHOULDER.y}Q${(POT_SHOULDER.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
   drawShape(ctx, ellipse(hand.x + 6, hand.y + 12, 16), PALETTE.arm);
 };
 
-const drawSaucePot = (ctx: Ctx, recoil: number) => {
+const drawSaucePot = (ctx: Ctx, { recoil, bodyColor }: { recoil: number; bodyColor: string }) => {
   drawShape(ctx, new Path2D("M68 -13L84 -9L84 9L68 13Z"), PALETTE.block);
   drawShape(ctx, new Path2D("M84 -8L110 -3L110 3L84 8Z"), PALETTE.block);
-  drawShape(ctx, roundedBox(-22, -28, 92, 56, 20), PALETTE.ketchup);
+  drawShape(ctx, roundedBox(-22, -28, 92, 56, 20), bodyColor);
   drawShape(ctx, roundedBox(0, -18, 46, 36, 9), PALETTE.block, 5);
   drawShape(ctx, ellipse(23, 2, 11), PALETTE.ketchup, 4);
   strokeShape(ctx, new Path2D("M16 -9l7 4l7 -4M23 -12v7"), 4, PALETTE.leaf);
