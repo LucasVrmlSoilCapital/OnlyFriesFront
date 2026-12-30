@@ -69,7 +69,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
         onClick={() => setIsOpen(!isOpen)}
         className={`block rounded-full shadow-hard ${FOCUS_CLASSES}`}
       >
-        <ProfilePicture accessoryIds={accessoryIds} label={nameOrEmail} className="h-10 w-10" />
+        <ProfilePicture accessoryIds={accessoryIds} label={nameOrEmail} className="h-12 w-12" />
       </button>
       {isOpen && (
         <div

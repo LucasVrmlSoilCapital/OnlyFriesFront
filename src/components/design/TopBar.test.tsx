@@ -23,6 +23,12 @@ describe("TopBar", () => {
     expect(screen.getByTestId("top-bar-mascot")).toHaveClass("h-11", "w-11");
   });
 
+  test("the bar shows the person's picture at 48px", () => {
+    render(<TopBar person={camille} onGoToStartPage={doNothing} />);
+
+    expect(screen.getByRole("img", { name: "Camille Dupont" })).toHaveClass("h-12", "w-12");
+  });
+
   test("a click on the mascot and name asks for the start page", () => {
     const onGoToStartPage = jest.fn();
     render(<TopBar person={jeanWithoutName} onGoToStartPage={onGoToStartPage} />);
