@@ -2,6 +2,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { accountNameOf } from "../_shared/accountName.ts";
+import { accountAccessoryIdsOf } from "../_shared/accountPicture.ts";
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
 /* ---------- Helpers génériques ----------------------------------- */ const STD_ALLOWED = "authorization, x-client-info, apikey, content-type";
@@ -104,13 +105,15 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
     if (!u) return;
     profileById[u.id] = {
       email: u.email ?? null,
-      name: accountNameOf(u.user_metadata)
+      name: accountNameOf(u.user_metadata),
+      accessoryIds: accountAccessoryIdsOf(u.user_metadata)
     };
   });
   /* 8) Builders ----------------------------------------------------- */ const buildCmdObj = (cmd)=>({
       user_id: cmd.user_id,
       user_email: profileById[cmd.user_id]?.email ?? null,
       user_name: profileById[cmd.user_id]?.name ?? null,
+      user_accessory_ids: profileById[cmd.user_id]?.accessoryIds ?? [],
       has_refund: cmd.has_refund,
       items: itemsByCmd[cmd.id] ?? []
     });

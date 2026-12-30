@@ -6,6 +6,7 @@ import {
   rankPodium,
   rankScores,
   readSessionOfNewGame,
+  withPeople,
 } from "../../supabase/functions/_shared/gameScoreRules";
 import { highestPointsPerSecond } from "../game";
 
@@ -154,5 +155,23 @@ describe("the scoreboards at the end of a game", () => {
 
     expect(sessionTop).toBeNull();
     expect(allTimeTop[1]).toEqual({ userId: "linus", score: 700, rank: 2, isMe: true });
+  });
+});
+
+describe("the lines a scoreboard gives", () => {
+  test("each line comes with the name and the accessories of its person", () => {
+    const lines = [
+      { userId: "ada", score: 900, rank: 1, isMe: false },
+      { userId: "grace", score: 700, rank: 2, isMe: true },
+    ];
+    const people = new Map([
+      ["ada", { name: "Ada Lovelace", accessoryIds: ["crown"] }],
+      ["grace", { name: null, accessoryIds: [] }],
+    ]);
+
+    expect(withPeople(lines, people)).toEqual([
+      { rank: 1, score: 900, name: "Ada Lovelace", accessory_ids: ["crown"], is_me: false },
+      { rank: 2, score: 700, name: null, accessory_ids: [], is_me: true },
+    ]);
   });
 });

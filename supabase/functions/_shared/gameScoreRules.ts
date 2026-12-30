@@ -120,15 +120,27 @@ export const rankPodium = (
   return rankScores(sessionScores, playerId).filter((line) => line.rank <= PLACES_ON_PODIUM);
 };
 
-interface NamedScoreLine {
+/** Ce qu'un classement montre d'une personne. `name` vaut `null` quand son compte ne donne aucun nom. */
+export interface ShownPerson {
+  name: string | null;
+  accessoryIds: string[];
+}
+
+interface PersonScoreLine {
   rank: number;
   score: number;
   name: string | null;
+  accessory_ids: string[];
   is_me: boolean;
 }
 
-export function withNames(lines: RankedScore[], names: Map<string, string | null>): NamedScoreLine[] {
-  return lines.map(({ userId, rank, score, isMe }) => ({ rank, score, name: names.get(userId) ?? null, is_me: isMe }));
+export function withPeople(lines: RankedScore[], people: Map<string, ShownPerson>): PersonScoreLine[] {
+  return lines.map(({ userId, rank, score, isMe }) => {
+    // readPeople lit chaque personne des lignes, mais le type d'une Map ne le dit pas : les valeurs par défaut ne servent pas.
+    const person = people.get(userId);
+
+    return { rank, score, name: person?.name ?? null, accessory_ids: person?.accessoryIds ?? [], is_me: isMe };
+  });
 }
 
 const isCount = (value: unknown): value is number =>

@@ -1,6 +1,7 @@
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { scoreboardNameOf } from "./accountName.ts";
-import { RankedScore, GameScore } from "./gameScoreRules.ts";
+import { accountAccessoryIdsOf } from "./accountPicture.ts";
+import { RankedScore, GameScore, ShownPerson } from "./gameScoreRules.ts";
 
 // L'API ne rend pas plus de lignes que cela par requête.
 const ROWS_PER_PAGE = 1000;
@@ -25,16 +26,17 @@ export async function readEndedScores(supabase: SupabaseClient): Promise<GameSco
   }
 }
 
-/** Le nom de chaque personne au classement, `null` quand son compte n'en donne aucun. */
-export async function readNames(supabase: SupabaseClient, lines: RankedScore[]): Promise<Map<string, string | null>> {
+/** Le nom et les accessoires de chaque personne au classement. */
+export async function readPeople(supabase: SupabaseClient, lines: RankedScore[]): Promise<Map<string, ShownPerson>> {
   const userIds = [...new Set(lines.map((line) => line.userId))];
   const profiles = await Promise.all(userIds.map((userId) => supabase.auth.admin.getUserById(userId)));
 
   return new Map(
     profiles.map(({ data }, index) => {
       const name = data.user && scoreboardNameOf(data.user);
+      const accessoryIds = accountAccessoryIdsOf(data.user?.user_metadata);
 
-      return [userIds[index], name];
+      return [userIds[index], { name, accessoryIds }];
     }),
   );
 }

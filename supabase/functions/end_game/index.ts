@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { checkEndOfGame, rankScoreboards, withNames } from "../_shared/gameScoreRules.ts";
-import { readEndedScores, readNames } from "../_shared/gameScoreReads.ts";
+import { checkEndOfGame, rankScoreboards, withPeople } from "../_shared/gameScoreRules.ts";
+import { readEndedScores, readPeople } from "../_shared/gameScoreReads.ts";
 
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
@@ -66,10 +66,10 @@ Deno.serve(async (req) => {
   try {
     const scores = await readEndedScores(supabase);
     const { sessionTop, allTimeTop } = rankScoreboards(scores, { sessionId: playedGame.sessionId, playerId: requesterId });
-    const names = await readNames(supabase, [...(sessionTop ?? []), ...allTimeTop]);
+    const people = await readPeople(supabase, [...(sessionTop ?? []), ...allTimeTop]);
 
     return json(
-      { session_top: sessionTop && withNames(sessionTop, names), all_time_top: withNames(allTimeTop, names) },
+      { session_top: sessionTop && withPeople(sessionTop, people), all_time_top: withPeople(allTimeTop, people) },
       200,
     );
   } catch (error) {
