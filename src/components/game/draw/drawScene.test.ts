@@ -208,6 +208,7 @@ const countPaints = (...scenes: Scene[]): number => {
   const spriteCache = createSpriteCache(1);
   let paintCount = 0;
   const countingCache: SpriteCache = {
+    startFrame: spriteCache.startFrame,
     draw: (ctx, drawing, place) => {
       const paint: typeof drawing.paint = (spriteCtx) => {
         paintCount += 1;
@@ -283,5 +284,38 @@ describe("the puddles of mayonnaise", () => {
     const paintCountWithoutMayo = countPaints(scene, later);
 
     expect(paintCountUnderMayo - paintCountWithoutMayo).toBe(1);
+  });
+});
+
+describe("a crowd caught in mayonnaise", () => {
+  const crowdOf = (size: number): Scene => {
+    const enemies = Array.from({ length: size }, (_, index) => createEnemy({ id: index + 1, kind: "carrot", position: center }));
+
+    return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies } };
+  };
+
+  // Ce que coûte, en tracés, la première image sous mayonnaise.
+  const paintCountOfFirstMayoFrame = (crowd: Scene) => countPaints(crowd, underMayo(crowd)) - countPaints(crowd);
+
+  test("costs no more paints at once when it is larger", () => {
+    const paintCountForSmallCrowd = paintCountOfFirstMayoFrame(crowdOf(2));
+    const paintCountForLargeCrowd = paintCountOfFirstMayoFrame(crowdOf(30));
+
+    expect(paintCountForLargeCrowd).toBe(paintCountForSmallCrowd);
+  });
+});
+
+describe("the frames drawn one after the other", () => {
+  // Les tracés qu'ajoute une image dessinée assez tard pour qu'un légume ait changé de pose.
+  const paintCountOfLaterFrame = (scene: Scene) => countPaints(scene, { ...scene, frame: 2 }) - countPaints(scene);
+
+  test("each frame can paint a new pose", () => {
+    const scene = sceneWithEnemyAt(center);
+    const sceneWithoutEnemy: Scene = { ...scene, game: { ...scene.game, enemies: [] } };
+
+    const paintCountWithEnemy = paintCountOfLaterFrame(scene);
+    const paintCountOfDecorAlone = paintCountOfLaterFrame(sceneWithoutEnemy);
+
+    expect(paintCountWithEnemy - paintCountOfDecorAlone).toBe(1);
   });
 });

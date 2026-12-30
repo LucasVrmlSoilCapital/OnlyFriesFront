@@ -72,6 +72,7 @@ export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
 
 export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShootingOn, showsCrosshair, spriteCache }: FrameView) => {
   const { game, frame } = scene;
+  spriteCache.startFrame();
 
   const origin = cameraOrigin(scene.camera);
   // Ce qui est hors de l'écran n'est pas dessiné.

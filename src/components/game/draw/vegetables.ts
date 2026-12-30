@@ -87,11 +87,12 @@ export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: Enem
   const { face, isWalking, isStuck, isSwollen, lostLayers } = pose;
   const time = timeOf(pose) % LOOP_TICKS;
   const poseTime = time - (time % TICKS_PER_POSE);
-  const key = [kind, face, isWalking, isStuck, isSwollen, lostLayers, poseTime].join(" ");
+  const appearance = [kind, face, isWalking, isStuck, isSwollen, lostLayers].join(" ");
+  const key = `${appearance} ${poseTime}`;
   // Le dessin tourné vers la gauche est le miroir de l'autre : une seule image sert aux deux.
   const paint = (spriteCtx: Ctx) => drawVegetable(spriteCtx, kind, { ...pose, x: 0, y: 0, facing: 1, frame: poseTime, seed: 0 });
 
-  spriteCache.draw(ctx, { key, box: VEGETABLES[kind].box, paint }, { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
+  spriteCache.draw(ctx, { key, standInGroup: appearance, box: VEGETABLES[kind].box, paint }, { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
 };
 
 const timeOf = ({ frame, seed }: VegetablePose): number => frame + seed * 17;

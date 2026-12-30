@@ -228,9 +228,10 @@ export const drawMayoPuddle = (ctx: Ctx, spriteCache: SpriteCache, { id, kind, p
   const radiusX = restingRadiusX + Math.sin(frame * 0.08 + id) * PUDDLE_PULSE;
   const shapeIndex = id % PUDDLE_SHAPE_COUNT;
   const key = `puddle ${kind} ${shapeIndex}`;
+  const standInGroup = `puddle ${kind}`;
   const paint = (spriteCtx: Ctx) => paintPuddle(spriteCtx, shapeIndex, restingRadiusX);
   // La flaque s'élargit et se resserre en étirant son image : la retracer à chaque largeur coûterait trop.
-  spriteCache.draw(ctx, { key, box: puddleBox(restingRadiusX), paint }, { x, y, isMirrored: false, stretch: radiusX / restingRadiusX });
+  spriteCache.draw(ctx, { key, standInGroup, box: puddleBox(restingRadiusX), paint }, { x, y, isMirrored: false, stretch: radiusX / restingRadiusX });
 
   const bubble = (frame + id * 23) % 50;
   strokeShape(ctx, ellipse(x - radiusX / 2, y + 3, 2 + bubble / 14), 1.5, PALETTE.mayoShade);

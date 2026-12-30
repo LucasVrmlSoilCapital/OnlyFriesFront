@@ -11,6 +11,8 @@ export interface SpriteBox {
 export interface KeptDrawing {
   /** Deux dessins qui ont la même clé sont identiques. */
   key: string;
+  /** Les dessins d'un même groupe se ressemblent assez pour se remplacer un instant. Ils ont tous la même boîte. */
+  standInGroup?: string;
   box: SpriteBox;
   /** Dessine avec le point d'ancrage en (0, 0). */
   paint: (ctx: Ctx) => void;
@@ -25,9 +27,13 @@ export interface SpritePlace {
 }
 
 export interface SpriteCache {
+  /** À appeler au début de chaque image du jeu : le compte des tracés repart de zéro. */
+  startFrame: () => void;
   draw: (ctx: Ctx, drawing: KeptDrawing, place: SpritePlace) => void;
 }
 
+// Après ce nombre de tracés dans une image, un dessin du même groupe tient la place d'un nouveau, s'il y en a un.
+const PAINTS_BEFORE_STAND_INS = 2;
 // 128 Mo au plus : de quoi garder les poses de toutes les sortes de légumes sur un écran dense.
 const PIXEL_BUDGET = 32_000_000;
 
@@ -39,6 +45,8 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
   // Dans l'ordre du dernier usage : la première est la plus ancienne.
   const canvases = new Map<string, HTMLCanvasElement>();
   let pixelCount = 0;
+  let framePaintCount = 0;
+  const lastShownKeyByGroup = new Map<string, string>();
 
   const remove = (key: string) => {
     const canvas = canvases.get(key);
@@ -71,13 +79,18 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
   });
 
   const canvasOf = (drawing: KeptDrawing): HTMLCanvasElement => {
-    const kept = canvases.get(drawing.key);
+    const key = standInKeyOf(drawing) ?? drawing.key;
+    const kept = canvases.get(key);
     const canvas = kept ?? paintCanvas(drawing);
     if (!kept) {
+      framePaintCount += 1;
       pixelCount += canvas.width * canvas.height;
     }
-    canvases.delete(drawing.key);
-    canvases.set(drawing.key, canvas);
+    canvases.delete(key);
+    canvases.set(key, canvas);
+    if (drawing.standInGroup !== undefined) {
+      lastShownKeyByGroup.set(drawing.standInGroup, key);
+    }
 
     while (pixelCount > pixelBudget) {
       remove(canvases.keys().next().value);
@@ -86,7 +99,21 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
     return canvas;
   };
 
+  // La clé du dessin à montrer à la place d'un nouveau, quand il n'y a plus le temps de le tracer.
+  const standInKeyOf = ({ key, standInGroup }: KeptDrawing): string | undefined => {
+    if (canvases.has(key) || standInGroup === undefined || framePaintCount < PAINTS_BEFORE_STAND_INS) {
+      return undefined;
+    }
+
+    const lastShownKey = lastShownKeyByGroup.get(standInGroup);
+
+    return lastShownKey !== undefined && canvases.has(lastShownKey) ? lastShownKey : undefined;
+  };
+
   return {
+    startFrame: () => {
+      framePaintCount = 0;
+    },
     draw: (ctx, drawing, { x, y, isMirrored, stretch = 1 }) => {
       const canvas = canvasOf(drawing);
       const { a, d, e, f } = ctx.getTransform();

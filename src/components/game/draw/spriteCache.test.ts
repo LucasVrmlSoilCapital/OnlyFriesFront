@@ -17,8 +17,8 @@ beforeEach(() => {
   screen.drawImage = (source: HTMLCanvasElement) => void shown.push(source);
 });
 
-const show = (cache: SpriteCache, key: string) =>
-  cache.draw(screen, { key, box, paint: () => painted.push(key) }, origin);
+const show = (cache: SpriteCache, key: string, standInGroup?: string) =>
+  cache.draw(screen, { key, standInGroup, box, paint: () => painted.push(key) }, origin);
 
 describe("the pictures kept between frames", () => {
   test("a picture shown twice is painted once", () => {
@@ -71,5 +71,55 @@ describe("the pictures kept between frames", () => {
     cache.draw(screen, { key: "puddle", box, paint: () => {} }, { ...origin, stretch: 1.5 });
 
     expect(scales).toEqual([1.5]);
+  });
+});
+
+describe("the paints a frame can afford", () => {
+  test("once the paints of the frame are spent, the last shown picture of the group stands in for a new one", () => {
+    const cache = createSpriteCache(1);
+    show(cache, "carrot step 1", "carrot");
+    show(cache, "carrot step 2", "carrot");
+    show(cache, "carrot step 1", "carrot");
+
+    show(cache, "carrot step 3", "carrot");
+
+    expect(painted).toEqual(["carrot step 1", "carrot step 2"]);
+    expect(shown[3]).toBe(shown[0]);
+  });
+
+  test("a new frame can afford paints again", () => {
+    const cache = createSpriteCache(1);
+    show(cache, "carrot step 1", "carrot");
+    show(cache, "carrot step 2", "carrot");
+
+    cache.startFrame();
+    show(cache, "carrot step 3", "carrot");
+
+    expect(painted).toEqual(["carrot step 1", "carrot step 2", "carrot step 3"]);
+  });
+
+  test("the first picture of a group is painted even once the paints of the frame are spent", () => {
+    const cache = createSpriteCache(1);
+    show(cache, "carrot", "carrot");
+    show(cache, "corn", "corn");
+
+    show(cache, "onion", "onion");
+
+    expect(painted).toEqual(["carrot", "corn", "onion"]);
+  });
+
+  test("a picture that stands in counts as used", () => {
+    // La place de trois images.
+    const cache = createSpriteCache(1, 30_000);
+    show(cache, "carrot step 1", "carrot");
+    show(cache, "corn");
+    show(cache, "carrot step 2", "carrot");
+
+    cache.startFrame();
+    show(cache, "onion");
+    show(cache, "pea");
+    show(cache, "carrot step 1", "carrot");
+
+    expect(painted).toEqual(["carrot step 1", "corn", "onion", "pea"]);
   });
 });
