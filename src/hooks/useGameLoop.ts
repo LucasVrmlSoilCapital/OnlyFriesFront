@@ -135,6 +135,9 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) =
   };
 };
 
+/** L'échelle du dessin dans le canvas : il y garde ses proportions. */
+const drawingScaleIn = ({ width, height }: DOMRect): number => Math.min(width / VIEW.width, height / VIEW.height);
+
 /** Signale les chiffres de la partie quand ils changent, et une seule fois sa fin. */
 const createReporter = () => {
   let previousStats = "";
@@ -203,8 +206,8 @@ const listenToPlayer = (
       return;
     }
 
-    // Le dessin garde ses proportions dans le canvas : il peut rester une marge sur deux côtés.
-    const scale = Math.min(bounds.width / VIEW.width, bounds.height / VIEW.height);
+    // Il peut rester une marge sur deux côtés du dessin.
+    const scale = drawingScaleIn(bounds);
     const left = bounds.left + (bounds.width - VIEW.width * scale) / 2;
     const top = bounds.top + (bounds.height - VIEW.height * scale) / 2;
     controls.aimAt({ x: (event.clientX - left) / scale, y: (event.clientY - top) / scale });
