@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { supabase } from "../../api/supabase";
 import { AppTopBar } from "../layout";
@@ -19,10 +20,20 @@ jest.mock(
 
 const auth = supabase.auth as unknown as Record<"getSession" | "onAuthStateChange" | "updateUser", jest.Mock>;
 
+// Comme Supabase : après une écriture réussie, il annonce le compte mis à jour.
 const signIn = (metadata: { full_name?: string }) => {
   const user = { email: "camille@example.com", user_metadata: metadata };
+  let announceAccount: (event: string, session: unknown) => void = () => {};
   auth.getSession.mockResolvedValue({ data: { session: { user } } });
-  auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: () => {} } } });
+  auth.onAuthStateChange.mockImplementation((listener) => {
+    announceAccount = listener;
+    return { data: { subscription: { unsubscribe: () => {} } } };
+  });
+  auth.updateUser.mockImplementation(async ({ data }) => {
+    const updatedUser = { ...user, user_metadata: { ...metadata, ...data } };
+    announceAccount("USER_UPDATED", { user: updatedUser });
+    return { data: { user: updatedUser }, error: null };
+  });
 };
 
 const renderTopBar = () =>
@@ -38,6 +49,13 @@ const openProfile = async (initialsName: string) => {
 };
 
 const nicknameField = () => screen.getByRole("textbox", { name: "Pseudo" });
+
+const typeAndSaveNickname = (nickname: string) => {
+  fireEvent.change(nicknameField(), { target: { value: nickname } });
+  fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+};
+
+const waitForWindowToClose = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
 describe("the profile window", () => {
   test("Mon profil in the account block opens the window, with the current nickname in its field", async () => {
@@ -71,5 +89,40 @@ describe("the profile window", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(auth.updateUser).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Camille" })).toHaveFocus();
+  });
+
+  test("Enregistrer writes the nickname trimmed, closes the window and the bar shows it at once", async () => {
+    signIn({ full_name: "Camille" });
+    renderTopBar();
+    await openProfile("Camille");
+
+    typeAndSaveNickname("  Cam la Frite  ");
+
+    await waitForWindowToClose();
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam la Frite" } });
+    expect(screen.getByRole("button", { name: "Cam la Frite" })).toHaveTextContent(/^CL$/);
+  });
+
+  test("Enter in the field saves the nickname", async () => {
+    signIn({});
+    renderTopBar();
+    await openProfile("camille@example.com");
+
+    userEvent.type(nicknameField(), "Cam{enter}");
+
+    await waitForWindowToClose();
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam" } });
+  });
+
+  test("saving an empty field removes the nickname, and the bar shows the email again", async () => {
+    signIn({ full_name: "Camille" });
+    renderTopBar();
+    await openProfile("Camille");
+
+    typeAndSaveNickname("   ");
+
+    await waitForWindowToClose();
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: null } });
+    expect(screen.getByRole("button", { name: "camille@example.com" })).toHaveTextContent(/^C$/);
   });
 });
