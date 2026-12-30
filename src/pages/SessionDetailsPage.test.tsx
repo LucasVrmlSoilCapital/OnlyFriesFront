@@ -5,7 +5,7 @@ import { getRestaurant } from "../api/restaurant";
 import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "../api/sessions";
 import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
-import { drawnLayersOf } from "../components/design/testPictureLayers";
+import { drawnLayersOf, pictureOf } from "../components/design/testPictureLayers";
 
 jest.mock("../api/menu");
 jest.mock("../api/restaurant");
@@ -372,6 +372,17 @@ describe("SessionDetailsPage", () => {
     const [owner, ada] = within(list).getAllByRole("listitem");
     expect(drawnLayersOf(owner)).toEqual(["layer-head"]);
     expect(drawnLayersOf(ada)).toEqual(["layer-red-background", "layer-head", "layer-crown"]);
+  });
+
+  test("the pictures of the list are 32px", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const participantsBlock = await screen.findByRole("region", { name: "Statut des participants" });
+    expect(pictureOf(within(participantsBlock).getByRole("listitem"))).toHaveClass("h-8", "w-8");
   });
 
   test("each badge of a participant has the style of its status", async () => {
