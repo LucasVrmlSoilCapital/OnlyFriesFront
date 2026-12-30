@@ -506,6 +506,31 @@ describe("the scoreboards of the game window", () => {
     expect(drawnLayersOf(linesOf("Depuis toujours")[0])).toEqual(["layer-head", "layer-moustache"]);
   });
 
+  test("the pictures of the end screen are 32px", async () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(pictureOf(linesOf("Cette session")[0])).toHaveClass("h-8", "w-8");
+    expect(pictureOf(linesOf("Depuis toujours")[0])).toHaveClass("h-8", "w-8");
+  });
+
+  test("on the end screen, the player's own line stays visible without a scroll", async () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+    await screen.findByRole("region", { name: "Cette session" });
+
+    const [otherPlayerLine, ownLine] = linesOf("Cette session");
+    const ownAllTimeLine = linesOf("Depuis toujours")[1];
+    expect(ownLine).toHaveClass("sticky", "bottom-0");
+    expect(ownAllTimeLine).toHaveClass("sticky", "bottom-0");
+    expect(otherPlayerLine).not.toHaveClass("sticky");
+  });
+
   test("with the scoreboards shown, the end screen has no line for the best score of this browser", async () => {
     localStorage.setItem(BEST_SCORE_KEY, "2000");
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
