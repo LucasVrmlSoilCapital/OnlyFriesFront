@@ -10,7 +10,7 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
   const cooldown = Math.max(0, ticksUntilNextShot);
   const cooledState = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
   // Un tir visant la mascotte elle-même n'a pas de direction : il resterait sur place.
-  if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || cooldown > 0) {
+  if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || cooldown > 0 || player.reloadTicksLeft > 0) {
     return { state: cooledState, events: [] };
   }
 
@@ -25,7 +25,11 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
     state: {
       ...cooledState,
       nextId: state.nextId + shots.length,
-      player: { ...player, ketchupCooldownTicks: cooldownAfterShot(state, { isAutoShot }) + overdueTicks(ticksUntilNextShot) },
+      player: {
+        ...player,
+        ketchupCooldownTicks: cooldownAfterShot(state, { isAutoShot }) + overdueTicks(ticksUntilNextShot),
+        shotsLeft: player.shotsLeft - 1,
+      },
       shots: [...state.shots, ...shots],
     },
     events: [{ type: "shotFired", shooter: "player", position: player.position }],

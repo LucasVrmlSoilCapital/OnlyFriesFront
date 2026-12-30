@@ -1,0 +1,122 @@
+import { KETCHUP, PLAYER, TICKS_PER_SECOND } from "./config";
+import { createGame } from "./createGame";
+import { GameEvent, GameState } from "./state";
+import { gameWithPlayerAt, IDLE, play } from "./testGames";
+
+const center = { x: 500, y: 500 };
+const shootEast = { ...IDLE, shootAt: { x: 800, y: 500 } };
+
+describe("the ketchup pot", () => {
+  test("is full at the start of a game, with 24 shots", () => {
+    const game = createGame(1);
+
+    expect(game.player.shotsLeft).toBe(24);
+  });
+
+  test("loses one shot at each salvo of a click", () => {
+    const game = gameWithPlayerAt(center);
+
+    const { state } = play(game, 1, shootEast);
+
+    expect(state.player.shotsLeft).toBe(23);
+  });
+
+  test("loses one shot at each salvo of the automatic shooting", () => {
+    const game = gameWithPlayerAt(center);
+
+    const { state } = play(game, 1, { ...shootEast, isAutoShot: true });
+
+    expect(state.player.shotsLeft).toBe(23);
+  });
+
+  test("loses one shot at a salvo of three jets", () => {
+    const start = gameWithPlayerAt(center);
+    const game = { ...start, upgrades: { ...start.upgrades, multiShot: 2 } };
+
+    const { state } = play(game, 1, shootEast);
+
+    expect(state.shots).toHaveLength(3);
+    expect(state.player.shotsLeft).toBe(23);
+  });
+});
+
+const gameWithShotsLeft = (shotsLeft: number): GameState => {
+  const game = gameWithPlayerAt(center);
+
+  return { ...game, player: { ...game.player, shotsLeft } };
+};
+
+const eventTypesOf = (events: GameEvent[]) => events.map((event) => event.type);
+
+// Une partie au tick qui vide le pot : le rechargement vient de commencer.
+const gameWithPotJustEmptied = (): GameState => play(gameWithShotsLeft(1), 1, shootEast).state;
+
+describe("an empty pot", () => {
+  test("starts a reload by itself, at the salvo that empties it", () => {
+    const { events } = play(gameWithShotsLeft(1), 1, shootEast);
+
+    expect(eventTypesOf(events)).toEqual(["shotFired", "reloadStarted"]);
+  });
+
+  test("lets no ketchup out during the second of the reload", () => {
+    const { events } = play(gameWithPotJustEmptied(), TICKS_PER_SECOND - 1, shootEast);
+
+    expect(events).toEqual([]);
+  });
+
+  test("is full again after one second", () => {
+    const { state, events } = play(gameWithPotJustEmptied(), TICKS_PER_SECOND);
+
+    expect(state.player.shotsLeft).toBe(KETCHUP.potSize);
+    expect(state.player.reloadTicksLeft).toBe(0);
+    expect(eventTypesOf(events)).toEqual(["reloadEnded"]);
+  });
+
+  test("shoots again once it is full", () => {
+    const reloaded = play(gameWithPotJustEmptied(), TICKS_PER_SECOND, shootEast).state;
+
+    const { events } = play(reloaded, 1, shootEast);
+
+    expect(eventTypesOf(events)).toEqual(["shotFired"]);
+  });
+
+  test("tells how many ticks of the reload are left", () => {
+    const { state } = play(gameWithPotJustEmptied(), 15);
+
+    expect(state.player.reloadTicksLeft).toBe(TICKS_PER_SECOND - 15);
+  });
+
+  test("leaves the mascot free to walk, to sprint and to throw burgers during the reload", () => {
+    const input = { ...IDLE, move: { x: 1 as const, y: 0 as const }, isSprintKeyHeld: true, throwAt: { x: 800, y: 500 } };
+
+    const { state, events } = play(gameWithPotJustEmptied(), 1, input);
+
+    expect(state.player.position.x).toBeGreaterThan(center.x + PLAYER.speed);
+    expect(eventTypesOf(events)).toEqual(["burgerThrown"]);
+  });
+});
+
+describe("a reload once started", () => {
+  test("waits while the game waits for the choice of an upgrade, then ends", () => {
+    const waiting = { ...gameWithPotJustEmptied(), upgradeOfferTicks: 0 };
+
+    const stopped = play(waiting, 2 * TICKS_PER_SECOND).state;
+    const resumed = play(stopped, 1, { ...IDLE, chosenUpgrade: "sprint" }).state;
+    const { state } = play(resumed, TICKS_PER_SECOND);
+
+    expect(stopped.player.reloadTicksLeft).toBe(TICKS_PER_SECOND);
+    expect(state.player.shotsLeft).toBe(KETCHUP.potSize);
+  });
+
+  test("takes one second and fills the pot to 24 shots, even under the samurai sauce and with the triple shot", () => {
+    const start = gameWithShotsLeft(1);
+    const gameWithSamuraiAndTripleShot = { ...start, boostTicks: { ...start.boostTicks, samurai: 1000 }, upgrades: { ...start.upgrades, multiShot: 2 } };
+    const gameWithPotEmptied = play(gameWithSamuraiAndTripleShot, 1, shootEast).state;
+
+    const justBefore = play(gameWithPotEmptied, TICKS_PER_SECOND - 1, shootEast).state;
+    const { state } = play(justBefore, 1);
+
+    expect(justBefore.player.reloadTicksLeft).toBe(1);
+    expect(state.player.shotsLeft).toBe(24);
+  });
+});

@@ -35,6 +35,10 @@ export type UpgradeKind = "multiShot" | "blast" | "sprint";
 export interface Player {
   position: Point;
   ketchupCooldownTicks: number;
+  /** Les tirs qui restent dans le pot. */
+  shotsLeft: number;
+  /** Les ticks avant la fin du rechargement, zéro quand aucun ne court. */
+  reloadTicksLeft: number;
   burgerCooldownTicks: number;
   burgerCount: number;
   vitamins: number;
@@ -269,6 +273,8 @@ export interface GameState {
 
 export type GameEvent =
   | { type: "shotFired"; shooter: "player" | "enemy"; position: Point }
+  | { type: "reloadStarted" }
+  | { type: "reloadEnded" }
   | { type: "burgerThrown"; position: Point }
   | { type: "explosion"; position: Point; radius: number }
   | { type: "bossLanded"; position: Point; radius: number }

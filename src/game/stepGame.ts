@@ -7,6 +7,7 @@ import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
 import { movePlayer } from "./player";
+import { reloadPot } from "./reload";
 import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades";
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
@@ -21,6 +22,8 @@ type TickPhase = (state: GameState, input: TickInput) => StepResult;
 const TICK_PHASES: TickPhase[] = [
   movePlayer,
   shootKetchup,
+  // Après le tir : le pot vidé pendant ce tick commence à se recharger aussitôt.
+  reloadPot,
   throwBurger,
   advanceDuoTurn,
   moveEnemies,

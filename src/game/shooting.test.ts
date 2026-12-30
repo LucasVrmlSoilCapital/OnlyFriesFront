@@ -22,18 +22,18 @@ describe("ketchup shots", () => {
   test("automatic shooting fires at two thirds of the pace of the mouse", () => {
     const game = gameWithPlayerAt({ x: 500, y: 500 });
 
-    const { events } = play(game, 60 * KETCHUP.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 }, isAutoShot: true });
+    const { events } = play(game, 30 * KETCHUP.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 }, isAutoShot: true });
 
-    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(40);
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(20);
   });
 
   test("automatic shooting keeps the two thirds under the samurai sauce", () => {
     const start = gameWithPlayerAt({ x: 500, y: 500 });
     const game = { ...start, boostTicks: { ...start.boostTicks, samurai: 1000 } };
 
-    const { events } = play(game, 60 * BOOSTS.samurai.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 }, isAutoShot: true });
+    const { events } = play(game, 30 * BOOSTS.samurai.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 }, isAutoShot: true });
 
-    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(40);
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(20);
   });
 
   test("a shot that touches an enemy hurts it and disappears", () => {

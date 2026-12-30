@@ -1,4 +1,4 @@
-import { MAP, PLAYER, SPRINT, WAVES } from "./config";
+import { KETCHUP, MAP, PLAYER, SPRINT, WAVES } from "./config";
 import { GameState } from "./state";
 
 export const createGame = (seed: number): GameState => ({
@@ -10,6 +10,8 @@ export const createGame = (seed: number): GameState => ({
   player: {
     position: { x: MAP.width / 2, y: MAP.height / 2 },
     ketchupCooldownTicks: 0,
+    shotsLeft: KETCHUP.potSize,
+    reloadTicksLeft: 0,
     burgerCooldownTicks: 0,
     burgerCount: PLAYER.startingBurgers,
     vitamins: 0,

@@ -47,7 +47,8 @@ export const SPRINT = { speedFactor: 1.8, runTicks: 2 * TICKS_PER_SECOND, refill
 // La barre de vitamines se remplit à chaque coup. Quand elle est pleine, la mascotte est en bonne santé et la partie est perdue.
 export const VITAMINS = { full: 100 };
 
-export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12 };
+// Le pot contient `potSize` tirs, un par salve. Vide, il se recharge en `reloadTicks`.
+export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12, potSize: 24, reloadTicks: TICKS_PER_SECOND };
 
 // La part de la cadence de la souris que garde le tir automatique, qui ne demande pas de viser.
 export const AUTO_SHOOTING = { paceShare: 2 / 3 };

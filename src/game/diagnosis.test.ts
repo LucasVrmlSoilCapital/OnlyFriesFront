@@ -28,11 +28,10 @@ describe("getDiagnosis", () => {
     expect(getDiagnosis(4500)).toBe("Appelez un cardiologue");
   });
 
-  // Les scores médians du joueur simulé : 1108 pour un débutant, 2125 pour un moyen, 5973 pour un bon.
+  // Les scores médians du joueur simulé : 460 pour un débutant comme pour un moyen, 5298 pour un bon.
   test("only a good game reaches the highest diagnosis", () => {
-    expect(getDiagnosis(1108)).toBe("Petit gras sous surveillance");
-    expect(getDiagnosis(2125)).toBe("Sang légèrement mayonnaise");
-    expect(getDiagnosis(5973)).toBe("Appelez un cardiologue");
+    expect(getDiagnosis(460)).toBe("Artères impeccables");
+    expect(getDiagnosis(5298)).toBe("Appelez un cardiologue");
   });
 
   test("there are at least five diagnoses, from the lowest score limit to the highest", () => {
