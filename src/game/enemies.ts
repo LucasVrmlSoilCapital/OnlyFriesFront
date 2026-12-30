@@ -36,7 +36,7 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
   const jump = power?.type === "jump" ? { phase: "resting" as const, ticksLeft: power.restTicks } : null;
   const gunCooldownTicks = gun?.cooldownTicks ?? 0;
 
-  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, salvosFired: 0, hasCalledGuard: false, dash: null, jump };
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump };
 };
 
 /** La vie d'un ennemi qui arrive à cette vague. */
@@ -82,21 +82,24 @@ export const fireGuns = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
+    const isStartingSalvo = enemy.volleysLeft === 0;
     const velocities = cooldown > 0 ? [] : volleyOf(gun, enemy, target);
     if (velocities.length === 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 
-    if (isBigLeafNext(enemy)) {
-      bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
-    } else {
-      for (const velocity of velocities) {
-        enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
-      }
-    }
     events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
+    if (isStartingSalvo && isBigLeafNext(enemy)) {
+      // La grande feuille remplace la salve entière.
+      bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
+      return afterVolley(gun, enemy, 0);
+    }
 
-    return { ...enemy, gunCooldownTicks: cooldownAfterVolley(gun, enemy), salvosFired: enemy.salvosFired + 1 };
+    for (const velocity of velocities) {
+      enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
+    }
+
+    return afterVolley(gun, enemy, (isStartingSalvo ? volleysPerSalvo(gun) : enemy.volleysLeft) - 1);
   });
 
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves }, events };
@@ -167,10 +170,11 @@ const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ?
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 
 /** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
-const volleyOf = (gun: Gun, { position, salvosFired }: Enemy, target: Point): Point[] => {
+const volleyOf = (gun: Gun, { position, volleysLeft }: Enemy, target: Point): Point[] => {
   if (gun.type === "ring") {
-    // Une volée sur deux est tournée : rester dans un trou ne suffit pas.
-    const aims = salvosFired % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
+    // Une volée de la salve sur deux est tournée : rester dans un trou ne suffit pas.
+    const volleysAlreadyFired = volleysLeft === 0 ? 0 : gun.volleys - volleysLeft;
+    const aims = volleysAlreadyFired % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
@@ -196,8 +200,19 @@ const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point
   });
 };
 
+const volleysPerSalvo = (gun: Gun): number => (gun.type === "ring" ? gun.volleys : 1);
+
+/** Le tireur après une volée qui laisse `volleysLeft` volées à sa salve. */
+const afterVolley = (gun: Gun, enemy: Enemy, volleysLeft: number): Enemy => {
+  if (gun.type === "ring" && volleysLeft > 0) {
+    return { ...enemy, volleysLeft, gunCooldownTicks: gun.volleyGapTicks };
+  }
+
+  return { ...enemy, volleysLeft, gunCooldownTicks: cooldownAfterSalvo(gun, enemy), salvosFired: enemy.salvosFired + 1 };
+};
+
 // L'attente raccourcit en proportion de la vie perdue.
-const cooldownAfterVolley = (gun: Gun, { health, maxHealth }: Enemy): number => {
+const cooldownAfterSalvo = (gun: Gun, { health, maxHealth }: Enemy): number => {
   if (gun.type !== "ring") {
     return gun.cooldownTicks;
   }

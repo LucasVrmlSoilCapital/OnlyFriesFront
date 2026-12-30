@@ -67,6 +67,8 @@ export const SPROUT_RING: RingGun = {
   type: "ring",
   cooldownTicks: 2.5 * TICKS_PER_SECOND,
   nearDeathCooldownTicks: 1.2 * TICKS_PER_SECOND,
+  volleys: 3,
+  volleyGapTicks: 14,
 };
 
 export const TOMATO_BURST: BurstPower = { type: "burst", ammunition: "seed" };

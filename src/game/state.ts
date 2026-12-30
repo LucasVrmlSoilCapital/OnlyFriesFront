@@ -50,6 +50,12 @@ export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "
 
 export type Gun = AimedGun | RingGun | FanGun;
 
+/** Les tirs d'une arme qui se suivent de près : `volleys` volées, `volleyGapTicks` entre deux. */
+export interface Salvo {
+  volleys: number;
+  volleyGapTicks: number;
+}
+
 /** Une arme qui lance des projectiles en éventail vers la cible. */
 export interface FanGun {
   type: "fan";
@@ -62,9 +68,9 @@ export interface FanGun {
 }
 
 /** Une arme qui crache des projectiles tout autour du tireur, sans viser. */
-export interface RingGun {
+export interface RingGun extends Salvo {
   type: "ring";
-  /** L'attente entre deux anneaux à pleine vie. Elle raccourcit avec la vie du tireur. */
+  /** L'attente entre deux salves à pleine vie. Elle raccourcit avec la vie du tireur. */
   cooldownTicks: number;
   nearDeathCooldownTicks: number;
 }
@@ -162,6 +168,8 @@ export interface Enemy {
   maxHealth: number;
   gunCooldownTicks: number;
   salvosFired: number;
+  /** Les volées qu'il reste à tirer dans la salve en cours, zéro entre deux salves. */
+  volleysLeft: number;
   /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
   dash: Dash | null;
   /** Vrai quand un boss a déjà appelé sa garde. */

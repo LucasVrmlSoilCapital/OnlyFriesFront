@@ -87,25 +87,50 @@ describe("the boss's attack", () => {
     expect(state.enemyShots.filter((shot) => shot.velocity.y < 0).length).toBeGreaterThanOrEqual(7);
   });
 
+  const { volleyGapTicks } = SPROUT_RING;
+  // Les ticks, sur les `ticks` joués, où le boss crache un anneau.
+  const ringTicks = (start: GameState, ticks: number): number[] => {
+    const ticksWithRing: number[] = [];
+    let game = start;
+    for (let tick = 1; tick <= ticks; tick++) {
+      const { state, events } = play(game, 1);
+      if (events.some((event) => event.type === "shotFired")) {
+        ticksWithRing.push(tick);
+      }
+      game = state;
+    }
+
+    return ticksWithRing;
+  };
+
+  test("the boss bursts three rings in quick succession", () => {
+    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+
+    const ticks = ringTicks(game, SPROUT_RING.cooldownTicks + 3 * volleyGapTicks);
+
+    const first = SPROUT_RING.cooldownTicks;
+    expect(ticks).toEqual([first, first + volleyGapTicks, first + 2 * volleyGapTicks]);
+  });
+
   test("the next ring is turned, so that the gaps move", () => {
     const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
 
     const first = play(game, SPROUT_RING.cooldownTicks);
-    const second = play({ ...first.state, enemyShots: [] }, SPROUT_RING.cooldownTicks);
+    const second = play({ ...first.state, enemyShots: [] }, volleyGapTicks);
 
     expect(second.state.enemyShots).toHaveLength(16);
     expect(leafDirections(second.state)).not.toEqual(leafDirections(first.state));
   });
 
-  const bossRightAfterARing = (health: number) => {
+  const bossRightAfterItsRings = (health: number) => {
     const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
     const readyToFire = { ...game, enemies: [{ ...game.enemies[0], health, gunCooldownTicks: 1 }] };
 
-    return { ...play(readyToFire, 1).state, enemyShots: [] };
+    return { ...play(readyToFire, 1 + 2 * volleyGapTicks).state, enemyShots: [] };
   };
 
-  test("the next ring comes 2.5 s later at full life", () => {
-    const game = bossRightAfterARing(ENEMIES.sprout.health);
+  test("the next rings come 2.5 s after the last one at full life", () => {
+    const game = bossRightAfterItsRings(ENEMIES.sprout.health);
 
     const justBefore = play(game, 2.5 * TICKS_PER_SECOND - 1);
     const { events } = play(justBefore.state, 1);
@@ -114,8 +139,8 @@ describe("the boss's attack", () => {
     expect(events.map((event) => event.type)).toContain("shotFired");
   });
 
-  test("the next ring comes about 1.2 s later when the boss is nearly beaten", () => {
-    const game = bossRightAfterARing(1);
+  test("the next rings come about 1.2 s after the last one when the boss is nearly beaten", () => {
+    const game = bossRightAfterItsRings(1);
 
     const justBefore = play(game, 1.2 * TICKS_PER_SECOND);
     const { events } = play(justBefore.state, 1);
