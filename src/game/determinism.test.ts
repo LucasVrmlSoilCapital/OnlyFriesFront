@@ -21,6 +21,7 @@ const INPUTS: TickInput[] = Array.from({ length: 3600 }, (_, tick) => ({
   shootAt: CORNERS[Math.floor(tick / 20) % CORNERS.length],
   isAutoShot: tick % 900 >= 600,
   isSprintKeyHeld: tick % 300 < 60,
+  isReloadKeyPressed: tick % 500 === 499,
   throwAt: tick % 600 === 599 ? { x: 500, y: 500 } : null,
 }));
 

@@ -151,6 +151,26 @@ describe("game controls", () => {
     expect(controls.readTickInput(NO_SCROLL).throwAt).not.toBeNull();
   });
 
+  test("the R key, repeated by the keyboard while it is held, asks for one reload", () => {
+    const controls = createControls();
+
+    controls.pressKey("r");
+    const isReloadAskedOnPress = controls.readTickInput(NO_SCROLL).isReloadKeyPressed;
+    controls.pressKey("r");
+    const isReloadAskedOnRepeat = controls.readTickInput(NO_SCROLL).isReloadKeyPressed;
+
+    expect([isReloadAskedOnPress, isReloadAskedOnRepeat]).toEqual([true, false]);
+  });
+
+  test("the R key asks for a reload while the automatic shooting is on", () => {
+    const controls = createControls();
+    controls.pressKey("e");
+
+    controls.pressKey("r");
+
+    expect(controls.readTickInput(NO_SCROLL).isReloadKeyPressed).toBe(true);
+  });
+
   test("either Shift key sprints while it is held", () => {
     const controls = createControls();
 
@@ -189,10 +209,18 @@ describe("game controls", () => {
     const controls = createControls();
     controls.pressKey("ArrowUp");
     controls.pressTrigger();
+    controls.pressKey("r");
 
     controls.releaseAll();
 
-    expect(controls.readTickInput(NO_SCROLL)).toEqual({ move: { x: 0, y: 0 }, shootAt: null, isAutoShot: false, throwAt: null, isSprintKeyHeld: false });
+    expect(controls.readTickInput(NO_SCROLL)).toEqual({
+      move: { x: 0, y: 0 },
+      shootAt: null,
+      isAutoShot: false,
+      throwAt: null,
+      isReloadKeyPressed: false,
+      isSprintKeyHeld: false,
+    });
   });
 });
 
@@ -201,6 +229,11 @@ describe("the keys the game reads", () => {
     expect(gameKeyOf({ key: "z", code: "KeyW" })).toBe("z");
     expect(gameKeyOf({ key: "z", code: "KeyK" })).toBe("z");
     expect(gameKeyOf({ key: "e", code: "KeyD" })).toBe("e");
+  });
+
+  test("the letter r, small or capital, is a key of the game", () => {
+    expect(gameKeyOf({ key: "r", code: "KeyR" })).toBe("r");
+    expect(gameKeyOf({ key: "R", code: "KeyR" })).toBe("r");
   });
 
   test("a capital is read like its small letter", () => {

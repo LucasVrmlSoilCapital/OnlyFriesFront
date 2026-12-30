@@ -11,6 +11,7 @@ const DIRECTION_KEYS = {
   right: ["ArrowRight", "d"],
 };
 const THROW_KEY = "Space";
+const RELOAD_KEY = "r";
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 // Allume et éteint le tir automatique sur l'ennemi le plus proche, pour jouer sans souris.
 const AUTO_SHOOTING_KEY = "e";
@@ -23,7 +24,7 @@ const UPGRADE_KEYS = new Map<string, UpgradeKind>(
   ]),
 );
 
-const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, ...SPRINT_KEYS, ...Array.from(UPGRADE_KEYS.keys())];
+const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, RELOAD_KEY, ...SPRINT_KEYS, ...Array.from(UPGRADE_KEYS.keys())];
 
 /** La touche du jeu qu'un événement du clavier désigne, s'il en désigne une. Une majuscule vaut sa minuscule. */
 export const gameKeyOf = ({ key, code }: Pick<KeyboardEvent, "key" | "code">): string | undefined =>
@@ -43,7 +44,7 @@ export interface Controls {
   isAutoShootingOn: () => boolean;
   /**
    * L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois.
-   * Un appui ne lance qu'un burger, même tenu.
+   * Un appui ne lance qu'un burger, même tenu. La touche du rechargement aussi ne compte qu'à l'appui.
    * Le tir automatique vise `nearestEnemy` au lieu du curseur.
    */
   readTickInput: (cameraOrigin: Point, nearestEnemy?: Point | null) => TickInput;
@@ -63,6 +64,7 @@ export const createControls = (): Controls => {
   let cursor = { x: VIEW.width, y: VIEW.height / 2 };
   let trigger = RELEASED;
   let wasThrowPressed = false;
+  let wasReloadPressed = false;
   let isAutoShootingOn = false;
   let chosenUpgrade: UpgradeKind | undefined;
 
@@ -76,7 +78,7 @@ export const createControls = (): Controls => {
 
   return {
     pressKey: (gameKey) => {
-      // Une touche tenue se répète : seul le premier appui bascule le tir automatique ou lance un burger.
+      // Une touche tenue se répète : seul le premier appui bascule le tir automatique, lance un burger ou recharge.
       const isFirstPress = !heldKeys.has(gameKey);
       heldKeys.add(gameKey);
       if (gameKey === AUTO_SHOOTING_KEY && isFirstPress) {
@@ -84,6 +86,9 @@ export const createControls = (): Controls => {
       }
       if (gameKey === THROW_KEY && isFirstPress) {
         pressThrow();
+      }
+      if (gameKey === RELOAD_KEY && isFirstPress) {
+        wasReloadPressed = true;
       }
       const upgrade = UPGRADE_KEYS.get(gameKey);
       if (upgrade) {
@@ -113,6 +118,7 @@ export const createControls = (): Controls => {
       chosenUpgrade = undefined;
       trigger = RELEASED;
       wasThrowPressed = false;
+      wasReloadPressed = false;
     },
     isAutoShootingOn: () => isAutoShootingOn,
     readTickInput: (cameraOrigin, nearestEnemy = null) => {
@@ -120,6 +126,8 @@ export const createControls = (): Controls => {
       const isThrowing = wasThrowPressed;
       trigger = { ...trigger, wasPressed: false };
       wasThrowPressed = false;
+      const isReloadKeyPressed = wasReloadPressed;
+      wasReloadPressed = false;
 
       const choice = chosenUpgrade && { chosenUpgrade };
       chosenUpgrade = undefined;
@@ -127,7 +135,9 @@ export const createControls = (): Controls => {
       const move = moveOf(heldKeys);
       const isSprintKeyHeld = SPRINT_KEYS.some((gameKey) => heldKeys.has(gameKey));
       if (isAutoShootingOn) {
-        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt: isThrowing ? nearestEnemy : null, isSprintKeyHeld, ...choice };
+        const throwAt = isThrowing ? nearestEnemy : null;
+
+        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt, isReloadKeyPressed, isSprintKeyHeld, ...choice };
       }
 
       const aimedPoint = drawingPointAt(cursor, cameraOrigin);
@@ -137,6 +147,7 @@ export const createControls = (): Controls => {
         shootAt: isShooting ? toMap(aimedPoint, SHOT_HEIGHT) : null,
         isAutoShot: false,
         throwAt: isThrowing ? toMap(aimedPoint) : null,
+        isReloadKeyPressed,
         isSprintKeyHeld,
         ...choice,
       };

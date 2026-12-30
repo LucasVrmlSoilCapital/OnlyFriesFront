@@ -1,14 +1,15 @@
 import { KETCHUP } from "./config";
-import { GameState, StepResult } from "./state";
+import { GameState, StepResult, TickInput } from "./state";
 import { tickDown } from "./tickDown";
 
-/** Recharge le pot de lui-même quand il est vide. */
-export const reloadPot = (state: GameState): StepResult => {
+/** Recharge le pot : de lui-même quand il est vide, à la demande du joueur quand il est entamé. */
+export const reloadPot = (state: GameState, { isReloadKeyPressed }: TickInput): StepResult => {
   const { player } = state;
   if (player.reloadTicksLeft > 0) {
     return advanceReload(state);
   }
-  if (player.shotsLeft > 0) {
+  const isReloadAskedFor = isReloadKeyPressed && player.shotsLeft < KETCHUP.potSize;
+  if (player.shotsLeft > 0 && !isReloadAskedFor) {
     return { state, events: [] };
   }
 

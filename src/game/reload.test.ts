@@ -96,6 +96,31 @@ describe("an empty pot", () => {
   });
 });
 
+const pressReload = { ...IDLE, isReloadKeyPressed: true };
+
+describe("the reload key", () => {
+  test("starts a reload when the pot is not full", () => {
+    const { state, events } = play(gameWithShotsLeft(23), 1, pressReload);
+
+    expect(state.player.reloadTicksLeft).toBe(TICKS_PER_SECOND);
+    expect(eventTypesOf(events)).toEqual(["reloadStarted"]);
+  });
+
+  test("does nothing with a full pot", () => {
+    const { state, events } = play(gameWithPlayerAt(center), 1, pressReload);
+
+    expect(state.player.reloadTicksLeft).toBe(0);
+    expect(events).toEqual([]);
+  });
+
+  test("does not start the running reload over", () => {
+    const { state, events } = play(gameWithPotJustEmptied(), 1, pressReload);
+
+    expect(state.player.reloadTicksLeft).toBe(TICKS_PER_SECOND - 1);
+    expect(events).toEqual([]);
+  });
+});
+
 describe("a reload once started", () => {
   test("waits while the game waits for the choice of an upgrade, then ends", () => {
     const waiting = { ...gameWithPotJustEmptied(), upgradeOfferTicks: 0 };

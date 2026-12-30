@@ -23,6 +23,8 @@ export interface TickInput {
   /** Vrai quand le tir automatique vise : il tire moins vite que la souris. */
   isAutoShot: boolean;
   throwAt: Point | null;
+  /** La touche du rechargement vient d'être enfoncée. */
+  isReloadKeyPressed: boolean;
   /** La touche du sprint est tenue. */
   isSprintKeyHeld: boolean;
   /** L'amélioration choisie, lue seulement quand la partie attend ce choix. */
