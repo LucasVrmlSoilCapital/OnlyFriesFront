@@ -1,5 +1,6 @@
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { RankedScore, scoreboardNameOf, GameScore } from "./gameScoreRules.ts";
+import { scoreboardNameOf } from "./accountName.ts";
+import { RankedScore, GameScore } from "./gameScoreRules.ts";
 
 // L'API ne rend pas plus de lignes que cela par requête.
 const ROWS_PER_PAGE = 1000;

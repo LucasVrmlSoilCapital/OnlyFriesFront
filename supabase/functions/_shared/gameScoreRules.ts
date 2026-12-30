@@ -65,15 +65,6 @@ export const readSessionOfNewGame = async <Session>(
   readSession: (code: string) => Promise<Session>,
 ): Promise<Session | { id: null }> => (code ? readSession(code) : { id: null });
 
-export interface Account {
-  email?: string;
-  user_metadata?: { full_name?: string; name?: string };
-}
-
-/** Le nom du compte, sinon la partie de son email avant le @, pour que le classement ne montre pas l'email entier. */
-export const scoreboardNameOf = ({ email, user_metadata }: Account): string | null =>
-  user_metadata?.full_name || user_metadata?.name || email?.split("@")[0] || null;
-
 export interface PlayerScore {
   userId: string;
   score: number;
