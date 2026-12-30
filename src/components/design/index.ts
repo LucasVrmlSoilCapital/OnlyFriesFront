@@ -11,6 +11,7 @@ export { LostMascot } from './LostMascot';
 export { MessageScreen } from './MessageScreen';
 export { ConfirmationModal, MessageModal, ModalFrame, ModalWindow } from './Modal';
 export { PaidSticker } from './PaidSticker';
+export { ProfilePicture } from './ProfilePicture';
 export { Receipt } from './Receipt';
 export { TextLink } from './TextLink';
 export { Tile } from './Tile';
