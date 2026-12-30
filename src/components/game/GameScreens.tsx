@@ -15,6 +15,7 @@ const CONTROLS = [
   "Maj (Shift) tenue : sprinter",
   "Souris : viser",
   "Clic : tirer du ketchup",
+  "R : recharger le pot de ketchup",
   "Clic droit ou barre d'espace : lancer un burger",
   "E : tir automatique, pour jouer sans souris",
   "Échap : mettre en pause",

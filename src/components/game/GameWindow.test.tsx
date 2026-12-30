@@ -341,6 +341,14 @@ describe("GameWindow", () => {
     expect(screen.getByText("partie en attente")).toBeInTheDocument();
   });
 
+  test("the start screen names the key that reloads the pot", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+
+    const dialog = screen.getByRole("dialog");
+
+    expect(dialog).toHaveTextContent("R : recharger le pot de ketchup");
+  });
+
   test("the room the drawing leaves around it is dark", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
