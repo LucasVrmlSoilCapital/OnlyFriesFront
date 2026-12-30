@@ -49,6 +49,15 @@ describe("the two bosses at wave 15", () => {
     expect(state.enemies.map((enemy) => enemy.kind)).toEqual(["sprout", "endive", "carrot", "carrot", "carrot", "carrot"]);
   });
 
+  test("each have less life than alone at that wave", () => {
+    const { state } = playWaveAt(center, duoWave);
+
+    const [sprout, endive] = bossesOf(state);
+    // Seuls à la vague 15, ils auraient trois fois leur vie de départ : 180 et 240. Dans le duo, 60 % de cela.
+    expect([sprout.health, sprout.maxHealth]).toEqual([108, 108]);
+    expect([endive.health, endive.maxHealth]).toEqual([144, 144]);
+  });
+
   test("each use all their attacks", () => {
     const game = gameWithDuo();
 

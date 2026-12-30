@@ -1,3 +1,4 @@
+import { bossesOfWave } from "./bossTurns";
 import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
@@ -31,7 +32,10 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
 export const healthAtWave = (kind: Enemy["kind"], wave: number): number => {
   const { health, isBoss } = ENEMIES[kind];
   if (isBoss) {
-    return health * (wave / WAVES.boss.everyWaves);
+    const aloneHealth = health * (wave / WAVES.boss.everyWaves);
+    const isWithAnotherBoss = bossesOfWave(wave).length > 1;
+
+    return isWithAnotherBoss ? Math.round(aloneHealth * WAVES.boss.duoHealthShare) : aloneHealth;
   }
 
   return Math.round(health * (1 + WAVES.healthAddedPerWave * (wave - 1)));
