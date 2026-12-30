@@ -26,13 +26,12 @@ export const ScoreTable: React.FC<ScoreTableProps> = ({ title, lines, location }
       <h3 id={titleId} className="text-center font-display text-heading">
         {title}
       </h3>
-      {/* Sans cet écart, les images de deux lignes se touchent. */}
-      <ol className="space-y-[4px]">
+      <ol>
         {lines.map((line) => (
           <li
             key={line.rank}
             aria-current={line.isMe ? "true" : undefined}
-            className={`flex items-center justify-between gap-tight rounded-sticker px-tight ${line.isMe ? `bg-page font-bold ${CLASSES_BY_LOCATION[location].ownLine}` : ""}`}
+            className={`flex items-center justify-between gap-tight rounded-sticker px-tight py-tight ${line.isMe ? `bg-page font-bold ${CLASSES_BY_LOCATION[location].ownLine}` : ""}`}
           >
             {/* Un nom trop long est coupé, « (vous) » reste entier. */}
             <span className="flex min-w-0 items-center">

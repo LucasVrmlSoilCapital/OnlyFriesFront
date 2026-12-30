@@ -260,6 +260,15 @@ describe("the podium of the session", () => {
     expect(pictureOf(within(podium).getByRole("listitem"))).toHaveClass("h-10", "w-10");
   });
 
+  test("a line of the podium has 8px above and below its picture", async () => {
+    jest.mocked(getSessionPodium).mockResolvedValue([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    expect(within(podium).getByRole("listitem")).toHaveClass("py-tight");
+  });
+
   test("closing the game shows the podium with the scores made while it was open", async () => {
     jest
       .mocked(getSessionPodium)
@@ -515,6 +524,17 @@ describe("the scoreboards of the game window", () => {
 
     expect(pictureOf(linesOf("Cette session")[0])).toHaveClass("h-8", "w-8");
     expect(pictureOf(linesOf("Depuis toujours")[0])).toHaveClass("h-8", "w-8");
+  });
+
+  test("a line of each end screen scoreboard has 8px above and below its picture", async () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(linesOf("Cette session")[0]).toHaveClass("py-tight");
+    expect(linesOf("Depuis toujours")[0]).toHaveClass("py-tight");
   });
 
   test("on the end screen, the player's own line stays visible without a scroll", async () => {
