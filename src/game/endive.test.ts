@@ -1,7 +1,7 @@
-import { ENEMIES, ENDIVE_CHARGE, ENDIVE_FAN, TICKS_PER_SECOND, WAVES } from "./config";
+import { ENEMIES, ENDIVE_CHARGE, ENDIVE_FAN, ENDIVE_LEAF, TICKS_PER_SECOND, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
-import { GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, kindsAtWave, movePlayerTo, play, playWaveAt } from "./testGames";
+import { GameState, MoveDirection, Point } from "./state";
+import { addEnemy, gameWithPlayerAt, IDLE, kindsAtWave, movePlayerTo, play, playWaveAt } from "./testGames";
 
 const center = { x: 500, y: 850 };
 const east = { x: 850, y: 850 };
@@ -45,7 +45,7 @@ describe("the two bosses", () => {
 });
 
 describe("the Baron Chicon's attacks", () => {
-  test("throws a fan of seven bitter leaves toward the mascot, too close together to slip between", () => {
+  test("throws a fan of seven bitter leaves toward the mascot", () => {
     const { state } = play(gameWithBaron(farEast), ENDIVE_FAN.cooldownTicks);
 
     const headings = new Set(state.enemyShots.map(({ velocity }) => (velocity.y / -velocity.x).toFixed(2)));
@@ -78,9 +78,9 @@ describe("the Baron Chicon's attacks", () => {
   test("throws three fans in a salvo, even at a mascot that left its range", () => {
     const gone = movePlayerTo(firstFanJustThrown(), { x: farEast.x + ENDIVE_FAN.range + 200, y: center.y });
 
-    const { state } = play(gone, 3 * volleyGapTicks);
+    const { events } = play(gone, 3 * volleyGapTicks);
 
-    expect(state.enemyShots).toHaveLength(2 * 7);
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(2);
   });
 
   test("shows the line of its charge before it charges straight to where the mascot stood", () => {
@@ -94,6 +94,27 @@ describe("the Baron Chicon's attacks", () => {
     expect(beforeCharge.enemies[0].position).toEqual(windup.enemies[0].position);
     expect(charged.enemies[0].position.y).toBe(center.y);
     expect(east.x - charged.enemies[0].position.x).toBeGreaterThan(300);
+  });
+
+  // Un Baron qui ne charge pas lance ses trois éventails vers une mascotte que rien ne protège. Aucun décor n'arrête
+  // les feuilles.
+  const vitaminsAfterTheFans = (move: MoveDirection): number => {
+    const inTheOpen = { x: 850, y: 950 };
+    const game = addEnemy(gameWithPlayerAt(inTheOpen), "endive", { x: inTheOpen.x + 500, y: inTheOpen.y });
+    const dash = { phase: "resting" as const, ticksLeft: 100_000, direction: { x: 1, y: 0 } };
+    const readyToFire = { ...game, enemies: [{ ...game.enemies[0], dash, gunCooldownTicks: 1 }] };
+
+    const playedTicks = 140;
+
+    return play(readyToFire, playedTicks, { ...IDLE, move }).state.player.vitamins;
+  };
+
+  test("the fans hit a mascot that stands still", () => {
+    expect(vitaminsAfterTheFans({ x: 0, y: 0 })).toBe(ENDIVE_LEAF.damage);
+  });
+
+  test("all three fans miss a mascot that steps aside and keeps walking", () => {
+    expect(vitaminsAfterTheFans({ x: 0, y: 1 })).toBe(0);
   });
 
   test("finishes its salvo of fans before it prepares a charge", () => {

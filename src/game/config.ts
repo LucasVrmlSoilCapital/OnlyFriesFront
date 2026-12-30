@@ -63,12 +63,13 @@ export const BOOSTS = {
 
 export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
 
+// Le Roi Chou crache trois anneaux de seize feuilles, celui du milieu tourné : le joueur se glisse par les trous.
 export const SPROUT_RING: RingGun = {
   type: "ring",
   cooldownTicks: 2.5 * TICKS_PER_SECOND,
   nearDeathCooldownTicks: 1.2 * TICKS_PER_SECOND,
   volleys: 3,
-  volleyGapTicks: 14,
+  volleyGapTicks: 11,
 };
 
 export const TOMATO_BURST: BurstPower = { type: "burst", ammunition: "seed" };
@@ -89,7 +90,8 @@ export const SPROUT_JUMP: JumpPower = {
   blastDamage: 45,
 };
 
-// Le Baron Chicon lance un éventail de feuilles amères et charge en ligne droite.
+// Le Baron Chicon lance trois éventails de feuilles amères, chacun vers la mascotte là où elle est alors, et charge
+// en ligne droite. Le joueur sort de l'éventail et ne s'arrête pas.
 export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2 * TICKS_PER_SECOND, range: 600, count: 7, spread: 0.16, volleys: 3, volleyGapTicks: 24 };
 
 export const ENDIVE_CHARGE: DashPower = {
@@ -102,7 +104,7 @@ export const ENDIVE_CHARGE: DashPower = {
 };
 
 // Ses feuilles perdues, il charge plus souvent, lance moins de feuilles amères et plus souvent la grande feuille.
-export const ENDIVE_HEART_FAN: FanGun = { ...ENDIVE_FAN, count: 3 };
+export const ENDIVE_HEART_FAN: FanGun = { ...ENDIVE_FAN, count: 5 };
 
 export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 36, restTicks: 1.5 * TICKS_PER_SECOND };
 
@@ -126,9 +128,9 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 
-export const SPROUT_LEAF = { speed: 4, radius: 12, damage: 15 };
+export const SPROUT_LEAF = { speed: 7, radius: 12, damage: 15 };
 
-export const ENDIVE_LEAF = { speed: 5, radius: 11, damage: 12 };
+export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
 
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
@@ -176,7 +178,7 @@ export const WAVES = {
     turns: BOSS_TURNS,
     duoHealthShare: 0.6,
     // Dans le duo, les boss attaquent à tour de rôle : une attaque finie, la suivante attend encore ce temps.
-    duoAttackGapTicks: 0.75 * TICKS_PER_SECOND,
+    duoAttackGapTicks: 0.25 * TICKS_PER_SECOND,
     // Une fois tous les tours passés, les boss reviennent plus durs à esquiver.
     afterFirstRound: { addedVolleys: 1, shotSpeedFactor: 1.15 },
   },

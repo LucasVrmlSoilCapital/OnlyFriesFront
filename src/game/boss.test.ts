@@ -122,6 +122,26 @@ describe("the boss's attack", () => {
     expect(leafDirections(second.state)).not.toEqual(leafDirections(first.state));
   });
 
+  // Les trois anneaux partent d'un boss au nord d'une mascotte que rien ne protège, qui marche `walkTicks` ticks
+  // vers l'est puis s'arrête.
+  const vitaminsAfterTheRings = (walkTicks: number): number => {
+    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+    const readyToFire = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+    const playedTicks = 100;
+
+    const walked = play(readyToFire, walkTicks, { ...IDLE, move: { x: 1, y: 0 } }).state;
+
+    return play(walked, playedTicks - walkTicks).state.player.vitamins;
+  };
+
+  test("a mascot that stands in the line of a leaf is hit", () => {
+    expect(vitaminsAfterTheRings(0)).toBe(SPROUT_LEAF.damage);
+  });
+
+  test("a mascot that steps between two leaves takes none of the three rings", () => {
+    expect(vitaminsAfterTheRings(9)).toBe(0);
+  });
+
   const bossRightAfterItsRings = (health: number) => {
     const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
     const readyToFire = { ...game, enemies: [{ ...game.enemies[0], health, gunCooldownTicks: 1 }] };
