@@ -1,22 +1,31 @@
 import React, { useState } from "react";
-import { saveNickname } from "../api/auth";
+import { saveProfile } from "../api/auth";
+import { ACCESSORY_GROUPS, type AccessoryGroupId, type AccessoryId } from "../config/accessories";
+import { wornAccessoriesOf } from "../utils/wornAccessories";
 
 interface ProfileWindowLogicProps {
   currentNickname: string;
+  currentAccessoryIds: AccessoryId[];
   onSaved: () => void;
 }
 
-export const useProfileWindowLogic = ({ currentNickname, onSaved }: ProfileWindowLogicProps) => {
+export const useProfileWindowLogic = ({ currentNickname, currentAccessoryIds, onSaved }: ProfileWindowLogicProps) => {
   const [nickname, setNickname] = useState(currentNickname);
+  const [wornAccessories, setWornAccessories] = useState(() => wornAccessoriesOf(currentAccessoryIds));
   const [isSaving, setIsSaving] = useState(false);
   const [hasSaveFailed, setHasSaveFailed] = useState(false);
+
+  const chosenAccessoryIds = ACCESSORY_GROUPS.flatMap(({ id }) => wornAccessories[id] ?? []);
+
+  const chooseAccessory = (groupId: AccessoryGroupId, accessoryId?: AccessoryId) =>
+    setWornAccessories((current) => ({ ...current, [groupId]: accessoryId }));
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
     setHasSaveFailed(false);
     setIsSaving(true);
     try {
-      await saveNickname(nickname);
+      await saveProfile(nickname, chosenAccessoryIds);
       onSaved();
     } catch (error) {
       setHasSaveFailed(true);
@@ -25,5 +34,5 @@ export const useProfileWindowLogic = ({ currentNickname, onSaved }: ProfileWindo
     }
   };
 
-  return { nickname, setNickname, isSaving, hasSaveFailed, handleSave };
+  return { nickname, setNickname, wornAccessories, chosenAccessoryIds, chooseAccessory, isSaving, hasSaveFailed, handleSave };
 };

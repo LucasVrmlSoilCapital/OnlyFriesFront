@@ -57,6 +57,16 @@ const drawnLayersOf = (element: HTMLElement) =>
 
 const nicknameField = () => screen.getByRole("textbox", { name: "Pseudo" });
 
+const largePicture = () => screen.getByRole("img", { name: "Votre image" });
+
+const choice = (groupName: string, choiceName: string) =>
+  within(screen.getByRole("group", { name: groupName })).getByRole("radio", { name: choiceName });
+
+const radioNameAttributesOf = (groupName: string) => {
+  const radios = within(screen.getByRole("group", { name: groupName })).getAllByRole("radio");
+  return Array.from(new Set(radios.map((radio) => radio.getAttribute("name"))));
+};
+
 const typeAndSaveNickname = (nickname: string) => {
   fireEvent.change(nicknameField(), { target: { value: nickname } });
   fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
@@ -136,7 +146,7 @@ describe("the profile window", () => {
     typeAndSaveNickname("  Cam la Frite  ");
 
     await waitForWindowToClose();
-    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam la Frite" } });
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam la Frite", picture_accessories: [] } });
     expect(screen.getByRole("button", { name: "Cam la Frite" })).toBeInTheDocument();
   });
 
@@ -148,7 +158,7 @@ describe("the profile window", () => {
     userEvent.type(nicknameField(), "Cam{enter}");
 
     await waitForWindowToClose();
-    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam" } });
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam", picture_accessories: [] } });
   });
 
   test("saving an empty field removes the nickname, and the account button is named after the email again", async () => {
@@ -159,7 +169,7 @@ describe("the profile window", () => {
     typeAndSaveNickname("   ");
 
     await waitForWindowToClose();
-    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: null } });
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: null, picture_accessories: [] } });
     expect(screen.getByRole("button", { name: "camille@example.com" })).toBeInTheDocument();
   });
 
@@ -171,13 +181,13 @@ describe("the profile window", () => {
 
     typeAndSaveNickname("Cam");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Le pseudo n'a pas pu être enregistré. Réessayez.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le profil n'a pas pu être enregistré. Réessayez.");
     expect(screen.getByRole("dialog", { name: "Mon profil" })).toBeInTheDocument();
     expect(nicknameField()).toHaveValue("Cam");
     expect(screen.getByRole("button", { name: "Camille" })).toBeInTheDocument();
   });
 
-  test("while the nickname is being saved, Enregistrer takes no second click", async () => {
+  test("while the profile is being saved, Enregistrer takes no second click", async () => {
     signIn({ full_name: "Camille" });
     auth.updateUser.mockReturnValue(new Promise(() => {}));
     renderTopBar();
@@ -206,7 +216,7 @@ describe("the profile window", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitForWindowToClose();
-    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Augusta Ada King, Counte" } });
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Augusta Ada King, Counte", picture_accessories: [] } });
   });
 
   test("saving a nickname of 24 characters that ends with an emoji keeps the whole emoji", async () => {
@@ -217,10 +227,107 @@ describe("the profile window", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitForWindowToClose();
-    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "abcdefghijklmnopqrstuvw🍟" } });
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "abcdefghijklmnopqrstuvw🍟", picture_accessories: [] } });
   });
 
   test("the front and the backend allow the same length of nickname", () => {
     expect(NICKNAME_MAX_LENGTH).toBe(backendNicknameMaxLength);
+  });
+});
+
+describe("saving the picture", () => {
+  test("Enregistrer writes the nickname and the accessories in one save, and the bar shows the picture at once", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["sunglasses"] });
+    renderTopBar();
+    await openProfile("Camille");
+
+    fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitForWindowToClose();
+    expect(auth.updateUser).toHaveBeenCalledTimes(1);
+    expect(auth.updateUser).toHaveBeenCalledWith({
+      data: { full_name: "Camille", picture_accessories: ["paper-hat", "sunglasses"] },
+    });
+    const accountButton = screen.getByRole("button", { name: "Camille" });
+    expect(drawnLayersOf(accountButton)).toEqual(["layer-head", "layer-sunglasses", "layer-paper-hat"]);
+  });
+
+  test("closing without saving writes nothing, and the picture stays the saved one", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["sunglasses"] });
+    renderTopBar();
+    await openProfile("Camille");
+
+    fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+
+    expect(auth.updateUser).not.toHaveBeenCalled();
+    const accountButton = screen.getByRole("button", { name: "Camille" });
+    expect(drawnLayersOf(accountButton)).toEqual(["layer-head", "layer-sunglasses"]);
+
+    await openProfile("Camille");
+
+    expect(choice("Couvre-chef", "Aucun")).toBeChecked();
+  });
+});
+
+describe("the picture in the profile window", () => {
+  test("the window shows the picture of the account, with its accessories picked", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["crown", "red-background"] });
+    renderTopBar();
+
+    await openProfile("Camille");
+
+    expect(drawnLayersOf(largePicture())).toEqual(["layer-red-background", "layer-head", "layer-crown"]);
+    expect(choice("Couvre-chef", "Couronne du roi de la frite")).toBeChecked();
+    expect(choice("Lunettes", "Aucunes")).toBeChecked();
+    expect(choice("Visage", "Rien")).toBeChecked();
+    expect(choice("Fond", "Rouge ketchup")).toBeChecked();
+  });
+
+  test("picking a choice changes the large picture at once", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["crown"] });
+    renderTopBar();
+    await openProfile("Camille");
+
+    fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
+    fireEvent.click(choice("Visage", "Moustache en guidon"));
+
+    expect(drawnLayersOf(largePicture())).toEqual(["layer-head", "layer-moustache", "layer-paper-hat"]);
+  });
+
+  test("picking the none choice of a group takes its accessory off", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["crown", "sunglasses"] });
+    renderTopBar();
+    await openProfile("Camille");
+
+    fireEvent.click(choice("Couvre-chef", "Aucun"));
+
+    expect(drawnLayersOf(largePicture())).toEqual(["layer-head", "layer-sunglasses"]);
+  });
+
+  test("each choice of a group is a radio button with its name, so a screen reader hears it", async () => {
+    signIn({ full_name: "Camille" });
+    renderTopBar();
+
+    await openProfile("Camille");
+
+    const radios = within(screen.getByRole("group", { name: "Couvre-chef" })).getAllByRole("radio");
+    const radioNames = radios.map((radio) => radio.getAttribute("aria-label"));
+    expect(radioNames).toEqual(["Aucun", "Calot de friteur", "Couronne du roi de la frite", "Petit drapeau belge", "Giclée de ketchup"]);
+  });
+
+  test("the radio buttons of a group form one keyboard group, apart from the other groups", async () => {
+    signIn({ full_name: "Camille" });
+    renderTopBar();
+
+    await openProfile("Camille");
+
+    // Le navigateur passe d'un bouton radio à l'autre avec les flèches quand ils ont le même attribut name.
+    const radioNameAttributesPerAccessoryGroup = ["Couvre-chef", "Lunettes", "Visage", "Fond"].map(radioNameAttributesOf);
+    const nameAttributeCounts = radioNameAttributesPerAccessoryGroup.map((nameAttributes) => nameAttributes.length);
+    const distinctNameAttributes = new Set(radioNameAttributesPerAccessoryGroup.flat());
+    expect(nameAttributeCounts).toEqual([1, 1, 1, 1]);
+    expect(distinctNameAttributes.size).toBe(4);
   });
 });

@@ -10,7 +10,13 @@ export const AppTopBar = () => {
   return (
     <div data-testid="app-top-bar" className="sticky top-0 z-40">
       <TopBar session={session} person={person} onGoToStartPage={goToStartPage} />
-      {person && isProfileOpen && <ProfileWindow currentNickname={person.fullName?.trim() ?? ""} onClose={closeProfile} />}
+      {person && isProfileOpen && (
+        <ProfileWindow
+          currentNickname={person.fullName?.trim() ?? ""}
+          currentAccessoryIds={person.accessoryIds}
+          onClose={closeProfile}
+        />
+      )}
     </div>
   );
 };
