@@ -37,13 +37,13 @@ export interface Controls {
   pressTrigger: () => void;
   releaseTrigger: () => void;
   pressThrow: () => void;
-  releaseThrow: () => void;
   chooseUpgrade: (kind: UpgradeKind) => void;
   releaseAll: () => void;
   /** Vrai tant que le tir automatique est allumé. Un clic l'éteint. */
   isAutoShootingOn: () => boolean;
   /**
    * L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois.
+   * Un appui ne lance qu'un burger, même tenu.
    * Le tir automatique vise `nearestEnemy` au lieu du curseur.
    */
   readTickInput: (cameraOrigin: Point, nearestEnemy?: Point | null) => TickInput;
@@ -62,7 +62,7 @@ export const createControls = (): Controls => {
   // Avant que la souris bouge, le pot vise à droite de la mascotte.
   let cursor = { x: VIEW.width, y: VIEW.height / 2 };
   let trigger = RELEASED;
-  let burgerThrow = RELEASED;
+  let wasThrowPressed = false;
   let isAutoShootingOn = false;
   let chosenUpgrade: UpgradeKind | undefined;
 
@@ -71,20 +71,18 @@ export const createControls = (): Controls => {
   };
 
   const pressThrow = () => {
-    burgerThrow = { isHeld: true, wasPressed: true };
-  };
-  const releaseThrow = () => {
-    burgerThrow = { ...burgerThrow, isHeld: false };
+    wasThrowPressed = true;
   };
 
   return {
     pressKey: (gameKey) => {
-      // Une touche tenue se répète : seul le premier appui bascule le tir automatique.
-      if (gameKey === AUTO_SHOOTING_KEY && !heldKeys.has(gameKey)) {
+      // Une touche tenue se répète : seul le premier appui bascule le tir automatique ou lance un burger.
+      const isFirstPress = !heldKeys.has(gameKey);
+      heldKeys.add(gameKey);
+      if (gameKey === AUTO_SHOOTING_KEY && isFirstPress) {
         isAutoShootingOn = !isAutoShootingOn;
       }
-      heldKeys.add(gameKey);
-      if (gameKey === THROW_KEY) {
+      if (gameKey === THROW_KEY && isFirstPress) {
         pressThrow();
       }
       const upgrade = UPGRADE_KEYS.get(gameKey);
@@ -94,9 +92,6 @@ export const createControls = (): Controls => {
     },
     releaseKey: (gameKey) => {
       heldKeys.delete(gameKey);
-      if (gameKey === THROW_KEY) {
-        releaseThrow();
-      }
     },
     aimAt: (point) => {
       cursor = point;
@@ -112,20 +107,19 @@ export const createControls = (): Controls => {
       isAutoShootingOn = false;
       pressThrow();
     },
-    releaseThrow,
     chooseUpgrade,
     releaseAll: () => {
       heldKeys.clear();
       chosenUpgrade = undefined;
       trigger = RELEASED;
-      burgerThrow = RELEASED;
+      wasThrowPressed = false;
     },
     isAutoShootingOn: () => isAutoShootingOn,
     readTickInput: (cameraOrigin, nearestEnemy = null) => {
       const isShooting = trigger.isHeld || trigger.wasPressed;
-      const isThrowing = burgerThrow.isHeld || burgerThrow.wasPressed;
+      const isThrowing = wasThrowPressed;
       trigger = { ...trigger, wasPressed: false };
-      burgerThrow = { ...burgerThrow, wasPressed: false };
+      wasThrowPressed = false;
 
       const choice = chosenUpgrade && { chosenUpgrade };
       chosenUpgrade = undefined;

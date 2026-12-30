@@ -117,6 +117,40 @@ describe("game controls", () => {
     expect(throwAt?.y).toBeCloseTo(800);
   });
 
+  test("the right button, however long it is held, throws one burger", () => {
+    const controls = createControls();
+
+    controls.pressThrow();
+    const throwAtOnPress = controls.readTickInput(NO_SCROLL).throwAt;
+    const throwAtWhileHeld = controls.readTickInput(NO_SCROLL).throwAt;
+
+    expect(throwAtOnPress).not.toBeNull();
+    expect(throwAtWhileHeld).toBeNull();
+  });
+
+  test("the space bar, repeated by the keyboard while it is held, throws one burger", () => {
+    const controls = createControls();
+
+    controls.pressKey("Space");
+    const throwAtOnPress = controls.readTickInput(NO_SCROLL).throwAt;
+    controls.pressKey("Space");
+    const throwAtOnRepeat = controls.readTickInput(NO_SCROLL).throwAt;
+
+    expect(throwAtOnPress).not.toBeNull();
+    expect(throwAtOnRepeat).toBeNull();
+  });
+
+  test("the space bar released and pressed again throws the next burger", () => {
+    const controls = createControls();
+    controls.pressKey("Space");
+    controls.readTickInput(NO_SCROLL);
+
+    controls.releaseKey("Space");
+    controls.pressKey("Space");
+
+    expect(controls.readTickInput(NO_SCROLL).throwAt).not.toBeNull();
+  });
+
   test("either Shift key sprints while it is held", () => {
     const controls = createControls();
 

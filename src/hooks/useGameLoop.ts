@@ -253,8 +253,6 @@ const listenToPlayer = (
   const onMouseUp = (event: MouseEvent) => {
     if (event.button === 0) {
       controls.releaseTrigger();
-    } else if (event.button === 2) {
-      controls.releaseThrow();
     }
   };
 
