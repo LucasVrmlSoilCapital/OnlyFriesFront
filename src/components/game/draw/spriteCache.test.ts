@@ -62,4 +62,14 @@ describe("the pictures kept between frames", () => {
 
     expect(painted).toEqual(["carrot", "corn", "onion", "corn"]);
   });
+
+  test("a picture can be shown larger than it was painted", () => {
+    const cache = createSpriteCache(1);
+    const scales: number[] = [];
+    screen.drawImage = () => void scales.push(screen.getTransform().a);
+
+    cache.draw(screen, { key: "puddle", box, paint: () => {} }, { ...origin, stretch: 1.5 });
+
+    expect(scales).toEqual([1.5]);
+  });
 });

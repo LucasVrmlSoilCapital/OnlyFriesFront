@@ -260,3 +260,28 @@ describe("the badges of the arrows", () => {
     expect(paintCountWithArrow - paintCountWithoutArrow).toBe(2);
   });
 });
+
+const underMayo = (scene: Scene): Scene => ({ ...scene, game: { ...scene.game, boostTicks: { mayo: 100, samurai: 0 } } });
+
+describe("the puddles of mayonnaise", () => {
+  const scene = sceneWithEnemyAt(center);
+  const sceneUnderMayo = underMayo(scene);
+
+  test("a puddle is painted once, then pasted on the next frames", () => {
+    const paintCountUnderMayo = countPaints(sceneUnderMayo, sceneUnderMayo);
+    const paintCountWithoutMayo = countPaints(scene, scene);
+
+    expect(paintCountUnderMayo - paintCountWithoutMayo).toBe(1);
+  });
+
+  test("a puddle that widens and narrows is not painted again", () => {
+    // À l'image 900, aucun train ne passe, le légume reprend la pose et la tête du début, et la flaque n'a plus la même largeur.
+    const later: Scene = { ...scene, frame: 900 };
+    const laterUnderMayo: Scene = { ...sceneUnderMayo, frame: 900 };
+
+    const paintCountUnderMayo = countPaints(sceneUnderMayo, laterUnderMayo);
+    const paintCountWithoutMayo = countPaints(scene, later);
+
+    expect(paintCountUnderMayo - paintCountWithoutMayo).toBe(1);
+  });
+});

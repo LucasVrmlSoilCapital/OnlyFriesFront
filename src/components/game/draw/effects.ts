@@ -4,10 +4,17 @@ import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
 import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, INK, SHADOW } from "./pen";
+import { SpriteBox, SpriteCache } from "./spriteCache";
 import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
 const BURGER_ARC_HEIGHT = 150;
+// Le nombre de formes de flaque différentes : deux légumes peuvent avoir la même.
+const PUDDLE_SHAPE_COUNT = 8;
+// De combien de pixels une flaque s'élargit et se resserre.
+const PUDDLE_PULSE = 2;
+const SMALLEST_SPLASH = { radiusX: 6, radiusY: 4 };
+const LARGEST_SPLASH = { radiusX: 12, radiusY: 6 };
 const SPLAT_COLORS: Record<SplatKind, string> = {
   ketchup: PALETTE.ketchup,
   kernel: PALETTE.corn,
@@ -214,18 +221,19 @@ export const drawJumpWarning = (ctx: Ctx, { kind, jump }: Enemy, frame: number) 
   );
 };
 
-/** La flaque où un légume patauge. */
-export const drawMayoPuddle = (ctx: Ctx, { id, kind, position }: Enemy, frame: number) => {
+/** La flaque où un légume patauge : son dessin est gardé, seule sa bulle est retracée à chaque image. */
+export const drawMayoPuddle = (ctx: Ctx, spriteCache: SpriteCache, { id, kind, position }: Enemy, frame: number) => {
   const { x, y } = toView(position);
-  const width = ENEMIES[kind].radius * FLOOR_RADIUS * 1.35 + Math.sin(frame * 0.08 + id) * 2;
-  const splashes = Array.from({ length: 5 }, (_, index) => {
-    const angle = noise(id, index) * 2 * Math.PI;
+  const restingRadiusX = ENEMIES[kind].radius * FLOOR_RADIUS * 1.35;
+  const radiusX = restingRadiusX + Math.sin(frame * 0.08 + id) * PUDDLE_PULSE;
+  const shapeIndex = id % PUDDLE_SHAPE_COUNT;
+  const key = `puddle ${kind} ${shapeIndex}`;
+  const paint = (spriteCtx: Ctx) => paintPuddle(spriteCtx, shapeIndex, restingRadiusX);
+  // La flaque s'élargit et se resserre en étirant son image : la retracer à chaque largeur coûterait trop.
+  spriteCache.draw(ctx, { key, box: puddleBox(restingRadiusX), paint }, { x, y, isMirrored: false, stretch: radiusX / restingRadiusX });
 
-    return ellipse(x + Math.cos(angle) * width, y + (Math.sin(angle) * width) / 2, 6 + noise(index, id) * 6, 4 + noise(index, id) * 2);
-  });
-  drawBlob(ctx, [ellipse(x, y, width, width / 2), ...splashes], PALETTE.mayo, LINE);
   const bubble = (frame + id * 23) % 50;
-  strokeShape(ctx, ellipse(x - width / 2, y + 3, 2 + bubble / 14), 1.5, PALETTE.mayoShade);
+  strokeShape(ctx, ellipse(x - radiusX / 2, y + 3, 2 + bubble / 14), 1.5, PALETTE.mayoShade);
 };
 
 export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
@@ -460,6 +468,25 @@ const drawSamuraiBottle = (ctx: Ctx, x: number, y: number, tilt: number, time: n
       drawShape(ctx, new Path2D("M-8 -8q8 -7 16 0q-8 3 -16 0z"), PALETTE.paper, 2);
     },
   );
+};
+
+const paintPuddle = (ctx: Ctx, shapeIndex: number, radiusX: number) => {
+  const splashes = Array.from({ length: 5 }, (_, index) => {
+    const angle = noise(shapeIndex, index) * 2 * Math.PI;
+    const sizeRatio = noise(index, shapeIndex);
+    const splashRadiusX = SMALLEST_SPLASH.radiusX + sizeRatio * (LARGEST_SPLASH.radiusX - SMALLEST_SPLASH.radiusX);
+    const splashRadiusY = SMALLEST_SPLASH.radiusY + sizeRatio * (LARGEST_SPLASH.radiusY - SMALLEST_SPLASH.radiusY);
+
+    return ellipse(Math.cos(angle) * radiusX, (Math.sin(angle) * radiusX) / 2, splashRadiusX, splashRadiusY);
+  });
+  drawBlob(ctx, [ellipse(0, 0, radiusX, radiusX / 2), ...splashes], PALETTE.mayo, LINE);
+};
+
+const puddleBox = (radiusX: number): SpriteBox => {
+  const halfWidth = Math.ceil(radiusX + LARGEST_SPLASH.radiusX + LINE);
+  const halfHeight = Math.ceil(radiusX / 2 + LARGEST_SPLASH.radiusY + LINE);
+
+  return { left: -halfWidth, right: halfWidth, top: -halfHeight, bottom: halfHeight };
 };
 
 // Le légume battu tourne sur lui-même en rétrécissant, puis éclate en morceaux.

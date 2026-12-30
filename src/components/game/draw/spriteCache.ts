@@ -20,6 +20,8 @@ export interface SpritePlace {
   x: number;
   y: number;
   isMirrored: boolean;
+  /** Agrandit ou rétrécit l'image autour de son point d'ancrage, sans la retracer. */
+  stretch?: number;
 }
 
 export interface SpriteCache {
@@ -85,13 +87,13 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
   };
 
   return {
-    draw: (ctx, drawing, { x, y, isMirrored }) => {
+    draw: (ctx, drawing, { x, y, isMirrored, stretch = 1 }) => {
       const canvas = canvasOf(drawing);
       const { a, d, e, f } = ctx.getTransform();
 
       ctx.save();
       // Sur un pixel entier de l'écran : entre deux pixels, le navigateur lisserait l'image.
-      ctx.setTransform(isMirrored ? -1 : 1, 0, 0, 1, Math.round(a * x + e), Math.round(d * y + f));
+      ctx.setTransform(isMirrored ? -stretch : stretch, 0, 0, stretch, Math.round(a * x + e), Math.round(d * y + f));
       const anchor = anchorOf(drawing.box);
       ctx.drawImage(canvas, -anchor.x, -anchor.y);
       ctx.restore();

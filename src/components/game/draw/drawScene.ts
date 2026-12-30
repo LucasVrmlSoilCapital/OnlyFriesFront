@@ -96,7 +96,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       drawLiveDecor(ctx, spriteCache, frame);
       scene.stains.filter(isOnScreen).forEach((stain) => drawStain(ctx, stain));
       if (game.boostTicks.mayo > 0) {
-        enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, enemy, frame));
+        enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, spriteCache, enemy, frame));
       }
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
