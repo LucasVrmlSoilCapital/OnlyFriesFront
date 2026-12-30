@@ -18,10 +18,11 @@ export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefin
   return { ...state, player, upgrades, upgradeOfferTicks: null };
 };
 
-/** Un boss battu pendant ce tick donne droit à une amélioration, proposée un moment plus tard. */
+/** Battre le dernier boss encore debout donne droit à une amélioration, proposée un moment plus tard. */
 export const offerUpgrade = (state: GameState): StepResult => {
-  const isBossDefeated = state.enemies.some(({ kind, health }) => ENEMIES[kind].isBoss && health <= 0);
-  if (isBossDefeated && UPGRADE_KINDS.some((kind) => canChooseUpgrade(state.upgrades, kind))) {
+  const bosses = state.enemies.filter(({ kind }) => ENEMIES[kind].isBoss);
+  const isLastBossDefeated = bosses.length > 0 && bosses.every(({ health }) => health <= 0);
+  if (isLastBossDefeated && UPGRADE_KINDS.some((kind) => canChooseUpgrade(state.upgrades, kind))) {
     return { state: { ...state, upgradeOfferTicks: UPGRADES.offerDelayTicks }, events: [] };
   }
   if (state.upgradeOfferTicks === null) {
