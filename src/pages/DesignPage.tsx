@@ -16,6 +16,7 @@ import {
   MessageModal,
   MessageScreen,
   PaidSticker,
+  ProfilePicture,
   Receipt,
   TextLink,
   Tile,
@@ -27,6 +28,7 @@ import { SHAKE_CLASSES } from "../components/design/shakeClasses";
 import { getCopyLinkButtonName } from "../components/design/TopBar";
 import { OptionsModal } from "../components/menu/OptionsModal";
 import { useAddBounce } from "../hooks/useAddBounce";
+import { ACCESSORY_GROUPS, type AccessoryId } from "../config/accessories";
 import colors from "../config/colors.json";
 import spacing from "../config/spacing.json";
 import textSizes from "../config/textSizes.json";
@@ -114,6 +116,13 @@ const MASCOT_VERSIONS = [
   { name: "asleep", situation: "La friterie fermée" },
   { name: "lost", situation: "La page introuvable" },
   { name: "carrying", situation: "La session fermée, pour son propriétaire" },
+];
+
+const PROFILE_PICTURE_COMBINATIONS: { name: string; accessoryIds: AccessoryId[] }[] = [
+  { name: "Le friteur", accessoryIds: ["paper-hat", "moustache", "awning-background"] },
+  { name: "Le roi de la frite", accessoryIds: ["crown", "beard", "red-background"] },
+  { name: "Le plongeur", accessoryIds: ["ketchup-splash", "diving-mask", "bubble-gum", "green-background"] },
+  { name: "La star", accessoryIds: ["belgian-flag", "sunglasses", "fry-in-mouth", "yellow-background"] },
 ];
 
 const RECEIPT_SAMPLE_LINES = [
@@ -205,6 +214,7 @@ export const DesignPage: React.FC = () => {
         <ShapeSection />
         <SpacingAndTextSizeSection />
         <MascotSection />
+        <ProfilePictureSection />
         <ComponentSection />
       </div>
     </main>
@@ -358,6 +368,38 @@ const MascotSection: React.FC = () => (
       ))}
     </ul>
   </DesignSection>
+);
+
+const ProfilePictureSection: React.FC = () => (
+  <DesignSection title="Image de profil">
+    <div className="space-y-between">
+      <ComponentStateList title="Sans accessoire">
+        <ProfilePictureCard name="picture-plain" state="La tête seule" accessoryIds={[]} />
+      </ComponentStateList>
+      {ACCESSORY_GROUPS.map((group) => (
+        <ComponentStateList key={group.id} title={group.name}>
+          {group.accessories.map(({ id, name }) => (
+            <ProfilePictureCard key={id} name={`picture-${id}`} state={name} accessoryIds={[id]} />
+          ))}
+        </ComponentStateList>
+      ))}
+      <ComponentStateList title="Ensemble">
+        {PROFILE_PICTURE_COMBINATIONS.map(({ name, accessoryIds }, combinationIndex) => (
+          <ProfilePictureCard key={name} name={`picture-combination-${combinationIndex + 1}`} state={name} accessoryIds={accessoryIds} />
+        ))}
+      </ComponentStateList>
+    </div>
+  </DesignSection>
+);
+
+// La taille de la barre du haut, puis une grande taille.
+const ProfilePictureCard: React.FC<{ name: string; state: string; accessoryIds: AccessoryId[] }> = ({ name, state, accessoryIds }) => (
+  <ComponentStateCard name={name} state={state}>
+    <div className="flex items-center gap-between">
+      <ProfilePicture accessoryIds={accessoryIds} label={`Bintje, ${state}`} className="h-10 w-10" />
+      <ProfilePicture accessoryIds={accessoryIds} label={`Bintje, ${state}`} className="h-40 w-40" />
+    </div>
+  </ComponentStateCard>
 );
 
 const ComponentSection: React.FC = () => (

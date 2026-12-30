@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { ACCESSORY_GROUPS } from "../config/accessories";
 import { DesignPage } from "./DesignPage";
 
 const colorTokens = [
@@ -656,5 +657,43 @@ describe("DesignPage", () => {
 
     expect(within(loaderItem).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
     expect(within(loaderItem).getAllByTestId("fry")).toHaveLength(3);
+  });
+
+  test("the plain profile picture is shown at the top bar's size, then large", () => {
+    render(<DesignPage />);
+
+    const [smallPicture, largePicture] = within(screen.getByRole("listitem", { name: "picture-plain" })).getAllByRole("img");
+
+    expect(smallPicture).toHaveClass("h-10", "w-10");
+    expect(largePicture).toHaveClass("h-40", "w-40");
+  });
+
+  test("the profile picture is shown plain and with each accessory alone", () => {
+    render(<DesignPage />);
+
+    const drawnLayers = (picture: HTMLElement) =>
+      within(picture).getAllByTestId(/^layer-/).map((layer) => layer.dataset.testid);
+    const picturesOf = (name: string) => within(screen.getByRole("listitem", { name })).getAllByRole("img");
+
+    expect(picturesOf("picture-plain").map(drawnLayers)).toEqual([["layer-head"], ["layer-head"]]);
+    for (const { id: groupId, accessories } of ACCESSORY_GROUPS) {
+      for (const { id, name } of accessories) {
+        const layers = groupId === "background" ? [`layer-${id}`, "layer-head"] : ["layer-head", `layer-${id}`];
+        expect(screen.getByRole("listitem", { name: `picture-${id}` })).toHaveTextContent(name);
+        expect(picturesOf(`picture-${id}`).map(drawnLayers)).toEqual([layers, layers]);
+      }
+    }
+  });
+
+  test("the profile picture is shown with accessories of several groups together", () => {
+    render(<DesignPage />);
+
+    const combinations = screen.getAllByRole("listitem", { name: /^picture-combination-/ });
+
+    expect(combinations).toHaveLength(4);
+    for (const combination of combinations) {
+      const [smallPicture] = within(combination).getAllByRole("img");
+      expect(within(smallPicture).getAllByTestId(/^layer-/).length).toBeGreaterThan(2);
+    }
   });
 });
