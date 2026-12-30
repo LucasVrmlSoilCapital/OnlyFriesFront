@@ -1,5 +1,6 @@
 import { Arrow } from "../arrows";
 import { Ctx, drawShape, ellipse, PALETTE, polygon, strokeShape, withTransform } from "./pen";
+import { SpriteCache } from "./spriteCache";
 import { drawVegetable } from "./vegetables";
 
 const BADGE_RADIUS = 22;
@@ -10,9 +11,13 @@ const BOSS_HEAD_SCALE = 0.25;
 // Le petit pois est bien plus petit que les autres : sans grossissement, son médaillon paraît vide.
 const PEA_HEAD_SCALE = 0.55;
 
+// Le trait du médaillon déborde de son cercle, plus large pour un boss.
+const BADGE_MARGIN = 3;
+
 /** Un médaillon avec la tête du légume, et une pointe tournée vers l'ennemi. */
-export const drawArrow = (ctx: Ctx, { x, y, angle, kind, isBoss }: Arrow, frame: number) => {
-  const radius = isBoss ? BOSS_BADGE_RADIUS + Math.sin(frame * 0.2) * 3 : BADGE_RADIUS;
+export const drawArrow = (ctx: Ctx, spriteCache: SpriteCache, { x, y, angle, kind, isBoss }: Arrow, frame: number) => {
+  // En pixels entiers : un médaillon de boss, qui bat, n'a ainsi que quelques tailles à garder.
+  const radius = isBoss ? Math.round(BOSS_BADGE_RADIUS + Math.sin(frame * 0.2) * 3) : BADGE_RADIUS;
 
   withTransform(
     ctx,
@@ -26,7 +31,16 @@ export const drawArrow = (ctx: Ctx, { x, y, angle, kind, isBoss }: Arrow, frame:
     },
   );
 
-  const badge = ellipse(x, y, radius);
+  // Découper la tête du légume à chaque image coûte trop cher à la carte graphique quand les flèches sont nombreuses.
+  const reach = radius + BADGE_MARGIN;
+  const box = { left: -reach, right: reach, top: -reach, bottom: reach };
+  const paint = (spriteCtx: Ctx) => drawBadge(spriteCtx, { kind, isBoss, radius });
+  spriteCache.draw(ctx, { key: `arrow ${kind} ${radius}`, box, paint }, { x, y, isMirrored: false });
+};
+
+// Le centre du médaillon est en (0, 0).
+const drawBadge = (ctx: Ctx, { kind, isBoss, radius }: Pick<Arrow, "kind" | "isBoss"> & { radius: number }) => {
+  const badge = ellipse(0, 0, radius);
   drawShape(ctx, badge, isBoss ? PALETTE.gold : PALETTE.paper, 2.5);
   // Le dessin du légume part de ses pieds, donc son origine est en bas du médaillon. L'échelle le réduit à la
   // taille du médaillon.
@@ -35,7 +49,7 @@ export const drawArrow = (ctx: Ctx, { x, y, angle, kind, isBoss }: Arrow, frame:
     ctx,
     () => {
       ctx.clip(badge);
-      ctx.translate(x, y + radius * 0.8);
+      ctx.translate(0, radius * 0.8);
       ctx.scale(scale, scale);
     },
     () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "angry", facing: 1, isWalking: false, isStuck: false, seed: 0, frame: 0, isSwollen: false, lostLayers: 0 }),

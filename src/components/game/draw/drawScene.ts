@@ -120,7 +120,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   );
 
   if (game.tick > 0 && !game.isOver) {
-    offScreenArrows(game, origin).forEach((arrow) => drawArrow(ctx, arrow, frame));
+    offScreenArrows(game, origin).forEach((arrow) => drawArrow(ctx, spriteCache, arrow, frame));
   }
   scene.effects.filter(isBanner).forEach((effect) => drawEffect(ctx, effect, frame));
   if (showsCrosshair && (!isAutoShootingOn || target)) {

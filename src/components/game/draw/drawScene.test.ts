@@ -8,7 +8,7 @@ import { VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
-import { createSpriteCache } from "./spriteCache";
+import { createSpriteCache, SpriteCache } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
 const flyingShot = { id: 1, position: { x: 800, y: 500 }, velocity: { x: 12, y: 0 } };
@@ -200,5 +200,63 @@ describe("what a frame shows of the larger map", () => {
     const during = pictureOfFrame({ ...sceneWithoutShot, frame: passingFrame }, document.createElement("canvas"));
 
     expect(during.length - before.length).toBeGreaterThan(50);
+  });
+});
+
+// Le nombre de dessins que le `SpriteCache` doit tracer pour afficher ces scènes l'une après l'autre.
+const countPaints = (...scenes: Scene[]): number => {
+  const spriteCache = createSpriteCache(1);
+  let paintCount = 0;
+  const countingCache: SpriteCache = {
+    draw: (ctx, drawing, place) => {
+      const paint: typeof drawing.paint = (spriteCtx) => {
+        paintCount += 1;
+        drawing.paint(spriteCtx);
+      };
+      spriteCache.draw(ctx, { ...drawing, paint }, place);
+    },
+  };
+  const { ctx } = canvases.contextOf(document.createElement("canvas"));
+  scenes.forEach((scene) => drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: countingCache }));
+
+  return paintCount;
+};
+
+describe("the badges of the arrows", () => {
+  // Trop loin pour que le légume lui-même soit dessiné : il ne reste que sa flèche.
+  const farAway = { x: 100, y: 1900 };
+
+  test("a badge is painted once, then pasted on the next frames", () => {
+    const sceneWithArrow = sceneWithEnemyAt(farAway);
+
+    const sceneWithoutArrow: Scene = { ...sceneWithArrow, game: { ...sceneWithArrow.game, enemies: [] } };
+
+    const paintCountWithArrow = countPaints(sceneWithArrow, { ...sceneWithArrow, frame: 1 });
+    const paintCountWithoutArrow = countPaints(sceneWithoutArrow, { ...sceneWithoutArrow, frame: 1 });
+
+    expect(paintCountWithArrow - paintCountWithoutArrow).toBe(1);
+  });
+
+  test("each kind of vegetable has its own badge", () => {
+    const enemies = [createEnemy({ id: 1, kind: "carrot", position: farAway }), createEnemy({ id: 2, kind: "corn", position: farAway })];
+    const sceneWithArrows: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies } };
+    const sceneWithoutArrow: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1 } };
+
+    const paintCountWithArrow = countPaints(sceneWithArrows);
+    const paintCountWithoutArrow = countPaints(sceneWithoutArrow);
+
+    expect(paintCountWithArrow - paintCountWithoutArrow).toBe(2);
+  });
+
+  test("the badge of a boss still swells and shrinks", () => {
+    const boss = createEnemy({ id: 1, kind: "sprout", position: farAway });
+    const sceneWithArrow: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies: [boss] } };
+    const sceneWithoutArrow: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1 } };
+
+    // À l'image 8, le médaillon est presque à sa plus grande taille.
+    const paintCountWithArrow = countPaints(sceneWithArrow, { ...sceneWithArrow, frame: 8 });
+    const paintCountWithoutArrow = countPaints(sceneWithoutArrow, { ...sceneWithoutArrow, frame: 8 });
+
+    expect(paintCountWithArrow - paintCountWithoutArrow).toBe(2);
   });
 });
