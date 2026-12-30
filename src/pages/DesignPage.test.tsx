@@ -229,11 +229,11 @@ describe("DesignPage", () => {
     expect(sessionItem).toHaveTextContent("FRITE7");
     expect(within(sessionItem).getByRole("button", { name: "Copier le lien de la session FRITE7" })).toBeInTheDocument();
     expect(within(sessionItem).queryByText("Copié !")).not.toBeInTheDocument();
-    expect(within(sessionItem).getByRole("button", { name: "Camille Dupont" })).toHaveTextContent("CD");
+    expect(within(sessionItem).getByRole("button", { name: "Camille Dupont" })).toBeInTheDocument();
     const noSessionItem = screen.getByRole("listitem", { name: "top-bar-no-session" });
     expect(noSessionItem).toHaveTextContent("Sans code de session");
     expect(within(noSessionItem).queryByRole("button", { name: /Copier le lien/ })).not.toBeInTheDocument();
-    expect(within(noSessionItem).getByRole("button", { name: "camille.dupont@example.com" })).toHaveTextContent(/^C$/);
+    expect(within(noSessionItem).getByRole("button", { name: "camille.dupont@example.com" })).toBeInTheDocument();
   });
 
   test("the top bar is shown after a copy and with the account block open", () => {

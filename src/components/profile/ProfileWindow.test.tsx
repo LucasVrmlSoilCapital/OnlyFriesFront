@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { supabase } from "../../api/supabase";
@@ -23,7 +23,7 @@ jest.mock(
 const auth = supabase.auth as unknown as Record<"getSession" | "onAuthStateChange" | "updateUser", jest.Mock>;
 
 // Comme Supabase : après une écriture réussie, il annonce le compte mis à jour.
-const signIn = (metadata: { full_name?: string }) => {
+const signIn = (metadata: { full_name?: string; picture_accessories?: unknown }) => {
   const user = { email: "camille@example.com", user_metadata: metadata };
   let announceAccount: (event: string, session: unknown) => void = () => {};
   auth.getSession.mockResolvedValue({ data: { session: { user } } });
@@ -45,10 +45,15 @@ const renderTopBar = () =>
     </AuthProvider>
   );
 
-const openProfile = async (initialsName: string) => {
-  fireEvent.click(await screen.findByRole("button", { name: initialsName }));
+const openProfile = async (accountButtonName: string) => {
+  fireEvent.click(await screen.findByRole("button", { name: accountButtonName }));
   fireEvent.click(screen.getByRole("button", { name: "Mon profil" }));
 };
+
+const drawnLayersOf = (element: HTMLElement) =>
+  within(element)
+    .getAllByTestId(/^layer-/)
+    .map((layer) => layer.dataset.testid);
 
 const nicknameField = () => screen.getByRole("textbox", { name: "Pseudo" });
 
@@ -58,6 +63,36 @@ const typeAndSaveNickname = (nickname: string) => {
 };
 
 const waitForWindowToClose = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+describe("the picture in the top bar", () => {
+  test("the account button shows the picture saved in the account", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["crown", "sunglasses"] });
+
+    renderTopBar();
+
+    const accountButton = await screen.findByRole("button", { name: "Camille" });
+    expect(drawnLayersOf(accountButton)).toEqual(["layer-head", "layer-sunglasses", "layer-crown"]);
+    expect(accountButton).toHaveTextContent(/^$/);
+  });
+
+  test("an id the app does not know is ignored", async () => {
+    signIn({ full_name: "Camille", picture_accessories: ["top-hat", "crown"] });
+
+    renderTopBar();
+
+    const accountButton = await screen.findByRole("button", { name: "Camille" });
+    expect(drawnLayersOf(accountButton)).toEqual(["layer-head", "layer-crown"]);
+  });
+
+  test("saved accessories that are not a list give the plain head", async () => {
+    signIn({ full_name: "Camille", picture_accessories: 12 });
+
+    renderTopBar();
+
+    const accountButton = await screen.findByRole("button", { name: "Camille" });
+    expect(drawnLayersOf(accountButton)).toEqual(["layer-head"]);
+  });
+});
 
 describe("the profile window", () => {
   test("Mon profil in the account block opens the window, with the current nickname in its field", async () => {
@@ -81,7 +116,7 @@ describe("the profile window", () => {
     expect(nicknameField()).toHaveValue("");
   });
 
-  test("Annuler closes the window, writes nothing and puts the focus back on the initials", async () => {
+  test("Annuler closes the window, writes nothing and puts the focus back on the account button", async () => {
     signIn({ full_name: "Camille" });
     renderTopBar();
     await openProfile("Camille");
@@ -102,7 +137,7 @@ describe("the profile window", () => {
 
     await waitForWindowToClose();
     expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam la Frite" } });
-    expect(screen.getByRole("button", { name: "Cam la Frite" })).toHaveTextContent(/^CL$/);
+    expect(screen.getByRole("button", { name: "Cam la Frite" })).toBeInTheDocument();
   });
 
   test("Enter in the field saves the nickname", async () => {
@@ -116,7 +151,7 @@ describe("the profile window", () => {
     expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Cam" } });
   });
 
-  test("saving an empty field removes the nickname, and the bar shows the email again", async () => {
+  test("saving an empty field removes the nickname, and the account button is named after the email again", async () => {
     signIn({ full_name: "Camille" });
     renderTopBar();
     await openProfile("Camille");
@@ -125,7 +160,7 @@ describe("the profile window", () => {
 
     await waitForWindowToClose();
     expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: null } });
-    expect(screen.getByRole("button", { name: "camille@example.com" })).toHaveTextContent(/^C$/);
+    expect(screen.getByRole("button", { name: "camille@example.com" })).toBeInTheDocument();
   });
 
   test("a failed save says so and keeps the window open, with the nickname typed", async () => {

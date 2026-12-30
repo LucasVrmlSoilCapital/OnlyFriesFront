@@ -184,8 +184,8 @@ const OPTIONS_SAMPLE_ITEM: MenuItemT = {
   ],
 };
 
-const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onOpenProfile: () => {}, onSignOut: () => {} };
-const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont" };
+const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", accessoryIds: [], onOpenProfile: () => {}, onSignOut: () => {} };
+const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont", accessoryIds: ["paper-hat", "moustache", "awning-background"] };
 
 const VERTICAL_ALIGNMENT_CLASSES = {
   center: "justify-center",

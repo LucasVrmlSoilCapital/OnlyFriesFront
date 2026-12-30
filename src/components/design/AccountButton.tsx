@@ -2,26 +2,29 @@ import React, { useEffect, useRef, useState } from "react";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
 import { FOCUS_CLASSES } from "./focusClasses";
+import { ProfilePicture } from "./ProfilePicture";
 
 export interface AccountButtonProps {
   fullName?: string;
   email: string;
+  accessoryIds: readonly string[];
   onOpenProfile: () => void;
   onSignOut: () => void;
   isBlockInitiallyOpen?: boolean;
 }
 
-/** Les initiales de la personne : un clic ouvre son bloc, un appui en dehors ou Échap le ferme. */
+/** L'image de la personne : un clic ouvre son bloc, un appui en dehors ou Échap le ferme. */
 export const AccountButton: React.FC<AccountButtonProps> = ({
   fullName,
   email,
+  accessoryIds,
   onOpenProfile,
   onSignOut,
   isBlockInitiallyOpen = false,
 }) => {
   const [isOpen, setIsOpen] = useState(isBlockInitiallyOpen);
   const containerRef = useRef<HTMLDivElement>(null);
-  const initialsRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const trimmedName = fullName?.trim();
   const nameOrEmail = trimmedName || email;
 
@@ -36,7 +39,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
-        initialsRef.current?.focus();
+        buttonRef.current?.focus();
       }
     };
 
@@ -50,8 +53,8 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
   }, [isOpen]);
 
   const closeAndOpenProfile = () => {
-    // Le bouton « Mon profil » disparaît avec le bloc : la fenêtre rendra le focus aux initiales.
-    initialsRef.current?.focus();
+    // Le bouton « Mon profil » disparaît avec le bloc : la fenêtre rendra le focus à l'image.
+    buttonRef.current?.focus();
     setIsOpen(false);
     onOpenProfile();
   };
@@ -59,14 +62,14 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
   return (
     <div ref={containerRef} className="relative ml-auto shrink-0">
       <button
-        ref={initialsRef}
+        ref={buttonRef}
         type="button"
         aria-label={nameOrEmail}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex h-10 w-10 items-center justify-center rounded-full border-line border-ink bg-page font-bold shadow-hard ${FOCUS_CLASSES}`}
+        className={`block rounded-full shadow-hard ${FOCUS_CLASSES}`}
       >
-        {getInitials(nameOrEmail)}
+        <ProfilePicture accessoryIds={accessoryIds} label={nameOrEmail} className="h-10 w-10" />
       </button>
       {isOpen && (
         <div
@@ -88,12 +91,4 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
       )}
     </div>
   );
-};
-
-// Un email n'a pas d'espace : il compte pour un seul mot et donne sa première lettre.
-const getInitials = (nameOrEmail: string) => {
-  const firstTwoWords = nameOrEmail.split(/\s+/).slice(0, 2);
-  const firstLetters = firstTwoWords.map((word) => word.charAt(0));
-
-  return firstLetters.join("").toUpperCase();
 };

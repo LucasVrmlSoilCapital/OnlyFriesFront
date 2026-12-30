@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { accountAccessoryIdsOf } from "../utils/wornAccessories";
 
 export const useAppTopBarLogic = () => {
   const { user, signOut } = useAuth();
@@ -33,6 +34,7 @@ export const useAppTopBarLogic = () => {
     ? {
         fullName: user.user_metadata?.full_name,
         email: user.email,
+        accessoryIds: accountAccessoryIdsOf(user.user_metadata?.picture_accessories),
         onOpenProfile: openProfile,
         onSignOut: signOutAndGoToStartPage,
       }

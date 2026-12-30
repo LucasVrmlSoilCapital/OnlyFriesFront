@@ -111,7 +111,7 @@ describe("App", () => {
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
 
-  test("for a person who is not signed in, the bar has no initials", () => {
+  test("for a person who is not signed in, the bar has no account button", () => {
     mockPath = "/unknown";
 
     render(<App />);

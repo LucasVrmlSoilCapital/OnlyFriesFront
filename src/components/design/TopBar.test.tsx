@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { TopBar } from "./TopBar";
 
 const doNothing = () => {};
-const camille = { fullName: "Camille Dupont", email: "camille@example.com", onOpenProfile: doNothing, onSignOut: doNothing };
-const jeanWithoutName = { email: "jean@example.com", onOpenProfile: doNothing, onSignOut: doNothing };
+const camille = { fullName: "Camille Dupont", email: "camille@example.com", accessoryIds: [], onOpenProfile: doNothing, onSignOut: doNothing };
+const jeanWithoutName = { email: "jean@example.com", accessoryIds: [], onOpenProfile: doNothing, onSignOut: doNothing };
 const sessionWithWorkingCopy = { code: "FRITE7", onCopy: () => Promise.resolve() };
 
 const copyLinkButtonName = "Copier le lien de la session FRITE7";
@@ -161,34 +161,22 @@ describe("TopBar", () => {
     expect(screen.queryByRole("button", { name: copyLinkButtonName })).not.toBeInTheDocument();
   });
 
-  test("the initials are the first letters of the first two words of the full name, in capitals", () => {
-    render(<TopBar person={{ ...camille, fullName: "camille dupont martin" }} onGoToStartPage={doNothing} />);
+  test("the account button is named after the full name", () => {
+    render(<TopBar person={camille} onGoToStartPage={doNothing} />);
 
-    expect(screen.getByRole("button", { name: "camille dupont martin" })).toHaveTextContent(/^CD$/);
+    expect(screen.getByRole("button", { name: "Camille Dupont" })).toBeInTheDocument();
   });
 
-  test("a name of one word gives its first letter", () => {
-    render(<TopBar person={{ ...camille, fullName: "Camille" }} onGoToStartPage={doNothing} />);
-
-    expect(screen.getByRole("button", { name: "Camille" })).toHaveTextContent(/^C$/);
-  });
-
-  test("with no full name, the initial and the accessible name come from the email", () => {
+  test("with no full name, the account button is named after the email", () => {
     render(<TopBar person={jeanWithoutName} onGoToStartPage={doNothing} />);
 
-    expect(screen.getByRole("button", { name: "jean@example.com" })).toHaveTextContent(/^J$/);
+    expect(screen.getByRole("button", { name: "jean@example.com" })).toBeInTheDocument();
   });
 
   test("a full name of spaces only counts as no full name", () => {
     render(<TopBar person={{ ...jeanWithoutName, fullName: "  " }} onGoToStartPage={doNothing} />);
 
-    expect(screen.getByRole("button", { name: "jean@example.com" })).toHaveTextContent(/^J$/);
-  });
-
-  test("the initials sit in a round badge with the outline", () => {
-    render(<TopBar person={camille} onGoToStartPage={doNothing} />);
-
-    expect(screen.getByRole("button", { name: "Camille Dupont" })).toHaveClass("rounded-full", "border-line", "border-ink");
+    expect(screen.getByRole("button", { name: "jean@example.com" })).toBeInTheDocument();
   });
 
   test("the bar is striped, with the striped awning under it", () => {
@@ -210,13 +198,13 @@ describe("TopBar", () => {
     expect(screen.getByText("OnlyFries")).not.toHaveClass("sr-only");
   });
 
-  test("for a person who is not signed in, the bar has no initials", () => {
+  test("for a person who is not signed in, the bar has no account button", () => {
     render(<TopBar onGoToStartPage={doNothing} />);
 
     expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "OnlyFries" })]);
   });
 
-  test("a click on the initials opens a block with the name, the email and Se déconnecter", () => {
+  test("a click on the account button opens a block with the name, the email and Se déconnecter", () => {
     render(<TopBar person={camille} onGoToStartPage={doNothing} />);
     expect(screen.queryByRole("button", { name: "Se déconnecter" })).not.toBeInTheDocument();
 
@@ -229,7 +217,7 @@ describe("TopBar", () => {
     expect(screen.getByRole("button", { name: "Camille Dupont" })).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("a second click on the initials closes the block", () => {
+  test("a second click on the account button closes the block", () => {
     render(<TopBar person={camille} onGoToStartPage={doNothing} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
@@ -256,7 +244,7 @@ describe("TopBar", () => {
     expect(screen.getByRole("group", { name: "Mon compte" })).toBeInTheDocument();
   });
 
-  test("Escape closes the block and puts the focus back on the initials", () => {
+  test("Escape closes the block and puts the focus back on the account button", () => {
     render(<TopBar person={camille} onGoToStartPage={doNothing} />);
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
 
