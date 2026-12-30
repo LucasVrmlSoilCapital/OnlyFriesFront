@@ -2,11 +2,11 @@ import { BIG_LEAF, ENEMIES } from "./config";
 import { addPoints, pointBetween, vectorTowards } from "./geometry";
 import { BigLeaf, Enemy, GameState, Point, StepResult } from "./state";
 
-/** Vrai quand la prochaine volée de ce légume est sa grande feuille. */
-export const isBigLeafNext = ({ kind, volleysFired }: Enemy): boolean => {
+/** Vrai quand la prochaine salve de ce légume est sa grande feuille. */
+export const isBigLeafNext = ({ kind, salvosFired }: Enemy): boolean => {
   const { bigLeaf } = ENEMIES[kind];
 
-  return bigLeaf !== undefined && volleysFired % bigLeaf.everyVolleys === 1;
+  return bigLeaf !== undefined && salvosFired % bigLeaf.everySalvos === 1;
 };
 
 export const bigLeafThrownBy = (thrower: Enemy, id: number, target: Point): BigLeaf => {

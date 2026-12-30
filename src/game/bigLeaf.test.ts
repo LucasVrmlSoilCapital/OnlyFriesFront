@@ -7,13 +7,13 @@ const center = { x: 500, y: 850 };
 // À portée de ses feuilles, hors de portée de sa charge.
 const east = { x: 1000, y: 850 };
 
-// Le Baron sur le point de lancer sa deuxième volée, face à une mascotte qui ne craint rien.
+// Le Baron sur le point de lancer sa deuxième salve, face à une mascotte qui ne craint rien.
 const baronAboutToThrow = (position: Point = east): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
   const game = addEnemy({ ...start, player, waveNumber: 1 }, "endive", position);
 
-  return { ...game, enemies: [{ ...game.enemies[0], volleysFired: 1, gunCooldownTicks: 1 }] };
+  return { ...game, enemies: [{ ...game.enemies[0], salvosFired: 1, gunCooldownTicks: 1 }] };
 };
 
 // La feuille vient de partir ; le Baron ne tire plus et ne charge plus.
@@ -86,7 +86,7 @@ describe("the big leaf of the Baron Chicon", () => {
       x: 900,
       y: 300,
     });
-    const thrown = leafJustThrown({ ...game, enemies: [{ ...game.enemies[0], volleysFired: 1, gunCooldownTicks: 1 }] });
+    const thrown = leafJustThrown({ ...game, enemies: [{ ...game.enemies[0], salvosFired: 1, gunCooldownTicks: 1 }] });
 
     const { state } = play(thrown, ticksToTurn + 10);
 
@@ -126,22 +126,22 @@ describe("the big leaf of the Baron Chicon", () => {
     expect(state.bigLeaves).toEqual([]);
   });
 
-  // Les sortes de volées du légume sur ses six premières : la grande feuille ou l'éventail.
-  const firstVolleyKinds = (kind: "endive" | "endiveHeart"): string[] =>
-    [0, 1, 2, 3, 4, 5].map((volleysFired) => {
+  // Les sortes de salves du légume sur ses six premières : la grande feuille ou l'éventail.
+  const firstSalvoKinds = (kind: "endive" | "endiveHeart"): string[] =>
+    [0, 1, 2, 3, 4, 5].map((salvosFired) => {
       const game = baronAboutToThrow();
-      const baron = { ...game.enemies[0], kind, volleysFired };
+      const baron = { ...game.enemies[0], kind, salvosFired };
 
       const { state } = play({ ...game, enemies: [baron] }, 1);
 
       return state.bigLeaves.length === 1 ? "big leaf" : "fan";
     });
 
-  test("comes at one volley in three", () => {
-    expect(firstVolleyKinds("endive")).toEqual(["fan", "big leaf", "fan", "fan", "big leaf", "fan"]);
+  test("comes at one salvo in three", () => {
+    expect(firstSalvoKinds("endive")).toEqual(["fan", "big leaf", "fan", "fan", "big leaf", "fan"]);
   });
 
-  test("comes at one volley in two once the Baron has shed its leaves", () => {
-    expect(firstVolleyKinds("endiveHeart")).toEqual(["fan", "big leaf", "fan", "big leaf", "fan", "big leaf"]);
+  test("comes at one salvo in two once the Baron has shed its leaves", () => {
+    expect(firstSalvoKinds("endiveHeart")).toEqual(["fan", "big leaf", "fan", "big leaf", "fan", "big leaf"]);
   });
 });

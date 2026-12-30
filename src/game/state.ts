@@ -146,8 +146,8 @@ export interface EnemySpec {
   isBoss: boolean;
   gun: Gun | null;
   power: Power | null;
-  /** Une volée de l'arme sur `everyVolleys` est la grande feuille, à partir de la deuxième. */
-  bigLeaf?: { everyVolleys: number };
+  /** Une salve de l'arme sur `everySalvos` est la grande feuille, à partir de la deuxième. */
+  bigLeaf?: { everySalvos: number };
   /** Tombé à `atHealthShare` de sa vie, le légume devient un légume `into`. */
   shedding?: { into: EnemyKind; atHealthShare: number };
   /** Tombé à `atHealthShare` de sa vie, le légume appelle une fois sa garde de petits pois. */
@@ -161,7 +161,7 @@ export interface Enemy {
   health: number;
   maxHealth: number;
   gunCooldownTicks: number;
-  volleysFired: number;
+  salvosFired: number;
   /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
   dash: Dash | null;
   /** Vrai quand un boss a déjà appelé sa garde. */

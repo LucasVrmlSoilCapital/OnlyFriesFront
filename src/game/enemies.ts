@@ -25,7 +25,7 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
   const jump = power?.type === "jump" ? { phase: "resting" as const, ticksLeft: power.restTicks } : null;
   const gunCooldownTicks = gun?.cooldownTicks ?? 0;
 
-  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, volleysFired: 0, hasCalledGuard: false, dash: null, jump };
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, salvosFired: 0, hasCalledGuard: false, dash: null, jump };
 };
 
 /** La vie d'un ennemi qui arrive à cette vague. */
@@ -85,7 +85,7 @@ export const fireGuns = (state: GameState): StepResult => {
     }
     events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
 
-    return { ...enemy, gunCooldownTicks: cooldownAfterVolley(gun, enemy), volleysFired: enemy.volleysFired + 1 };
+    return { ...enemy, gunCooldownTicks: cooldownAfterVolley(gun, enemy), salvosFired: enemy.salvosFired + 1 };
   });
 
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves }, events };
@@ -156,10 +156,10 @@ const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ?
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 
 /** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
-const volleyOf = (gun: Gun, { position, volleysFired }: Enemy, target: Point): Point[] => {
+const volleyOf = (gun: Gun, { position, salvosFired }: Enemy, target: Point): Point[] => {
   if (gun.type === "ring") {
     // Une volée sur deux est tournée : rester dans un trou ne suffit pas.
-    const aims = volleysFired % 2 === 1 ? TURNED_RING_AIMS : RING_AIMS;
+    const aims = salvosFired % 2 === 1 ? TURNED_RING_AIMS : RING_AIMS;
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
