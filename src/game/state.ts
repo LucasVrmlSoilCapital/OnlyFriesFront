@@ -183,6 +183,8 @@ export interface Enemy {
   hasCalledGuard: boolean;
   /** `null` pour un légume qui ne saute pas. */
   jump: Jump | null;
+  /** Le nombre de couches perdues qui ont déjà laissé leur nuage. */
+  lostLayersWithCloud: number;
 }
 
 /** Un ennemi d'une vague qui attend une place pour arriver. */
@@ -220,6 +222,13 @@ export interface ThrownBurger {
   target: Point;
   ticksLeft: number;
   blastRadius: number;
+}
+
+/** Le nuage d'oignon : il reste là où il est né. */
+export interface OnionCloud {
+  id: number;
+  position: Point;
+  ticksLeft: number;
 }
 
 /** Un bonus dont l'effet dure un temps. */
@@ -260,6 +269,7 @@ export interface GameState {
   duoTurn: DuoTurn | null;
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
+  onionClouds: OnionCloud[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
   /** Le nombre de fois que chaque amélioration a été choisie. */

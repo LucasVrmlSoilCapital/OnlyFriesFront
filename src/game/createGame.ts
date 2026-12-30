@@ -26,6 +26,7 @@ export const createGame = (seed: number): GameState => ({
   duoTurn: null,
   thrownBurgers: [],
   drops: [],
+  onionClouds: [],
   boostTicks: { mayo: 0, samurai: 0 },
   upgrades: { multiShot: 0, blast: 0, sprint: 0 },
   upgradeOfferTicks: null,

@@ -48,7 +48,7 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
   const jump = power?.type === "jump" ? { phase: "resting" as const, ticksLeft: power.restTicks } : null;
   const gunCooldownTicks = gun?.cooldownTicks ?? 0;
 
-  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump };
+  return { id, kind, position, health, maxHealth: health, gunCooldownTicks, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump, lostLayersWithCloud: 0 };
 };
 
 /** La vie d'un ennemi qui arrive à cette vague. */
