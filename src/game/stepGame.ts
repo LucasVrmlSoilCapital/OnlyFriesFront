@@ -1,3 +1,4 @@
+import { moveBigLeaves } from "./bigLeaf";
 import { wearOffBoosts } from "./boosts";
 import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
@@ -26,6 +27,7 @@ const TICK_PHASES: TickPhase[] = [
   moveShots,
   flyBurgers,
   moveEnemyShots,
+  moveBigLeaves,
   callGuard,
   shedLeaves,
   unleashDefeatPowers,

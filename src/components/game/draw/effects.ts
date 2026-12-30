@@ -1,4 +1,4 @@
-import { BossKind, BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
+import { BigLeaf, BossKind, BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
 import { BOSS_TEXTS } from "../bossTexts";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
@@ -75,6 +75,31 @@ export const drawKetchupShot = (ctx: Ctx, shot: Shot, { frame, isSpicy }: { fram
         LINE,
       );
       fillShape(ctx, ellipse(3, -3, 4, 2), isSpicy ? PALETTE.flame : PALETTE.ketchupLight);
+    },
+  );
+};
+
+// La grande feuille du Baron : un croissant de chicon aux deux bouts verts, qui tourne comme un boomerang.
+const BIG_LEAF_BLADE = "M-48 20Q-40 -30 0 -34Q40 -30 48 20Q26 -2 0 -4Q-26 -2 -48 20Z";
+const BIG_LEAF_TIPS = "M-48 20Q-47 2 -38 -14Q-34 -2 -27 0Q-38 6 -48 20ZM48 20Q47 2 38 -14Q34 -2 27 0Q38 6 48 20Z";
+
+export const drawBigLeaf = (ctx: Ctx, { id, position }: BigLeaf, frame: number) => {
+  const floor = toView(position);
+  fillShape(ctx, ellipse(floor.x, floor.y, 30, 13), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(frame * 0.35 + id);
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 0, 52), "rgba(255, 251, 239, 0.4)");
+      // Les traits de vitesse, derrière chaque bout.
+      strokeShape(ctx, new Path2D("M-44 36Q-58 20 -60 0M44 -30Q56 -16 60 4"), 4, PALETTE.paper);
+      drawShape(ctx, new Path2D(BIG_LEAF_BLADE), PALETTE.chicon, LINE + 1);
+      drawShape(ctx, new Path2D(BIG_LEAF_TIPS), PALETTE.chiconTip, LINE);
+      strokeShape(ctx, new Path2D("M-30 -6Q0 -30 30 -6"), 3, PALETTE.chiconShade);
     },
   );
 };

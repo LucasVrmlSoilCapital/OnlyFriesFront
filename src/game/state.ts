@@ -146,6 +146,8 @@ export interface EnemySpec {
   isBoss: boolean;
   gun: Gun | null;
   power: Power | null;
+  /** Une volée de l'arme sur `everyVolleys` est la grande feuille, à partir de la deuxième. */
+  bigLeaf?: { everyVolleys: number };
   /** Tombé à `atHealthShare` de sa vie, le légume devient un légume `into`. */
   shedding?: { into: EnemyKind; atHealthShare: number };
   /** Tombé à `atHealthShare` de sa vie, le légume appelle une fois sa garde de petits pois. */
@@ -186,6 +188,17 @@ export interface EnemyShot extends Shot {
   ticksLeft?: number;
 }
 
+/** La grande feuille d'un boss : elle vole vers la mascotte et revient à celui qui l'a lancée. */
+export interface BigLeaf {
+  id: number;
+  position: Point;
+  throwerId: number;
+  thrownFrom: Point;
+  /** Le bout de l'aller, d'où la feuille fait demi-tour. */
+  turnPoint: Point;
+  ticksFlown: number;
+}
+
 export interface ThrownBurger {
   id: number;
   thrownFrom: Point;
@@ -218,6 +231,7 @@ export interface GameState {
   waitingEnemies: WaitingEnemy[];
   shots: Shot[];
   enemyShots: EnemyShot[];
+  bigLeaves: BigLeaf[];
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */

@@ -5,7 +5,7 @@ import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../cam
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
 import { drawArrow } from "./arrowBadge";
-import { drawCrosshair, drawDash, drawDrop, drawEffect, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
@@ -112,6 +112,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
         .forEach((shot) => drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
       game.enemyShots.forEach((shot) => drawEnemyShot(ctx, shot, frame));
+      game.bigLeaves.forEach((leaf) => drawBigLeaf(ctx, leaf, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
       scene.effects.filter((effect) => !isBanner(effect) && !isOnFloor(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerArrow(ctx, scene);

@@ -1,8 +1,9 @@
 import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
+import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { AmmunitionKind, Dash, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, StepResult } from "./state";
+import { AmmunitionKind, BigLeaf, Dash, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
 import { tickDown } from "./tickDown";
@@ -54,6 +55,7 @@ export const moveEnemies = (state: GameState): StepResult => {
 export const fireGuns = (state: GameState): StepResult => {
   let { nextId } = state;
   const enemyShots: EnemyShot[] = [...state.enemyShots];
+  const bigLeaves: BigLeaf[] = [...state.bigLeaves];
   const events: GameEvent[] = [];
   const target = state.player.position;
 
@@ -70,15 +72,19 @@ export const fireGuns = (state: GameState): StepResult => {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 
-    for (const velocity of velocities) {
-      enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
+    if (isBigLeafNext(enemy)) {
+      bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
+    } else {
+      for (const velocity of velocities) {
+        enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
+      }
     }
     events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
 
     return { ...enemy, gunCooldownTicks: cooldownAfterVolley(gun, enemy), volleysFired: enemy.volleysFired + 1 };
   });
 
-  return { state: { ...state, nextId, enemies, enemyShots }, events };
+  return { state: { ...state, nextId, enemies, enemyShots, bigLeaves }, events };
 };
 
 const landingEventOf = (kind: Enemy["kind"], position: Point): GameEvent => {

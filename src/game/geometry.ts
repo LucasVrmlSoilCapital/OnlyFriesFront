@@ -29,6 +29,12 @@ export const addPoints = (point: Point, offset: Point): Point => ({
   y: point.y + offset.y,
 });
 
+/** Le point à la part `share`, de 0 à 1, du trajet droit de `from` à `to`. */
+export const pointBetween = (from: Point, to: Point, share: number): Point => ({
+  x: from.x + (to.x - from.x) * share,
+  y: from.y + (to.y - from.y) * share,
+});
+
 export const circlesTouch = (circle: Circle, other: Circle): boolean =>
   distanceBetween(circle.position, other.position) <= circle.radius + other.radius;
 

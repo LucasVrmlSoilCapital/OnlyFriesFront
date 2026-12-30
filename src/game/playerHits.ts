@@ -1,4 +1,4 @@
-import { AMMUNITION, ENEMIES, PLAYER, VITAMINS, WAVES } from "./config";
+import { AMMUNITION, BIG_LEAF, ENEMIES, PLAYER, VITAMINS, WAVES } from "./config";
 import { isHitBy } from "./enemyHits";
 import { circlesTouch } from "./geometry";
 import { blastDamagesOn } from "./jump";
@@ -11,6 +11,10 @@ export const hurtPlayer = (state: GameState): StepResult => {
   const touchingShots = state.enemyShots.filter((shot) =>
     circlesTouch(playerCircle, { position: shot.position, radius: AMMUNITION[shot.kind].radius }),
   );
+  // La grande feuille, elle, continue son vol après avoir touché.
+  const touchingBigLeaves = state.bigLeaves.filter((leaf) =>
+    circlesTouch(playerCircle, { position: leaf.position, radius: BIG_LEAF.radius }),
+  );
   const touchingEnemies = state.enemies.filter((enemy) => isHitBy(enemy, playerCircle));
 
   // Un projectile qui touche la mascotte disparaît même quand elle est protégée.
@@ -19,6 +23,7 @@ export const hurtPlayer = (state: GameState): StepResult => {
   const damages = [
     ...touchingEnemies.map((enemy) => ENEMIES[enemy.kind].contactDamage),
     ...touchingShots.map((shot) => AMMUNITION[shot.kind].damage),
+    ...touchingBigLeaves.map(() => BIG_LEAF.damage),
     ...blastDamagesOn(state.enemies, playerCircle),
   ];
   if (protectedTicks > 0 || damages.length === 0) {

@@ -99,10 +99,14 @@ export const ENDIVE_CHARGE: DashPower = {
   restTicks: 3 * TICKS_PER_SECOND,
 };
 
-// Ses feuilles perdues, il charge plus souvent et lance moins de feuilles.
+// Ses feuilles perdues, il charge plus souvent, lance moins de feuilles amères et plus souvent la grande feuille.
 export const ENDIVE_HEART_FAN: FanGun = { ...ENDIVE_FAN, count: 3 };
 
 export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 36, restTicks: 1.5 * TICKS_PER_SECOND };
+
+// La grande feuille du Baron vole vers la mascotte jusqu'à `reach`, puis revient à lui. L'aller dure `legTicks`, le
+// retour aussi. Au retour, elle s'écarte de la ligne droite de `curve` au plus fort de sa courbe.
+export const BIG_LEAF = { radius: 28, damage: 20, reach: 550, legTicks: 90, curve: 180 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null, power: null },
@@ -114,8 +118,8 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
   onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
   sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP, guardCall: { atHealthShare: 0.5 } },
-  endive: { radius: 55, health: 60, speed: 0.9, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_FAN, power: ENDIVE_CHARGE, shedding: { into: "endiveHeart", atHealthShare: 0.5 } },
-  endiveHeart: { radius: 36, health: 60, speed: 1.6, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_HEART_FAN, power: ENDIVE_HEART_CHARGE },
+  endive: { radius: 55, health: 60, speed: 0.9, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_FAN, power: ENDIVE_CHARGE, bigLeaf: { everyVolleys: 3 }, shedding: { into: "endiveHeart", atHealthShare: 0.5 } },
+  endiveHeart: { radius: 36, health: 60, speed: 1.6, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_HEART_FAN, power: ENDIVE_HEART_CHARGE, bigLeaf: { everyVolleys: 2 } },
 };
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
