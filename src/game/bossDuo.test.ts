@@ -50,6 +50,12 @@ describe("the two bosses at wave 15", () => {
     expect(state.enemies.map((enemy) => enemy.kind)).toEqual(["sprout", "endive", "carrot", "carrot", "carrot", "carrot"]);
   });
 
+  test("are announced once", () => {
+    const { events } = playWaveAt(center, duoWave);
+
+    expect(events.filter((event) => event.type === "bossArrived")).toEqual([{ type: "bossArrived", wave: duoWave }]);
+  });
+
   test("each have less life than alone at that wave", () => {
     const { state } = playWaveAt(center, duoWave);
 

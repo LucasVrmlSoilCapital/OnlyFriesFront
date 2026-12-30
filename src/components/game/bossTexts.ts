@@ -8,3 +8,8 @@ export const BOSS_TEXTS: Record<BossKind, { name: string; arrival: string; fall:
   endive: ENDIVE_TEXTS,
   endiveHeart: ENDIVE_TEXTS,
 };
+
+const DUO_ARRIVAL = "Le Roi et le Baron arrivent !";
+
+/** Ce que la bannière annonce quand ces boss arrivent. */
+export const arrivalOf = (bosses: BossKind[]): string => (bosses.length > 1 ? DUO_ARRIVAL : BOSS_TEXTS[bosses[0]].arrival);

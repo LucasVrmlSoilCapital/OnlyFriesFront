@@ -28,7 +28,7 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
   let { randomState, nextId } = state;
   const enemies: Enemy[] = [...state.enemies];
   const waitingEnemies = [...state.waitingEnemies];
-  const events: GameEvent[] = [];
+  let isBossArriving = false;
 
   let freePlaces = WAVES.aliveLimit - enemies.reduce((places, { kind }) => places + placesOf(kind), 0);
 
@@ -38,10 +38,11 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
     randomState = spawn.randomState;
     enemies.push(createEnemy({ id: nextId++, kind, position: spawn.position, health }));
     freePlaces -= placesOf(kind);
-    if (ENEMIES[kind].isBoss) {
-      events.push({ type: "bossArrived", wave: state.waveNumber });
-    }
+    isBossArriving = isBossArriving || ENEMIES[kind].isBoss;
   }
+
+  // Une seule annonce pour des boss qui arrivent ensemble.
+  const events: GameEvent[] = isBossArriving ? [{ type: "bossArrived", wave: state.waveNumber }] : [];
 
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
 };

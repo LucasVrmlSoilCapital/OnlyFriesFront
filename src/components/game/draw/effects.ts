@@ -1,5 +1,5 @@
 import { BigLeaf, BossKind, BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
-import { BOSS_TEXTS } from "../bossTexts";
+import { arrivalOf, BOSS_TEXTS } from "../bossTexts";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { FLOOR_RADIUS } from "./scenery";
@@ -608,8 +608,8 @@ const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
 };
 
 // Plus large et par-dessus la bannière de la vague : le boss se présente.
-const drawBossBanner = (ctx: Ctx, [boss]: BossKind[], age: number, progress: number) =>
-  drawRibbon(ctx, BOSS_TEXTS[boss].arrival, 230, age, progress);
+const drawBossBanner = (ctx: Ctx, bosses: BossKind[], age: number, progress: number) =>
+  drawRibbon(ctx, arrivalOf(bosses), bosses.length > 1 ? 290 : 230, age, progress);
 
 // Les feuilles du Baron volent tout autour de lui.
 const drawShedding = (ctx: Ctx, position: Point, progress: number) => {

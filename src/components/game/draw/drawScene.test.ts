@@ -1,4 +1,4 @@
-import { Point, sightCenter } from "../../../game";
+import { BossKind, Point, sightCenter } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -139,6 +139,18 @@ describe("the banner of a wave", () => {
 
   test("names no newcomer once every kind has come", () => {
     expect(bannerOf(9)).not.toContain("Nouveau");
+  });
+});
+
+describe("the banner of the bosses", () => {
+  const bannerOf = (bosses: BossKind[]) => writtenIn(pictureAfter({ ...sceneWithoutShot, effects: [{ type: "boss", bosses, age: 20 }] }));
+
+  test("announces a boss that comes alone", () => {
+    expect(bannerOf(["sprout"])).toContain("Le Roi Chou arrive !");
+  });
+
+  test("announces the two bosses that come together", () => {
+    expect(bannerOf(["sprout", "endive"])).toContain("Le Roi et le Baron arrivent !");
   });
 });
 
