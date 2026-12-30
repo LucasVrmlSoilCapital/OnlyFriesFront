@@ -123,10 +123,11 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
             onPauseChange={sound.setPaused}
             onGameOver={endGame}
             onQuit={onClose}
-          />
+          >
+            {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} />}
+          </GameStage>
           {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
           {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
-          {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} />}
           {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}
           {!isStarted && <StartScreen onStart={start} />}
           {result && <EndScreen {...result} scoreboard={scoreboard} onReplay={replay} />}

@@ -4,6 +4,7 @@ import { SceneEvent } from "./scene";
 import { GameStats } from "./stats";
 import { UpgradeChoice } from "./UpgradeChoice";
 import { useGameLoop } from "../../hooks/useGameLoop";
+import { VIEW } from "./projection";
 
 interface GameStageProps {
   isStarted: boolean;
@@ -13,7 +14,13 @@ interface GameStageProps {
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
   onQuit: () => void;
+  /** Les blocs posés sur le dessin, sous les écrans de pause et d'amélioration. */
+  children?: React.ReactNode;
 }
+
+const DRAWING_RATIO = VIEW.width / VIEW.height;
+// La boîte du dessin dans le canvas. Le dessin garde ses proportions, donc des marges peuvent rester sur deux côtés du canvas.
+const DRAWING_BOX_STYLE = { width: `min(100cqw, 100cqh * ${DRAWING_RATIO})`, aspectRatio: DRAWING_RATIO };
 
 export const GameStage: React.FC<GameStageProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -21,12 +28,15 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
   const { isPaused, resume, upgradesHeldAtChoice, chooseUpgrade } = useGameLoop(canvasRef, seed, props);
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
+    <div className="absolute inset-0 flex items-center justify-center [container-type:size]">
       <canvas
         ref={canvasRef}
         aria-label="Le terrain de jeu"
         className={`h-full w-full object-contain ${props.isStarted && !isPaused && !upgradesHeldAtChoice ? "cursor-none" : ""}`}
       />
+      <div className="pointer-events-none absolute" style={DRAWING_BOX_STYLE}>
+        {props.children}
+      </div>
       {upgradesHeldAtChoice && !isPaused && <UpgradeChoice upgrades={upgradesHeldAtChoice} onChoose={chooseUpgrade} />}
       {isPaused && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-between bg-ink/60">

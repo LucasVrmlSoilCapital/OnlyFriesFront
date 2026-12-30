@@ -42,6 +42,20 @@ describe("GameStage", () => {
     expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
   });
 
+  test("what is laid on the drawing stays under the pause screen", () => {
+    render(
+      <GameStage isStarted isEndScreenShown={false} {...callbacks}>
+        <p>bloc posé</p>
+      </GameStage>,
+    );
+
+    fireEvent.blur(window);
+
+    // Ce qui suit dans la page est peint par-dessus.
+    const block = screen.getByText("bloc posé");
+    expect(block.compareDocumentPosition(screen.getByText("Jeu en pause"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   test("the pause screen has a button to quit the game", () => {
     const onQuit = jest.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onQuit={onQuit} />);

@@ -50,8 +50,10 @@ jest.mock("./GameStage", () => ({
     onGameOver,
     onEvents,
     onQuit,
+    children,
   }: {
     onQuit: () => void;
+    children: import("react").ReactNode;
     onEvents: (events: object[]) => void;
     isStarted: boolean;
     onStats: (stats: object) => void;
@@ -63,6 +65,7 @@ jest.mock("./GameStage", () => ({
     <div>
       <p>{isStarted ? "partie en cours" : "partie en attente"}</p>
       <p>scène {stageNumber}</p>
+      <div data-testid="on-drawing">{children}</div>
       <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [], bosses: [], sprintPercent: 60, upgrades: mockNoUpgrades })}>
         jouer un moment
       </button>
@@ -96,6 +99,12 @@ jest.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 6, reloadPercent: 50, upgrades: mockNoUpgrades })}>
         recharger à moitié
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 7, reloadPercent: null, upgrades: mockNoUpgrades })}>
+        garder sept tirs
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 6, reloadPercent: null, upgrades: mockNoUpgrades })}>
+        garder six tirs
       </button>
     </div>
     );
@@ -437,6 +446,37 @@ describe("GameWindow", () => {
     expect(screen.getByRole("meter", { name: "Ketchup" })).toHaveAttribute("aria-valuetext", "Recharge en cours");
     // De 6 tirs sur 24, la moitié du chemin vers le pot plein.
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.625)" });
+  });
+
+  test("the pot pulses from 6 shots left, and not before", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    const pulse = "motion-safe:animate-ketchup-low";
+
+    fireEvent.click(screen.getByRole("button", { name: "garder sept tirs" }));
+
+    expect(screen.getByTestId("ketchup-pot")).not.toHaveClass(pulse);
+
+    fireEvent.click(screen.getByRole("button", { name: "garder six tirs" }));
+
+    expect(screen.getByTestId("ketchup-pot")).toHaveClass(pulse);
+  });
+
+  test("a pot that reloads does not pulse, even with few shots left", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
+
+    expect(screen.getByTestId("ketchup-pot")).not.toHaveClass("motion-safe:animate-ketchup-low");
+  });
+
+  test("the pot of ketchup is laid on the drawing", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByTestId("ketchup-pot"));
   });
 
   test("no pot of ketchup shows outside a game", () => {

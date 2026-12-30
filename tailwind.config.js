@@ -166,6 +166,17 @@ const shakeAnimations = {
   shake: `shake ${SHAKE_DURATION} ease-in-out`,
 };
 
+// Le pot de ketchup presque vide grossit et revient, sans fin, à un battement par seconde.
+const LOW_KETCHUP_PULSE_DURATION = '1s';
+const ketchupKeyframes = {
+  'ketchup-low': {
+    '50%': { scale: '1.12' },
+  },
+};
+const ketchupAnimations = {
+  'ketchup-low': `ketchup-low ${LOW_KETCHUP_PULSE_DURATION} ease-in-out infinite`,
+};
+
 // Les frites du chargement sautent l'une après l'autre, sans fin : le délai de chacune est dans le composant.
 const FRY_JUMP_DURATION = '900ms';
 const loaderKeyframes = {
@@ -279,8 +290,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes, ...ketchupKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations, ...ketchupAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,
