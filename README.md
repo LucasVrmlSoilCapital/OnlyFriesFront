@@ -105,6 +105,8 @@ The choice of the friterie goes live with one migration, two function deploys an
 
 The two functions use the column `session.friterie_id`, so they fail when they are deployed before the migration. A front merged before the deploys creates every session with the usual friterie. A session without `friterie_id` uses the usual friterie.
 
-### Names
+### Names and pictures
 
-A name shown to other people loses the spaces around it and is cut at 24 characters. This rule goes live with three function deploys, and no migration: `get_session`, `get_session_podium` and `end_game`. The front does not depend on them.
+A name shown to other people loses the spaces around it and is cut at 24 characters. With each name, the backend gives the accessories of the person's picture, and only those it knows: `supabase/functions/_shared/accountPicture.ts` copies the list of `src/config/accessories.ts`, and a test compares the two.
+
+The name rule and the accessories go live with three function deploys, and no migration, in any order: `get_session`, `get_session_podium` and `end_game`. The deploys and the merge of the front can happen in either order. Until the deploys, the list of people and the scoreboards show the plain head for everyone, and a name is not cut.
