@@ -94,6 +94,9 @@ jest.mock("./GameStage", () => ({
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
         tirer six fois
       </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 6, reloadPercent: 50, upgrades: mockNoUpgrades })}>
+        recharger à moitié
+      </button>
     </div>
     );
   },
@@ -422,6 +425,18 @@ describe("GameWindow", () => {
     expect(meter).toHaveAttribute("aria-valuemax", "24");
     expect(screen.getByTestId("ketchup-pot")).toHaveTextContent("18");
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.75)" });
+  });
+
+  test("during a reload the pot fills up from the shots left, and says it reloads", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
+
+    expect(screen.getByTestId("ketchup-pot")).toHaveTextContent("Recharge…");
+    expect(screen.getByRole("meter", { name: "Ketchup" })).toHaveAttribute("aria-valuetext", "Recharge en cours");
+    // De 6 tirs sur 24, la moitié du chemin vers le pot plein.
+    expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.625)" });
   });
 
   test("no pot of ketchup shows outside a game", () => {

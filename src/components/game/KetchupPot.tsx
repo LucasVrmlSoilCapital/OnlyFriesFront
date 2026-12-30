@@ -7,17 +7,28 @@ import { GameStats } from "./stats";
 const BODY = "M30 40H70Q94 44 94 68V126Q94 146 74 146H26Q6 146 6 126V68Q6 44 30 40Z";
 
 /** Le ketchup qui reste, en grand pot au coin de la place : les jauges de l'en-tête sont trop discrètes pour lui. */
-export const KetchupPot: React.FC<Pick<GameStats, "shotsLeft">> = ({ shotsLeft }) => {
+export const KetchupPot: React.FC<Pick<GameStats, "shotsLeft" | "reloadPercent">> = ({ shotsLeft, reloadPercent }) => {
   const bodyId = useId();
-  const level = shotsLeft / KETCHUP.potSize;
+  const isReloading = reloadPercent !== null;
+  // Le rechargement remplit le pot à partir de ce qu'il restait.
+  const shotsShown = isReloading ? shotsLeft + ((KETCHUP.potSize - shotsLeft) * reloadPercent) / 100 : shotsLeft;
+  const level = shotsShown / KETCHUP.potSize;
 
   return (
     <div data-testid="ketchup-pot" className="pointer-events-none absolute bottom-tight right-tight flex items-end gap-tight font-display">
       {/* Le niveau dit déjà le nombre de tirs à un lecteur d'écran. */}
       <p aria-hidden="true" className="rounded-sticker border-line border-ink bg-paper px-inside text-title shadow-hard-sm">
-        {shotsLeft}
+        {isReloading ? "Recharge…" : shotsLeft}
       </p>
-      <span role="meter" aria-label="Ketchup" aria-valuemin={0} aria-valuemax={KETCHUP.potSize} aria-valuenow={shotsLeft} className="block">
+      <span
+        role="meter"
+        aria-label="Ketchup"
+        aria-valuemin={0}
+        aria-valuemax={KETCHUP.potSize}
+        aria-valuenow={shotsLeft}
+        aria-valuetext={isReloading ? "Recharge en cours" : undefined}
+        className="block"
+      >
         <svg aria-hidden="true" viewBox="0 0 100 150" className="h-[clamp(6rem,18vh,16rem)] w-auto stroke-ink" strokeWidth="5" strokeLinejoin="round">
           <clipPath id={bodyId}>
             <path d={BODY} />
