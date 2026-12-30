@@ -120,6 +120,17 @@ export const rankPodium = (
   return rankScores(sessionScores, playerId).filter((line) => line.rank <= PLACES_ON_PODIUM);
 };
 
+interface NamedScoreLine {
+  rank: number;
+  score: number;
+  name: string | null;
+  is_me: boolean;
+}
+
+export function withNames(lines: RankedScore[], names: Map<string, string | null>): NamedScoreLine[] {
+  return lines.map(({ userId, rank, score, isMe }) => ({ rank, score, name: names.get(userId) ?? null, is_me: isMe }));
+}
+
 const isCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
 

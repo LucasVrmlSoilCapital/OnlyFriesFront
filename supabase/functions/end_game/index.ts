@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { checkEndOfGame, rankScoreboards } from "../_shared/gameScoreRules.ts";
-import { readEndedScores, readNames, withNames } from "../_shared/gameScoreReads.ts";
+import { checkEndOfGame, rankScoreboards, withNames } from "../_shared/gameScoreRules.ts";
+import { readEndedScores, readNames } from "../_shared/gameScoreReads.ts";
 
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
