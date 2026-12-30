@@ -37,10 +37,10 @@ const speedOf = ({ velocity }: EnemyShot): number => distanceBetween({ x: 0, y: 
 describe("the Roi Chou from one visit to the next", () => {
   const salvoAtWave = (wave: number) => firstSalvo(gameWithBossAtWave("sprout", wave));
 
-  test("bursts two rings at wave 5, three in the duo at wave 15 and four at wave 20", () => {
-    const firstVisitSalvo = salvoAtWave(5);
+  test("bursts two rings at wave 10, three in the duo at wave 15 and four at wave 25", () => {
+    const firstVisitSalvo = salvoAtWave(10);
     const duoSalvo = salvoAtWave(15);
-    const secondVisitSalvo = salvoAtWave(20);
+    const secondVisitSalvo = salvoAtWave(25);
 
     expect(firstVisitSalvo).toHaveLength(2 * leavesPerRing);
     expect(duoSalvo).toHaveLength(3 * leavesPerRing);
@@ -56,18 +56,18 @@ describe("the Roi Chou from one visit to the next", () => {
     );
   };
 
-  test("still turns every other ring at wave 20", () => {
-    const [first, second, third, fourth] = ringHeadings(20);
+  test("still turns every other ring at wave 25", () => {
+    const [first, second, third, fourth] = ringHeadings(25);
 
     expect(second).not.toEqual(first);
     expect(third).toEqual(first);
     expect(fourth).toEqual(second);
   });
 
-  test("throws slower leaves at wave 5 than in the duo, and the fastest at wave 20", () => {
-    const [firstVisitLeaf] = salvoAtWave(5);
+  test("throws slower leaves at wave 10 than in the duo, and the fastest at wave 25", () => {
+    const [firstVisitLeaf] = salvoAtWave(10);
     const [duoLeaf] = salvoAtWave(15);
-    const [secondVisitLeaf] = salvoAtWave(20);
+    const [secondVisitLeaf] = salvoAtWave(25);
 
     expect(speedOf(firstVisitLeaf)).toBeCloseTo(5.5);
     expect(speedOf(duoLeaf)).toBeCloseTo(7);
@@ -78,9 +78,9 @@ describe("the Roi Chou from one visit to the next", () => {
 describe("the Baron Chicon at his second visit", () => {
   const salvoAtWave = (wave: number) => firstSalvo(gameWithBossAtWave("endive", wave));
 
-  test("throws one more fan at wave 25 than at wave 10, with faster leaves", () => {
-    const firstVisitSalvo = salvoAtWave(10);
-    const secondVisitSalvo = salvoAtWave(25);
+  test("throws one more fan at wave 20 than at wave 5, with faster leaves", () => {
+    const firstVisitSalvo = salvoAtWave(5);
+    const secondVisitSalvo = salvoAtWave(20);
 
     expect(firstVisitSalvo).toHaveLength(ENDIVE_FAN.count * ENDIVE_FAN.volleys);
     expect(secondVisitSalvo).toHaveLength(ENDIVE_FAN.count * (ENDIVE_FAN.volleys + 1));

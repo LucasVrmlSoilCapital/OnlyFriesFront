@@ -1,4 +1,4 @@
-import { bossesOfWave, isAfterFirstRound, isUpToFirstBossWave } from "./bossTurns";
+import { bossesOfWave, isAfterFirstRound, isUpToFirstVisit } from "./bossTurns";
 import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
@@ -237,7 +237,7 @@ const nextVolleyOf = (
 
 /** Le nombre de volées d'une salve et le facteur de vitesse de ses tirs à cette vague. */
 const salvoStrengthOf = (gun: Gun, enemy: Enemy, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
-  if (gun.type === "ring" && isUpToFirstBossWave(waveNumber)) {
+  if (gun.type === "ring" && isUpToFirstVisit(enemy.kind, waveNumber)) {
     const { volleys, leafSpeed } = gun.firstVisit;
 
     return { volleysInSalvo: volleys, shotSpeedFactor: leafSpeed / AMMUNITION.leaf.speed };

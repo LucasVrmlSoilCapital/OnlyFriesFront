@@ -10,7 +10,7 @@ const east = { x: 800, y: 500 };
 const bossAboutToFall = (): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
-  const game = addEnemy(addEnemy({ ...start, player, waveNumber: 5 }, "sprout", east), "carrot", { x: 1900, y: 1900 });
+  const game = addEnemy(addEnemy({ ...start, player, waveNumber: 10 }, "sprout", east), "carrot", { x: 1900, y: 1900 });
   const [boss, carrot] = game.enemies;
 
   return { ...game, enemies: [{ ...boss, health: KETCHUP.damage, hasCalledGuard: true, jump: null }, carrot] };

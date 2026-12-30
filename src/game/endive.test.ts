@@ -28,19 +28,19 @@ const baronWithLife = (health: number): GameState => {
 const farEast = { x: center.x + ENDIVE_CHARGE.range + 200, y: center.y };
 
 describe("the two bosses", () => {
-  test("take turns: the Brussels sprout at wave 5, the Baron Chicon at wave 10, both at wave 15, then again", () => {
+  test("take turns: the Baron Chicon at wave 5, the Brussels sprout at wave 10, both at wave 15, then again", () => {
     const bosses = [5, 10, 15, 20, 25, 30].map(bossKindsAtWave);
 
-    expect(bosses).toEqual([["sprout"], ["endive"], ["sprout", "endive"], ["sprout"], ["endive"], ["sprout", "endive"]]);
+    expect(bosses).toEqual([["endive"], ["sprout"], ["sprout", "endive"], ["endive"], ["sprout"], ["sprout", "endive"]]);
   });
 
   test("the Baron Chicon comes with carrots, and tougher at his second visit", () => {
-    const first = playWave(10).state.enemies;
-    const second = playWave(25).state.enemies;
+    const first = playWave(5).state.enemies;
+    const second = playWave(20).state.enemies;
 
     expect(first.filter((enemy) => enemy.kind === "carrot")).toHaveLength(WAVES.boss.escortCarrots);
-    expect(first[0].health).toBe(2 * ENEMIES.endive.health);
-    expect(second[0].health).toBe(5 * ENEMIES.endive.health);
+    expect(first[0].health).toBe(ENEMIES.endive.health);
+    expect(second[0].health).toBe(4 * ENEMIES.endive.health);
   });
 });
 

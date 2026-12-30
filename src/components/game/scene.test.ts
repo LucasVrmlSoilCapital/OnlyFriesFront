@@ -147,16 +147,8 @@ describe("the boss on screen", () => {
     expect(enemyFace(sceneOf(gameWithPlayerAt(corner)), sprout)).toBe("charging");
   });
 
-  test("a banner announces the boss when it arrives", () => {
+  test("the banner of the fifth wave announces the Baron Chicon", () => {
     const game = { ...gameWithPlayerAt(center), waveNumber: 4, ticksBeforeNextWave: 1 };
-
-    const scene = play(sceneOf(game), 1);
-
-    expect(scene.effects.map((effect) => effect.type)).toContain("boss");
-  });
-
-  test("the banner of the tenth wave announces the Baron Chicon", () => {
-    const game = { ...gameWithPlayerAt(center), waveNumber: 9, ticksBeforeNextWave: 1 };
 
     const scene = play(sceneOf(game), 1);
 

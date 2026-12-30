@@ -70,7 +70,7 @@ export const SPROUT_RING: RingGun = {
   nearDeathCooldownTicks: 1.2 * TICKS_PER_SECOND,
   volleys: 3,
   volleyGapTicks: 11,
-  // À la première vague de boss, moins d'anneaux et des feuilles plus lentes.
+  // À sa première venue, moins d'anneaux et des feuilles plus lentes.
   firstVisit: { volleys: 2, leafSpeed: 5.5 },
 };
 
@@ -145,7 +145,7 @@ export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number;
 };
 
 // Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
-const BOSS_TURNS: BossKind[][] = [["sprout"], ["endive"], ["sprout", "endive"]];
+const BOSS_TURNS: BossKind[][] = [["endive"], ["sprout"], ["sprout", "endive"]];
 
 export const WAVES = {
   // La vague suivante arrive après cette pause, une fois tous les ennemis battus.
