@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { supabase } from "../../api/supabase";
+import { NICKNAME_MAX_LENGTH } from "../../config/nickname";
+import { NICKNAME_MAX_LENGTH as backendNicknameMaxLength } from "../../../supabase/functions/_shared/accountName";
 import { AppTopBar } from "../layout";
 
 jest.mock("../../api/supabase", () => ({
@@ -124,5 +126,41 @@ describe("the profile window", () => {
     await waitForWindowToClose();
     expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: null } });
     expect(screen.getByRole("button", { name: "camille@example.com" })).toHaveTextContent(/^C$/);
+  });
+
+  test("the field takes 24 characters at most", async () => {
+    signIn({});
+    renderTopBar();
+    await openProfile("camille@example.com");
+
+    userEvent.type(nicknameField(), "abcdefghijklmnopqrstuvwxyz");
+
+    expect(nicknameField()).toHaveValue("abcdefghijklmnopqrstuvwx");
+  });
+
+  test("a longer nickname already in the account is saved cut at 24 characters", async () => {
+    signIn({ full_name: "Augusta Ada King, Countess of Lovelace" });
+    renderTopBar();
+    await openProfile("Augusta Ada King, Countess of Lovelace");
+
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitForWindowToClose();
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Augusta Ada King, Counte" } });
+  });
+
+  test("saving a nickname of 24 characters that ends with an emoji keeps the whole emoji", async () => {
+    signIn({ full_name: "abcdefghijklmnopqrstuvw🍟" });
+    renderTopBar();
+    await openProfile("abcdefghijklmnopqrstuvw🍟");
+
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitForWindowToClose();
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "abcdefghijklmnopqrstuvw🍟" } });
+  });
+
+  test("the front and the backend allow the same length of nickname", () => {
+    expect(NICKNAME_MAX_LENGTH).toBe(backendNicknameMaxLength);
   });
 });

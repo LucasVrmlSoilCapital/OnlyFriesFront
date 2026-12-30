@@ -1,5 +1,6 @@
 import React, { useId, useState } from "react";
 import { saveNickname } from "../../api/auth";
+import { NICKNAME_MAX_LENGTH } from "../../config/nickname";
 import { Button, Field, ModalWindow } from "../design";
 
 interface ProfileWindowProps {
@@ -34,7 +35,12 @@ export const ProfileWindow: React.FC<ProfileWindowProps> = ({ currentNickname, o
       }
     >
       <form id={formId} onSubmit={saveAndClose}>
-        <Field label="Pseudo" value={nickname} onChange={(event) => setNickname(event.target.value)} />
+        <Field
+          label="Pseudo"
+          value={nickname}
+          onChange={(event) => setNickname(event.target.value)}
+          maxLength={NICKNAME_MAX_LENGTH}
+        />
       </form>
     </ModalWindow>
   );
