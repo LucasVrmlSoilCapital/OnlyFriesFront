@@ -1,5 +1,5 @@
 import { ENEMIES } from "./config";
-import { Circle, circlesTouch, moveWithinMap } from "./geometry";
+import { Circle, circlesTouch, moveWithinMap, pointBetween } from "./geometry";
 import { Enemy, Jump, JumpPower, Point } from "./state";
 
 /** Le saut d'un légume au tick suivant : repos, accroupissement, vol et retombée se suivent. */
@@ -40,12 +40,7 @@ export const jumpPositionOf = ({ kind, position }: Enemy, jump: Jump | null): Po
     return jump.target;
   }
 
-  const flown = flownShare(jump, power);
-
-  return {
-    x: jump.from.x + (jump.target.x - jump.from.x) * flown,
-    y: jump.from.y + (jump.target.y - jump.from.y) * flown,
-  };
+  return pointBetween(jump.from, jump.target, flownShare(jump, power));
 };
 
 /** La part du vol déjà faite, de 0 à 1. */
