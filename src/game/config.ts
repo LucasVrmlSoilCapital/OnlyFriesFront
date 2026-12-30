@@ -1,4 +1,4 @@
-import { AimedGun, AmmunitionKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
+import { AimedGun, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SplitPower } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -138,6 +138,9 @@ export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number;
   seed: TOMATO_SEED,
 };
 
+// Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
+const BOSS_TURNS: BossKind[][] = [["sprout"], ["endive"]];
+
 export const WAVES = {
   // La vague suivante arrive après cette pause, une fois tous les ennemis battus.
   pauseTicks: 3 * TICKS_PER_SECOND,
@@ -162,9 +165,9 @@ export const WAVES = {
     chili: { firstWave: 7, count: 2, addedPerWave: 1 },
     onion: { firstWave: 8, count: 1, addedPerWave: 1 },
   },
-  // Toutes les `everyWaves` vagues, un boss remplace la vague, avec quelques carottes. Les boss de `turns` se
-  // relaient. Leur vie est multipliée par le numéro de la venue d'un boss.
-  boss: { everyWaves: 5, escortCarrots: 4, turns: ["sprout", "endive"] as const },
+  // Toutes les `everyWaves` vagues, les boss d'un tour de `turns` remplacent la vague, avec quelques carottes. Leur
+  // vie est multipliée par le numéro de la venue d'un boss.
+  boss: { everyWaves: 5, escortCarrots: 4, turns: BOSS_TURNS },
 };
 
 // Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.

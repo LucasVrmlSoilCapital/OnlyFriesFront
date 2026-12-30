@@ -2,7 +2,7 @@ import {
   AMMUNITION,
   AmmunitionKind,
   BossKind,
-  bossOfWave,
+  bossesOfWave,
   createGame,
   DropKind,
   ENEMIES,
@@ -55,7 +55,7 @@ type EffectContent =
   | { type: "slam"; position: Point; radius: number }
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
-  | { type: "boss"; boss: BossKind }
+  | { type: "boss"; bosses: BossKind[] }
   | { type: "shedding"; position: Point }
   | { type: "peel"; position: Point }
   | { type: "dust"; position: Point }
@@ -289,7 +289,7 @@ const effectsOf = (event: GameEvent): Effect[] => {
       return [{ type: "wave", wave: event.wave, age: 0 }];
     case "bossArrived":
       return [
-        { type: "boss", boss: bossOfWave(event.wave), age: 0 },
+        { type: "boss", bosses: bossesOfWave(event.wave), age: 0 },
         { type: "shake", age: 0 },
       ];
     case "bossLanded":

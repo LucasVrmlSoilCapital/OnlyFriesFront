@@ -3,7 +3,7 @@ export * from "./config";
 export { createGame } from "./createGame";
 export { getDiagnosis } from "./diagnosis";
 export { flownShare, isAirborne } from "./jump";
-export { bossOfWave } from "./waves";
+export { bossesOfWave } from "./waves";
 export { lostLayersOf } from "./layers";
 export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";

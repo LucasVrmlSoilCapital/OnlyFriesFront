@@ -45,8 +45,8 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
 };
 
-/** Le boss d'une vague de boss. */
-export const bossOfWave = (wave: number): BossKind => {
+/** Les boss d'une vague de boss. */
+export const bossesOfWave = (wave: number): BossKind[] => {
   const { turns, everyWaves } = WAVES.boss;
 
   return turns[(wave / everyWaves - 1) % turns.length];
@@ -105,7 +105,7 @@ const pointsOnEdges = (ratio: number, radius: number): Point[] => {
 
 const kindsOfWave = (wave: number): EnemyKind[] => {
   if (isBossWave(wave)) {
-    return [bossOfWave(wave), ...escortKinds()];
+    return [...bossesOfWave(wave), ...escortKinds()];
   }
 
   return ORDINARY_WAVE_KINDS.flatMap((kind) => {

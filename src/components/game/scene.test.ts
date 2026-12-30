@@ -160,7 +160,7 @@ describe("the boss on screen", () => {
 
     const scene = play(sceneOf(game), 1);
 
-    expect(scene.effects).toContainEqual({ type: "boss", boss: "endive", age: 0 });
+    expect(scene.effects).toContainEqual({ type: "boss", bosses: ["endive"], age: 0 });
   });
 });
 

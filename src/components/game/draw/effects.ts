@@ -247,7 +247,7 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
     case "wave":
       return drawWaveBanner(ctx, effect.wave, effect.age, progress);
     case "boss":
-      return drawBossBanner(ctx, effect.boss, effect.age, progress);
+      return drawBossBanner(ctx, effect.bosses, effect.age, progress);
     case "shedding":
       return drawShedding(ctx, effect.position, progress);
     case "peel":
@@ -608,7 +608,7 @@ const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
 };
 
 // Plus large et par-dessus la bannière de la vague : le boss se présente.
-const drawBossBanner = (ctx: Ctx, boss: BossKind, age: number, progress: number) =>
+const drawBossBanner = (ctx: Ctx, [boss]: BossKind[], age: number, progress: number) =>
   drawRibbon(ctx, BOSS_TEXTS[boss].arrival, 230, age, progress);
 
 // Les feuilles du Baron volent tout autour de lui.
