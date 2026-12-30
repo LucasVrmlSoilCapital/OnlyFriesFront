@@ -5,7 +5,7 @@ import { Controls, createControls, GAME_KEYS } from "../components/game/controls
 import { createBackdrop, drawScene, FrameView } from "../components/game/draw/drawScene";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
-import { createSpriteCache } from "../components/game/draw/spriteCache";
+import { createSpriteCache, SpriteCache } from "../components/game/draw/spriteCache";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
 
 // Le temps de voir la mascotte tomber avant l'écran de fin.
@@ -113,26 +113,48 @@ export const useGameLoop = (
 const focusGameWindow = (canvasRef: React.RefObject<HTMLCanvasElement | null>) =>
   canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
 
-/** Donne au canvas sa densité de pixels et renvoie de quoi y dessiner une image. */
+/** Renvoie de quoi dessiner une image dans le canvas, à la taille qu'il a à l'écran. */
 const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, HIGHEST_PIXEL_RATIO);
-  canvas.width = VIEW.width * pixelRatio;
-  canvas.height = VIEW.height * pixelRatio;
+  let pixelRatio: number;
+  let backdrop: HTMLCanvasElement;
+  let spriteCache: SpriteCache;
 
-  let backdrop = createBackdrop(pixelRatio);
-  let spriteCache = createSpriteCache(pixelRatio);
+  const recreateBackdropAndSprites = (newPixelRatio: number) => {
+    backdrop = createBackdrop(newPixelRatio);
+    spriteCache = createSpriteCache(newPixelRatio);
+  };
+
+  const resizeTo = (newPixelRatio: number) => {
+    pixelRatio = newPixelRatio;
+    canvas.width = Math.round(VIEW.width * newPixelRatio);
+    canvas.height = Math.round(VIEW.height * newPixelRatio);
+    recreateBackdropAndSprites(newPixelRatio);
+  };
+
+  resizeTo(pixelRatioOf(canvas));
   // Les textes du décor attendent la police du projet.
-  document.fonts.load('20px "Lilita One"').then(() => {
-    backdrop = createBackdrop(pixelRatio);
-    spriteCache = createSpriteCache(pixelRatio);
-  });
+  document.fonts.load('20px "Lilita One"').then(() => recreateBackdropAndSprites(pixelRatio));
 
   return {
     draw: (scene: Scene, aim: Omit<FrameView, "backdrop" | "spriteCache">) => {
+      // La fenêtre peut avoir changé de taille depuis l'image précédente.
+      const currentPixelRatio = pixelRatioOf(canvas);
+      if (currentPixelRatio !== pixelRatio) {
+        resizeTo(currentPixelRatio);
+      }
+
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       drawScene(ctx, scene, { backdrop, spriteCache, ...aim });
     },
   };
+};
+
+/** Le nombre de pixels du canvas pour un pixel du dessin : autant que l'écran en montre, jusqu'à HIGHEST_PIXEL_RATIO. */
+const pixelRatioOf = (canvas: HTMLCanvasElement): number => {
+  // Un canvas pas encore mis en page n'a pas de taille : il garde celle du dessin.
+  const shownScale = drawingScaleIn(canvas.getBoundingClientRect()) || 1;
+
+  return Math.min(shownScale * (window.devicePixelRatio || 1), HIGHEST_PIXEL_RATIO);
 };
 
 /** L'échelle du dessin dans le canvas : il y garde ses proportions. */

@@ -100,6 +100,11 @@ const installFrameDriver = () => {
   return () => act(() => frameCallbacks[frameCallbacks.length - 1]((now += 50)));
 };
 
+// jsdom ne met rien en page : le test dit la place que le canvas prend à l'écran.
+const giveCanvasScreenSize = (canvas: HTMLCanvasElement, { width, height }: { width: number; height: number }) => {
+  jest.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width, height } as DOMRect);
+};
+
 describe("a running GameStage", () => {
   let nextFrame: () => void;
 
@@ -115,6 +120,16 @@ describe("a running GameStage", () => {
     nextFrame();
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: true }));
+  });
+
+  test("the drawing has one canvas pixel for each screen pixel it covers", () => {
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+    const canvas = screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu");
+    giveCanvasScreenSize(canvas, { width: 1680, height: 1100 });
+
+    nextFrame();
+
+    expect([canvas.width, canvas.height]).toEqual([1680, 978]);
   });
 
   test("a key pressed during the pause does not count once the game resumes", () => {
