@@ -18,17 +18,31 @@ describe("the figures shown during a game", () => {
     const [broccoli, sprout] = game.enemies;
     const wounded = { ...game, enemies: [broccoli, { ...sprout, health: 25 }] };
 
-    const { boss } = statsOf(wounded);
+    const { bosses } = statsOf(wounded);
 
-    expect(boss).toEqual({ kind: "sprout", health: 25, maxHealth: ENEMIES.sprout.health });
+    expect(bosses).toEqual([{ kind: "sprout", health: 25, maxHealth: ENEMIES.sprout.health }]);
+  });
+
+  test("the life of each boss shows while the two stand", () => {
+    const withSprout = addEnemy(createGame(1), "sprout", { x: 100, y: 100 });
+    const game = addEnemy(withSprout, "endive", { x: 900, y: 900 });
+    const [sprout, endive] = game.enemies;
+    const wounded = { ...game, enemies: [{ ...sprout, health: 25 }, { ...endive, health: 70 }] };
+
+    const { bosses } = statsOf(wounded);
+
+    expect(bosses).toEqual([
+      { kind: "sprout", health: 25, maxHealth: ENEMIES.sprout.health },
+      { kind: "endive", health: 70, maxHealth: ENEMIES.endive.health },
+    ]);
   });
 
   test("no boss life shows without a boss", () => {
     const game = addEnemy(createGame(1), "broccoli", { x: 100, y: 100 });
 
-    const { boss } = statsOf(game);
+    const { bosses } = statsOf(game);
 
-    expect(boss).toBeNull();
+    expect(bosses).toEqual([]);
   });
 
   test("the sprint gauge shows as a percentage, in steps of five", () => {

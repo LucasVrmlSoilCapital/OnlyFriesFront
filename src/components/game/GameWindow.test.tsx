@@ -36,6 +36,8 @@ beforeEach(() => {
 // Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
 let mockStageCount = 0;
 const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
+const mockWoundedBossAlone = [mockWoundedBoss];
+const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
 const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
@@ -61,16 +63,19 @@ jest.mock("./GameStage", () => ({
     <div>
       <p>{isStarted ? "partie en cours" : "partie en attente"}</p>
       <p>scène {stageNumber}</p>
-      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [], boss: null, sprintPercent: 60, upgrades: mockNoUpgrades })}>
+      <button onClick={() => onStats({ vitamins: 35, score: 120, wave: 3, burgers: 2, boosts: [], bosses: [], sprintPercent: 60, upgrades: mockNoUpgrades })}>
         jouer un moment
       </button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork, boss: null, upgrades: mockNoUpgrades })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork, bosses: [], upgrades: mockNoUpgrades })}>
         ramasser les sauces
       </button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], boss: mockWoundedBoss, upgrades: mockNoUpgrades })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], bosses: mockWoundedBossAlone, upgrades: mockNoUpgrades })}>
         affronter le boss
       </button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], boss: null, isAutoShootingOn: true, upgrades: mockNoUpgrades })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 15, burgers: 2, boosts: [], bosses: mockWoundedDuo, upgrades: mockNoUpgrades })}>
+        affronter le duo
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], isAutoShootingOn: true, upgrades: mockNoUpgrades })}>
         allumer le tir automatique
       </button>
       <button
@@ -83,7 +88,7 @@ jest.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
       <button onClick={onQuit}>quitter depuis la pause</button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], boss: null, upgrades: { multiShot: 1, blast: 2, sprint: 0 } })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0 } })}>
         améliorer la mascotte
       </button>
     </div>
@@ -412,6 +417,16 @@ describe("GameWindow", () => {
     const bar = screen.getByRole("meter", { name: "Le Roi Chou" });
     expect(bar).toHaveAttribute("aria-valuenow", "45");
     expect(bar).toHaveAttribute("aria-valuemax", "60");
+  });
+
+  test("each boss of the duo has its own life bar", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "affronter le duo" }));
+
+    expect(screen.getByRole("meter", { name: "Le Roi Chou" })).toHaveAttribute("aria-valuenow", "45");
+    expect(screen.getByRole("meter", { name: "Le Baron Chicon" })).toHaveAttribute("aria-valuenow", "70");
   });
 
   test("a game shows the upgrades the player holds, with the level of an upgrade picked twice", () => {

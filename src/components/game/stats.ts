@@ -18,7 +18,8 @@ export interface GameStats {
   wave: number;
   burgers: number;
   boosts: ActiveBoost[];
-  boss: BossLife | null;
+  /** Les boss au combat, dans leur ordre d'arrivée. */
+  bosses: BossLife[];
   upgrades: GameState["upgrades"];
   isAutoShootingOn: boolean;
   /** Ce qu'il reste de la jauge de sprint. */
@@ -38,18 +39,17 @@ export const statsOf = (
   wave: waveNumber,
   burgers: player.burgerCount,
   boosts: activeBoostsOf(boostTicks),
-  boss: bossLifeOf(enemies),
+  bosses: bossLivesOf(enemies),
   upgrades,
   isAutoShootingOn,
   sprintPercent: Math.ceil((100 * player.sprintGauge) / SPRINT.refillTicks / SPRINT_PERCENT_STEP) * SPRINT_PERCENT_STEP,
 });
 
-const bossLifeOf = (enemies: GameState["enemies"]): BossLife | null => {
-  const boss = enemies.find((enemy) => ENEMIES[enemy.kind].isBoss);
-
-  // Le type d'un légume dont le réglage dit qu'il est un boss.
-  return boss === undefined ? null : { kind: boss.kind as BossKind, health: boss.health, maxHealth: boss.maxHealth };
-};
+const bossLivesOf = (enemies: GameState["enemies"]): BossLife[] =>
+  enemies
+    .filter((enemy) => ENEMIES[enemy.kind].isBoss)
+    // Le type d'un légume dont le réglage dit qu'il est un boss.
+    .map(({ kind, health, maxHealth }) => ({ kind: kind as BossKind, health, maxHealth }));
 
 const activeBoostsOf = (boostTicks: GameState["boostTicks"]): ActiveBoost[] =>
   BOOST_KINDS.filter((kind) => boostTicks[kind] > 0)
