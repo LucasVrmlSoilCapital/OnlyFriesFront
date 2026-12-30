@@ -88,8 +88,15 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
     }
   };
 
+  // Pendant une partie, le clic droit n'ouvre pas le menu du navigateur, parce qu'il lance un burger.
+  const blockBrowserMenu = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (isGameInProgress) {
+      event.preventDefault();
+    }
+  };
+
   return createPortal(
-    <div className="fixed inset-0 z-[70] bg-ink/70 p-inside">
+    <div className="fixed inset-0 z-[70] bg-ink/70 p-inside" onContextMenu={blockBrowserMenu}>
       <div
         ref={windowRef}
         role="dialog"

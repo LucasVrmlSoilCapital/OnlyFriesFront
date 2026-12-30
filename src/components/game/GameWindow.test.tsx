@@ -339,6 +339,28 @@ describe("GameWindow", () => {
     expect(screen.queryByText("Souris : viser")).not.toBeInTheDocument();
   });
 
+  test("during a game, a right click opens no browser menu, on the drawing, around it or on the bar above", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    const opensMenuOnDrawing = fireEvent.contextMenu(screen.getByText("partie en cours"));
+    const opensMenuAroundDrawing = fireEvent.contextMenu(screen.getByTestId("game-frame"));
+    const opensMenuOnBar = fireEvent.contextMenu(screen.getByRole("heading", { name: "Frites contre légumes" }));
+
+    expect([opensMenuOnDrawing, opensMenuAroundDrawing, opensMenuOnBar]).toEqual([false, false, false]);
+  });
+
+  test("outside a game, a right click opens the browser's menu as on any page", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    const opensMenuBeforeGame = fireEvent.contextMenu(screen.getByRole("dialog"));
+
+    loseAt840();
+    const opensMenuAfterGame = fireEvent.contextMenu(screen.getByRole("dialog"));
+
+    expect([opensMenuBeforeGame, opensMenuAfterGame]).toEqual([true, true]);
+  });
+
   test("a game shows the vitamin bar, the cholesterol score, the wave and the burgers held", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));

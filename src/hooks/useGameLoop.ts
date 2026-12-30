@@ -256,12 +256,6 @@ const listenToPlayer = (
     }
   };
 
-  const onContextMenu = (event: MouseEvent) => {
-    if (event.target === canvasRef.current) {
-      event.preventDefault();
-    }
-  };
-
   const onVisibilityChange = () => {
     if (document.hidden) {
       pause();
@@ -274,7 +268,6 @@ const listenToPlayer = (
   window.addEventListener("mousemove", aimAt);
   window.addEventListener("mousedown", onMouseDown);
   window.addEventListener("mouseup", onMouseUp);
-  window.addEventListener("contextmenu", onContextMenu);
   window.addEventListener("blur", pause);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -285,7 +278,6 @@ const listenToPlayer = (
     window.removeEventListener("mousemove", aimAt);
     window.removeEventListener("mousedown", onMouseDown);
     window.removeEventListener("mouseup", onMouseUp);
-    window.removeEventListener("contextmenu", onContextMenu);
     window.removeEventListener("blur", pause);
     document.removeEventListener("visibilitychange", onVisibilityChange);
   };
