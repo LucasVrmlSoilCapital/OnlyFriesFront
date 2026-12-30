@@ -1,4 +1,4 @@
-import { bossesOfWave } from "./bossTurns";
+import { bossesOfWave, isAfterFirstRound } from "./bossTurns";
 import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
@@ -82,24 +82,30 @@ export const fireGuns = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
-    const isStartingSalvo = enemy.volleysLeft === 0;
-    const velocities = cooldown > 0 ? [] : volleyOf(gun, enemy, target);
+    const isHardened = ENEMIES[enemy.kind].isBoss && isAfterFirstRound(state.waveNumber);
+    const volleysInSalvo = volleysPerSalvo(gun) + (isHardened ? WAVES.boss.afterFirstRound.addedVolleys : 0);
+    // Zéro entre deux salves : la volée à venir ouvre alors la suivante.
+    const volleysToFire = enemy.volleysLeft || volleysInSalvo;
+    const volleyIndex = volleysInSalvo - volleysToFire;
+    const velocities = cooldown > 0 ? [] : volleyOf(gun, enemy.position, target, volleyIndex);
     if (velocities.length === 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 
     events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
-    if (isStartingSalvo && isBigLeafNext(enemy)) {
+    if (volleyIndex === 0 && isBigLeafNext(enemy)) {
       // La grande feuille remplace la salve entière.
       bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
       return afterVolley(gun, enemy, 0);
     }
 
-    for (const velocity of velocities) {
+    const speedFactor = isHardened ? WAVES.boss.afterFirstRound.shotSpeedFactor : 1;
+    for (const velocity of velocities.map((volleyVelocity) => scaledBy(volleyVelocity, speedFactor))) {
       enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
     }
 
-    return afterVolley(gun, enemy, (isStartingSalvo ? volleysPerSalvo(gun) : enemy.volleysLeft) - 1);
+
+    return afterVolley(gun, enemy, volleysToFire - 1);
   });
 
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves }, events };
@@ -170,16 +176,15 @@ const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ?
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 
 /** La vitesse de chaque projectile tiré maintenant, aucun quand la cible d'une nouvelle salve est hors de portée. */
-const volleyOf = (gun: Gun, { position, volleysLeft }: Enemy, target: Point): Point[] => {
+const volleyOf = (gun: Gun, position: Point, target: Point, volleyIndex: number): Point[] => {
   if (gun.type === "ring") {
     // Une volée de la salve sur deux est tournée : rester dans un trou ne suffit pas.
-    const volleysAlreadyFired = volleysLeft === 0 ? 0 : gun.volleys - volleysLeft;
-    const aims = volleysAlreadyFired % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
+    const aims = volleyIndex % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
   // Une salve commencée va jusqu'au bout.
-  if (volleysLeft === 0 && distanceBetween(position, target) > gun.range) {
+  if (volleyIndex === 0 && distanceBetween(position, target) > gun.range) {
     return [];
   }
   if (gun.type === "fan") {

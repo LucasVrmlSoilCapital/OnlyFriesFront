@@ -170,7 +170,14 @@ export const WAVES = {
   // Toutes les `everyWaves` vagues, les boss d'un tour de `turns` remplacent la vague, avec quelques carottes. Leur
   // vie est multipliée par le numéro de la venue d'un boss. Quand ils viennent à plusieurs, chacun n'en garde que
   // `duoHealthShare`.
-  boss: { everyWaves: 5, escortCarrots: 4, turns: BOSS_TURNS, duoHealthShare: 0.6 },
+  boss: {
+    everyWaves: 5,
+    escortCarrots: 4,
+    turns: BOSS_TURNS,
+    duoHealthShare: 0.6,
+    // Une fois tous les tours passés, les boss reviennent plus durs à esquiver.
+    afterFirstRound: { addedVolleys: 1, shotSpeedFactor: 1.15 },
+  },
 };
 
 // Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.

@@ -7,3 +7,6 @@ export const bossesOfWave = (wave: number): BossKind[] => {
 
   return turns[(wave / everyWaves - 1) % turns.length];
 };
+
+/** Vrai pour les vagues qui suivent le premier passage de tous les tours. */
+export const isAfterFirstRound = (wave: number): boolean => wave > WAVES.boss.turns.length * WAVES.boss.everyWaves;
