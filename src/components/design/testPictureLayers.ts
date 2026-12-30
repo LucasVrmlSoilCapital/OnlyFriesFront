@@ -5,3 +5,6 @@ export const drawnLayersOf = (element: HTMLElement) =>
   within(element)
     .getAllByTestId(/^layer-/)
     .map((layer) => layer.dataset.testid);
+
+/** Le rond de l'image de profil dessinée dans l'élément. */
+export const pictureOf = (element: HTMLElement) => within(element).getByTestId("layer-head").closest("span");

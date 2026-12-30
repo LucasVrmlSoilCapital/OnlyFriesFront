@@ -14,5 +14,5 @@ export const SessionPodium: React.FC<SessionPodiumProps> = ({ sessionCode, isGam
     return null;
   }
 
-  return <ScoreTable title="Podium de la session" lines={podium} />;
+  return <ScoreTable title="Podium de la session" lines={podium} location="sessionPodium" />;
 };

@@ -4,7 +4,7 @@ import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
-import { drawnLayersOf } from "../design/testPictureLayers";
+import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
 
 let mockAudio: FakeAudio;
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
@@ -249,6 +249,15 @@ describe("the podium of the session", () => {
     const [first, second] = within(podium).getAllByRole("listitem");
     expect(drawnLayersOf(first)).toEqual(["layer-head", "layer-crown"]);
     expect(drawnLayersOf(second)).toEqual(["layer-head"]);
+  });
+
+  test("the pictures of the podium are 40px", async () => {
+    jest.mocked(getSessionPodium).mockResolvedValue([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    expect(pictureOf(within(podium).getByRole("listitem"))).toHaveClass("h-10", "w-10");
   });
 
   test("closing the game shows the podium with the scores made while it was open", async () => {
