@@ -321,6 +321,20 @@ describe("the frames drawn one after the other", () => {
   });
 });
 
+// Les couleurs des aplats d'une image, dans l'ordre où ils sont peints.
+const fillColorsOf = (scene: Scene) => {
+  const colors: string[] = [];
+  const { ctx } = canvases.contextOf(document.createElement("canvas"));
+  const fill = ctx.fill.bind(ctx);
+  ctx.fill = ((path: Path2D) => {
+    colors.push(String(ctx.fillStyle));
+    fill(path);
+  }) as typeof ctx.fill;
+  drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
+
+  return colors;
+};
+
 describe("Bintje during a reload", () => {
   // La mascotte au milieu d'un rechargement, ou sans rechargement, avec le même pot.
   const sceneWithReloadTicksLeft = (reloadTicksLeft: number): Scene => {
@@ -337,20 +351,6 @@ describe("Bintje during a reload", () => {
 
     expect(picture).not.toEqual(pictureOfFrame(idle, document.createElement("canvas")));
   });
-
-  // Les couleurs des aplats d'une image, dans l'ordre où ils sont peints.
-  const fillColorsOf = (scene: Scene) => {
-    const colors: string[] = [];
-    const { ctx } = canvases.contextOf(document.createElement("canvas"));
-    const fill = ctx.fill.bind(ctx);
-    ctx.fill = ((path: Path2D) => {
-      colors.push(String(ctx.fillStyle));
-      fill(path);
-    }) as typeof ctx.fill;
-    drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
-
-    return colors;
-  };
 
   // Seule la main du pot est un aplat de la couleur des bras.
   test("passes the hand of the pot behind the cone", () => {
