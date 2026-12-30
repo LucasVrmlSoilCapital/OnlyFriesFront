@@ -79,12 +79,12 @@ describe("the boss's attack", () => {
 
     const { state } = play(game, SPROUT_RING.cooldownTicks);
 
-    expect(state.enemyShots).toHaveLength(8);
+    expect(state.enemyShots).toHaveLength(16);
     expect(state.enemyShots.every((shot) => shot.kind === "leaf")).toBe(true);
-    expect(state.enemyShots.filter((shot) => shot.velocity.x > 0).length).toBeGreaterThanOrEqual(3);
-    expect(state.enemyShots.filter((shot) => shot.velocity.x < 0).length).toBeGreaterThanOrEqual(3);
-    expect(state.enemyShots.filter((shot) => shot.velocity.y > 0).length).toBeGreaterThanOrEqual(3);
-    expect(state.enemyShots.filter((shot) => shot.velocity.y < 0).length).toBeGreaterThanOrEqual(3);
+    expect(state.enemyShots.filter((shot) => shot.velocity.x > 0).length).toBeGreaterThanOrEqual(7);
+    expect(state.enemyShots.filter((shot) => shot.velocity.x < 0).length).toBeGreaterThanOrEqual(7);
+    expect(state.enemyShots.filter((shot) => shot.velocity.y > 0).length).toBeGreaterThanOrEqual(7);
+    expect(state.enemyShots.filter((shot) => shot.velocity.y < 0).length).toBeGreaterThanOrEqual(7);
   });
 
   test("the next ring is turned, so that the gaps move", () => {
@@ -93,7 +93,7 @@ describe("the boss's attack", () => {
     const first = play(game, SPROUT_RING.cooldownTicks);
     const second = play({ ...first.state, enemyShots: [] }, SPROUT_RING.cooldownTicks);
 
-    expect(second.state.enemyShots).toHaveLength(8);
+    expect(second.state.enemyShots).toHaveLength(16);
     expect(leafDirections(second.state)).not.toEqual(leafDirections(first.state));
   });
 

@@ -16,7 +16,18 @@ const AMMUNITION_OF_GUN: Record<Gun["type"], AmmunitionKind> = { aimed: "kernel"
 // Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
 export const RING_AIMS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(toPoint);
-const TURNED_RING_AIMS = [[2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]].map(toPoint);
+
+// Les seize directions de l'anneau du chou, et les mêmes tournées d'un demi-écart, à partir d'un quart du cercle.
+const turnedByQuarter = ({ x, y }: Point): Point => ({ x: -y, y: x });
+const turnedByHalf = ({ x, y }: Point): Point => ({ x: -x, y: -y });
+const aroundCircle = (quarter: number[][]): Point[] => {
+  const firstQuarter = quarter.map(toPoint);
+  const half = [...firstQuarter, ...firstQuarter.map(turnedByQuarter)];
+
+  return [...half, ...half.map(turnedByHalf)];
+};
+const LEAF_RING_AIMS = aroundCircle([[1, 0], [12, 5], [1, 1], [5, 12]]);
+const TURNED_LEAF_RING_AIMS = aroundCircle([[5, 1], [3, 2], [2, 3], [1, 5]]);
 
 type NewEnemy = Pick<Enemy, "id" | "kind" | "position"> & { health?: number };
 
@@ -159,7 +170,7 @@ const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !==
 const volleyOf = (gun: Gun, { position, salvosFired }: Enemy, target: Point): Point[] => {
   if (gun.type === "ring") {
     // Une volée sur deux est tournée : rester dans un trou ne suffit pas.
-    const aims = salvosFired % 2 === 1 ? TURNED_RING_AIMS : RING_AIMS;
+    const aims = salvosFired % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
