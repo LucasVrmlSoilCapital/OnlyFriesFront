@@ -1,4 +1,4 @@
-import { PLAYER, SPROUT_JUMP } from "./config";
+import { PLAYER, SPROUT_JUMP, TICKS_PER_SECOND } from "./config";
 import { GameState, Jump, Point } from "./state";
 import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
@@ -108,6 +108,18 @@ describe("the jump of the boss", () => {
     const { state } = play(game, 1);
 
     expect(state.enemies[1].position).toEqual(alone.enemies[0].position);
+  });
+
+  test("leaves the boss on the ground for four seconds before the next one", () => {
+    let game = play(bossAboutToLandAt(east), 1).state;
+    const phases = new Set<string | undefined>();
+
+    for (let tick = 0; tick < 4 * TICKS_PER_SECOND; tick++) {
+      game = play(game, 1).state;
+      phases.add(game.enemies[0].jump?.phase);
+    }
+
+    expect(phases).toEqual(new Set(["resting"]));
   });
 
   test("comes back after the boss rested on the ground", () => {
