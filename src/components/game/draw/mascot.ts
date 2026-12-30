@@ -20,6 +20,8 @@ export interface MascotPose {
   isFlickering: boolean;
   /** La sauce samouraï agit : des flammes entourent la mascotte. */
   isOnSamurai: boolean;
+  /** Elle pleure, dans un nuage d'oignon. */
+  isCrying: boolean;
   /** Ticks écoulés depuis la fin de la partie. */
   ticksSinceOver: number;
 }
@@ -111,6 +113,9 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
         drawPotArm(ctx, potHold);
       }
       drawMoodMarks(ctx, face, frame);
+      if (pose.isCrying) {
+        drawTears(ctx, frame);
+      }
     },
   );
 };
@@ -335,6 +340,25 @@ const drawMoodMarks = (ctx: Ctx, face: MascotFace, frame: number) => {
   if (face === "hurt") {
     strokeShape(ctx, new Path2D("M30 120l-22 -10M36 92l-16 -18M224 118l22 -10M218 90l16 -18"), OUTLINE);
   }
+};
+
+// Des coulées sous les yeux et des larmes qui giclent de chaque côté, par-dessus toutes ses têtes.
+const drawTears = (ctx: Ctx, frame: number) => {
+  EYES.forEach((eyeX, eye) => {
+    const side = eye === 0 ? -1 : 1;
+    drawLimb(ctx, new Path2D(`M${eyeX + side * 6} 199q${side * 20} 12 ${side * 16} 50`), PALETTE.tear, 11, 4);
+    // Les larmes d'un œil partent un peu après celles de l'autre.
+    drawSpurtingTears(ctx, { eyeX, side, frame: frame + eye * 4 });
+  });
+};
+
+const drawSpurtingTears = (ctx: Ctx, { eyeX, side, frame }: { eyeX: number; side: number; frame: number }) => {
+  [0, 1, 2].forEach((tear) => {
+    const flown = ((frame + tear * 9) % 27) / 27;
+    const x = eyeX + side * (18 + flown * 90);
+    const y = 186 - Math.sin(flown * Math.PI) * 45 + flown * 40;
+    drawShape(ctx, ellipse(x, y, 12 - flown * 4), PALETTE.tear, 4);
+  });
 };
 
 const drawDizzyStars = (ctx: Ctx, frame: number) => {

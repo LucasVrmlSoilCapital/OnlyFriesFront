@@ -1,4 +1,4 @@
-import { BossKind, KETCHUP, Point, sightCenter } from "../../../game";
+import { BossKind, KETCHUP, ONION_CLOUD, Point, sightCenter } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -369,5 +369,66 @@ describe("Bintje during a reload", () => {
     const bringingOut = ketchupFillCount(sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 4));
 
     expect(bringingOut).toBe(puttingAway + 1);
+  });
+});
+
+const sceneWithClouds = (positions: Point[], { ticksLeft = ONION_CLOUD.ticks } = {}): Scene => {
+  const onionClouds = positions.map((position, index) => ({ id: index + 1, position, ticksLeft }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, onionClouds } };
+};
+
+describe("an onion cloud", () => {
+  test("is painted once, then pasted on the next frames", () => {
+    const scene = sceneWithClouds([center]);
+    const sceneWithoutCloud = sceneWithClouds([]);
+
+    const paintCountWithCloud = countPaints(scene, { ...scene, frame: 900 });
+    const paintCountWithoutCloud = countPaints(sceneWithoutCloud, { ...sceneWithoutCloud, frame: 900 });
+
+    // La moitié du nuage derrière les personnages et celle devant.
+    expect(paintCountWithCloud - paintCountWithoutCloud).toBe(2);
+  });
+
+  test("costs no more paints when there are six", () => {
+    const sixPositions = [0, 1, 2, 3, 4, 5].map((index) => ({ x: center.x + 30 * index, y: center.y }));
+
+    const paintCountOfSix = countPaints(sceneWithClouds(sixPositions));
+    const paintCountOfOne = countPaints(sceneWithClouds([center]));
+
+    expect(paintCountOfSix).toBe(paintCountOfOne);
+  });
+
+  // La transparence sous laquelle chaque image gardée est posée.
+  const pasteOpacitiesOf = (scene: Scene) => {
+    const opacities: number[] = [];
+    const { ctx } = canvases.contextOf(document.createElement("canvas"));
+    ctx.drawImage = (() => void opacities.push(ctx.globalAlpha ?? 1)) as typeof ctx.drawImage;
+    drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
+
+    return opacities;
+  };
+
+  test("fades as its time runs out", () => {
+    const fresh = pasteOpacitiesOf(sceneWithClouds([center]));
+    const ending = pasteOpacitiesOf(sceneWithClouds([center], { ticksLeft: 3 }));
+
+    expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
+  });
+});
+
+describe("Bintje and the onion clouds", () => {
+  test("cries while she stands in one", () => {
+    const colors = fillColorsOf(sceneWithClouds([center]));
+
+    expect(colors).toContain(PALETTE.tear);
+  });
+
+  test("keeps dry eyes beside one", () => {
+    const beside = { x: center.x + 300, y: center.y };
+
+    const colors = fillColorsOf(sceneWithClouds([beside]));
+
+    expect(colors).not.toContain(PALETTE.tear);
   });
 });
