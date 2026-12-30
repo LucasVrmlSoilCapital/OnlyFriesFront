@@ -1,6 +1,7 @@
 export interface ScoreLine {
   rank: number;
   name: string | null;
+  accessoryIds: string[];
   score: number;
   isMe: boolean;
 }

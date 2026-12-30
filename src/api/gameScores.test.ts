@@ -44,8 +44,8 @@ describe("sendGameScore", () => {
 
     expect(invoke).toHaveBeenCalledWith("end_game", { body: { token: "token-1", score: 840, wave: 4 } });
     expect(scoreboards).toEqual({
-      session: [{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }],
-      allTime: [{ rank: 1, name: "grace@example.com", score: 2000, isMe: false }],
+      session: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }],
+      allTime: [{ rank: 1, name: "grace@example.com", accessoryIds: [], score: 2000, isMe: false }],
     });
   });
 
@@ -59,7 +59,7 @@ describe("sendGameScore", () => {
 
     expect(scoreboards).toEqual({
       session: null,
-      allTime: [{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }],
+      allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }],
     });
   });
 
@@ -86,12 +86,36 @@ describe("getSessionPodium", () => {
     const podium = await getSessionPodium("OPEN01");
 
     expect(invoke).toHaveBeenCalledWith("get_session_podium", { body: { code: "OPEN01" } });
-    expect(podium).toEqual([{ rank: 1, name: "Grace Hopper", score: 900, isMe: false }]);
+    expect(podium).toEqual([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
   });
 
   test("a podium that the backend answers with an error is a failure", async () => {
     invoke.mockResolvedValue({ data: null, error: { message: "not found" } });
 
     await expect(getSessionPodium("OPEN01")).rejects.toThrow("Error reading the podium: not found");
+  });
+});
+
+describe("the accessories of a score line", () => {
+  test("each line comes with the accessories of its person", async () => {
+    invoke.mockResolvedValue({
+      data: { podium: [{ rank: 1, name: "Grace Hopper", accessory_ids: ["crown"], score: 900, is_me: false }] },
+      error: null,
+    });
+
+    const [line] = await getSessionPodium("OPEN01");
+
+    expect(line.accessoryIds).toEqual(["crown"]);
+  });
+
+  test("a line has no accessories when the backend does not give them yet", async () => {
+    invoke.mockResolvedValue({
+      data: { podium: [{ rank: 1, name: "Grace Hopper", score: 900, is_me: false }] },
+      error: null,
+    });
+
+    const [line] = await getSessionPodium("OPEN01");
+
+    expect(line.accessoryIds).toEqual([]);
   });
 });

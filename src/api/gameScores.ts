@@ -9,6 +9,8 @@ interface ReceivedScoreLine {
   rank: number;
   name: string | null;
   score: number;
+  // Absent tant que les fonctions end_game et get_session_podium du serveur ne le donnent pas
+  accessory_ids?: string[];
   is_me: boolean;
 }
 
@@ -65,9 +67,10 @@ export const getSessionPodium = async (sessionCode: string): Promise<ScoreLine[]
   return data.podium.map(toScoreLine);
 };
 
-const toScoreLine = ({ rank, name, score, is_me }: ReceivedScoreLine): ScoreLine => ({
+const toScoreLine = ({ rank, name, accessory_ids, score, is_me }: ReceivedScoreLine): ScoreLine => ({
   rank,
   name,
+  accessoryIds: accessory_ids ?? [],
   score,
   isMe: is_me,
 });

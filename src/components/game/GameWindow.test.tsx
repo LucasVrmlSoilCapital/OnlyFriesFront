@@ -4,6 +4,7 @@ import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
+import { drawnLayersOf } from "../design/testPictureLayers";
 
 let mockAudio: FakeAudio;
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
@@ -15,12 +16,12 @@ jest.mock("../../api/gameScores", () => ({
 
 const scoreboards = {
   session: [
-    { rank: 1, name: "Grace Hopper", score: 900, isMe: false },
-    { rank: 2, name: "Ada Lovelace", score: 840, isMe: true },
+    { rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false },
+    { rank: 2, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true },
   ],
   allTime: [
-    { rank: 1, name: "alan@example.com", score: 5000, isMe: false },
-    { rank: 8, name: "Ada Lovelace", score: 840, isMe: true },
+    { rank: 1, name: "alan@example.com", accessoryIds: [], score: 5000, isMe: false },
+    { rank: 8, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true },
   ],
 };
 
@@ -223,8 +224,8 @@ describe("the podium of the session", () => {
 
   test("the block shows the best scores of the session with their names, before any game", async () => {
     jest.mocked(getSessionPodium).mockResolvedValue([
-      { rank: 1, name: "Grace Hopper", score: 900, isMe: false },
-      { rank: 2, name: null, score: 700, isMe: false },
+      { rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false },
+      { rank: 2, name: null, accessoryIds: [], score: 700, isMe: false },
     ]);
 
     render(<GameLauncher sessionCode="OPEN01" />);
@@ -236,11 +237,25 @@ describe("the podium of the session", () => {
     expect(getSessionPodium).toHaveBeenCalledWith("OPEN01");
   });
 
+  test("each line of the podium shows the picture of its person", async () => {
+    jest.mocked(getSessionPodium).mockResolvedValue([
+      { rank: 1, name: "Grace Hopper", accessoryIds: ["crown"], score: 900, isMe: false },
+      { rank: 2, name: "Ada Lovelace", accessoryIds: [], score: 700, isMe: false },
+    ]);
+
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    const [first, second] = within(podium).getAllByRole("listitem");
+    expect(drawnLayersOf(first)).toEqual(["layer-head", "layer-crown"]);
+    expect(drawnLayersOf(second)).toEqual(["layer-head"]);
+  });
+
   test("closing the game shows the podium with the scores made while it was open", async () => {
     jest
       .mocked(getSessionPodium)
       .mockResolvedValueOnce([])
-      .mockResolvedValue([{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }]);
+      .mockResolvedValue([{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }]);
 
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
@@ -467,6 +482,21 @@ describe("the scoreboards of the game window", () => {
     expect(linesOf("Depuis toujours")[1]).toHaveTextContent("8. Ada Lovelace (vous)840");
   });
 
+  test("each line of both scoreboards of the end screen shows the picture of its person", async () => {
+    jest.mocked(sendGameScore).mockResolvedValue({
+      session: [{ rank: 1, name: "Grace Hopper", accessoryIds: ["crown"], score: 900, isMe: false }],
+      allTime: [{ rank: 1, name: "Alan Turing", accessoryIds: ["moustache"], score: 5000, isMe: false }],
+    });
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
+    await screen.findByRole("region", { name: "Cette session" });
+
+    expect(drawnLayersOf(linesOf("Cette session")[0])).toEqual(["layer-head", "layer-crown"]);
+    expect(drawnLayersOf(linesOf("Depuis toujours")[0])).toEqual(["layer-head", "layer-moustache"]);
+  });
+
   test("with the scoreboards shown, the end screen has no line for the best score of this browser", async () => {
     localStorage.setItem(BEST_SCORE_KEY, "2000");
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
@@ -489,7 +519,7 @@ describe("the scoreboards of the game window", () => {
 
   test("a score under the player's best of all time shows no badge, even as the best of this browser", async () => {
     localStorage.setItem(BEST_SCORE_KEY, "500");
-    jest.mocked(sendGameScore).mockResolvedValue({ session: [], allTime: [{ rank: 1, name: "Ada Lovelace", score: 3000, isMe: true }] });
+    jest.mocked(sendGameScore).mockResolvedValue({ session: [], allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 3000, isMe: true }] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -548,7 +578,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("the end screen of a game with no session shows the all-time scoreboard alone", async () => {
-    jest.mocked(sendGameScore).mockResolvedValue({ session: null, allTime: [{ rank: 1, name: "Ada Lovelace", score: 840, isMe: true }] });
+    jest.mocked(sendGameScore).mockResolvedValue({ session: null, allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }] });
     render(<GameWindow onClose={() => {}} />);
 
     loseAt840();
@@ -559,7 +589,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("a person the backend knows no name of shows as Anonyme", async () => {
-    jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, score: 840, isMe: false }], allTime: [] });
+    jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, accessoryIds: [], score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
