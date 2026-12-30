@@ -175,7 +175,7 @@ const OPTIONS_SAMPLE_ITEM: MenuItemT = {
   ],
 };
 
-const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onSignOut: () => {} };
+const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", onOpenProfile: () => {}, onSignOut: () => {} };
 const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont" };
 
 const VERTICAL_ALIGNMENT_CLASSES = {
@@ -564,7 +564,7 @@ const BannerStates: React.FC = () => (
 );
 
 // La page est publique : la personne et le code sont des exemples. Le bloc de session ne copie rien,
-// « Se déconnecter » ne déconnecte personne et la mascotte ne mène nulle part.
+// « Mon profil » n'ouvre rien, « Se déconnecter » ne déconnecte personne et la mascotte ne mène nulle part.
 const TopBarStates: React.FC = () => (
   <ComponentStateList title="Barre du haut" layout="rows">
     <SessionCopyExample />
@@ -580,7 +580,7 @@ const TopBarStates: React.FC = () => (
     </ComponentStateCard>
     <ComponentStateCard name="top-bar-account-open" componentWidth="full" state="Le bloc « Mon compte » ouvert">
       {/* La marge laisse la place au bloc, qui déborde sous la barre. */}
-      <div className="pb-32">
+      <div className="pb-48">
         <TopBar person={{ ...NAMED_PERSON, isBlockInitiallyOpen: true }} onGoToStartPage={() => {}} />
       </div>
     </ComponentStateCard>

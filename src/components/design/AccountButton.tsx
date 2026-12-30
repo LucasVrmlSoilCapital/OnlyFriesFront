@@ -6,12 +6,19 @@ import { FOCUS_CLASSES } from "./focusClasses";
 export interface AccountButtonProps {
   fullName?: string;
   email: string;
+  onOpenProfile: () => void;
   onSignOut: () => void;
   isBlockInitiallyOpen?: boolean;
 }
 
 /** Les initiales de la personne : un clic ouvre son bloc, un appui en dehors ou Échap le ferme. */
-export const AccountButton: React.FC<AccountButtonProps> = ({ fullName, email, onSignOut, isBlockInitiallyOpen = false }) => {
+export const AccountButton: React.FC<AccountButtonProps> = ({
+  fullName,
+  email,
+  onOpenProfile,
+  onSignOut,
+  isBlockInitiallyOpen = false,
+}) => {
   const [isOpen, setIsOpen] = useState(isBlockInitiallyOpen);
   const containerRef = useRef<HTMLDivElement>(null);
   const initialsRef = useRef<HTMLButtonElement>(null);
@@ -42,6 +49,13 @@ export const AccountButton: React.FC<AccountButtonProps> = ({ fullName, email, o
     };
   }, [isOpen]);
 
+  const closeAndOpenProfile = () => {
+    // Le bouton « Mon profil » disparaît avec le bloc : la fenêtre rendra le focus aux initiales.
+    initialsRef.current?.focus();
+    setIsOpen(false);
+    onOpenProfile();
+  };
+
   return (
     <div ref={containerRef} className="relative ml-auto shrink-0">
       <button
@@ -62,9 +76,14 @@ export const AccountButton: React.FC<AccountButtonProps> = ({ fullName, email, o
         >
           {trimmedName && <p className="break-words font-bold">{trimmedName}</p>}
           <p className="break-all text-note">{email}</p>
-          <Button variant="secondary" onClick={onSignOut}>
-            Se déconnecter
-          </Button>
+          <div className="flex flex-col items-start gap-tight">
+            <Button variant="secondary" onClick={closeAndOpenProfile}>
+              Mon profil
+            </Button>
+            <Button variant="secondary" onClick={onSignOut}>
+              Se déconnecter
+            </Button>
+          </div>
         </div>
       )}
     </div>

@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { TopBar } from "./TopBar";
 
 const doNothing = () => {};
-const camille = { fullName: "Camille Dupont", email: "camille@example.com", onSignOut: doNothing };
-const jeanWithoutName = { email: "jean@example.com", onSignOut: doNothing };
+const camille = { fullName: "Camille Dupont", email: "camille@example.com", onOpenProfile: doNothing, onSignOut: doNothing };
+const jeanWithoutName = { email: "jean@example.com", onOpenProfile: doNothing, onSignOut: doNothing };
 const sessionWithWorkingCopy = { code: "FRITE7", onCopy: () => Promise.resolve() };
 
 const copyLinkButtonName = "Copier le lien de la session FRITE7";

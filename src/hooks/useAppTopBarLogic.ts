@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -5,6 +6,7 @@ export const useAppTopBarLogic = () => {
   const { user, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const pathParts = location.pathname.split("/");
   const sessionCode = pathParts[1] === "session" ? pathParts[2] : undefined;
 
@@ -21,11 +23,20 @@ export const useAppTopBarLogic = () => {
     goToStartPage();
   };
 
+  const openProfile = () => setIsProfileOpen(true);
+
+  const closeProfile = () => setIsProfileOpen(false);
+
   const session = sessionCode ? { code: sessionCode, onCopy: copySessionLink } : undefined;
   // Supabase type l'email comme facultatif, pour les connexions par téléphone : l'application connecte par email.
   const person = user?.email
-    ? { fullName: user.user_metadata?.full_name, email: user.email, onSignOut: signOutAndGoToStartPage }
+    ? {
+        fullName: user.user_metadata?.full_name,
+        email: user.email,
+        onOpenProfile: openProfile,
+        onSignOut: signOutAndGoToStartPage,
+      }
     : undefined;
 
-  return { session, person, goToStartPage };
+  return { session, person, isProfileOpen, closeProfile, goToStartPage };
 };
