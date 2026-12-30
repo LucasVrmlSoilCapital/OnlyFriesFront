@@ -70,7 +70,8 @@ export const SPROUT_RING: RingGun = {
   nearDeathCooldownTicks: 1.2 * TICKS_PER_SECOND,
   volleys: 3,
   volleyGapTicks: 11,
-  // À sa première venue, moins d'anneaux et des feuilles plus lentes.
+  // À la première venue du Roi Chou, moins d'anneaux et des feuilles plus lentes. Ses venues seul suivantes partent
+  // de là.
   firstVisit: { volleys: 2, leafSpeed: 5.5 },
 };
 
@@ -181,8 +182,10 @@ export const WAVES = {
     duoHealthShare: 0.6,
     // Dans le duo, les boss attaquent à tour de rôle : une attaque finie, la suivante attend encore ce temps.
     duoAttackGapTicks: 0.25 * TICKS_PER_SECOND,
-    // Une fois tous les tours passés, les boss reviennent plus durs à esquiver.
-    afterFirstRound: { addedVolleys: 1, shotSpeedFactor: 1.15 },
+    // Ce que chaque nouvelle venue ajoute à la précédente : sans limite pour un boss seul, au plus
+    // `duoHighestHardenings` fois pour le duo.
+    eachLaterVisit: { addedVolleys: 1, shotSpeedFactor: 1.15 },
+    duoHighestHardenings: 1,
   },
 };
 

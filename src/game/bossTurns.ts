@@ -1,5 +1,5 @@
 import { WAVES } from "./config";
-import { BossKind, EnemyKind } from "./state";
+import { BossKind } from "./state";
 
 /** Les boss d'une vague de boss. */
 export const bossesOfWave = (wave: number): BossKind[] => {
@@ -8,15 +8,12 @@ export const bossesOfWave = (wave: number): BossKind[] => {
   return turns[(wave / everyWaves - 1) % turns.length];
 };
 
-/** Vrai jusqu'à la première venue de ce boss comprise. */
-export const isUpToFirstVisit = (kind: EnemyKind, wave: number): boolean => wave <= firstVisitWaveOf(kind);
+/** Vrai pour les vagues où les boss viennent à plusieurs. */
+export const isDuoWave = (wave: number): boolean => wave > 0 && wave % WAVES.boss.everyWaves === 0 && bossesOfWave(wave).length > 1;
 
-/** Vrai pour les vagues qui suivent le premier passage de tous les tours. */
-export const isAfterFirstRound = (wave: number): boolean => wave > WAVES.boss.turns.length * WAVES.boss.everyWaves;
+/** Le nombre de passages de tous les tours finis avant cette vague : pour un boss seul à cette vague, le nombre de fois où il est déjà venu seul. */
+export const roundsBeforeWave = (wave: number): number => {
+  const wavesPerRound = WAVES.boss.turns.length * WAVES.boss.everyWaves;
 
-const firstVisitWaveOf = (kind: EnemyKind): number => {
-  const { turns, everyWaves } = WAVES.boss;
-  const firstTurn = turns.findIndex((bosses) => bosses.some((boss) => boss === kind));
-
-  return (firstTurn + 1) * everyWaves;
+  return Math.floor(Math.max(0, wave - 1) / wavesPerRound);
 };

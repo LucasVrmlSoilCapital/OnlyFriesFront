@@ -1,11 +1,11 @@
-import { bossesOfWave, isAfterFirstRound, isUpToFirstVisit } from "./bossTurns";
+import { isDuoWave, roundsBeforeWave } from "./bossTurns";
 import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
 import { duoTurnAfterAttack, mayStartAttack } from "./duoTurns";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, StepResult } from "./state";
+import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, RingGun, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
 import { tickDown } from "./tickDown";
@@ -56,9 +56,8 @@ export const healthAtWave = (kind: Enemy["kind"], wave: number): number => {
   const { health, isBoss } = ENEMIES[kind];
   if (isBoss) {
     const aloneHealth = health * (wave / WAVES.boss.everyWaves);
-    const isWithAnotherBoss = bossesOfWave(wave).length > 1;
 
-    return isWithAnotherBoss ? Math.round(aloneHealth * WAVES.boss.duoHealthShare) : aloneHealth;
+    return isDuoWave(wave) ? Math.round(aloneHealth * WAVES.boss.duoHealthShare) : aloneHealth;
   }
 
   return Math.round(health * (1 + WAVES.healthAddedPerWave * (wave - 1)));
@@ -208,7 +207,7 @@ const nextVolleyOf = (
   enemy: Enemy,
   { target, waveNumber, duoTurn }: { target: Point; waveNumber: number; duoTurn: DuoTurn | null },
 ): Volley | null => {
-  const { volleysInSalvo, shotSpeedFactor } = salvoStrengthOf(gun, enemy, waveNumber);
+  const { volleysInSalvo, shotSpeedFactor } = salvoStrengthOf(gun, waveNumber);
   // Zéro entre deux salves : la volée à venir ouvre alors la suivante.
   const volleysToFire = enemy.volleysLeft || volleysInSalvo;
   const volleyIndex = volleysInSalvo - volleysToFire;
@@ -236,22 +235,34 @@ const nextVolleyOf = (
 };
 
 /** Le nombre de volées d'une salve et le facteur de vitesse de ses tirs à cette vague. */
-const salvoStrengthOf = (gun: Gun, enemy: Enemy, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
-  if (gun.type === "ring" && isUpToFirstVisit(enemy.kind, waveNumber)) {
+const salvoStrengthOf = (gun: Gun, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
+  if (gun.type === "aimed") {
+    return { volleysInSalvo: 1, shotSpeedFactor: 1 };
+  }
+
+  const isDuo = isDuoWave(waveNumber);
+  const rounds = roundsBeforeWave(waveNumber);
+  const hardenings = isDuo ? Math.min(rounds, WAVES.boss.duoHighestHardenings) : rounds;
+  const { volleys, speedFactor } = baseSalvoOf(gun, isDuo);
+  const { addedVolleys, shotSpeedFactor } = WAVES.boss.eachLaterVisit;
+
+  return { volleysInSalvo: volleys + hardenings * addedVolleys, shotSpeedFactor: speedFactor * compounded(shotSpeedFactor, hardenings) };
+};
+
+/** La salve d'un boss avant tout durcissement : le Roi Chou seul part de sa première venue, plus douce. */
+const baseSalvoOf = (gun: RingGun | FanGun, isDuo: boolean): { volleys: number; speedFactor: number } => {
+  if (gun.type === "ring" && !isDuo) {
     const { volleys, leafSpeed } = gun.firstVisit;
 
-    return { volleysInSalvo: volleys, shotSpeedFactor: leafSpeed / AMMUNITION.leaf.speed };
+    return { volleys, speedFactor: leafSpeed / AMMUNITION.leaf.speed };
   }
 
-  const volleysInSalvo = gun.type === "aimed" ? 1 : gun.volleys;
-  if (ENEMIES[enemy.kind].isBoss && isAfterFirstRound(waveNumber)) {
-    const { addedVolleys, shotSpeedFactor } = WAVES.boss.afterFirstRound;
-
-    return { volleysInSalvo: volleysInSalvo + addedVolleys, shotSpeedFactor };
-  }
-
-  return { volleysInSalvo, shotSpeedFactor: 1 };
+  return { volleys: gun.volleys, speedFactor: 1 };
 };
+
+// Multiplié une fois par durcissement : le résultat d'une puissance peut varier d'un moteur à l'autre.
+const compounded = (factor: number, times: number): number =>
+  Array.from({ length: times }).reduce<number>((product) => product * factor, 1);
 
 /** La vitesse de chaque projectile d'une volée, aucun quand la cible d'une nouvelle salve est hors de portée. */
 const volleyVelocitiesOf = (gun: Gun, position: Point, target: Point, volleyIndex: number): Point[] => {
