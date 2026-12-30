@@ -71,11 +71,12 @@ const addGroundedBoss = (game: GameState, position: Point): GameState => {
 
 describe("the boss's attack", () => {
   const sproutPosition = { x: 500, y: 150 };
+  const atFirstVisit = { ...gameWithPlayerAt(center), waveNumber: 5 };
   const leafDirections = (game: GameState) =>
     game.enemyShots.map(({ velocity }) => `${velocity.x.toFixed(2)} ${velocity.y.toFixed(2)}`);
 
   test("the boss bursts a ring of leaves all around it", () => {
-    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+    const game = addGroundedBoss(atFirstVisit, sproutPosition);
 
     const { state } = play(game, SPROUT_RING.cooldownTicks);
 
@@ -103,17 +104,17 @@ describe("the boss's attack", () => {
     return ticksWithRing;
   };
 
-  test("the boss bursts three rings in quick succession", () => {
-    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+  test("the boss bursts two rings in quick succession at his first visit", () => {
+    const game = addGroundedBoss(atFirstVisit, sproutPosition);
 
     const ticks = ringTicks(game, SPROUT_RING.cooldownTicks + 3 * volleyGapTicks);
 
     const first = SPROUT_RING.cooldownTicks;
-    expect(ticks).toEqual([first, first + volleyGapTicks, first + 2 * volleyGapTicks]);
+    expect(ticks).toEqual([first, first + volleyGapTicks]);
   });
 
   test("the next ring is turned, so that the gaps move", () => {
-    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+    const game = addGroundedBoss(atFirstVisit, sproutPosition);
 
     const first = play(game, SPROUT_RING.cooldownTicks);
     const second = play({ ...first.state, enemyShots: [] }, volleyGapTicks);
@@ -122,10 +123,10 @@ describe("the boss's attack", () => {
     expect(leafDirections(second.state)).not.toEqual(leafDirections(first.state));
   });
 
-  // Les trois anneaux partent d'un boss au nord d'une mascotte que rien ne protège, qui marche `walkTicks` ticks
+  // Les deux anneaux partent d'un boss au nord d'une mascotte que rien ne protège, qui marche `walkTicks` ticks
   // vers l'est puis s'arrête.
   const vitaminsAfterTheRings = (walkTicks: number): number => {
-    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+    const game = addGroundedBoss(atFirstVisit, sproutPosition);
     const readyToFire = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
     const playedTicks = 100;
 
@@ -135,18 +136,21 @@ describe("the boss's attack", () => {
   };
 
   test("a mascot that stands in the line of a leaf is hit", () => {
-    expect(vitaminsAfterTheRings(0)).toBe(SPROUT_LEAF.damage);
+    // Une feuille frappe plus fort à la vague 5.
+    const leafDamageAtWave5 = 23;
+
+    expect(vitaminsAfterTheRings(0)).toBe(leafDamageAtWave5);
   });
 
-  test("a mascot that steps between two leaves takes none of the three rings", () => {
-    expect(vitaminsAfterTheRings(9)).toBe(0);
+  test("a mascot that steps between two leaves takes neither of the two rings", () => {
+    expect(vitaminsAfterTheRings(8)).toBe(0);
   });
 
   const bossRightAfterItsRings = (health: number) => {
-    const game = addGroundedBoss(gameWithPlayerAt(center), sproutPosition);
+    const game = addGroundedBoss(atFirstVisit, sproutPosition);
     const readyToFire = { ...game, enemies: [{ ...game.enemies[0], health, gunCooldownTicks: 1 }] };
 
-    return { ...play(readyToFire, 1 + 2 * volleyGapTicks).state, enemyShots: [] };
+    return { ...play(readyToFire, 1 + volleyGapTicks).state, enemyShots: [] };
   };
 
   test("the next rings come 2.5 s after the last one at full life", () => {
@@ -179,7 +183,7 @@ describe("the boss's attack", () => {
   });
 
   test("the boss walks up to the mascot and stops against it", () => {
-    const game = addGroundedBoss(gameWithPlayerAt(center), { x: 500, y: 100 });
+    const game = addGroundedBoss(atFirstVisit, { x: 500, y: 100 });
 
     const { state } = play(game, 600);
 

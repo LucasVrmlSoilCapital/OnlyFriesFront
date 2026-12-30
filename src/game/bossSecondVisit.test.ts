@@ -1,4 +1,4 @@
-import { ENDIVE_FAN, ENDIVE_LEAF, SPROUT_LEAF, SPROUT_RING, WAVES } from "./config";
+import { ENDIVE_FAN, ENDIVE_LEAF, WAVES } from "./config";
 import { distanceBetween } from "./geometry";
 import { BossKind, EnemyShot, GameState } from "./state";
 import { addEnemy, gameWithPlayerAt, play } from "./testGames";
@@ -6,7 +6,7 @@ import { addEnemy, gameWithPlayerAt, play } from "./testGames";
 const center = { x: 500, y: 850 };
 // Hors de portée de sa charge.
 const farEast = { x: 1000, y: 850 };
-const { addedVolleys, shotSpeedFactor } = WAVES.boss.afterFirstRound;
+const { shotSpeedFactor } = WAVES.boss.afterFirstRound;
 const leavesPerRing = 16;
 
 // Le boss cloué au sol, qui ne charge pas, face à une mascotte qui ne craint rien.
@@ -34,16 +34,17 @@ const firstSalvo = (start: GameState): EnemyShot[] => {
 
 const speedOf = ({ velocity }: EnemyShot): number => distanceBetween({ x: 0, y: 0 }, velocity);
 
-describe("the Roi Chou at his second visit", () => {
+describe("the Roi Chou from one visit to the next", () => {
   const salvoAtWave = (wave: number) => firstSalvo(gameWithBossAtWave("sprout", wave));
 
-  test("bursts one more ring at wave 20 than at wave 5", () => {
+  test("bursts two rings at wave 5, three in the duo at wave 15 and four at wave 20", () => {
     const firstVisitSalvo = salvoAtWave(5);
+    const duoSalvo = salvoAtWave(15);
     const secondVisitSalvo = salvoAtWave(20);
 
-    expect(addedVolleys).toBe(1);
-    expect(firstVisitSalvo).toHaveLength(leavesPerRing * SPROUT_RING.volleys);
-    expect(secondVisitSalvo).toHaveLength(leavesPerRing * (SPROUT_RING.volleys + 1));
+    expect(firstVisitSalvo).toHaveLength(2 * leavesPerRing);
+    expect(duoSalvo).toHaveLength(3 * leavesPerRing);
+    expect(secondVisitSalvo).toHaveLength(4 * leavesPerRing);
   });
 
   // Les directions de chaque anneau de la salve, quelle que soit leur vitesse.
@@ -63,13 +64,14 @@ describe("the Roi Chou at his second visit", () => {
     expect(fourth).toEqual(second);
   });
 
-  test("throws his leaves faster at wave 20", () => {
+  test("throws slower leaves at wave 5 than in the duo, and the fastest at wave 20", () => {
     const [firstVisitLeaf] = salvoAtWave(5);
+    const [duoLeaf] = salvoAtWave(15);
     const [secondVisitLeaf] = salvoAtWave(20);
 
-    expect(speedOf(firstVisitLeaf)).toBeCloseTo(SPROUT_LEAF.speed);
-    expect(speedOf(secondVisitLeaf)).toBeCloseTo(SPROUT_LEAF.speed * shotSpeedFactor);
-    expect(shotSpeedFactor).toBeGreaterThan(1);
+    expect(speedOf(firstVisitLeaf)).toBeCloseTo(5.5);
+    expect(speedOf(duoLeaf)).toBeCloseTo(7);
+    expect(speedOf(secondVisitLeaf)).toBeCloseTo(8.05);
   });
 });
 

@@ -73,6 +73,7 @@ export interface RingGun extends Salvo {
   /** L'attente entre deux salves à pleine vie. Elle raccourcit avec la vie du tireur. */
   cooldownTicks: number;
   nearDeathCooldownTicks: number;
+  firstVisit: { volleys: number; leafSpeed: number };
 }
 
 export interface AimedGun {

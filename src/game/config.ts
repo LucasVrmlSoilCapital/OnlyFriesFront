@@ -63,13 +63,15 @@ export const BOOSTS = {
 
 export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
 
-// Le Roi Chou crache trois anneaux de seize feuilles, celui du milieu tourné : le joueur se glisse par les trous.
+// Le Roi Chou crache des anneaux de seize feuilles à la suite, un sur deux tourné : le joueur se glisse par les trous.
 export const SPROUT_RING: RingGun = {
   type: "ring",
   cooldownTicks: 2.5 * TICKS_PER_SECOND,
   nearDeathCooldownTicks: 1.2 * TICKS_PER_SECOND,
   volleys: 3,
   volleyGapTicks: 11,
+  // À la première vague de boss, moins d'anneaux et des feuilles plus lentes.
+  firstVisit: { volleys: 2, leafSpeed: 5.5 },
 };
 
 export const TOMATO_BURST: BurstPower = { type: "burst", ammunition: "seed" };

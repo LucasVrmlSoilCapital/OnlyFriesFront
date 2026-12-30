@@ -1,4 +1,4 @@
-import { bossesOfWave, isAfterFirstRound } from "./bossTurns";
+import { bossesOfWave, isAfterFirstRound, isUpToFirstBossWave } from "./bossTurns";
 import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
@@ -208,9 +208,7 @@ const nextVolleyOf = (
   enemy: Enemy,
   { target, waveNumber, duoTurn }: { target: Point; waveNumber: number; duoTurn: DuoTurn | null },
 ): Volley | null => {
-  const isHardened = ENEMIES[enemy.kind].isBoss && isAfterFirstRound(waveNumber);
-  const { addedVolleys, shotSpeedFactor } = WAVES.boss.afterFirstRound;
-  const volleysInSalvo = volleysPerSalvo(gun) + (isHardened ? addedVolleys : 0);
+  const { volleysInSalvo, shotSpeedFactor } = salvoStrengthOf(gun, enemy, waveNumber);
   // Zéro entre deux salves : la volée à venir ouvre alors la suivante.
   const volleysToFire = enemy.volleysLeft || volleysInSalvo;
   const volleyIndex = volleysInSalvo - volleysToFire;
@@ -228,18 +226,32 @@ const nextVolleyOf = (
     return { opensSalvo, isBigLeaf: true, velocities: [], volleysLeft: 0, attackTicks: BIG_LEAF.legTicks };
   }
 
-  const speedFactor = isHardened ? shotSpeedFactor : 1;
-
   return {
     opensSalvo,
     isBigLeaf: false,
-    velocities: velocities.map((velocity) => scaledBy(velocity, speedFactor)),
+    velocities: velocities.map((velocity) => scaledBy(velocity, shotSpeedFactor)),
     volleysLeft: volleysToFire - 1,
     attackTicks: gun.type === "aimed" ? 0 : (volleysInSalvo - 1) * gun.volleyGapTicks,
   };
 };
 
-const volleysPerSalvo = (gun: Gun): number => (gun.type === "aimed" ? 1 : gun.volleys);
+/** Le nombre de volées d'une salve et le facteur de vitesse de ses tirs à cette vague. */
+const salvoStrengthOf = (gun: Gun, enemy: Enemy, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
+  if (gun.type === "ring" && isUpToFirstBossWave(waveNumber)) {
+    const { volleys, leafSpeed } = gun.firstVisit;
+
+    return { volleysInSalvo: volleys, shotSpeedFactor: leafSpeed / AMMUNITION.leaf.speed };
+  }
+
+  const volleysInSalvo = gun.type === "aimed" ? 1 : gun.volleys;
+  if (ENEMIES[enemy.kind].isBoss && isAfterFirstRound(waveNumber)) {
+    const { addedVolleys, shotSpeedFactor } = WAVES.boss.afterFirstRound;
+
+    return { volleysInSalvo: volleysInSalvo + addedVolleys, shotSpeedFactor };
+  }
+
+  return { volleysInSalvo, shotSpeedFactor: 1 };
+};
 
 /** La vitesse de chaque projectile d'une volée, aucun quand la cible d'une nouvelle salve est hors de portée. */
 const volleyVelocitiesOf = (gun: Gun, position: Point, target: Point, volleyIndex: number): Point[] => {
