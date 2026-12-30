@@ -55,12 +55,21 @@ describe("the jump of the boss", () => {
     expect(state.player.vitamins).toBe(blastDamage);
   });
 
-  test("blasts harder at a later wave", () => {
-    const game = { ...bossAboutToLandAt(center), waveNumber: 11 };
+  test("blasts for 45 vitamins before the waves make the blows harder", () => {
+    const game = bossAboutToLandAt(center);
 
     const { state } = play(game, 1);
 
-    expect(state.player.vitamins).toBe(69);
+    expect(state.player.vitamins).toBe(45);
+  });
+
+  test("blasts harder at a later wave", () => {
+    const game = { ...bossAboutToLandAt(center), waveNumber: 6 };
+
+    const { state } = play(game, 1);
+
+    // 45, plus 13 % par vague après la première : 74,25.
+    expect(state.player.vitamins).toBe(74);
   });
 
   test("spares a mascot that left the marked circle", () => {

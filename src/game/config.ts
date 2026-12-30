@@ -84,7 +84,7 @@ export const SPROUT_JUMP: JumpPower = {
   crouchTicks: 36,
   airTicks: 42,
   blastRadius: 160,
-  blastDamage: 30,
+  blastDamage: 45,
 };
 
 // Le Baron Chicon lance un éventail de feuilles amères et charge en ligne droite.
