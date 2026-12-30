@@ -84,8 +84,9 @@ export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
-// Le nuage qu'un oignon laisse à chaque couche perdue.
-export const ONION_CLOUD = { radius: 90, ticks: 4 * TICKS_PER_SECOND };
+// Le nuage qu'un oignon laisse à chaque couche perdue. Dedans, chaque giclée de ketchup part à côté de la visée :
+// `scatter` est le plus grand écart, en part de la distance parcourue, soit 25 degrés.
+export const ONION_CLOUD = { radius: 90, ticks: 4 * TICKS_PER_SECOND, scatter: 0.466 };
 
 // Le joueur voit le cercle pendant l'accroupissement et le vol : le temps d'en sortir en marchant.
 export const SPROUT_JUMP: JumpPower = {

@@ -1,6 +1,6 @@
-import { ENEMIES, ONION_CLOUD, ONION_LAYERS } from "./config";
-import { GameState } from "./state";
-import { addEnemy, gameWithPlayerAt, play } from "./testGames";
+import { CORN_KERNEL, ENEMIES, KETCHUP, ONION_CLOUD, ONION_LAYERS, PLAYER } from "./config";
+import { GameState, Point, Shot } from "./state";
+import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const east = { x: 900, y: 500 };
@@ -49,4 +49,110 @@ describe("the onion's crying cloud", () => {
     expect(beforeTheEnd.onionClouds).toHaveLength(1);
     expect(atTheEnd.onionClouds).toEqual([]);
   });
+});
+
+const gameInClouds = (positions: Point[]): GameState => {
+  const game = gameWithPlayerAt(center);
+  const onionClouds = positions.map((position, index) => ({ id: 100 + index, position, ticksLeft: ONION_CLOUD.ticks }));
+
+  return { ...game, ticksBeforeNextWave: 10_000, onionClouds };
+};
+
+// L'écart d'un tir à la visée plein est, en part de la distance parcourue.
+const deviationOf = ({ velocity }: Shot) => velocity.y / velocity.x;
+
+/** L'écart de chaque tir de `count` tirs vers l'est. */
+const deviationsOfShotsEast = (start: GameState, count: number, { isAutoShot }: { isAutoShot: boolean }): number[] => {
+  let game = start;
+
+  return Array.from({ length: count }, () => {
+    const ready = { ...game, shots: [], player: { ...game.player, ketchupCooldownTicks: 0, shotsLeft: KETCHUP.potSize } };
+    game = play(ready, 1, { ...IDLE, shootAt: east, isAutoShot }).state;
+
+    return deviationOf(game.shots[0]);
+  });
+};
+
+describe("ketchup shot from inside a cloud", () => {
+  test.each([
+    { trigger: "a click", isAutoShot: false },
+    { trigger: "the automatic shooting", isAutoShot: true },
+  ])("leaves off the aim, up to the scatter on either side, by $trigger", ({ isAutoShot }) => {
+    const game = gameInClouds([center]);
+
+    const deviations = deviationsOfShotsEast(game, 200, { isAutoShot });
+
+    expect(Math.max(...deviations.map(Math.abs))).toBeLessThanOrEqual(ONION_CLOUD.scatter);
+    expect(Math.min(...deviations)).toBeLessThan(-0.8 * ONION_CLOUD.scatter);
+    expect(Math.max(...deviations)).toBeGreaterThan(0.8 * ONION_CLOUD.scatter);
+  });
+
+  test("flies as fast as an aimed one", () => {
+    const game = gameInClouds([center]);
+
+    const { state } = play(game, 1, { ...IDLE, shootAt: east });
+
+    const { x, y } = state.shots[0].velocity;
+    expect(Math.sqrt(x * x + y * y)).toBeCloseTo(KETCHUP.speed);
+  });
+
+  test("has its own angle for each jet of a multiple shot", () => {
+    const inCloud = gameInClouds([center]);
+    const game = { ...inCloud, upgrades: { ...inCloud.upgrades, multiShot: 2 } };
+
+    const { state } = play(game, 1, { ...IDLE, shootAt: east });
+
+    expect(new Set(state.shots.map(deviationOf)).size).toBe(3);
+  });
+
+  test("scatters no more with several clouds than with one", () => {
+    const deviationsInOneCloud = deviationsOfShotsEast(gameInClouds([center]), 50, { isAutoShot: false });
+    const deviationsInThreeClouds = deviationsOfShotsEast(gameInClouds([center, center, center]), 50, { isAutoShot: false });
+
+    expect(deviationsInThreeClouds).toEqual(deviationsInOneCloud);
+  });
+});
+
+describe("a ketchup shot as Bintje enters or leaves a cloud", () => {
+  const edgeOfReach = center.x + ONION_CLOUD.radius + PLAYER.radius;
+
+  test("scatters as soon as Bintje touches the cloud", () => {
+    const game = gameInClouds([{ x: edgeOfReach, y: center.y }]);
+
+    const { state } = play(game, 1, { ...IDLE, shootAt: east });
+
+    expect(state.shots[0].velocity.y).not.toBe(0);
+  });
+
+  test("flies exactly where she aims just past the cloud", () => {
+    const game = gameInClouds([{ x: edgeOfReach + 1, y: center.y }]);
+
+    const { state } = play(game, 1, { ...IDLE, shootAt: east });
+
+    expect(state.shots[0].velocity).toEqual({ x: KETCHUP.speed, y: 0 });
+    expect(state.randomState).toBe(game.randomState);
+  });
+
+  test("is exact again at once when she leaves a cloud", () => {
+    const inCloud = play(gameInClouds([center]), 1, { ...IDLE, shootAt: east }).state;
+    const ready = { ...inCloud, shots: [], player: { ...inCloud.player, ketchupCooldownTicks: 0 } };
+    const outOfCloud = movePlayerTo(ready, { x: center.x, y: 800 });
+
+    const { state } = play(outOfCloud, 1, { ...IDLE, shootAt: { x: 900, y: 800 } });
+
+    expect(state.shots[0].velocity).toEqual({ x: KETCHUP.speed, y: 0 });
+  });
+});
+
+test("a cloud changes nothing for Bintje's walk, her burgers, the vegetables or their shots", () => {
+  const kernel = { id: 90, kind: "kernel" as const, position: { x: 700, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
+  const withoutCloud = { ...addEnemy(gameInClouds([]), "carrot", { x: 600, y: 500 }), enemyShots: [kernel] };
+  const withCloud = { ...withoutCloud, onionClouds: gameInClouds([center]).onionClouds };
+  const input = { ...IDLE, move: { x: 1 as const, y: 0 as const }, throwAt: { x: 600, y: 500 } };
+
+  const clear = play(withoutCloud, 60, input);
+  const clouded = play(withCloud, 60, input);
+
+  expect({ ...clouded.state, onionClouds: [] }).toEqual(clear.state);
+  expect(clouded.events).toEqual(clear.events);
 });

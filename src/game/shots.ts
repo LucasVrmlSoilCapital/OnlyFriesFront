@@ -1,6 +1,7 @@
 import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
+import { scatterVelocity, isInOnionCloud } from "./onionClouds";
 import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
 import { ketchupPerShot, shotCooldownFactor } from "./upgrades";
 
@@ -14,16 +15,15 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
     return { state: cooledState, events: [] };
   }
 
-  const velocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
-  const shots = muzzlesOf(player.position, velocity, ketchupPerShot(state.upgrades.multiShot)).map((position, index) => ({
-    id: state.nextId + index,
-    position,
-    velocity,
-  }));
+  const aimedVelocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
+  const muzzles = muzzlesOf(player.position, aimedVelocity, ketchupPerShot(state.upgrades.multiShot));
+  const { velocities, randomState } = jetVelocitiesOf(state, aimedVelocity, muzzles.length);
+  const shots = muzzles.map((position, index) => ({ id: state.nextId + index, position, velocity: velocities[index] }));
 
   return {
     state: {
       ...cooledState,
+      randomState,
       nextId: state.nextId + shots.length,
       player: {
         ...player,
@@ -78,6 +78,25 @@ const muzzlesOf = (position: Point, velocity: Point, count: number): Point[] => 
 
     return addPoints(position, { x: across.x * place, y: across.y * place });
   });
+};
+
+// Dans un nuage d'oignon, chaque giclée a son propre écart. Hors d'un nuage, aucun tirage.
+const jetVelocitiesOf = (state: GameState, aimedVelocity: Point, count: number): { velocities: Point[]; randomState: number } => {
+  let { randomState } = state;
+
+  if (!isInOnionCloud(state)) {
+    return { velocities: new Array<Point>(count).fill(aimedVelocity), randomState };
+  }
+
+  const velocities: Point[] = [];
+
+  for (let jet = 0; jet < count; jet++) {
+    const scattered = scatterVelocity(aimedVelocity, randomState);
+    randomState = scattered.randomState;
+    velocities.push(scattered.velocity);
+  }
+
+  return { velocities, randomState };
 };
 
 const cooldownAfterShot = ({ boostTicks, upgrades }: GameState, { isAutoShot }: { isAutoShot: boolean }): number => {
