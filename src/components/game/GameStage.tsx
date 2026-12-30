@@ -1,7 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Button } from "../design";
 import { SceneEvent } from "./scene";
-import { VIEW } from "./projection";
 import { GameStats } from "./stats";
 import { UpgradeChoice } from "./UpgradeChoice";
 import { useGameLoop } from "../../hooks/useGameLoop";
@@ -26,8 +25,7 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
       <canvas
         ref={canvasRef}
         aria-label="Le terrain de jeu"
-        className={`max-h-full w-full max-w-full object-contain ${props.isStarted && !isPaused && !upgradesHeldAtChoice ? "cursor-none" : ""}`}
-        style={{ aspectRatio: `${VIEW.width} / ${VIEW.height}`, maxWidth: VIEW.width * 1.3 }}
+        className={`h-full w-full object-contain ${props.isStarted && !isPaused && !upgradesHeldAtChoice ? "cursor-none" : ""}`}
       />
       {upgradesHeldAtChoice && !isPaused && <UpgradeChoice upgrades={upgradesHeldAtChoice} onChoose={chooseUpgrade} />}
       {isPaused && (

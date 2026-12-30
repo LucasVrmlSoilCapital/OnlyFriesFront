@@ -52,6 +52,15 @@ describe("GameStage", () => {
     expect(onQuit).toHaveBeenCalled();
   });
 
+  test("the drawing takes all the room it has, with no width limit", () => {
+    render(startedStage);
+
+    const canvas = screen.getByLabelText("Le terrain de jeu");
+
+    expect(canvas).toHaveClass("h-full", "w-full", "object-contain");
+    expect(canvas.style.maxWidth).toBe("");
+  });
+
   test("the game window is told when the game pauses and when it resumes", () => {
     const onPauseChange = jest.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onPauseChange={onPauseChange} />);

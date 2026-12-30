@@ -321,6 +321,15 @@ describe("GameWindow", () => {
     expect(screen.getByText("partie en attente")).toBeInTheDocument();
   });
 
+  test("the room the drawing leaves around it is dark", () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    const gameFrame = screen.getByTestId("game-frame");
+
+    expect(gameFrame).toHaveClass("bg-ink");
+    expect(gameFrame).not.toHaveAttribute("style");
+  });
+
   test("one click on Jouer starts the game", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 

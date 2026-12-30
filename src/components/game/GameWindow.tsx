@@ -7,7 +7,6 @@ import { PLAYER } from "../../game";
 import { useGameScoreboard } from "../../hooks/useGameScoreboard";
 import { GameResult, saveBestScore } from "./bestScore";
 import { BossBar } from "./BossBar";
-import { STREET_COLOR } from "./draw/scenery";
 import { GameBoosts } from "./GameBoosts";
 import { GameHud } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
@@ -106,7 +105,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
           </h2>
           {isStarted && <GameHud {...stats} />}
         </div>
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-block border-line border-ink" style={{ backgroundColor: STREET_COLOR }}>
+        <div data-testid="game-frame" className="relative min-h-0 flex-1 overflow-hidden rounded-block border-line border-ink bg-ink">
           <GameStage
             key={gameNumber}
             isStarted={isStarted}

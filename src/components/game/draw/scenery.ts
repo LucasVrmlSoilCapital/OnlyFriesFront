@@ -7,8 +7,8 @@ import { flatQuad, wallAlongX, wallAlongY } from "./walls";
 import { SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 
-/** La couleur du trottoir autour de la place : aussi celle des marges de la fenêtre de jeu. */
-export const STREET_COLOR = "#B98C63";
+// La couleur du trottoir autour de la place.
+const STREET_COLOR = "#B98C63";
 
 // Le contour du décor, en pixels : les personnages ont le même.
 const LINE = 2.5;
