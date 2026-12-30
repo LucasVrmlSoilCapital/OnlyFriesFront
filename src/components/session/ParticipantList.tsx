@@ -18,7 +18,7 @@ export const ParticipantList: React.FC<{ participants: Participant[] }> = ({ par
       {participants.map(({ id, name, accessoryIds, status }) => (
         <li key={id} className="flex items-center justify-between gap-tight">
           <span className="flex min-w-0 items-center gap-tight">
-            <ProfilePicture accessoryIds={accessoryIds} className="h-8 w-8" />
+            <ProfilePicture accessoryIds={accessoryIds} className="h-10 w-10" />
             <span className="min-w-0 break-words">{name}</span>
           </span>
           <span className="shrink-0">

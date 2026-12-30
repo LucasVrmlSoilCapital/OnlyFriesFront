@@ -374,7 +374,7 @@ describe("SessionDetailsPage", () => {
     expect(drawnLayersOf(ada)).toEqual(["layer-red-background", "layer-head", "layer-crown"]);
   });
 
-  test("the pictures of the list are 32px", async () => {
+  test("the pictures of the list are 40px", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
@@ -382,7 +382,7 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     const participantsBlock = await screen.findByRole("region", { name: "Statut des participants" });
-    expect(pictureOf(within(participantsBlock).getByRole("listitem"))).toHaveClass("h-8", "w-8");
+    expect(pictureOf(within(participantsBlock).getByRole("listitem"))).toHaveClass("h-10", "w-10");
   });
 
   test("each badge of a participant has the style of its status", async () => {
