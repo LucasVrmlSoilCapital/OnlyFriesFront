@@ -19,3 +19,16 @@ export const ACCESSORY_IDS: readonly string[] = [
   "green-background",
   "awning-background",
 ];
+
+interface PictureMetadata {
+  picture_accessories?: unknown;
+}
+
+/** Les accessoires du compte : ceux de ACCESSORY_IDS, chacun une fois, dans l'ordre de la liste. */
+export const accountAccessoryIdsOf = (metadata: PictureMetadata | undefined): string[] => {
+  // Une personne écrit ce qu'elle veut dans son compte : la valeur se vérifie à chaque lecture.
+  const savedAccessoryIds = metadata?.picture_accessories;
+  if (!Array.isArray(savedAccessoryIds)) return [];
+
+  return ACCESSORY_IDS.filter((id) => savedAccessoryIds.includes(id));
+};
