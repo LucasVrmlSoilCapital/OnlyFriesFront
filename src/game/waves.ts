@@ -1,9 +1,10 @@
+import { bossesOfWave } from "./bossTurns";
 import { ENEMIES, MAP, WAVES } from "./config";
 import { SPLIT_COUNT } from "./defeatPowers";
 import { createEnemy, healthAtWave } from "./enemies";
 import { nextRandom } from "./random";
 import { isInSight } from "./sight";
-import { BossKind, Enemy, EnemyKind, GameEvent, GameState, Point, StepResult, WaitingEnemy } from "./state";
+import { Enemy, EnemyKind, GameEvent, GameState, Point, StepResult, WaitingEnemy } from "./state";
 import { tickDown } from "./tickDown";
 
 const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
@@ -43,13 +44,6 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
   }
 
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
-};
-
-/** Les boss d'une vague de boss. */
-export const bossesOfWave = (wave: number): BossKind[] => {
-  const { turns, everyWaves } = WAVES.boss;
-
-  return turns[(wave / everyWaves - 1) % turns.length];
 };
 
 const startNextWave = (state: GameState): StepResult => {
