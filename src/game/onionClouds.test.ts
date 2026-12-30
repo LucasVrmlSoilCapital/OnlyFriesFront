@@ -21,6 +21,14 @@ describe("the onion's crying cloud", () => {
     expect(state.onionClouds).toEqual([expect.objectContaining({ position: state.enemies[0].position, ticksLeft: ONION_CLOUD.ticks })]);
   });
 
+  test("is announced when it appears", () => {
+    const game = gameWithOnionAt(2 * layerHealth);
+
+    const { state, events } = play(game, 1);
+
+    expect(events).toEqual([{ type: "onionCloudReleased", position: state.onionClouds[0].position }]);
+  });
+
   test("appears where an onion dies", () => {
     const start = gameWithOnionAt(layerHealth);
     const onItsLastLayer = play(start, 1).state;

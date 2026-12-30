@@ -290,6 +290,7 @@ export type GameEvent =
   | { type: "burgerThrown"; position: Point }
   | { type: "explosion"; position: Point; radius: number }
   | { type: "bossLanded"; position: Point; radius: number }
+  | { type: "onionCloudReleased"; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }
   | { type: "pickup"; kind: DropKind; position: Point }

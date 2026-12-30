@@ -38,6 +38,8 @@ const SOUND_VOICES: Record<SoundName, Voice[]> = {
   enemyHit: [note("square", 0, 0.06, 300, 160, 0.5), noise(0, 0.05, 900, 400)],
   playerHit: [note("sawtooth", 0, 0.25, 220, 70), noise(0, 0.12, 1200, 200, 0.6)],
   explosion: [noise(0, 0.5, 2200, 90), note("sine", 0, 0.35, 120, 40)],
+  // Un « pschh » de gaz qui monte et un petit sanglot.
+  onionCloud: [noise(0, 0.35, 500, 2600, 0.8), note("sine", 0.1, 0.12, 620, 480, 0.6), note("sine", 0.25, 0.2, 560, 330, 0.6)],
   pickup: [note("sine", 0, 0.09, 660), note("sine", 0.08, 0.16, 990)],
   wave: [note("triangle", 0, 0.14, 392), note("triangle", 0.12, 0.14, 523), note("triangle", 0.24, 0.3, 659)],
   gameOver: [

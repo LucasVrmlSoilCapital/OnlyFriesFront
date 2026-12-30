@@ -42,6 +42,14 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["sprint"]);
   });
 
+  test("a new onion cloud hisses", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "onionCloudReleased", position }]);
+
+    expect(audio.played).toEqual(["onionCloud"]);
+  });
+
   test("the boss that lands booms", () => {
     const { audio, sound } = startedGame();
 

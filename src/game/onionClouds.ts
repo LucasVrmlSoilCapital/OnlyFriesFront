@@ -2,7 +2,7 @@ import { ONION_CLOUD, PLAYER } from "./config";
 import { circlesTouch, distanceBetween, vectorTowards } from "./geometry";
 import { lostLayersOf } from "./layers";
 import { nextRandom } from "./random";
-import { GameState, Point, StepResult } from "./state";
+import { GameEvent, GameState, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
 export const isInOnionCloud = ({ player, onionClouds }: GameState): boolean =>
@@ -35,8 +35,10 @@ export const releaseOnionClouds = (state: GameState): StepResult => {
   const clouds = peeled.map(({ position }, index) => ({ id: state.nextId + index, position, ticksLeft: ONION_CLOUD.ticks }));
   const enemies = state.enemies.map((enemy) => ({ ...enemy, lostLayersWithCloud: lostLayersOf(enemy) }));
 
+  const events: GameEvent[] = clouds.map(({ position }) => ({ type: "onionCloudReleased", position }));
+
   return {
     state: { ...state, nextId: state.nextId + clouds.length, enemies, onionClouds: [...state.onionClouds, ...clouds] },
-    events: [],
+    events,
   };
 };

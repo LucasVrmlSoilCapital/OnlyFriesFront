@@ -11,6 +11,7 @@ export const SOUND_VOLUMES: Record<SoundName, number> = {
   gameOver: 0.22,
   train: 0.12,
   sprint: 0.14,
+  onionCloud: 0.14,
 };
 
 /** La musique reste sous les sons. */
