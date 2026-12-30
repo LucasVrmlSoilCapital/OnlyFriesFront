@@ -1,6 +1,7 @@
 // deno-fn/session/get_session.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { accountNameOf } from "../_shared/accountName.ts";
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
 /* ---------- Helpers génériques ----------------------------------- */ const STD_ALLOWED = "authorization, x-client-info, apikey, content-type";
@@ -103,7 +104,7 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
     if (!u) return;
     profileById[u.id] = {
       email: u.email ?? null,
-      name: (u.user_metadata?.full_name ?? u.user_metadata?.name ?? null) || null
+      name: accountNameOf(u.user_metadata)
     };
   });
   /* 8) Builders ----------------------------------------------------- */ const buildCmdObj = (cmd)=>({
