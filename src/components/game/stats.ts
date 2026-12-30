@@ -42,8 +42,11 @@ export const statsOf = (
   bosses: bossLivesOf(enemies),
   upgrades,
   isAutoShootingOn,
-  sprintPercent: Math.ceil((100 * player.sprintGauge) / SPRINT.refillTicks / SPRINT_PERCENT_STEP) * SPRINT_PERCENT_STEP,
+  sprintPercent: steppedPercentOf(player.sprintGauge, SPRINT.refillTicks, SPRINT_PERCENT_STEP),
 });
+
+// Arrondi au palier du dessus.
+const steppedPercentOf = (part: number, whole: number, step: number): number => Math.ceil((100 * part) / whole / step) * step;
 
 const bossLivesOf = (enemies: GameState["enemies"]): BossLife[] =>
   enemies
