@@ -1,7 +1,8 @@
 import { bossesOfWave, isAfterFirstRound } from "./bossTurns";
-import { AMMUNITION, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
+import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
+import { duoTurnAfterAttack, mayStartAttack } from "./duoTurns";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { AmmunitionKind, BigLeaf, Dash, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, StepResult } from "./state";
@@ -53,22 +54,29 @@ export const healthAtWave = (kind: Enemy["kind"], wave: number): number => {
 };
 
 export const moveEnemies = (state: GameState): StepResult => {
+  let { duoTurn } = state;
   const events: GameEvent[] = [];
   const enemies = state.enemies.map((enemy) => {
-    const jump = nextJump(enemy, state.player.position);
+    const jump = nextJump(enemy, state.player.position, { mayStart: mayStartAttack(duoTurn, enemy) });
+    if (jump?.phase === "crouching" && enemy.jump?.phase === "resting") {
+      duoTurn = duoTurnAfterAttack(duoTurn, state.enemies, enemy, jumpTicksOf(enemy.kind));
+    }
     if (jump?.phase === "landing") {
       events.push(landingEventOf(enemy.kind, jump.target));
     }
-    const dash = nextDash(enemy, state.player.position);
+    const dash = nextDash(enemy, state.player.position, { mayStart: mayStartAttack(duoTurn, enemy) });
+    if (dash !== null && enemy.dash === null) {
+      duoTurn = duoTurnAfterAttack(duoTurn, state.enemies, enemy, dashTicksOf(enemy.kind));
+    }
 
     return { ...enemy, position: jumpPositionOf(enemy, jump) ?? walkedPosition(enemy, dash, state), dash, jump };
   });
 
-  return { state: { ...state, enemies }, events };
+  return { state: { ...state, enemies, duoTurn }, events };
 };
 
 export const fireGuns = (state: GameState): StepResult => {
-  let { nextId } = state;
+  let { nextId, duoTurn } = state;
   const enemyShots: EnemyShot[] = [...state.enemyShots];
   const bigLeaves: BigLeaf[] = [...state.bigLeaves];
   const events: GameEvent[] = [];
@@ -87,7 +95,8 @@ export const fireGuns = (state: GameState): StepResult => {
     // Zéro entre deux salves : la volée à venir ouvre alors la suivante.
     const volleysToFire = enemy.volleysLeft || volleysInSalvo;
     const volleyIndex = volleysInSalvo - volleysToFire;
-    const velocities = cooldown > 0 ? [] : volleyOf(gun, enemy.position, target, volleyIndex);
+    const isWaitingItsTurn = volleyIndex === 0 && !mayStartAttack(duoTurn, enemy);
+    const velocities = cooldown > 0 || isWaitingItsTurn ? [] : volleyOf(gun, enemy.position, target, volleyIndex);
     if (velocities.length === 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
@@ -96,7 +105,14 @@ export const fireGuns = (state: GameState): StepResult => {
     if (volleyIndex === 0 && isBigLeafNext(enemy)) {
       // La grande feuille remplace la salve entière.
       bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
+      // L'autre boss attend que la feuille fasse demi-tour.
+      duoTurn = duoTurnAfterAttack(duoTurn, state.enemies, enemy, BIG_LEAF.legTicks);
       return afterVolley(gun, enemy, 0);
+    }
+
+    if (volleyIndex === 0) {
+      const salvoTicks = gun.type === "aimed" ? 0 : (volleysInSalvo - 1) * gun.volleyGapTicks;
+      duoTurn = duoTurnAfterAttack(duoTurn, state.enemies, enemy, salvoTicks);
     }
 
     const speedFactor = isHardened ? WAVES.boss.afterFirstRound.shotSpeedFactor : 1;
@@ -108,7 +124,13 @@ export const fireGuns = (state: GameState): StepResult => {
     return afterVolley(gun, enemy, volleysToFire - 1);
   });
 
-  return { state: { ...state, nextId, enemies, enemyShots, bigLeaves }, events };
+  return { state: { ...state, nextId, enemies, enemyShots, bigLeaves, duoTurn }, events };
+};
+
+const jumpTicksOf = (kind: Enemy["kind"]): number => {
+  const { power } = ENEMIES[kind];
+
+  return power?.type === "jump" ? power.crouchTicks + power.airTicks : 0;
 };
 
 const landingEventOf = (kind: Enemy["kind"], position: Point): GameEvent => {
@@ -116,6 +138,12 @@ const landingEventOf = (kind: Enemy["kind"], position: Point): GameEvent => {
   const radius = power?.type === "jump" ? power.blastRadius : 0;
 
   return { type: "bossLanded", position, radius };
+};
+
+const dashTicksOf = (kind: Enemy["kind"]): number => {
+  const { power } = ENEMIES[kind];
+
+  return power?.type === "dash" ? power.windupTicks + power.dashTicks : 0;
 };
 
 const walkedPosition = (enemy: Enemy, dash: Dash | null, state: GameState): Point => {

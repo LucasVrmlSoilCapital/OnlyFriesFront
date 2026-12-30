@@ -1,5 +1,6 @@
 import { moveBigLeaves } from "./bigLeaf";
 import { wearOffBoosts } from "./boosts";
+import { advanceDuoTurn } from "./duoTurns";
 import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
@@ -21,6 +22,7 @@ const TICK_PHASES: TickPhase[] = [
   movePlayer,
   shootKetchup,
   throwBurger,
+  advanceDuoTurn,
   moveEnemies,
   separateEnemies,
   fireGuns,

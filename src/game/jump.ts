@@ -3,7 +3,11 @@ import { Circle, circlesTouch, moveWithinMap, pointBetween } from "./geometry";
 import { Enemy, Jump, JumpPower, Point } from "./state";
 
 /** Le saut d'un légume au tick suivant : repos, accroupissement, vol et retombée se suivent. */
-export const nextJump = ({ kind, position, jump }: Enemy, player: Point): Jump | null => {
+export const nextJump = (
+  { kind, position, jump }: Enemy,
+  player: Point,
+  { mayStart }: { mayStart: boolean },
+): Jump | null => {
   const { power, radius } = ENEMIES[kind];
   if (power?.type !== "jump" || jump === null) {
     return null;
@@ -17,6 +21,11 @@ export const nextJump = ({ kind, position, jump }: Enemy, player: Point): Jump |
 
   switch (jump.phase) {
     case "resting":
+      // Le saut prêt attend son tour.
+      if (!mayStart) {
+        return jump;
+      }
+
       // Là où le légume tient, hors des décors.
       const target = moveWithinMap({ position: player, radius }, { x: 0, y: 0 });
       return { phase: "crouching", ticksLeft: power.crouchTicks, target };

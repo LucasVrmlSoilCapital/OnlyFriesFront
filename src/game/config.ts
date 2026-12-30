@@ -175,6 +175,8 @@ export const WAVES = {
     escortCarrots: 4,
     turns: BOSS_TURNS,
     duoHealthShare: 0.6,
+    // Dans le duo, les boss attaquent à tour de rôle : une attaque finie, la suivante attend encore ce temps.
+    duoAttackGapTicks: 0.75 * TICKS_PER_SECOND,
     // Une fois tous les tours passés, les boss reviennent plus durs à esquiver.
     afterFirstRound: { addedVolleys: 1, shotSpeedFactor: 1.15 },
   },

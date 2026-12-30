@@ -226,6 +226,15 @@ export interface Drop {
   position: Point;
 }
 
+/**
+ * Le tour d'attaque des boss d'un duo : qui a attaqué en dernier, et les ticks avant que l'autre boss puisse attaquer.
+ * Ces ticks couvrent la fin de la dernière attaque, plus `duoAttackGapTicks`.
+ */
+export interface DuoTurn {
+  lastAttackerId: number;
+  ticksLeft: number;
+}
+
 export interface GameState {
   tick: number;
   randomState: number;
@@ -240,6 +249,8 @@ export interface GameState {
   shots: Shot[];
   enemyShots: EnemyShot[];
   bigLeaves: BigLeaf[];
+  /** `null` hors d'un duo, et quand l'un comme l'autre peut attaquer. */
+  duoTurn: DuoTurn | null;
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
