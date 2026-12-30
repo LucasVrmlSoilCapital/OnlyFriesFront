@@ -34,11 +34,11 @@ describe("the boss", () => {
 
   test("the boss comes back tougher at its next visit", () => {
     const first = sproutOf(playWave(5).state);
-    const second = sproutOf(playWave(15).state);
+    const second = sproutOf(playWave(20).state);
 
     expect(first?.health).toBe(ENEMIES.sprout.health);
-    expect(second?.health).toBe(3 * ENEMIES.sprout.health);
-    expect(second?.maxHealth).toBe(3 * ENEMIES.sprout.health);
+    expect(second?.health).toBe(4 * ENEMIES.sprout.health);
+    expect(second?.maxHealth).toBe(4 * ENEMIES.sprout.health);
     expect(ENEMIES.sprout.health).toBeGreaterThanOrEqual(5 * ENEMIES.broccoli.health);
   });
 });

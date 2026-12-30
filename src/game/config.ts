@@ -139,7 +139,7 @@ export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number;
 };
 
 // Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
-const BOSS_TURNS: BossKind[][] = [["sprout"], ["endive"]];
+const BOSS_TURNS: BossKind[][] = [["sprout"], ["endive"], ["sprout", "endive"]];
 
 export const WAVES = {
   // La vague suivante arrive après cette pause, une fois tous les ennemis battus.

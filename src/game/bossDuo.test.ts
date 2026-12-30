@@ -1,0 +1,79 @@
+import { ENEMIES, TICKS_PER_SECOND, WAVES } from "./config";
+import { EnemyKind, GameState, StepResult } from "./state";
+import { gameWithPlayerAt, play, playWaveAt } from "./testGames";
+
+const center = { x: 500, y: 850 };
+
+const duoWave = 15;
+
+const bossesOf = (game: GameState) => game.enemies.filter((enemy) => ENEMIES[enemy.kind].isBoss);
+
+// La vague 15 à son arrivée, avec une mascotte qui ne craint rien.
+const gameWithDuo = (): GameState => {
+  const { state } = playWaveAt(center, duoWave);
+
+  return { ...state, player: { ...state.player, protectedTicks: 100_000 } };
+};
+
+// La partie avec les seuls boss de ces sortes, sans leur escorte.
+const keepOnlyEnemiesOf = (game: GameState, kinds: EnemyKind[]): GameState => ({
+  ...game,
+  enemies: game.enemies.filter((enemy) => kinds.includes(enemy.kind)),
+});
+
+// Les attaques des boss visibles après un tick.
+const attacksOf = ({ state, events }: StepResult): string[] => [
+  ...state.enemyShots.map((shot) => shot.kind),
+  ...state.bigLeaves.map(() => "big leaf"),
+  ...state.enemies.filter((enemy) => enemy.dash?.phase === "dashing").map(() => "charge"),
+  ...events.filter((event) => event.type === "bossLanded").map(() => "jump"),
+];
+
+const attacksSeenOver = (startingGame: GameState, ticks: number): Set<string> => {
+  let game = startingGame;
+  const attacks: string[] = [];
+
+  for (let tick = 0; tick < ticks; tick++) {
+    const step = play(game, 1);
+    attacks.push(...attacksOf(step));
+    game = step.state;
+  }
+
+  return new Set(attacks);
+};
+
+describe("the two bosses at wave 15", () => {
+  test("arrive together, with the carrots", () => {
+    const { state } = playWaveAt(center, duoWave);
+
+    expect(state.enemies.map((enemy) => enemy.kind)).toEqual(["sprout", "endive", "carrot", "carrot", "carrot", "carrot"]);
+  });
+
+  test("each use all their attacks", () => {
+    const game = gameWithDuo();
+
+    const attacks = attacksSeenOver(game, 40 * TICKS_PER_SECOND);
+
+    expect(attacks).toEqual(new Set(["leaf", "jump", "bitterLeaf", "big leaf", "charge"]));
+  });
+
+  test("hold the next wave while one of them stands", () => {
+    const game = keepOnlyEnemiesOf(gameWithDuo(), ["endive"]);
+
+    const { state } = play(game, WAVES.pauseTicks);
+
+    expect(state.waveNumber).toBe(duoWave);
+  });
+
+  test("let the next wave come once both are beaten", () => {
+    const duo = keepOnlyEnemiesOf(gameWithDuo(), ["sprout", "endive"]);
+    // Toutes les améliorations prises : aucun choix n'arrête la partie.
+    const upgrades = { multiShot: 2, blast: 2, sprint: 2 };
+    const game = { ...duo, upgrades, enemies: duo.enemies.map((boss) => ({ ...boss, health: 0 })) };
+
+    const { state } = play(game, WAVES.pauseTicks);
+
+    expect(bossesOf(state)).toEqual([]);
+    expect(state.waveNumber).toBe(duoWave + 1);
+  });
+});
