@@ -104,3 +104,7 @@ The choice of the friterie goes live with one migration, two function deploys an
 3. Merge the front.
 
 The two functions use the column `session.friterie_id`, so they fail when they are deployed before the migration. A front merged before the deploys creates every session with the usual friterie. A session without `friterie_id` uses the usual friterie.
+
+### Names
+
+A name shown to other people loses the spaces around it and is cut at 24 characters. This rule goes live with three function deploys, and no migration: `get_session`, `get_session_podium` and `end_game`. The front does not depend on them.
