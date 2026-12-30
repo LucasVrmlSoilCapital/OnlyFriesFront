@@ -2,8 +2,8 @@ import { ENEMIES } from "./config";
 import { distanceBetween, vectorTowards } from "./geometry";
 import { Dash, DashPower, Enemy, Point } from "./state";
 
-/** La charge d'un légume au tick suivant : il la commence à portée, puis élan, charge et repos se suivent. */
-export const nextDash = ({ kind, position, dash }: Enemy, target: Point): Dash | null => {
+/** La charge d'un légume au tick suivant : il la commence à portée et hors d'une salve, puis élan, charge et repos se suivent. */
+export const nextDash = ({ kind, position, dash, volleysLeft }: Enemy, target: Point): Dash | null => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "dash") {
     return null;
@@ -11,7 +11,8 @@ export const nextDash = ({ kind, position, dash }: Enemy, target: Point): Dash |
   if (dash !== null) {
     return advancedDash(dash, power);
   }
-  if (distanceBetween(position, target) > power.range) {
+  // Au milieu d'une salve, le légume la finit avant de prendre son élan.
+  if (volleysLeft > 0 || distanceBetween(position, target) > power.range) {
     return null;
   }
 

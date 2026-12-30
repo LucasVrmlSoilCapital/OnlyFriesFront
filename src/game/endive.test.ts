@@ -45,13 +45,42 @@ describe("the two bosses", () => {
 });
 
 describe("the Baron Chicon's attacks", () => {
-  test("throws a fan of five bitter leaves toward the mascot", () => {
+  test("throws a fan of seven bitter leaves toward the mascot, too close together to slip between", () => {
     const { state } = play(gameWithBaron(farEast), ENDIVE_FAN.cooldownTicks);
 
     const headings = new Set(state.enemyShots.map(({ velocity }) => (velocity.y / -velocity.x).toFixed(2)));
-    expect(state.enemyShots.map((shot) => shot.kind)).toEqual(new Array(5).fill("bitterLeaf"));
+    expect(state.enemyShots.map((shot) => shot.kind)).toEqual(new Array(7).fill("bitterLeaf"));
     expect(state.enemyShots.every((shot) => shot.velocity.x < 0)).toBe(true);
-    expect(headings).toEqual(new Set(["-0.50", "-0.25", "0.00", "0.25", "0.50"]));
+    expect(headings).toEqual(new Set(["-0.48", "-0.32", "-0.16", "0.00", "0.16", "0.32", "0.48"]));
+  });
+
+  const { volleyGapTicks } = ENDIVE_FAN;
+  const southEast = { x: farEast.x, y: center.y + 500 };
+
+  // Le premier éventail vient de partir vers la mascotte, à l'ouest du Baron.
+  const firstFanJustThrown = (): GameState => {
+    const { state } = play(gameWithBaron(farEast), ENDIVE_FAN.cooldownTicks);
+
+    return { ...state, enemyShots: [] };
+  };
+
+  test("aims the next fan of the salvo where the mascot stands by then", () => {
+    const stepped = movePlayerTo(firstFanJustThrown(), southEast);
+
+    const { state } = play(stepped, volleyGapTicks);
+
+    const [, , , middleLeaf] = state.enemyShots;
+    const [baron] = state.enemies;
+    const toMascot = Math.atan2(southEast.y - baron.position.y, southEast.x - baron.position.x);
+    expect(Math.atan2(middleLeaf.velocity.y, middleLeaf.velocity.x)).toBeCloseTo(toMascot, 1);
+  });
+
+  test("throws three fans in a salvo, even at a mascot that left its range", () => {
+    const gone = movePlayerTo(firstFanJustThrown(), { x: farEast.x + ENDIVE_FAN.range + 200, y: center.y });
+
+    const { state } = play(gone, 3 * volleyGapTicks);
+
+    expect(state.enemyShots).toHaveLength(2 * 7);
   });
 
   test("shows the line of its charge before it charges straight to where the mascot stood", () => {
@@ -65,6 +94,16 @@ describe("the Baron Chicon's attacks", () => {
     expect(beforeCharge.enemies[0].position).toEqual(windup.enemies[0].position);
     expect(charged.enemies[0].position.y).toBe(center.y);
     expect(east.x - charged.enemies[0].position.x).toBeGreaterThan(300);
+  });
+
+  test("finishes its salvo of fans before it prepares a charge", () => {
+    const inRange = movePlayerTo(firstFanJustThrown(), { x: farEast.x - ENDIVE_CHARGE.range + 100, y: center.y });
+
+    const duringSalvo = play(inRange, 2 * volleyGapTicks).state;
+    const { state } = play(duringSalvo, 1);
+
+    expect(duringSalvo.enemies[0].dash).toBeNull();
+    expect(state.enemies[0].dash?.phase).toBe("windup");
   });
 
   test("throws no leaf while it prepares and makes its charge", () => {

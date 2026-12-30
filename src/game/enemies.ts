@@ -169,7 +169,7 @@ const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ?
 
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 
-/** La vitesse de chaque projectile tiré maintenant, aucun quand la cible est hors de portée. */
+/** La vitesse de chaque projectile tiré maintenant, aucun quand la cible d'une nouvelle salve est hors de portée. */
 const volleyOf = (gun: Gun, { position, volleysLeft }: Enemy, target: Point): Point[] => {
   if (gun.type === "ring") {
     // Une volée de la salve sur deux est tournée : rester dans un trou ne suffit pas.
@@ -178,7 +178,8 @@ const volleyOf = (gun: Gun, { position, volleysLeft }: Enemy, target: Point): Po
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
-  if (distanceBetween(position, target) > gun.range) {
+  // Une salve commencée va jusqu'au bout.
+  if (volleysLeft === 0 && distanceBetween(position, target) > gun.range) {
     return [];
   }
   if (gun.type === "fan") {
@@ -200,11 +201,11 @@ const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point
   });
 };
 
-const volleysPerSalvo = (gun: Gun): number => (gun.type === "ring" ? gun.volleys : 1);
+const volleysPerSalvo = (gun: Gun): number => (gun.type === "aimed" ? 1 : gun.volleys);
 
 /** Le tireur après une volée qui laisse `volleysLeft` volées à sa salve. */
 const afterVolley = (gun: Gun, enemy: Enemy, volleysLeft: number): Enemy => {
-  if (gun.type === "ring" && volleysLeft > 0) {
+  if (gun.type !== "aimed" && volleysLeft > 0) {
     return { ...enemy, volleysLeft, gunCooldownTicks: gun.volleyGapTicks };
   }
 

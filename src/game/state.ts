@@ -57,7 +57,7 @@ export interface Salvo {
 }
 
 /** Une arme qui lance des projectiles en éventail vers la cible. */
-export interface FanGun {
+export interface FanGun extends Salvo {
   type: "fan";
   cooldownTicks: number;
   range: number;

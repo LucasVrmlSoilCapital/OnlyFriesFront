@@ -90,7 +90,7 @@ export const SPROUT_JUMP: JumpPower = {
 };
 
 // Le Baron Chicon lance un éventail de feuilles amères et charge en ligne droite.
-export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2 * TICKS_PER_SECOND, range: 600, count: 5, spread: 0.25 };
+export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2 * TICKS_PER_SECOND, range: 600, count: 7, spread: 0.16, volleys: 3, volleyGapTicks: 24 };
 
 export const ENDIVE_CHARGE: DashPower = {
   type: "dash",
