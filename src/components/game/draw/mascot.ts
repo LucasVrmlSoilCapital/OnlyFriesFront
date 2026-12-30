@@ -1,4 +1,5 @@
 import { MascotFace } from "../scene";
+import { aimingHandAt, POT_SHOULDER } from "./potHold";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, INK, OUTLINE, PALETTE, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
 
 export interface MascotPose {
@@ -278,9 +279,7 @@ const drawFreeArm = (ctx: Ctx, face: MascotFace, stride: number) => {
 
 // Le bras tient un pot de ketchup souple, tourné vers le point visé.
 const drawPotArm = (ctx: Ctx, aimAngle: number, recoil: number) => {
-  const shoulder = { x: 184, y: 240 };
-  const reach = 46 - recoil * 18;
-  const hand = { x: shoulder.x + Math.cos(aimAngle) * reach, y: shoulder.y + Math.sin(aimAngle) * reach * 0.7 };
+  const hand = aimingHandAt(aimAngle, recoil);
 
   withTransform(
     ctx,
@@ -293,7 +292,7 @@ const drawPotArm = (ctx: Ctx, aimAngle: number, recoil: number) => {
     () => drawSaucePot(ctx, recoil),
   );
 
-  drawLimb(ctx, new Path2D(`M${shoulder.x} ${shoulder.y}Q${(shoulder.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
+  drawLimb(ctx, new Path2D(`M${POT_SHOULDER.x} ${POT_SHOULDER.y}Q${(POT_SHOULDER.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
   drawShape(ctx, ellipse(hand.x + 6, hand.y + 12, 16), PALETTE.arm);
 };
 
