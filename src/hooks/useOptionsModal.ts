@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MenuItemT, MenuItemOptionT, SelectedOption } from '../types/menu';
+import { toSelectedOption } from '../utils/toSelectedOption';
 
 export const useOptionsModal = (item: MenuItemT) => {
   const [selectedOptions, setSelectedOptions] = useState<{ [optionId: string]: number[] }>({});
@@ -51,18 +52,7 @@ export const useOptionsModal = (item: MenuItemT) => {
   const getFormattedOptions = (): SelectedOption[] => {
     return Object.entries(selectedOptions).map(([optionId, choiceIds]) => {
       const option = item.options.find(opt => opt.id === optionId)!;
-      return {
-        optionId,
-        optionName: option.name?.fr || option.name?.en || 'Option',
-        choices: choiceIds.map(choiceId => {
-          const choice = option.options.find(choice => choice.id === choiceId)!;
-          return {
-            choiceId,
-            choiceName: choice.name?.fr || choice.name?.en || 'Choix',
-            price: choice.price?.regular ? parseFloat(choice.price.regular) : 0
-          };
-        })
-      };
+      return toSelectedOption(option, choiceIds);
     });
   };
 
