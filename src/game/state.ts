@@ -224,12 +224,15 @@ export interface ThrownBurger {
   blastRadius: number;
 }
 
-/** Le nuage d'oignon : il reste là où il est né. */
-export interface OnionCloud {
+/** Un rond au sol, qui reste là où il est né et disparaît au bout d'un temps. */
+export interface GroundZone {
   id: number;
   position: Point;
   ticksLeft: number;
 }
+
+/** Le nuage d'oignon. */
+export type OnionCloud = GroundZone;
 
 /** Un bonus dont l'effet dure un temps. */
 export type BoostKind = "mayo" | "samurai";
