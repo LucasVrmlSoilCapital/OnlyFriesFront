@@ -840,3 +840,33 @@ describe("a garlic and its reach", () => {
   });
 });
 
+// Le nombre de tracés que le viseur ajoute à l'image pendant que le tir automatique est allumé.
+const crosshairMarkCountIn = (scene: Scene) => {
+  const pictureWith = (showsCrosshair: boolean) => {
+    const canvas = document.createElement("canvas");
+    const { ctx } = canvases.contextOf(canvas);
+    drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, isAutoShootingOn: true, showsCrosshair, spriteCache: createSpriteCache(1) });
+
+    return canvases.contextOf(canvas).picture();
+  };
+
+  return pictureWith(true).length - pictureWith(false).length;
+};
+
+describe("the mark of the automatic shooting", () => {
+  test("is drawn on a vegetable 450 from Bintje", () => {
+    const scene = sceneWithEnemyAt({ x: 950, y: 500 });
+
+    const crosshairMarkCount = crosshairMarkCountIn(scene);
+
+    expect(crosshairMarkCount).toBeGreaterThan(0);
+  });
+
+  test("is not drawn when the nearest vegetable is farther than 450", () => {
+    const scene = sceneWithEnemyAt({ x: 951, y: 500 });
+
+    const crosshairMarkCount = crosshairMarkCountIn(scene);
+
+    expect(crosshairMarkCount).toBe(0);
+  });
+});

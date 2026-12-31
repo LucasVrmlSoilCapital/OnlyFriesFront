@@ -13,7 +13,7 @@ const DIRECTION_KEYS = {
 const THROW_KEY = "Space";
 const RELOAD_KEY = "r";
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
-// Allume et éteint le tir automatique sur l'ennemi le plus proche, pour jouer sans souris.
+// Allume et éteint le tir automatique, pour jouer sans souris.
 const AUTO_SHOOTING_KEY = "e";
 
 // Les chiffres choisissent les améliorations dans l'ordre où elles sont proposées.
@@ -30,6 +30,17 @@ const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOO
 export const gameKeyOf = ({ key, code }: Pick<KeyboardEvent, "key" | "code">): string | undefined =>
   [key.toLowerCase(), code].find((gameKey) => GAME_KEYS.includes(gameKey));
 
+/**
+ * Ce que visent les tirs et le burger quand le tir automatique est allumé. `shootAt` : le légume le plus proche à portée
+ * de la mascotte. `throwAt` : le légume le plus proche, même hors de portée. `null` sans légume à viser.
+ */
+export interface AutoAim {
+  shootAt: Point | null;
+  throwAt: Point | null;
+}
+
+const NO_AUTO_AIM: AutoAim = { shootAt: null, throwAt: null };
+
 export interface Controls {
   pressKey: (gameKey: string) => void;
   releaseKey: (gameKey: string) => void;
@@ -45,9 +56,9 @@ export interface Controls {
   /**
    * L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois.
    * Un appui ne lance qu'un burger, même tenu. La touche du rechargement aussi ne compte qu'à l'appui.
-   * Le tir automatique vise `nearestEnemy` au lieu du curseur.
+   * Le tir automatique vise `autoAim` au lieu du curseur.
    */
-  readTickInput: (cameraOrigin: Point, nearestEnemy?: Point | null) => TickInput;
+  readTickInput: (cameraOrigin: Point, autoAim?: AutoAim) => TickInput;
   cursor: () => Point;
 }
 
@@ -121,7 +132,7 @@ export const createControls = (): Controls => {
       wasReloadPressed = false;
     },
     isAutoShootingOn: () => isAutoShootingOn,
-    readTickInput: (cameraOrigin, nearestEnemy = null) => {
+    readTickInput: (cameraOrigin, autoAim = NO_AUTO_AIM) => {
       const isShooting = trigger.isHeld || trigger.wasPressed;
       const isThrowing = wasThrowPressed;
       trigger = { ...trigger, wasPressed: false };
@@ -135,9 +146,9 @@ export const createControls = (): Controls => {
       const move = moveOf(heldKeys);
       const isSprintKeyHeld = SPRINT_KEYS.some((gameKey) => heldKeys.has(gameKey));
       if (isAutoShootingOn) {
-        const throwAt = isThrowing ? nearestEnemy : null;
+        const throwAt = isThrowing ? autoAim.throwAt : null;
 
-        return { move, shootAt: nearestEnemy, isAutoShot: true, throwAt, isReloadKeyPressed, isSprintKeyHeld, ...choice };
+        return { move, shootAt: autoAim.shootAt, isAutoShot: true, throwAt, isReloadKeyPressed, isSprintKeyHeld, ...choice };
       }
 
       const aimedPoint = drawingPointAt(cursor, cameraOrigin);

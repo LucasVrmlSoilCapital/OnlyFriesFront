@@ -63,8 +63,9 @@ export const VITAMINS = { full: 100 };
 // Le pot contient `potSize` tirs, un par salve. Vide, il se recharge en `reloadTicks`.
 export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12, potSize: 24, reloadTicks: TICKS_PER_SECOND };
 
-// La part de la cadence de la souris que garde le tir automatique, qui ne demande pas de viser.
-export const AUTO_SHOOTING = { paceShare: 2 / 3 };
+// Le tir automatique ne demande pas de viser : il garde la part `paceShare` de la cadence de la souris, et ne vise
+// qu'un légume à `reach` de la mascotte au plus, de centre à centre.
+export const AUTO_SHOOTING = { paceShare: 2 / 3, reach: 450 };
 
 export const BURGER = { flightTicks: 40, blastRadius: 120, damage: 4, cooldownTicks: 30 };
 

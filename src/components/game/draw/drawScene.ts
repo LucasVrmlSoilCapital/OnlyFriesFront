@@ -3,7 +3,7 @@ import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
-import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToThrow, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
+import { autoAimOf, Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToThrow, isJumping, mascotFace, Scene, SHOOTING_TICKS } from "../scene";
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
 import { drawFlame, drawTrailScorch } from "./fire";
@@ -87,7 +87,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   const flyingCloudsOnScreen = game.onionClouds.flatMap((cloud) => (cloud.phase === "flying" ? [cloud] : [])).filter(isOnScreen);
   const patchesOnScreen = game.sporePatches.filter(isOnScreen);
   const trailFlamesOnScreen = game.trailFlames.filter(isOnScreen);
-  const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
+  const target = isAutoShootingOn ? autoAimOf(game).shootAt : null;
   // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
   const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
 

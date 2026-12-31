@@ -4,7 +4,7 @@ import { addDrop, addEnemy, gameWithPlayerAt, IDLE } from "../../game/testGames"
 import { cameraOrigin } from "./camera";
 import { createControls } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
-import { advanceScene, advanceSceneWithControls, createScene, enemyFace, mascotFace, nearestEnemyPosition, Scene } from "./scene";
+import { advanceScene, advanceSceneWithControls, autoAimOf, createScene, enemyFace, mascotFace, Scene } from "./scene";
 import { isTrainWhistling } from "./train";
 
 const center = { x: 500, y: 500 };
@@ -181,7 +181,7 @@ describe("the boss's jump on screen", () => {
     const carrot = createEnemy({ id: 2, kind: "carrot", position: { x: 500, y: 900 } });
     const game = { ...gameWithPlayerAt(center), enemies: [sproutInPhase(airborne), carrot] };
 
-    const aimedPosition = nearestEnemyPosition(game);
+    const aimedPosition = autoAimOf(game).shootAt;
 
     expect(aimedPosition).toEqual(carrot.position);
   });
@@ -234,6 +234,38 @@ describe("automatic shooting", () => {
 
     expect(shot.velocity.x).toBeCloseTo(KETCHUP.speed);
     expect(shot.velocity.y).toBeCloseTo(0);
+  });
+
+  test("shoots at a vegetable 450 away, centre to centre", () => {
+    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 950, y: 500 }));
+    const controls = createControls();
+    controls.pressKey("e");
+
+    const { game } = advanceSceneWithControls(scene, controls);
+
+    expect(game.shots).toHaveLength(1);
+  });
+
+  test("does not shoot when the nearest vegetable is farther than 450", () => {
+    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 951, y: 500 }));
+    const controls = createControls();
+    controls.pressKey("e");
+
+    const { game } = advanceSceneWithControls(scene, controls);
+
+    expect(game.shots).toEqual([]);
+  });
+
+  test("the space bar throws the burger at the nearest vegetable, even farther than 450", () => {
+    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 951, y: 500 }));
+    const controls = createControls();
+    controls.pressKey("e");
+
+    controls.pressKey("Space");
+
+    const { game } = advanceSceneWithControls(scene, controls);
+
+    expect(game.thrownBurgers.map((burger) => burger.target)).toEqual([{ x: 951, y: 500 }]);
   });
 });
 

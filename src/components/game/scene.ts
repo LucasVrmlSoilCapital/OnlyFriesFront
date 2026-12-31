@@ -1,6 +1,7 @@
 import {
   AMMUNITION,
   AmmunitionKind,
+  AUTO_SHOOTING,
   BossKind,
   bossesOfWave,
   canOpenSalvo,
@@ -21,7 +22,7 @@ import {
 } from "../../game";
 import { distanceBetween } from "../../game/geometry";
 import { cameraOrigin, followMascot } from "./camera";
-import { Controls } from "./controls";
+import { AutoAim, Controls } from "./controls";
 import { toView } from "./projection";
 import { isTrainWhistling } from "./train";
 
@@ -181,14 +182,13 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
 
 /** Joue un tick avec l'entrée des commandes, visée avec la caméra que le joueur a sous les yeux. */
 export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scene =>
-  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera), nearestEnemyPosition(scene.game)));
+  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera), autoAimOf(scene.game)));
 
-export const nearestEnemyPosition = ({ player, enemies }: GameState): Point | null => {
-  const distanceTo = (enemy: Enemy) => distanceBetween(enemy.position, player.position);
-  // Un légume en l'air ne peut pas être touché : le tir automatique vise au sol.
-  const [nearest] = enemies.filter((enemy) => !isAirborne(enemy)).sort((one, other) => distanceTo(one) - distanceTo(other));
+export const autoAimOf = (game: GameState): AutoAim => {
+  const nearest = nearestEnemyPosition(game);
+  const isInReach = nearest !== null && distanceBetween(game.player.position, nearest) <= AUTO_SHOOTING.reach;
 
-  return nearest?.position ?? null;
+  return { shootAt: isInReach ? nearest : null, throwAt: nearest };
 };
 
 export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
@@ -372,6 +372,14 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
       return [id, look];
     }),
   );
+};
+
+const nearestEnemyPosition = ({ player, enemies }: GameState): Point | null => {
+  const distanceTo = (enemy: Enemy) => distanceBetween(enemy.position, player.position);
+  // Un légume en l'air ne peut pas être touché : le tir automatique vise au sol.
+  const [nearest] = enemies.filter((enemy) => !isAirborne(enemy)).sort((one, other) => distanceTo(one) - distanceTo(other));
+
+  return nearest?.position ?? null;
 };
 
 // Une arme prête ne suffit pas : le tireur doit aussi pouvoir ouvrir une salve vers la mascotte.

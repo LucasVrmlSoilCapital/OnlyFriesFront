@@ -256,7 +256,7 @@ describe("the keys the game reads", () => {
 });
 
 describe("automatic shooting, for a player without a mouse", () => {
-  const nearestEnemy = { x: 900, y: 400 };
+  const autoAim = { shootAt: { x: 900, y: 400 }, throwAt: { x: 1400, y: 400 } };
 
   const controlsWithAutoShootingOn = () => {
     const controls = createControls();
@@ -269,10 +269,10 @@ describe("automatic shooting, for a player without a mouse", () => {
   test("the E key turns it on: it shoots at the nearest enemy without a click", () => {
     const controls = controlsWithAutoShootingOn();
 
-    const { shootAt, throwAt } = controls.readTickInput(NO_SCROLL, nearestEnemy);
+    const { shootAt, throwAt } = controls.readTickInput(NO_SCROLL, autoAim);
 
     expect(controls.isAutoShootingOn()).toBe(true);
-    expect(shootAt).toEqual(nearestEnemy);
+    expect(shootAt).toEqual(autoAim.shootAt);
     expect(throwAt).toBeNull();
   });
 
@@ -281,8 +281,8 @@ describe("automatic shooting, for a player without a mouse", () => {
     const mouse = createControls();
     mouse.pressTrigger();
 
-    expect(automatic.readTickInput(NO_SCROLL, nearestEnemy).isAutoShot).toBe(true);
-    expect(mouse.readTickInput(NO_SCROLL, nearestEnemy).isAutoShot).toBe(false);
+    expect(automatic.readTickInput(NO_SCROLL, autoAim).isAutoShot).toBe(true);
+    expect(mouse.readTickInput(NO_SCROLL, autoAim).isAutoShot).toBe(false);
   });
 
   test("the space bar throws the burger at the nearest enemy", () => {
@@ -290,13 +290,13 @@ describe("automatic shooting, for a player without a mouse", () => {
 
     controls.pressKey("Space");
 
-    expect(controls.readTickInput(NO_SCROLL, nearestEnemy).throwAt).toEqual(nearestEnemy);
+    expect(controls.readTickInput(NO_SCROLL, autoAim).throwAt).toEqual(autoAim.throwAt);
   });
 
   test("with no enemy left, it does not shoot", () => {
     const controls = controlsWithAutoShootingOn();
 
-    expect(controls.readTickInput(NO_SCROLL, null).shootAt).toBeNull();
+    expect(controls.readTickInput(NO_SCROLL, { shootAt: null, throwAt: null }).shootAt).toBeNull();
   });
 
   test("E pressed again turns it off", () => {
@@ -305,7 +305,7 @@ describe("automatic shooting, for a player without a mouse", () => {
     controls.pressKey("e");
 
     expect(controls.isAutoShootingOn()).toBe(false);
-    expect(controls.readTickInput(NO_SCROLL, nearestEnemy).shootAt).toBeNull();
+    expect(controls.readTickInput(NO_SCROLL, autoAim).shootAt).toBeNull();
   });
 
   test("E kept down does not switch it back and forth", () => {
