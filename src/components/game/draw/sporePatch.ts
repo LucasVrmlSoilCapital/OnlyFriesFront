@@ -7,7 +7,8 @@ import { SpriteBox, SpriteCache } from "./spriteCache";
 
 const HALF_WIDTH = SPORE_PATCH.radius * FLOOR_RADIUS;
 const HALF_HEIGHT = HALF_WIDTH / 2;
-const LOBE_COUNT = 16;
+// Assez de lobes pour que le bord n'ait pas de creux en deçà du rayon des dégâts.
+const LOBE_COUNT = 24;
 const LOBE_RADIUS = 13;
 // La place des petits champignons et des spores qui dépassent au-dessus de la plaque.
 const HEADROOM = 24;

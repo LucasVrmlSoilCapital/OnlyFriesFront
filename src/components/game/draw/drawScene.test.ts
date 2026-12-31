@@ -586,7 +586,21 @@ const sceneWithPatches = (positions: Point[], { ticksLeft = SPORE_PATCH.bloomTic
 // La demi-largeur à l'écran d'un disque au sol de ce rayon.
 const drawnHalfWidthOf = (radius: number): number => toView({ x: radius * Math.SQRT1_2, y: -radius * Math.SQRT1_2 }).x;
 
+// La marge que l'image d'une plaque garde autour de sa zone reste sous cette limite : le rayon d'un lobe, arrondi au pixel supérieur.
+const MAX_MARGIN_AROUND_PATCH = 15;
+
 describe("a spore patch", () => {
+  test.each([
+    { state: "warning", key: "spore warning", ticksLeft: freshPatchTicks },
+    { state: "bloomed", key: "spore patch", ticksLeft: SPORE_PATCH.bloomTicks },
+  ])("that is $state is drawn as far as 130 from its middle", ({ key, ticksLeft }) => {
+    const [patchPicture] = picturesOf(sceneWithPatches([center], { ticksLeft }), key);
+
+    const zoneHalfWidth = drawnHalfWidthOf(130);
+    expect(patchPicture.drawing.box.right).toBeGreaterThanOrEqual(zoneHalfWidth);
+    expect(patchPicture.drawing.box.right).toBeLessThan(zoneHalfWidth + MAX_MARGIN_AROUND_PATCH);
+  });
+
   test.each([
     { state: "warning", ticksLeft: freshPatchTicks },
     { state: "bloomed", ticksLeft: SPORE_PATCH.bloomTicks },

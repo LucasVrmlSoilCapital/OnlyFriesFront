@@ -95,7 +95,7 @@ export const MUSHROOM_GUN: SporeGun = { type: "spores", keptDistance: 260, toler
 // La plaque que le champignon sème : un cercle d'alerte, puis des spores qui font monter les vitamines, d'autant plus
 // vite que la mascotte y reste longtemps.
 export const SPORE_PATCH = {
-  radius: 90,
+  radius: 130,
   warningTicks: TICKS_PER_SECOND,
   bloomTicks: 10 * TICKS_PER_SECOND,
   vitaminsPerSecondOnEntering: 8,
