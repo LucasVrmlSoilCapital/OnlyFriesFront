@@ -54,7 +54,9 @@ export type BossKind = "sprout" | "endive" | "endiveHeart";
 
 export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "mushroom" | BossKind;
 
-export type Gun = AimedGun | RingGun | FanGun;
+export type Gun = ProjectileGun | SporeGun;
+
+export type ProjectileGun = AimedGun | RingGun | FanGun;
 
 /** Les tirs d'une arme qui se suivent de près : `volleys` volées, `volleyGapTicks` entre deux. */
 export interface Salvo {
@@ -82,13 +84,22 @@ export interface RingGun extends Salvo {
   firstVisit: { volleys: number; leafSpeed: number };
 }
 
-export interface AimedGun {
-  type: "aimed";
+/** Une arme dont le porteur garde ses distances. */
+export interface KeptDistanceGun {
   /** Distance au joueur que le tireur cherche à garder, à `tolerance` près. */
   keptDistance: number;
   tolerance: number;
   range: number;
   cooldownTicks: number;
+}
+
+export interface AimedGun extends KeptDistanceGun {
+  type: "aimed";
+}
+
+/** Une arme qui sème une plaque de spores sous la mascotte, sans projectile. */
+export interface SporeGun extends KeptDistanceGun {
+  type: "spores";
 }
 
 /** Ce qu'un légume fait de plus que marcher et tirer. */

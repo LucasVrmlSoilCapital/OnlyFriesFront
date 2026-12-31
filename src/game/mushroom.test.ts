@@ -1,6 +1,9 @@
+import { ENEMIES, MUSHROOM_GUN } from "./config";
 import { createGame } from "./createGame";
 import { EnemyKind } from "./state";
-import { playWaveAt } from "./testGames";
+import { addEnemy, gameWithPlayerAt, play, playWaveAt } from "./testGames";
+
+const center = { x: 500, y: 500 };
 
 /** Les ennemis d'une sorte que la vague amène, ceux qui attendent une place compris. */
 const countInWave = (wave: number, kind: EnemyKind): number => {
@@ -25,5 +28,31 @@ describe("the mushroom in the waves", () => {
   test("never replaces the bosses of a wave", () => {
     expect(countInWave(15, "mushroom")).toBe(0);
     expect(countInWave(20, "mushroom")).toBe(0);
+  });
+});
+
+/** Le chemin du champignon vers la mascotte en 30 ticks, depuis cette distance : négatif quand il recule. */
+const walkedByMushroomFrom = (distance: number): number => {
+  const start = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "mushroom", { x: center.x + distance, y: center.y });
+
+  const { state } = play(start, 30);
+
+  return center.x + distance - state.enemies[0].position.x;
+};
+
+describe("the mushroom's kept distance", () => {
+  const { keptDistance, tolerance } = MUSHROOM_GUN;
+  const walk = 30 * ENEMIES.mushroom.speed;
+
+  test("walks up to Bintje when it is too far", () => {
+    expect(walkedByMushroomFrom(keptDistance + tolerance + 100)).toBeCloseTo(walk);
+  });
+
+  test("backs off when Bintje comes too close", () => {
+    expect(walkedByMushroomFrom(keptDistance - tolerance - 100)).toBeCloseTo(-walk);
+  });
+
+  test("stands still at its distance", () => {
+    expect(walkedByMushroomFrom(keptDistance)).toBe(0);
   });
 });

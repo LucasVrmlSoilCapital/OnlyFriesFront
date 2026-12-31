@@ -5,14 +5,14 @@ import { nextDash } from "./dash";
 import { duoTurnAfterAttack, mayStartAttack } from "./duoTurns";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Gun, Point, RingGun, StepResult } from "./state";
+import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Point, ProjectileGun, RingGun, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
 
-const AMMUNITION_OF_GUN: Record<Gun["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf", fan: "bitterLeaf" };
+const AMMUNITION_OF_GUN: Record<ProjectileGun["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf", fan: "bitterLeaf" };
 
 // Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
@@ -95,7 +95,8 @@ export const fireGuns = (state: GameState): StepResult => {
   const enemies = state.enemies.map((enemy) => {
     const { gun } = ENEMIES[enemy.kind];
     // Pendant l'élan et la charge, un tireur ne tire pas, et son attente ne court pas.
-    if (gun === null || isCharging(enemy)) {
+    // Les spores ne sont pas des projectiles : elles se sèment à part.
+    if (gun === null || gun.type === "spores" || isCharging(enemy)) {
       return enemy;
     }
 
@@ -163,7 +164,7 @@ const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Poin
   const { gun } = ENEMIES[kind];
   const distance = distanceBetween(position, player);
 
-  if (gun?.type !== "aimed") {
+  if (gun === null || !("keptDistance" in gun)) {
     // Un peu plus près que le contact : l'arrondi ne doit pas faire manquer le coup.
     const stoppingDistance = ENEMIES[kind].radius + PLAYER.radius - CONTACT_OVERLAP;
     return vectorTowards(position, player, Math.min(speed, Math.max(0, distance - stoppingDistance)));
@@ -203,7 +204,7 @@ const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !==
  * hors de portée.
  */
 const nextVolleyOf = (
-  gun: Gun,
+  gun: ProjectileGun,
   enemy: Enemy,
   { target, waveNumber, duoTurn }: { target: Point; waveNumber: number; duoTurn: DuoTurn | null },
 ): Volley | null => {
@@ -235,7 +236,7 @@ const nextVolleyOf = (
 };
 
 /** Le nombre de volées d'une salve et le facteur de vitesse de ses tirs à cette vague. */
-const salvoStrengthOf = (gun: Gun, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
+const salvoStrengthOf = (gun: ProjectileGun, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
   if (gun.type === "aimed") {
     return { volleysInSalvo: 1, shotSpeedFactor: 1 };
   }
@@ -265,7 +266,7 @@ const compounded = (factor: number, times: number): number =>
   Array.from({ length: times }).reduce<number>((product) => product * factor, 1);
 
 /** La vitesse de chaque projectile d'une volée, aucun quand la cible d'une nouvelle salve est hors de portée. */
-const volleyVelocitiesOf = (gun: Gun, position: Point, target: Point, volleyIndex: number): Point[] => {
+const volleyVelocitiesOf = (gun: ProjectileGun, position: Point, target: Point, volleyIndex: number): Point[] => {
   if (gun.type === "ring") {
     // Une volée de la salve sur deux est tournée : rester dans un trou ne suffit pas.
     const aims = volleyIndex % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
@@ -296,7 +297,7 @@ const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point
 };
 
 /** Le tireur après une volée qui laisse `volleysLeft` volées à sa salve. */
-const afterVolley = (gun: Gun, enemy: Enemy, volleysLeft: number): Enemy => {
+const afterVolley = (gun: ProjectileGun, enemy: Enemy, volleysLeft: number): Enemy => {
   if (gun.type !== "aimed" && volleysLeft > 0) {
     return { ...enemy, volleysLeft, gunCooldownTicks: gun.volleyGapTicks };
   }
@@ -305,7 +306,7 @@ const afterVolley = (gun: Gun, enemy: Enemy, volleysLeft: number): Enemy => {
 };
 
 // L'attente raccourcit en proportion de la vie perdue.
-const cooldownAfterSalvo = (gun: Gun, { health, maxHealth }: Enemy): number => {
+const cooldownAfterSalvo = (gun: ProjectileGun, { health, maxHealth }: Enemy): number => {
   if (gun.type !== "ring") {
     return gun.cooldownTicks;
   }
