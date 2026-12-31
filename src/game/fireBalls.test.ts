@@ -66,8 +66,9 @@ test("a chili beaten during its dash throws no fire ball", () => {
 test("the Baron's charge throws no fire ball", () => {
   const facingBaron = gameWithEnemyAtDistance("endive", { playerAt: center, distance: CHILI_DASH.range - 20 });
 
-  const { events } = play(facingBaron, ENDIVE_CHARGE.windupTicks + ENDIVE_CHARGE.dashTicks);
+  const { state, events } = play(facingBaron, ENDIVE_CHARGE.windupTicks + ENDIVE_CHARGE.dashTicks);
 
+  expect(state.enemies[0].dash).toMatchObject({ phase: "dashing", ticksLeft: 1 });
   expect(events.filter((event) => event.type === "fireBallsThrown")).toEqual([]);
 });
 
