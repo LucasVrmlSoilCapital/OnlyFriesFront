@@ -160,6 +160,10 @@ export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number;
 // Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
 const BOSS_TURNS: BossKind[][] = [["endive"], ["sprout"], ["sprout", "endive"]];
 
+// Arrivés derrière la foule, ces légumes viendraient trop tard : le champignon sèmerait à la fin, et l'ail n'aurait
+// plus personne à accélérer.
+const FIRST_TO_ENTER: EnemyKind[] = ["mushroom", "garlic"];
+
 export const WAVES = {
   // La vague suivante arrive après cette pause, une fois tous les ennemis battus.
   pauseTicks: 3 * TICKS_PER_SECOND,
@@ -174,6 +178,8 @@ export const WAVES = {
   healthAddedPerWave: 0.02,
   // Ce que les coups des ennemis gagnent à chaque vague, en part de leurs dégâts de départ, boss compris.
   damageAddedPerWave: 0.13,
+  // Les sortes qui entrent en tête de leur vague, devant toutes les autres.
+  firstToEnter: FIRST_TO_ENTER,
   // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 1 },

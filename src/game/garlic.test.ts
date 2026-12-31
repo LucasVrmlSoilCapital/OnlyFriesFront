@@ -1,5 +1,6 @@
 import { ENEMIES } from "./config";
-import { countInWave } from "./testGames";
+import { createGame } from "./createGame";
+import { countInWave, playWaveAt } from "./testGames";
 
 test("a garlic has 22 of radius, 6 of life, a speed of 1.2, 10 vitamins by contact and 30 points", () => {
   expect(ENEMIES.garlic).toMatchObject({ radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30 });
@@ -20,5 +21,27 @@ describe("the garlic in the waves", () => {
   test("never replaces the bosses of a wave", () => {
     expect(countInWave(15, "garlic")).toBe(0);
     expect(countInWave(20, "garlic")).toBe(0);
+  });
+});
+
+describe("the order the vegetables walk in", () => {
+  /** Les sortes d'ennemis en place à l'arrivée de la vague, sans celles qui attendent une place. */
+  const kindsInPlaceAt = (wave: number) => playWaveAt(createGame(1).player.position, wave).state.enemies.map((enemy) => enemy.kind);
+
+  test("the mushroom walks in first from its wave, although the wave does not all fit", () => {
+    const { state } = playWaveAt(createGame(1).player.position, 11);
+
+    expect(state.waitingEnemies.length).toBeGreaterThan(0);
+    expect(state.enemies[0].kind).toBe("mushroom");
+  });
+
+  test("the garlic walks in with the mushroom, ahead of the crowd", () => {
+    expect(kindsInPlaceAt(13).slice(0, 4)).toEqual(["mushroom", "mushroom", "garlic", "carrot"]);
+  });
+
+  test("a wave without mushroom or garlic walks in in the order its kinds first came", () => {
+    const kindsInOrder = Array.from(new Set(kindsInPlaceAt(8)));
+
+    expect(kindsInOrder).toEqual(["carrot", "broccoli", "corn", "tomato", "peapod", "chili", "onion"]);
   });
 });

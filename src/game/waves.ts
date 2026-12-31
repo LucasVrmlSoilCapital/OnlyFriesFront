@@ -7,7 +7,11 @@ import { isInSight } from "./sight";
 import { Enemy, EnemyKind, GameEvent, GameState, Point, StepResult, WaitingEnemy } from "./state";
 import { tickDown } from "./tickDown";
 
-const ORDINARY_WAVE_KINDS = Object.keys(WAVES.enemies) as (keyof typeof WAVES.enemies)[];
+type OrdinaryKind = keyof typeof WAVES.enemies;
+
+const ORDINARY_KINDS = Object.keys(WAVES.enemies) as OrdinaryKind[];
+const entersFirst = (kind: OrdinaryKind): boolean => WAVES.firstToEnter.includes(kind);
+const ORDINARY_KINDS_IN_ENTRY_ORDER = [...ORDINARY_KINDS.filter(entersFirst), ...ORDINARY_KINDS.filter((kind) => !entersFirst(kind))];
 
 export const advanceWaves = (state: GameState): StepResult => {
   // La pause ne compte qu'une fois la vague battue en entier : aucune durée ne fait venir la suivante.
@@ -103,7 +107,7 @@ const kindsOfWave = (wave: number): EnemyKind[] => {
     return [...bossesOfWave(wave), ...escortKinds()];
   }
 
-  return ORDINARY_WAVE_KINDS.flatMap((kind) => {
+  return ORDINARY_KINDS_IN_ENTRY_ORDER.flatMap((kind) => {
     const { firstWave, count, addedPerWave } = WAVES.enemies[kind];
     if (wave < firstWave) {
       return [];
