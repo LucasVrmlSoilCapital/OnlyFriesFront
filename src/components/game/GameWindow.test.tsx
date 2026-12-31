@@ -487,6 +487,16 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByTestId("ketchup-pot"));
   });
 
+  test("the active sauces are laid on the drawing", () => {
+    render(<GameWindow onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces" }));
+
+    const [mayo] = screen.getAllByTestId("game-boost");
+    expect(screen.getByTestId("on-drawing")).toContainElement(mayo);
+  });
+
   test("no pot of ketchup shows outside a game", () => {
     render(<GameWindow onClose={jest.fn()} />);
     expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
