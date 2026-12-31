@@ -1,23 +1,25 @@
+import { TuneName } from "./gameAudio";
 import { playVoice } from "./synth";
-import { FIRST_WAVES_TUNE } from "./tunes/firstWaves";
+import { positionAfter, positionToPlay, tuneStart } from "./tunePosition";
+import { TUNES } from "./tunes";
 import { REST } from "./tunes/notes";
-import { CHORDS, Tune } from "./tunes/tune";
+import { Bar, CHORDS, Tune } from "./tunes/tune";
 import { MUSIC_VOLUME } from "./volumes";
 
 const SCHEDULE_EVERY_MS = 60;
 const SCHEDULE_AHEAD_SECONDS = 0.3;
 // Une note pincée résonne sur les pas qui la suivent, comme une corde.
 const PLUCK_STEPS = 4;
-const STEPS_PER_BAR = 16;
 
-/** Joue la boucle jusqu'à ce que la fonction renvoyée soit appelée. */
-export const startMusicLoop = (context: AudioContext): (() => void) => {
+/**
+ * Joue en boucle l'air choisi jusqu'à ce que la fonction renvoyée soit appelée. Un nouveau choix prend la suite sur la
+ * barre de mesure suivante.
+ */
+export const startMusicLoop = (context: AudioContext, chosenTune: () => TuneName): (() => void) => {
   const output = context.createGain();
   output.gain.value = MUSIC_VOLUME;
   output.connect(context.destination);
-  const tune = FIRST_WAVES_TUNE;
-  const stepCount = tune.bars.reduce((steps, { melody }) => steps + melody.length, 0);
-  let step = 0;
+  let position = tuneStart(chosenTune());
   let nextStepAt = context.currentTime;
 
   // Les notes sont programmées un peu à l'avance : un minuteur en retard ne fait pas boiter la musique.
@@ -25,9 +27,11 @@ export const startMusicLoop = (context: AudioContext): (() => void) => {
     // Après un onglet en arrière-plan, la musique reprend ici au lieu de rattraper son retard.
     nextStepAt = Math.max(nextStepAt, context.currentTime);
     while (nextStepAt < context.currentTime + SCHEDULE_AHEAD_SECONDS) {
-      scheduleStep(context, output, tune, step, nextStepAt);
+      position = positionToPlay(position, chosenTune());
+      const tune = TUNES[position.tune];
+      scheduleStep(context, output, tune, tune.bars[position.barIndex], position.stepInBar, nextStepAt);
       nextStepAt += tune.stepSeconds;
-      step = (step + 1) % stepCount;
+      position = positionAfter(position);
     }
   };
 
@@ -40,9 +44,7 @@ export const startMusicLoop = (context: AudioContext): (() => void) => {
   };
 };
 
-export const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, step: number, startAt: number) => {
-  const bar = tune.bars[Math.floor(step / STEPS_PER_BAR)];
-  const stepInBar = step % STEPS_PER_BAR;
+const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, bar: Bar, stepInBar: number, startAt: number) => {
   const play = (wave: OscillatorType, pitch: number, steps: number, level: number) =>
     playVoice(context, output, { wave, delay: 0, duration: tune.stepSeconds * steps, startHertz: pitch, endHertz: pitch, level }, startAt, 1);
 

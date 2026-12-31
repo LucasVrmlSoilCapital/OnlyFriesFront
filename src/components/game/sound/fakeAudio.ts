@@ -1,15 +1,15 @@
-import { GameAudio, SoundName } from "./gameAudio";
+import { GameAudio, SoundName, TuneName } from "./gameAudio";
 
 export interface FakeAudio {
   open: () => GameAudio;
   played: SoundName[];
-  state: { isOpen: boolean; isMusicPlaying: boolean };
+  state: { isOpen: boolean; isMusicPlaying: boolean; chosenTune: TuneName | null };
 }
 
 /** Un son faux qui note ce qu'on lui demande, pour les tests. */
 export const createFakeAudio = (): FakeAudio => {
   const played: SoundName[] = [];
-  const state = { isOpen: false, isMusicPlaying: false };
+  const state: FakeAudio["state"] = { isOpen: false, isMusicPlaying: false, chosenTune: null };
   const audio: GameAudio = {
     play: (name) => played.push(name),
     startMusic: () => {
@@ -17,6 +17,9 @@ export const createFakeAudio = (): FakeAudio => {
     },
     stopMusic: () => {
       state.isMusicPlaying = false;
+    },
+    chooseTune: (tune) => {
+      state.chosenTune = tune;
     },
     close: () => {
       state.isOpen = false;
