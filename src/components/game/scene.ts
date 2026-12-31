@@ -374,7 +374,7 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
   );
 };
 
-// Hors de portée, un tireur ne tire pas, même quand son arme est prête.
+// Une arme prête ne suffit pas : le tireur doit aussi pouvoir ouvrir une salve vers la mascotte.
 const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
   const { gun } = ENEMIES[kind];
 

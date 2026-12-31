@@ -233,8 +233,8 @@ const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ?
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 
 /**
- * La volée que ce légume tire maintenant, `null` quand il attend son tour ou que la cible d'une nouvelle salve est
- * hors de portée.
+ * La volée que ce légume tire maintenant, `null` quand il attend son tour ou ne peut pas ouvrir une nouvelle salve
+ * vers la cible.
  */
 const nextVolleyOf = (
   gun: ProjectileGun,
@@ -299,7 +299,7 @@ const baseSalvoOf = (gun: RingGun | FanGun, isDuo: boolean): { volleys: number; 
 const compounded = (factor: number, times: number): number =>
   Array.from({ length: times }).reduce<number>((product) => product * factor, 1);
 
-/** La vitesse de chaque projectile d'une volée, aucun quand la cible d'une nouvelle salve est hors de portée. */
+/** La vitesse de chaque projectile d'une volée, aucun quand le tireur ne peut pas ouvrir une nouvelle salve vers la cible. */
 const volleyVelocitiesOf = (gun: ProjectileGun, position: Point, target: Point, volleyIndex: number): Point[] => {
   if (gun.type === "ring") {
     // Une volée de la salve sur deux est tournée : rester dans un trou ne suffit pas.
