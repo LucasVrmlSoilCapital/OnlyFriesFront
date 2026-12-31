@@ -1,0 +1,32 @@
+import { CHILI_DASH, FIRE_TRAIL } from "./config";
+import { GameState } from "./state";
+import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
+
+const center = { x: 500, y: 500 };
+const inRange = { x: 500 + CHILI_DASH.range - 20, y: 500 };
+const { windupTicks, dashTicks, dashSpeed } = CHILI_DASH;
+
+/** Un piment à l'est de la mascotte, qui prend son élan au tick suivant, sans vague à venir avant longtemps. */
+const chiliFacingMascot = (): GameState =>
+  addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "chili", inRange);
+
+/** La partie à la fin de la charge d'un piment qui a manqué la mascotte, écartée au sud. */
+const gameAfterMissedDash = (): GameState => {
+  const windingUp = play(chiliFacingMascot(), windupTicks).state;
+  const steppedAside = movePlayerTo(windingUp, { x: center.x, y: 900 });
+
+  return play(steppedAside, dashTicks).state;
+};
+
+describe("the chili's trail of fire", () => {
+  test("is laid along the whole way the chili dashed", () => {
+    const state = gameAfterMissedDash();
+
+    const flameXs = state.trailFlames.map((flame) => flame.position.x);
+    const gapsBetweenFlames = flameXs.slice(1).map((x, index) => flameXs[index] - x);
+    expect(flameXs[0]).toBeCloseTo(inRange.x - dashSpeed);
+    expect(flameXs[flameXs.length - 1]).toBeCloseTo(inRange.x - dashTicks * dashSpeed);
+    expect(Math.max(...gapsBetweenFlames)).toBeLessThanOrEqual(2 * FIRE_TRAIL.radius);
+    expect(state.trailFlames.map((flame) => flame.position.y)).toEqual(flameXs.map(() => center.y));
+  });
+});

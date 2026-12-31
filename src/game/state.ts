@@ -152,6 +152,8 @@ export interface DashPower {
   dashSpeed: number;
   /** Le temps de marche avant de pouvoir recommencer. */
   restTicks: number;
+  /** La charge laisse une traînée de feu sur son chemin. */
+  leavesFire?: true;
 }
 
 export interface Dash {
@@ -291,6 +293,9 @@ export interface OnionCloud extends GroundZone {
 /** La plaque de spores d'un champignon. */
 export type SporePatch = GroundZone;
 
+/** Un des feux d'une traînée. */
+export type TrailFlame = GroundZone;
+
 /** Un bonus dont l'effet dure un temps. */
 export type BoostKind = "mayo" | "samurai";
 
@@ -331,6 +336,7 @@ export interface GameState {
   drops: Drop[];
   onionClouds: OnionCloud[];
   sporePatches: SporePatch[];
+  trailFlames: TrailFlame[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
   /** Le nombre de fois que chaque amélioration a été choisie. */
