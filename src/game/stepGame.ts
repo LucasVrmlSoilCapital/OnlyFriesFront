@@ -14,7 +14,7 @@ import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
 import { shedLeaves } from "./shedding";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
-import { sowSporePatches } from "./sporePatches";
+import { breatheSpores, dissipateSporePatches, sowSporePatches } from "./sporePatches";
 import { admitWaitingEnemies, advanceWaves } from "./waves";
 import { GameState, StepResult, TickInput } from "./state";
 
@@ -31,6 +31,8 @@ const TICK_PHASES: TickPhase[] = [
   moveEnemies,
   separateEnemies,
   fireGuns,
+  // Avant les nouvelles plaques : une plaque semée pendant ce tick garde toute sa durée pour les ticks suivants.
+  dissipateSporePatches,
   sowSporePatches,
   moveShots,
   flyBurgers,
@@ -50,6 +52,7 @@ const TICK_PHASES: TickPhase[] = [
   wearOffBoosts,
   pickUpDrops,
   hurtPlayer,
+  breatheSpores,
   advanceWaves,
   // Après la vague : ses ennemis arrivent dès ce tick.
   admitWaitingEnemies,
