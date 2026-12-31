@@ -6,7 +6,7 @@ import { SHOT_HEIGHT, toView, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToThrow, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
-import { drawScorch, drawTrailFlame } from "./fireTrail";
+import { drawFlame, drawScorch } from "./fire";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
@@ -189,7 +189,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
     draw: () => drawEnemy(ctx, scene, enemy, spriteCache),
   }));
   // Les flammes se rangent parmi les personnages : la mascotte qui s'y tient en a devant elle.
-  const flames = flamesOnScreen.map((flame) => ({ depth: depthOf(flame.position), draw: () => drawTrailFlame(ctx, spriteCache, flame, frame) }));
+  const flames = flamesOnScreen.map((flame) => ({ depth: depthOf(flame.position), draw: () => drawFlame(ctx, spriteCache, flame, frame) }));
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
     depth: depthOf(position),
     draw: () => {

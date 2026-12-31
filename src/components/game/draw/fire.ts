@@ -1,4 +1,4 @@
-import { FIRE_TRAIL, TrailFlame } from "../../../game";
+import { FIRE_TRAIL, GroundZone, TrailFlame } from "../../../game";
 import { drawKeptZone } from "./keptZone";
 import { Ctx, drawShape, ellipse, fillShape, PALETTE } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
@@ -46,12 +46,12 @@ export const drawScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: TrailFlame
   drawKeptZone(ctx, spriteCache, flame, { drawing: { key: "trail scorch", box: SCORCH_BOX, paint: paintScorch }, opacity: 1, stretch: 1 });
 
 /** Les flammes pointues d'un feu, qui vacillent. */
-export const drawTrailFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: TrailFlame, frame: number) => {
+export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) => {
   // Deux feux voisins ne vacillent pas ensemble.
   const pictureIndex = Math.floor((frame + flame.id * 5) / FRAMES_PER_FLICKER) % FLAME_PICTURES.length;
   const paint = (spriteCtx: Ctx) => FLAME_PICTURES[pictureIndex].forEach((tongue) => paintTongue(spriteCtx, tongue));
 
-  drawKeptZone(ctx, spriteCache, flame, { drawing: { key: `trail flame ${pictureIndex}`, box: FLAME_BOX, paint }, opacity: 1, stretch: 1 });
+  drawKeptZone(ctx, spriteCache, flame, { drawing: { key: `flame ${pictureIndex}`, box: FLAME_BOX, paint }, opacity: 1, stretch: 1 });
 };
 
 const paintScorch = (ctx: Ctx) => {
