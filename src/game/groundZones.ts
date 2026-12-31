@@ -16,17 +16,21 @@ export const fillVitaminsInZones = (
   zones: GroundZone[],
   { radius, vitaminsPerSecond }: { radius: number; vitaminsPerSecond: number },
 ): StepResult => {
-  const { player, tick } = state;
-  if (!isTouchingZone(player.position, zones, radius)) {
+  if (!isTouchingZone(state.player.position, zones, radius)) {
     return { state, events: [] };
   }
 
+  return fillVitaminsForOneTick(state, vitaminsPerSecond);
+};
+
+export const fillVitaminsForOneTick = (state: GameState, vitaminsPerSecond: number): StepResult => {
+  const { player, tick } = state;
   const vitamins = Math.min(VITAMINS.full, player.vitamins + vitaminsOfTick(tick, vitaminsPerSecond));
 
   return { state: { ...state, player: { ...player, vitamins } }, events: [] };
 };
 
-const isTouchingZone = (player: Point, zones: GroundZone[], radius: number): boolean =>
+export const isTouchingZone = (player: Point, zones: GroundZone[], radius: number): boolean =>
   zones.some(({ position }) => circlesTouch({ position: player, radius: PLAYER.radius }, { position, radius }));
 
 // Des vitamines entières : sur une seconde, les parts des ticks font `vitaminsPerSecond` au total.
