@@ -17,6 +17,8 @@ const soundOf = (event: SceneEvent): SoundName[] => {
       return ["explosion"];
     case "onionCloudReleased":
       return ["onionCloudRelease"];
+    case "onionCloudCaughtPlayer":
+      return ["onionCloudCatch"];
     case "floretThrown":
       return ["floretThrow"];
     case "fireTrailLit":

@@ -12,6 +12,7 @@ export const SOUND_VOLUMES: Record<SoundName, number> = {
   train: 0.12,
   sprint: 0.14,
   onionCloudRelease: 0.14,
+  onionCloudCatch: 0.18,
   pop: 0.14,
   floretThrow: 0.13,
   fireTrail: 0.14,

@@ -40,6 +40,8 @@ const SOUND_VOICES: Record<SoundName, Voice[]> = {
   explosion: [noise(0, 0.5, 2200, 90), note("sine", 0, 0.35, 120, 40)],
   // Un « pschh » de gaz qui monte et un petit sanglot.
   onionCloudRelease: [noise(0, 0.35, 500, 2600, 0.8), note("sine", 0.1, 0.12, 620, 480, 0.6), note("sine", 0.25, 0.2, 560, 330, 0.6)],
+  // Un « splotch » qui étouffe, puis un reniflement aigu.
+  onionCloudCatch: [noise(0, 0.14, 2600, 300), note("triangle", 0.1, 0.08, 500, 900, 0.7), note("triangle", 0.22, 0.22, 950, 520, 0.7)],
   // Le « pop » du grain : un claquement sec et une note qui monte.
   pop: [noise(0, 0.04, 3200, 900), note("sine", 0, 0.07, 500, 1100, 0.7)],
   // Un « fiou » : le fleuron arraché qui part.
