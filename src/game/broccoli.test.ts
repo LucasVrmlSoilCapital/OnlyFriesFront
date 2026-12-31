@@ -50,6 +50,17 @@ const thrownThenPlayerAt = (kind: "broccoli" | "broccoliTwoFlorets" | "broccoliC
 
 const rounded = ({ x, y }: Point) => `${Math.round(x)} ${Math.round(y)}`;
 
+// Les petits fleurons d'un fleuron ou d'une couronne qui vient d'éclater, la mascotte hors de leur route, sans brocoli ni
+// vague pour tirer encore.
+const smallFloretsInFlight = (kind: "broccoli" | "broccoliCrownOnly") => {
+  const burst = play(thrownThenPlayerAt(kind, farFromTheShot), TICKS_FROM_THROW_TO_BURST).state;
+
+  return { ...movePlayerTo(burst, { x: 100, y: 1900 }), enemies: [], ticksBeforeNextWave: 10_000 };
+};
+
+const positionsOfSouthboundSmallFlorets = ({ enemyShots }: GameState) =>
+  enemyShots.filter(({ velocity }) => rounded(velocity) === "0 5").map(({ position }) => rounded(position));
+
 describe("the florets of a broccoli", () => {
   test("a broccoli within 520 of the mascot throws a floret straight at her after 3 s", () => {
     const game = gameWithBroccoliAt(440);
@@ -193,6 +204,14 @@ describe("the burst of a floret", () => {
     expect(events).toContainEqual({ type: "shotBurst", position: state.enemyShots[0].position });
   });
 
+  test("a small floret of a burst floret is still in flight 1000 from its burst", () => {
+    // Le morceau parti vers le nord-est ne rencontre aucun décor avant 1000.
+    const { state } = play(smallFloretsInFlight("broccoli"), 200);
+
+    const distancesFromBurst = state.enemyShots.map(({ position }) => Math.round(distanceBetween(position, bintjeAt)));
+    expect(distancesFromBurst).toContain(1000);
+  });
+
   test("a floret that hits the mascot on its way does not burst", () => {
     const thrown = thrownThenPlayerAt("broccoli", { x: 1050, y: 900 });
 
@@ -237,16 +256,22 @@ describe("the crown of a broccoli", () => {
     expect(events).toContainEqual({ type: "shotBurst", position: state.enemyShots[0].position });
   });
 
-  test("the small florets of a burst crown fly 180, then disappear", () => {
-    const burst = play(thrownThenPlayerAt("broccoliCrownOnly", farFromTheShot), TICKS_FROM_THROW_TO_BURST).state;
+  test("a small floret that meets no prop flies until it leaves the map", () => {
+    // Le morceau parti vers le sud vole 1100 jusqu'au bord de la carte.
+    const almostOut = play(smallFloretsInFlight("broccoliCrownOnly"), 219).state;
+    const { state } = play(almostOut, 2);
 
-    const almostLanded = play(burst, 35).state;
-    const { state } = play(almostLanded, 1);
+    expect(positionsOfSouthboundSmallFlorets(almostOut)).toEqual(["900 1995"]);
+    expect(positionsOfSouthboundSmallFlorets(state)).toEqual([]);
+  });
 
-    // 35 pas de 5 sur les 180 du vol.
-    almostLanded.enemyShots.forEach((shot) => expect(distanceBetween(shot.position, bintjeAt)).toBeCloseTo(175));
-    expect(almostLanded.enemyShots).toHaveLength(8);
-    expect(state.enemyShots).toEqual([]);
+  test("a small floret hits the mascot 600 from its burst", () => {
+    const westOfTheBurst = { x: 300, y: 900 };
+    const game = movePlayerTo(smallFloretsInFlight("broccoliCrownOnly"), westOfTheBurst);
+
+    const { state } = play(game, 120);
+
+    expect(state.player.vitamins).toBe(CORN_KERNEL.damage / 2);
   });
 
   test("a crown that hits the mascot on its way does not burst", () => {
@@ -266,6 +291,17 @@ describe("the crown of a broccoli", () => {
     const miss = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [crownOutOfReach] }, 1).state;
 
     expect(hit.player.vitamins).toBe(CORN_KERNEL.damage);
+    expect(miss.player.vitamins).toBe(0);
+  });
+
+  test("a small floret has a radius of 9", () => {
+    const smallFloretInReach = { id: 90, kind: "smallFloret" as const, position: { x: 934, y: 900 }, velocity: { x: -5, y: 0 } };
+    const smallFloretOutOfReach = { ...smallFloretInReach, position: { x: 935, y: 900 } };
+
+    const hit = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [smallFloretInReach] }, 1).state;
+    const miss = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [smallFloretOutOfReach] }, 1).state;
+
+    expect(hit.player.vitamins).toBe(CORN_KERNEL.damage / 2);
     expect(miss.player.vitamins).toBe(0);
   });
 

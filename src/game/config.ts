@@ -205,10 +205,10 @@ export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNE
 export const FLORET = { speed: 5, radius: 14, damage: CORN_KERNEL.damage };
 
 // Les deux premiers fleurons éclatent chacun en quatre petits fleurons. La couronne, le dernier fleuron, éclate en un
-// anneau de huit. Les petits fleurons volent 180 unités.
+// anneau de huit. Les petits fleurons filent jusqu'à la mascotte, un décor ou le bord de la carte.
 export const CROWN = { speed: FLORET.speed, radius: 22, damage: FLORET.damage };
 
-export const SMALL_FLORET = { speed: FLORET.speed, radius: 9, damage: FLORET.damage / 2, reachTicks: 36 };
+export const SMALL_FLORET = { speed: FLORET.speed, radius: 9, damage: FLORET.damage / 2 };
 
 export const SPROUT_LEAF = { speed: 7, radius: 12, damage: 15 };
 
