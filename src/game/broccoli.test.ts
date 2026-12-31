@@ -36,6 +36,20 @@ const figuresOf = ({ enemies: [{ kind }] }: GameState) => {
   return { radius, speed };
 };
 
+const farFromTheShot = { x: 900, y: 500 };
+// Un tir qui vise à 300 couvre ces 300 par pas de 5, soit 60 pas. Il fait le premier dès le tick du tir.
+const TICKS_FROM_THROW_TO_BURST = 59;
+
+// Le brocoli marche d'un pas avant de tirer : son tir part à 300 de la mascotte, qui s'en va ensuite en `playerPosition`.
+const thrownThenPlayerAt = (kind: "broccoli" | "broccoliTwoFlorets" | "broccoliCrownOnly", playerPosition: Point) => {
+  const game = addEnemy(gameWithPlayerAt(bintjeAt), kind, { x: bintjeAt.x + 300 + ENEMIES[kind].speed, y: bintjeAt.y });
+  const ready = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+
+  return movePlayerTo(play(ready, 1).state, playerPosition);
+};
+
+const rounded = ({ x, y }: Point) => `${Math.round(x)} ${Math.round(y)}`;
+
 describe("the florets of a broccoli", () => {
   test("a broccoli within 450 of the mascot throws a floret straight at her after 3 s", () => {
     const game = gameWithBroccoliAt(440);
@@ -156,22 +170,8 @@ describe("the life of a broccoli", () => {
 });
 
 describe("the crown of a broccoli", () => {
-  const farFromTheShot = { x: 900, y: 500 };
-  // La couronne couvre 300 par pas de 5, soit 60 pas. Elle fait le premier dès le tick du tir.
-  const TICKS_FROM_THROW_TO_BURST = 59;
-
-  // Le brocoli marche de 1,6 avant de tirer : sa couronne part à 300 de la mascotte, qui s'en va ensuite en `position`.
-  const crownThrownThenPlayerAt = (position: Point) => {
-    const game = addEnemy(gameWithPlayerAt(bintjeAt), "broccoliCrownOnly", { x: bintjeAt.x + 301.6, y: bintjeAt.y });
-    const ready = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
-
-    return movePlayerTo(play(ready, 1).state, position);
-  };
-
-  const rounded = ({ x, y }: Point) => `${Math.round(x)} ${Math.round(y)}`;
-
   test("the third throw is a crown, which bursts where the broccoli aimed into a ring of eight small florets", () => {
-    const thrown = crownThrownThenPlayerAt(farFromTheShot);
+    const thrown = thrownThenPlayerAt("broccoliCrownOnly", farFromTheShot);
 
     const justBefore = play(thrown, TICKS_FROM_THROW_TO_BURST - 1).state;
     const { state, events } = play(justBefore, 1);
@@ -187,7 +187,7 @@ describe("the crown of a broccoli", () => {
   });
 
   test("the small florets of a burst crown fly 180, then disappear", () => {
-    const burst = play(crownThrownThenPlayerAt(farFromTheShot), TICKS_FROM_THROW_TO_BURST).state;
+    const burst = play(thrownThenPlayerAt("broccoliCrownOnly", farFromTheShot), TICKS_FROM_THROW_TO_BURST).state;
 
     const almostLanded = play(burst, 35).state;
     const { state } = play(almostLanded, 1);
@@ -199,7 +199,7 @@ describe("the crown of a broccoli", () => {
   });
 
   test("a crown that hits the mascot on its way does not burst", () => {
-    const thrown = crownThrownThenPlayerAt({ x: 1050, y: 900 });
+    const thrown = thrownThenPlayerAt("broccoliCrownOnly", { x: 1050, y: 900 });
 
     const { state } = play(thrown, TICKS_FROM_THROW_TO_BURST);
 
