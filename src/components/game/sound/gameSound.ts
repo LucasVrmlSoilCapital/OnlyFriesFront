@@ -1,6 +1,7 @@
 import { SceneEvent } from "../scene";
 import { GameAudio } from "./gameAudio";
 import { soundsFor } from "./soundsFor";
+import { tuneOfWave } from "./tuneOfWave";
 
 const IS_MUTED_KEY = "onlyfries.game.isMuted";
 
@@ -42,6 +43,7 @@ export const createGameSound = (openAudio: () => GameAudio): GameSound => {
       audio = audio ?? openAudio();
       isInGame = true;
       isPaused = false;
+      audio.chooseTune(tuneOfWave(1));
       syncMusic();
     },
     setPaused: (value) => {
@@ -49,6 +51,12 @@ export const createGameSound = (openAudio: () => GameAudio): GameSound => {
       syncMusic();
     },
     playEvents: (events) => {
+      // L'air suit les vagues même le son coupé : il est le bon quand le son revient.
+      events.forEach((event) => {
+        if (event.type === "waveStart") {
+          audio?.chooseTune(tuneOfWave(event.wave));
+        }
+      });
       if (!isMuted) {
         soundsFor(events).forEach((name) => audio?.play(name));
       }

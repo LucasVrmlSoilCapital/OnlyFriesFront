@@ -158,6 +158,71 @@ describe("the music", () => {
     expect(audio.state.isMusicPlaying).toBe(true);
   });
 
+  test("a game starts with the tune of the first waves", () => {
+    const { audio } = startedGame();
+
+    expect(audio.state.chosenTune).toBe("firstWaves");
+  });
+
+  test("the normal waves keep their first tune up to wave 9", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "waveStart", wave: 9 }]);
+
+    expect(audio.state.chosenTune).toBe("firstWaves");
+  });
+
+  test("the normal waves from wave 10 have another tune", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "waveStart", wave: 11 }]);
+
+    expect(audio.state.chosenTune).toBe("laterWaves");
+  });
+
+  test("the Baron's wave has his tune", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "waveStart", wave: 5 }]);
+
+    expect(audio.state.chosenTune).toBe("baron");
+  });
+
+  test("the Sprout King's wave has his tune", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "waveStart", wave: 10 }]);
+
+    expect(audio.state.chosenTune).toBe("sproutKing");
+  });
+
+  test("a wave with both bosses has their tune", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "waveStart", wave: 15 }]);
+
+    expect(audio.state.chosenTune).toBe("bothBosses");
+  });
+
+  test("the waves' tune comes back with the next normal wave", () => {
+    const { audio, sound } = startedGame();
+    sound.playEvents([{ type: "waveStart", wave: 5 }]);
+
+    sound.playEvents([{ type: "waveStart", wave: 6 }]);
+
+    expect(audio.state.chosenTune).toBe("firstWaves");
+  });
+
+  test("a new game starts with the tune of the first waves again", () => {
+    const { audio, sound } = startedGame();
+    sound.playEvents([{ type: "waveStart", wave: 5 }]);
+    sound.playEvents([{ type: "gameOver", score: 100 }]);
+
+    sound.startGame();
+
+    expect(audio.state.chosenTune).toBe("firstWaves");
+  });
+
   test("closing the game closes the audio", () => {
     const { audio, sound } = startedGame();
 
@@ -188,6 +253,16 @@ describe("muting", () => {
     sound.setMuted(false);
 
     expect(audio.state.isMusicPlaying).toBe(true);
+  });
+
+  test("unmuting brings back the tune of the wave that started while muted", () => {
+    const { audio, sound } = startedGame();
+    sound.setMuted(true);
+    sound.playEvents([{ type: "waveStart", wave: 5 }]);
+
+    sound.setMuted(false);
+
+    expect(audio.state.chosenTune).toBe("baron");
   });
 
   test("the choice to mute is kept in this browser", () => {
