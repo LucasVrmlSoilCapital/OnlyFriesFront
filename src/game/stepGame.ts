@@ -7,7 +7,7 @@ import { burnInFireTrails, dissipateFireTrails, layFireTrails } from "./fireTrai
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
-import { dissipateOnionClouds, leaveCloudsOfDefeatedOnions, recordOnionCloudGrowth, updateTears } from "./onionClouds";
+import { moveOnionClouds, releaseOnionClouds } from "./onionClouds";
 import { movePlayer } from "./player";
 import { reloadPot } from "./reload";
 import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades";
@@ -25,8 +25,6 @@ type TickPhase = (state: GameState, input: TickInput) => StepResult;
 const TICK_PHASES: TickPhase[] = [
   movePlayer,
   shootKetchup,
-  // Après le tir : la mascotte sortie d'un nuage pleure encore pendant exactement la durée de ses larmes.
-  updateTears,
   // Après le tir : le pot vidé pendant ce tick commence à se recharger aussitôt.
   reloadPot,
   throwBurger,
@@ -48,11 +46,10 @@ const TICK_PHASES: TickPhase[] = [
   callGuard,
   shedLeaves,
   unleashDefeatPowers,
-  // Avant les nouveaux nuages : un nuage né pendant ce tick garde toute sa durée pour les ticks suivants.
-  dissipateOnionClouds,
-  // Avant que les vaincus quittent la partie : un oignon battu laisse son nuage au sol.
-  leaveCloudsOfDefeatedOnions,
-  recordOnionCloudGrowth,
+  // Avant les nouveaux nuages : un nuage lâché pendant ce tick est encore à la place de son oignon.
+  moveOnionClouds,
+  // Avant que les vaincus quittent la partie : un oignon battu lâche son dernier nuage.
+  releaseOnionClouds,
   // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
   offerUpgrade,
   removeDefeatedEnemies,

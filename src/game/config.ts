@@ -110,14 +110,12 @@ export const FIRE_TRAIL = { radius: 22, ticksBetweenFlames: 3, burnTicks: 2 * TI
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
-// Le nuage qu'un oignon porte dès sa première couche perdue, avec un rayon par couche perdue de son vivant, et qu'il
-// laisse au sol pendant `ticks` à sa mort. La mascotte pleure dans le nuage, puis pendant `tearsTicks` après en être
-// sortie. Tant qu'elle pleure, chaque giclée de ketchup part à côté de la visée : `scatter` est le plus grand écart,
-// en part de la distance parcourue, soit 25 degrés.
+// Le nuage qu'un oignon lâche à chaque couche perdue. Il vole vers la mascotte à `speed`, plus vite que sa course, puis
+// reste `stuckTicks` collé à elle. Tant qu'elle en porte un, elle pleure et chaque giclée de ketchup part à côté de la
+// visée : `scatter` est le plus grand écart, en part de la distance parcourue, soit 25 degrés.
 export const ONION_CLOUD = {
-  radiusByLostLayers: [70, 100],
-  ticks: 4 * TICKS_PER_SECOND,
-  tearsTicks: 1.5 * TICKS_PER_SECOND,
+  speed: 8.5,
+  stuckTicks: 3 * TICKS_PER_SECOND,
   scatter: 0.466,
 };
 

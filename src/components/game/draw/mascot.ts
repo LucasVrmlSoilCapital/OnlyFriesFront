@@ -20,7 +20,7 @@ export interface MascotPose {
   isFlickering: boolean;
   /** La sauce samouraï agit : des flammes entourent la mascotte. */
   isOnSamurai: boolean;
-  /** Elle pleure, dans un nuage d'oignon et quelque temps après. */
+  /** Elle pleure, un nuage d'oignon collé à elle. */
   isCrying: boolean;
   /** Ticks écoulés depuis la fin de la partie. */
   ticksSinceOver: number;

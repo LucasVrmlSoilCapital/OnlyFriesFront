@@ -1,124 +1,100 @@
-import { OnionCloud } from "../../../game";
-import { drawKeptZone } from "./keptZone";
-import { Ctx, drawBlob, drawShape, ellipse, fillShape, PALETTE, strokeShape, withTransform } from "./pen";
-import { FLOOR_RADIUS } from "./scenery";
-import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
+import { FlyingOnionCloud, OnionCloud, Player, Point } from "../../../game";
+import { vectorTowards } from "../../../game/geometry";
+import { toView } from "../projection";
+import { remainingOpacityOf } from "./keptZone";
+import { Ctx, drawBlob, drawShape, ellipse, fillShape, PALETTE, SHADOW, strokeShape, withTransform } from "./pen";
+import { SpriteBox, SpriteCache } from "./spriteCache";
 
-// Le rayon pour lequel les volutes, les rondelles et les larmes sont placées. Un nuage d'un autre rayon est le même
-// dessin, agrandi ou rétréci.
-const DRAWN_RADIUS = 90;
-const HALF_WIDTH = DRAWN_RADIUS * FLOOR_RADIUS;
-const HALF_HEIGHT = HALF_WIDTH / 2;
-const PUFF_COUNT = 11;
-const PUFF_RADIUS = 21;
-// Le rayon d'une volute s'écarte de `PUFF_RADIUS` d'au plus ce nombre de pixels : plus grand au fond, plus petit devant.
-const PUFF_RADIUS_VARIATION = 7;
-// La hauteur à laquelle flottent les volutes. Devant, elles restent basses : le visage de qui se tient dedans reste
-// dégagé.
-const BACK_PUFF_HEIGHT = 24;
-const FRONT_PUFF_HEIGHT = 6;
-const BACK_OPACITY = 0.85;
-const FRONT_OPACITY = 0.7;
-// De quelle part de sa taille la vapeur gonfle et dégonfle.
-const BREATH = 0.03;
+// La hauteur à laquelle un nuage vole, celle du corps de la mascotte, et celle où il pend au-dessus de sa tête.
+const FLIGHT_HEIGHT = 50;
+const OVER_HEAD_HEIGHT = 128;
+const ON_HER_OPACITY = 0.92;
+// De quelle part de sa taille la vapeur gonfle et dégonfle, et à quelle vitesse.
+const BREATH = 0.05;
+const BREATH_SPEED = 0.2;
+const SLICE_RING_RADII = [15, 10, 5];
 
-// Les volutes font le tour du cercle : le milieu reste clair pour la mascotte.
-const PUFF_ANGLES = Array.from({ length: PUFF_COUNT }, (_, index) => (index / PUFF_COUNT) * 2 * Math.PI);
-const BACK_PUFFS = PUFF_ANGLES.filter((angle) => Math.sin(angle) <= 0);
-const FRONT_PUFFS = PUFF_ANGLES.filter((angle) => Math.sin(angle) > 0);
-
-const BOX: SpriteBox = {
-  left: -Math.ceil(HALF_WIDTH + PUFF_RADIUS),
-  right: Math.ceil(HALF_WIDTH + PUFF_RADIUS),
-  top: -Math.ceil(HALF_HEIGHT + BACK_PUFF_HEIGHT + PUFF_RADIUS + PUFF_RADIUS_VARIATION),
-  bottom: Math.ceil(HALF_HEIGHT + PUFF_RADIUS),
-};
-
-// Des tranches d'oignon et des larmes portées par la vapeur : elles se reconnaissent sans les couleurs.
-const BACK_SLICES = [
-  { x: -52, y: -48, turn: -0.5 },
-  { x: 40, y: -56, turn: 0.4 },
+// Les bouffées de la traîne, la plus lointaine d'abord : leur distance à la tête, en pixels, et leur taille.
+const TRAIL = [
+  { distance: 78, size: 0.55 },
+  { distance: 58, size: 0.75 },
+  { distance: 36, size: 1 },
 ];
-const FRONT_SLICES = [
-  { x: 58, y: 12, turn: 1.8 },
-  { x: -46, y: 20, turn: 3.6 },
-];
-const BACK_TEARS = [
-  { x: -8, y: -62 },
-  { x: -74, y: -30 },
-];
-const FRONT_TEARS = [{ x: 14, y: 28 }];
-const SLICE_RINGS = [15, 10, 5];
 
-/** La moitié du nuage derrière les personnages, avec le cercle au sol où il agit. */
-export const drawOnionCloudBack = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number) =>
-  drawHalf(ctx, spriteCache, cloud, frame, { name: "onion cloud back", paint: paintBack, opacity: BACK_OPACITY });
+const HEAD_BOX: SpriteBox = { left: -40, right: 40, top: -44, bottom: 26 };
+const PUFF_BOX: SpriteBox = { left: -22, right: 22, top: -20, bottom: 18 };
+const ON_HER_BOX: SpriteBox = { left: -68, right: 68, top: -46, bottom: 62 };
 
-/** La moitié du nuage devant les personnages. */
-export const drawOnionCloudFront = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number) =>
-  drawHalf(ctx, spriteCache, cloud, frame, { name: "onion cloud front", paint: paintFront, opacity: FRONT_OPACITY });
+/** Un nuage en vol : une tête aux sourcils froncés, coiffée d'une rondelle d'oignon, et sa traîne du côté opposé à la mascotte. */
+export const drawFlyingOnionCloud = (
+  ctx: Ctx,
+  spriteCache: SpriteCache,
+  { id, position }: FlyingOnionCloud,
+  { target, frame }: { target: Point; frame: number },
+) => {
+  const ground = toView(position);
+  const head = toView(position, FLIGHT_HEIGHT);
+  const away = vectorTowards(toView(target), ground, 1);
+  const stretch = breathingStretch(frame + id * 7);
 
-interface CloudHalf {
-  name: string;
-  paint: (ctx: Ctx) => void;
-  opacity: number;
-}
-
-// Le dessin d'une moitié est gardé pour chaque rayon, puis étiré pour que le nuage respire.
-const drawHalf = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number, { name, paint, opacity }: CloudHalf) => {
-  const stretch = 1 + Math.sin(frame * 0.06 + cloud.id) * BREATH;
-  const drawing = scaledDrawing(`${name} ${cloud.radius}`, paint, cloud.radius / DRAWN_RADIUS);
-
-  drawKeptZone(ctx, spriteCache, cloud, { drawing, opacity, stretch });
+  fillShape(ctx, ellipse(ground.x, ground.y, 26, 11), SHADOW);
+  for (const { distance, size } of TRAIL) {
+    const place = { x: head.x + away.x * distance, y: head.y + away.y * distance };
+    spriteCache.draw(ctx, { key: "onion cloud puff", box: PUFF_BOX, paint: paintPuff }, { ...place, isMirrored: false, stretch: size * stretch });
+  }
+  spriteCache.draw(ctx, { key: "onion cloud head", box: HEAD_BOX, paint: paintHead }, { ...head, isMirrored: false, stretch });
 };
 
-const scaledDrawing = (key: string, paint: (ctx: Ctx) => void, scale: number): KeptDrawing => ({
-  key,
-  box: {
-    left: Math.floor(BOX.left * scale),
-    right: Math.ceil(BOX.right * scale),
-    top: Math.floor(BOX.top * scale),
-    bottom: Math.ceil(BOX.bottom * scale),
-  },
-  paint: (ctx) => withTransform(ctx, () => ctx.scale(scale, scale), () => paint(ctx)),
-});
+/** Le nuage au-dessus de la tête de la mascotte, d'où tombent des larmes. Plusieurs nuages collés n'en font qu'un. */
+export const drawOnionCloudOnPlayer = (ctx: Ctx, spriteCache: SpriteCache, clouds: OnionCloud[], player: Player, frame: number) => {
+  const ticksLeft = Math.max(0, ...clouds.map((cloud) => (cloud.phase === "stuck" ? cloud.ticksLeft : 0)));
+  if (ticksLeft === 0) {
+    return;
+  }
 
-const paintBack = (ctx: Ctx) => {
-  paintReach(ctx);
-  paintPuffs(ctx, BACK_PUFFS, BACK_PUFF_HEIGHT);
-  paintSlicesAndTears(ctx, BACK_SLICES, BACK_TEARS);
-};
+  const { x, y } = toView(player.position, OVER_HEAD_HEIGHT);
+  const drawing = { key: "onion cloud on her", box: ON_HER_BOX, paint: paintCloudOnHer };
 
-const paintFront = (ctx: Ctx) => {
-  paintPuffs(ctx, FRONT_PUFFS, FRONT_PUFF_HEIGHT);
-  paintSlicesAndTears(ctx, FRONT_SLICES, FRONT_TEARS);
-};
-
-const paintReach = (ctx: Ctx) => {
-  const edge = ellipse(0, 0, HALF_WIDTH, HALF_HEIGHT);
-  fillShape(ctx, edge, "rgba(182, 92, 156, 0.2)");
   withTransform(
     ctx,
-    () => ctx.setLineDash([14, 12]),
     () => {
-      strokeShape(ctx, edge, 6, PALETTE.onionPurpleShade);
-      strokeShape(ctx, edge, 2.5, PALETTE.onionCore);
+      ctx.globalAlpha = ON_HER_OPACITY * remainingOpacityOf(ticksLeft);
     },
+    () => spriteCache.draw(ctx, drawing, { x, y, isMirrored: false, stretch: breathingStretch(frame) }),
   );
 };
 
-const paintPuffs = (ctx: Ctx, angles: number[], height: number) => {
-  const puffs = angles.map((angle) => {
-    const radius = PUFF_RADIUS - Math.sin(angle) * PUFF_RADIUS_VARIATION;
+const breathingStretch = (frame: number): number => 1 + Math.sin(frame * BREATH_SPEED) * BREATH;
 
-    return ellipse(Math.cos(angle) * HALF_WIDTH * 0.85, Math.sin(angle) * HALF_HEIGHT * 0.85 - height, radius, radius * 0.85);
+const paintHead = (ctx: Ctx) => {
+  const puffs = [ellipse(0, 2, 24, 19), ellipse(-21, 6, 15, 13), ellipse(21, 6, 15, 13), ellipse(-11, -10, 15, 13), ellipse(12, -9, 16, 14)];
+  drawBlob(ctx, puffs, PALETTE.onionCore, 3);
+  paintSlice(ctx, { x: 0, y: -20, turn: 0 });
+  // Des sourcils froncés : ce nuage vient pour elle.
+  [-1, 1].forEach((side) => {
+    strokeShape(ctx, new Path2D(`M${side * 17} -5L${side * 4} 2`), 4);
+    fillShape(ctx, ellipse(side * 9, 7, 3.5), PALETTE.onionPurpleShade);
   });
-  drawBlob(ctx, puffs, PALETTE.onionCore, 2.5);
 };
 
-const paintSlicesAndTears = (ctx: Ctx, slices: { x: number; y: number; turn: number }[], tears: { x: number; y: number }[]) => {
-  slices.forEach((slice) => paintSlice(ctx, slice));
-  tears.forEach(({ x, y }) => drawShape(ctx, new Path2D(`M${x} ${y - 11}q-13 19 0 20q13 -1 0 -20z`), PALETTE.tear, 2.5));
+const paintPuff = (ctx: Ctx) => {
+  drawBlob(ctx, [ellipse(0, 0, 13, 11), ellipse(-9, 3, 9, 8), ellipse(9, 2, 10, 9)], PALETTE.onionCore, 2.5);
+  strokeShape(ctx, new Path2D("M-7 2a7 7 0 0 1 14 0"), 2.5, PALETTE.onionPurple);
+};
+
+const paintCloudOnHer = (ctx: Ctx) => {
+  const puffs = [ellipse(0, 0, 40, 22), ellipse(-36, 6, 22, 16), ellipse(36, 6, 22, 16), ellipse(-18, -12, 24, 18), ellipse(20, -12, 24, 18)];
+  drawBlob(ctx, puffs, PALETTE.onionCore, 3);
+  paintSlice(ctx, { x: -28, y: -10, turn: -0.5 });
+  paintSlice(ctx, { x: 26, y: -12, turn: 0.4 });
+  paintSlice(ctx, { x: 0, y: 8, turn: Math.PI });
+  // Les larmes tombent sur les côtés : son visage reste dégagé.
+  [
+    { x: -54, y: 34 },
+    { x: -40, y: 48 },
+    { x: 44, y: 38 },
+    { x: 58, y: 48 },
+  ].forEach(({ x, y }) => drawShape(ctx, new Path2D(`M${x} ${y - 11}q-13 19 0 20q13 -1 0 -20z`), PALETTE.tear, 2.5));
 };
 
 // Une demi-rondelle d'oignon : ses anneaux l'un dans l'autre.
@@ -130,10 +106,10 @@ const paintSlice = (ctx: Ctx, { x, y, turn }: { x: number; y: number; turn: numb
       ctx.rotate(turn);
     },
     () =>
-      SLICE_RINGS.forEach((ring) => {
-        const arc = new Path2D(`M${-ring} 0a${ring} ${ring} 0 0 1 ${2 * ring} 0`);
-        strokeShape(ctx, arc, 5, PALETTE.onionPurpleShade);
-        strokeShape(ctx, arc, 2, PALETTE.onionPurple);
+      SLICE_RING_RADII.forEach((radius) => {
+        const arc = new Path2D(`M${-radius} 0a${radius} ${radius} 0 0 1 ${2 * radius} 0`);
+        strokeShape(ctx, arc, 3.2, PALETTE.onionPurpleShade);
+        strokeShape(ctx, arc, 1.4, PALETTE.onionPurple);
       }),
   );
 };

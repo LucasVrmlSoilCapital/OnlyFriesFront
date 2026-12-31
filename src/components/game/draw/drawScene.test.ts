@@ -1,17 +1,16 @@
-import { AmmunitionKind, BossKind, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
+import { AmmunitionKind, BossKind, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
 import { gameWithPlayerAt } from "../../../game/testGames";
 import { BACKDROP_AREA, cameraOrigin, SHAKE_REACH } from "../camera";
-import { VIEW } from "../projection";
+import { toView, VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
-import { drawOnionCloudBack } from "./onionCloud";
 import { Ctx, PALETTE } from "./pen";
 import { drawVegetable } from "./vegetables";
-import { createSpriteCache, SpriteCache } from "./spriteCache";
+import { createSpriteCache, SpriteCache, SpritePlace } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
 const flyingShot = { id: 1, position: { x: 800, y: 500 }, velocity: { x: 12, y: 0 } };
@@ -456,113 +455,117 @@ const pasteOpacitiesOf = (scene: Scene) => {
   return opacities;
 };
 
-const groundCloudRadius = 90;
+const sceneWithOnionClouds = (onionClouds: OnionCloud[]): Scene => ({ ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, onionClouds } });
 
-const sceneWithClouds = (positions: Point[], { ticksLeft = ONION_CLOUD.ticks } = {}): Scene => {
-  const onionClouds = positions.map((position, index) => ({ id: index + 1, position, radius: groundCloudRadius, ticksLeft }));
+const flyingCloudAt = (position: Point, id = 1): OnionCloud => ({ id, phase: "flying", position });
 
-  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, onionClouds } };
+const cloudOnHer = (ticksLeft: number, id = 1): OnionCloud => ({ id, phase: "stuck", ticksLeft });
+
+// Où la scène colle les images gardées dont la clé commence par `keyStart`.
+const placesOfPictures = (scene: Scene, keyStart: string): SpritePlace[] => {
+  const spriteCache = createSpriteCache(1);
+  const places: SpritePlace[] = [];
+  const recordingCache: SpriteCache = {
+    startFrame: spriteCache.startFrame,
+    draw: (ctx, drawing, place) => {
+      if (drawing.key.startsWith(keyStart)) {
+        places.push(place);
+      }
+      spriteCache.draw(ctx, drawing, place);
+    },
+  };
+  const { ctx } = canvases.contextOf(document.createElement("canvas"));
+  drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: recordingCache });
+
+  return places;
 };
 
-describe("an onion cloud", () => {
-  test("is painted once, then pasted on the next frames", () => {
-    const scene = sceneWithClouds([center]);
-    const sceneWithoutCloud = sceneWithClouds([]);
+describe("a flying onion cloud", () => {
+  const besideHer = { x: center.x + 200, y: center.y };
 
-    const paintCountWithCloud = countPaints(scene, { ...scene, frame: 900 });
+  test("is painted once, then pasted as it flies", () => {
+    const scene = sceneWithOnionClouds([flyingCloudAt(besideHer)]);
+    const laterScene = sceneWithOnionClouds([flyingCloudAt({ x: center.x + 100, y: center.y })]);
+    const sceneWithoutCloud = sceneWithOnionClouds([]);
+
+    const paintCountWithCloud = countPaints(scene, { ...laterScene, frame: 900 });
     const paintCountWithoutCloud = countPaints(sceneWithoutCloud, { ...sceneWithoutCloud, frame: 900 });
 
-    // La moitié du nuage derrière les personnages et celle devant.
+    // La tête du nuage et la bouffée de sa traîne.
     expect(paintCountWithCloud - paintCountWithoutCloud).toBe(2);
   });
 
-  test("costs no more paints when there are six", () => {
-    const sixPositions = [0, 1, 2, 3, 4, 5].map((index) => ({ x: center.x + 30 * index, y: center.y }));
+  test("costs no more paints when there are twelve", () => {
+    const twelveClouds = Array.from({ length: 12 }, (_, index) => flyingCloudAt({ x: center.x + 20 * index, y: center.y }, index + 1));
 
-    const paintCountOfSix = countPaints(sceneWithClouds(sixPositions));
-    const paintCountOfOne = countPaints(sceneWithClouds([center]));
+    const paintCountOfTwelve = countPaints(sceneWithOnionClouds(twelveClouds));
+    const paintCountOfOne = countPaints(sceneWithOnionClouds([flyingCloudAt(besideHer)]));
 
-    expect(paintCountOfSix).toBe(paintCountOfOne);
+    expect(paintCountOfTwelve).toBe(paintCountOfOne);
+  });
+
+  test.each([
+    { from: "the east", position: { x: center.x + 200, y: center.y - 200 }, trailDirectionX: 1 },
+    { from: "the west", position: { x: center.x - 200, y: center.y + 200 }, trailDirectionX: -1 },
+  ])("trails its puffs behind it when it comes from $from of the screen", ({ position, trailDirectionX }) => {
+    const scene = sceneWithOnionClouds([flyingCloudAt(position)]);
+
+    const [head] = placesOfPictures(scene, "onion cloud head");
+    const puffs = placesOfPictures(scene, "onion cloud puff");
+
+    expect(puffs).toHaveLength(3);
+    expect(puffs.every((puff) => (puff.x - head.x) * trailDirectionX > 0)).toBe(true);
+  });
+});
+
+describe("the onion cloud on Bintje", () => {
+  const fullStuckTicks = ONION_CLOUD.stuckTicks;
+
+  test("hangs over her head", () => {
+    const [cloud] = placesOfPictures(sceneWithOnionClouds([cloudOnHer(fullStuckTicks)]), "onion cloud on her");
+
+    expect(cloud.x).toBe(toView(center).x);
+    expect(cloud.y).toBeLessThan(toView(center).y - 90);
+  });
+
+  test("moves with her", () => {
+    const scene = sceneWithOnionClouds([cloudOnHer(fullStuckTicks)]);
+    const elsewhere = { x: center.x + 100, y: center.y };
+    const movedScene = { ...scene, game: { ...scene.game, player: { ...scene.game.player, position: elsewhere } } };
+
+    const [cloud] = placesOfPictures(movedScene, "onion cloud on her");
+
+    expect(cloud.x).toBe(toView(elsewhere).x);
   });
 
   test("fades as its time runs out", () => {
-    const fresh = pasteOpacitiesOf(sceneWithClouds([center]));
-    const ending = pasteOpacitiesOf(sceneWithClouds([center], { ticksLeft: 3 }));
+    const fresh = pasteOpacitiesOf(sceneWithOnionClouds([cloudOnHer(fullStuckTicks)]));
+    const ending = pasteOpacitiesOf(sceneWithOnionClouds([cloudOnHer(3)]));
 
     expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
   });
-});
 
-// Un oignon qui a perdu une couche, et porte donc un nuage, ou un oignon entier.
-const sceneWithAnOnion = (position: Point, { isPeeled }: { isPeeled: boolean }): Scene => {
-  const whole = createEnemy({ id: 1, kind: "onion", position });
-  const onion = isPeeled ? { ...whole, health: whole.maxHealth / 2 } : whole;
+  test("is drawn once when several are on her, and fades with the last of them", () => {
+    const sceneWithTwo = sceneWithOnionClouds([cloudOnHer(3, 1), cloudOnHer(fullStuckTicks, 2)]);
+    const sceneWithTheLast = sceneWithOnionClouds([cloudOnHer(fullStuckTicks, 2)]);
 
-  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies: [onion] } };
-};
+    const picture = pictureAfter(sceneWithTwo);
 
-describe("the cloud an onion carries", () => {
-  const movedPosition = { x: center.x + 200, y: center.y };
-
-  test("is painted once, then pasted as the onion moves", () => {
-    const sceneWithCarriedCloud = sceneWithAnOnion(center, { isPeeled: true });
-    const sceneWithWholeOnion = sceneWithAnOnion(center, { isPeeled: false });
-
-    const paintCountCarrying = countPaints(sceneWithCarriedCloud, sceneWithAnOnion(movedPosition, { isPeeled: true }));
-    const paintCountWhole = countPaints(sceneWithWholeOnion, sceneWithAnOnion(movedPosition, { isPeeled: false }));
-
-    expect(paintCountCarrying - paintCountWhole).toBe(2);
+    expect(picture).toEqual(pictureAfter(sceneWithTheLast));
   });
-
-  test("keeps one picture for each size", () => {
-    const small = { id: 1, position: center, radius: 70, ticksLeft: ONION_CLOUD.ticks };
-    const large = { ...small, id: 2, radius: 100 };
-    const scene = sceneWithClouds([]);
-
-    const paintCountOfBothSizes = countPaints({ ...scene, game: { ...scene.game, onionClouds: [small, large] } });
-
-    expect(paintCountOfBothSizes - countPaints(scene)).toBe(4);
-  });
-});
-
-// L'échelle à laquelle est tracé le cercle au sol d'un nuage de rayon `radius`. Ce cercle est la première forme remplie
-// du dessin.
-const reachScaleOf = (radius: number): number => {
-  const { ctx, picture } = canvases.contextOf(document.createElement("canvas"));
-  drawOnionCloudBack(ctx, createSpriteCache(1), { id: 1, position: center, radius, ticksLeft: ONION_CLOUD.ticks }, 0);
-  const marks = picture().map((mark) => JSON.parse(mark));
-  const reach = marks.find(([kind]) => kind === "fill");
-
-  return reach[2].scale.x;
-};
-
-test("the circle on the ground of an onion cloud widens in proportion to the cloud's radius", () => {
-  const smallScale = reachScaleOf(70);
-  const largeScale = reachScaleOf(100);
-
-  expect(largeScale / smallScale).toBeCloseTo(100 / 70);
 });
 
 describe("Bintje and the onion clouds", () => {
-  test("cries while she stands in one", () => {
-    const colors = fillColorsOf(sceneWithClouds([center]));
+  test("cries while one is on her", () => {
+    const colors = fillColorsOf(sceneWithOnionClouds([cloudOnHer(ONION_CLOUD.stuckTicks)]));
 
     expect(colors).toContain(PALETTE.tear);
   });
 
-  test("still cries after she has left one", () => {
-    const scene = sceneWithClouds([]);
-    const tearful = { ...scene, game: { ...scene.game, player: { ...scene.game.player, tearsTicksLeft: 1 } } };
+  test("keeps dry eyes while one is still flying", () => {
+    const besideHer = { x: center.x + 300, y: center.y };
 
-    const colors = fillColorsOf(tearful);
-
-    expect(colors).toContain(PALETTE.tear);
-  });
-
-  test("keeps dry eyes beside one", () => {
-    const beside = { x: center.x + 300, y: center.y };
-
-    const colors = fillColorsOf(sceneWithClouds([beside]));
+    const colors = fillColorsOf(sceneWithOnionClouds([flyingCloudAt(besideHer)]));
 
     expect(colors).not.toContain(PALETTE.tear);
   });

@@ -1,4 +1,4 @@
-import { carriedOnionCloudsOf, ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isCrying, lostLayersOf, MAP, Point, speedUpReceivedBy, TrailFlame } from "../../../game";
+import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isCrying, lostLayersOf, MAP, Point, speedUpReceivedBy, TrailFlame } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -9,7 +9,7 @@ import { drawArrow } from "./arrowBadge";
 import { drawScorch, drawTrailFlame } from "./fireTrail";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
-import { drawOnionCloudBack, drawOnionCloudFront } from "./onionCloud";
+import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
 import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
 import { drawSporePatch } from "./sporePatch";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
@@ -84,7 +84,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   const isOnScreen = ({ position }: { position: Point }) => isPointOnScreen(position, origin);
   // Un légume en l'air peut se voir quand sa place au sol est hors de l'écran.
   const enemiesOnScreen = game.enemies.filter((enemy) => isAirborne(enemy) || isOnScreen(enemy));
-  const cloudsOnScreen = [...game.onionClouds, ...carriedOnionCloudsOf(game.enemies)].filter(isOnScreen);
+  const flyingCloudsOnScreen = game.onionClouds.flatMap((cloud) => (cloud.phase === "flying" ? [cloud] : [])).filter(isOnScreen);
   const patchesOnScreen = game.sporePatches.filter(isOnScreen);
   const flamesOnScreen = game.trailFlames.filter(isOnScreen);
   const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
@@ -112,7 +112,6 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       patchesOnScreen.forEach((patch) => drawSporePatch(ctx, spriteCache, patch, frame));
       // Les marques au sol passent avant toutes les flammes : aucune n'en couvre une.
       flamesOnScreen.forEach((flame) => drawScorch(ctx, spriteCache, flame));
-      cloudsOnScreen.forEach((cloud) => drawOnionCloudBack(ctx, spriteCache, cloud, frame));
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
       game.enemies.forEach((enemy) => drawJumpWarning(ctx, enemy, frame));
@@ -123,7 +122,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
         .sort((one, other) => one.depth - other.depth)
         .forEach((sprite) => sprite.draw());
       // Devant les personnages, pas devant les tirs : ceux des ennemis doivent se voir.
-      cloudsOnScreen.forEach((cloud) => drawOnionCloudFront(ctx, spriteCache, cloud, frame));
+      drawOnionCloudOnPlayer(ctx, spriteCache, game.onionClouds, game.player, frame);
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
@@ -131,6 +130,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       game.enemyShots.forEach((shot) => drawEnemyShot(ctx, spriteCache, shot, frame));
       game.bigLeaves.forEach((leaf) => drawBigLeaf(ctx, leaf, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
+      flyingCloudsOnScreen.forEach((cloud) => drawFlyingOnionCloud(ctx, spriteCache, cloud, { target: game.player.position, frame }));
       scene.effects.filter((effect) => !isBanner(effect) && !isOnFloor(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerArrow(ctx, scene);
     },

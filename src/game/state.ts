@@ -47,8 +47,6 @@ export interface Player {
   burgerCount: number;
   vitamins: number;
   protectedTicks: number;
-  /** Les ticks de larmes qu'il lui reste hors des nuages d'oignon. */
-  tearsTicksLeft: number;
   /** De zéro à `SPRINT.refillTicks`. */
   sprintGauge: number;
 }
@@ -224,7 +222,7 @@ export interface Enemy {
   hasCalledGuard: boolean;
   /** `null` pour un légume qui ne saute pas. */
   jump: Jump | null;
-  /** Le nombre de couches perdues que comptait son nuage au dernier tick, zéro sans nuage. */
+  /** Le nombre de couches perdues déjà comptées pour un nuage lâché : plusieurs perdues au même tick n'en lâchent qu'un. */
   lostLayersWithCloud: number;
 }
 
@@ -285,10 +283,21 @@ export interface GroundZone {
   ticksLeft: number;
 }
 
-/** Un nuage d'oignon, porté par un oignon ou laissé au sol. */
-export interface OnionCloud extends GroundZone {
-  radius: number;
+export interface FlyingOnionCloud {
+  id: number;
+  phase: "flying";
+  position: Point;
 }
+
+/** Collé à la mascotte, le nuage n'a pas de place à lui. */
+export interface StuckOnionCloud {
+  id: number;
+  phase: "stuck";
+  ticksLeft: number;
+}
+
+/** Le nuage lâché par un oignon : il vole vers la mascotte, puis reste collé à elle. */
+export type OnionCloud = FlyingOnionCloud | StuckOnionCloud;
 
 /** La plaque de spores d'un champignon. */
 export type SporePatch = GroundZone;
@@ -357,7 +366,8 @@ export type GameEvent =
   | { type: "burgerThrown"; position: Point }
   | { type: "explosion"; position: Point; radius: number }
   | { type: "bossLanded"; position: Point; radius: number }
-  | { type: "onionCloudGrew"; position: Point }
+  | { type: "onionCloudReleased"; position: Point }
+  | { type: "onionCloudCaughtPlayer"; position: Point }
   | { type: "floretThrown"; position: Point }
   | { type: "fireTrailLit"; position: Point }
   | { type: "shotBurst"; position: Point }

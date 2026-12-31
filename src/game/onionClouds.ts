@@ -1,19 +1,12 @@
 import { ONION_CLOUD, PLAYER } from "./config";
-import { circlesTouch, distanceBetween, vectorTowards } from "./geometry";
-import { wearOffZones } from "./groundZones";
+import { addPoints, distanceBetween, vectorTowards } from "./geometry";
 import { lostLayersOf } from "./layers";
 import { nextRandom } from "./random";
-import { Enemy, GameEvent, GameState, OnionCloud, Point, StepResult } from "./state";
+import { Enemy, FlyingOnionCloud, GameEvent, GameState, OnionCloud, Point, StepResult, StuckOnionCloud } from "./state";
 import { tickDown } from "./tickDown";
 
-/** Les nuages que portent les oignons. Ils ne s'effacent pas : leur temps reste entier. */
-export const carriedOnionCloudsOf = (enemies: Enemy[]): OnionCloud[] =>
-  enemies
-    .filter((enemy) => lostLayersOf(enemy) > 0)
-    .map((enemy) => onionCloudAt(enemy, { id: enemy.id, lostLayers: lostLayersOf(enemy) }));
-
-/** La mascotte pleure dans un nuage et quelque temps après : ses tirs partent alors à côté de sa visée. */
-export const isCrying = (state: GameState): boolean => isInOnionCloud(state) || state.player.tearsTicksLeft > 0;
+/** La mascotte pleure tant qu'un nuage est collé à elle : ses tirs partent alors à côté de sa visée. */
+export const isCrying = ({ onionClouds }: GameState): boolean => onionClouds.some(({ phase }) => phase === "stuck");
 
 /** La vitesse d'un tir qui part à côté de la visée, d'un écart tiré au hasard. */
 export const scatterVelocity = (velocity: Point, randomState: number): { velocity: Point; randomState: number } => {
@@ -26,48 +19,50 @@ export const scatterVelocity = (velocity: Point, randomState: number): { velocit
   return { velocity: vectorTowards({ x: 0, y: 0 }, aim, speed), randomState: roll.randomState };
 };
 
-export const updateTears = (state: GameState): StepResult => {
-  const tearsTicksLeft = isInOnionCloud(state) ? ONION_CLOUD.tearsTicks : tickDown(state.player.tearsTicksLeft);
+/** Les nuages collés à la mascotte s'usent, et ceux en vol avancent vers elle : l'un d'eux qui la touche s'y colle. */
+export const moveOnionClouds = (state: GameState): StepResult => {
+  const { position } = state.player;
+  const onionClouds: OnionCloud[] = [];
+  const events: GameEvent[] = [];
 
-  return { state: { ...state, player: { ...state.player, tearsTicksLeft } }, events: [] };
+  for (const cloud of state.onionClouds) {
+    if (cloud.phase === "stuck") {
+      onionClouds.push(...wornOffCloud(cloud));
+      continue;
+    }
+
+    const flown = flownCloud(cloud, position);
+    if (distanceBetween(flown.position, position) > PLAYER.radius) {
+      onionClouds.push(flown);
+      continue;
+    }
+
+    onionClouds.push({ id: cloud.id, phase: "stuck", ticksLeft: ONION_CLOUD.stuckTicks });
+    events.push({ type: "onionCloudCaughtPlayer", position });
+  }
+
+  return { state: { ...state, onionClouds }, events };
 };
 
-export const dissipateOnionClouds = (state: GameState): StepResult => ({
-  state: { ...state, onionClouds: wearOffZones(state.onionClouds) },
-  events: [],
+/** Un oignon qui a perdu une couche, sa dernière comprise, lâche un nuage là où il se tient. */
+export const releaseOnionClouds = (state: GameState): StepResult => {
+  const releasers = state.enemies.filter(hasLostLayerSinceLastCloud);
+  const clouds: OnionCloud[] = releasers.map(({ position }, index) => ({ id: state.nextId + index, phase: "flying", position }));
+  const events: GameEvent[] = releasers.map(({ position }) => ({ type: "onionCloudReleased", position }));
+  const enemies = state.enemies.map((enemy) => ({ ...enemy, lostLayersWithCloud: lostLayersOf(enemy) }));
+
+  return { state: { ...state, nextId: state.nextId + clouds.length, enemies, onionClouds: [...state.onionClouds, ...clouds] }, events };
+};
+
+const hasLostLayerSinceLastCloud = (enemy: Enemy): boolean => lostLayersOf(enemy) > enemy.lostLayersWithCloud;
+
+const wornOffCloud = (cloud: StuckOnionCloud): StuckOnionCloud[] => {
+  const ticksLeft = tickDown(cloud.ticksLeft);
+
+  return ticksLeft > 0 ? [{ ...cloud, ticksLeft }] : [];
+};
+
+const flownCloud = (cloud: FlyingOnionCloud, player: Point): FlyingOnionCloud => ({
+  ...cloud,
+  position: addPoints(cloud.position, vectorTowards(cloud.position, player, ONION_CLOUD.speed)),
 });
-
-/** Un oignon battu laisse au sol le nuage qu'il portait. */
-export const leaveCloudsOfDefeatedOnions = (state: GameState): StepResult => {
-  const carriers = state.enemies.filter((enemy) => enemy.health <= 0 && enemy.lostLayersWithCloud > 0);
-  const clouds = carriers.map((enemy, index) =>
-    onionCloudAt(enemy, { id: state.nextId + index, lostLayers: enemy.lostLayersWithCloud }),
-  );
-
-  return { state: { ...state, nextId: state.nextId + clouds.length, onionClouds: [...state.onionClouds, ...clouds] }, events: [] };
-};
-
-/** Retient la taille de chaque nuage porté et annonce ceux qui naissent ou grandissent. */
-export const recordOnionCloudGrowth = (state: GameState): StepResult => {
-  const events: GameEvent[] = state.enemies
-    .filter((enemy) => enemy.health > 0 && lostLayersOf(enemy) > enemy.lostLayersWithCloud)
-    .map(({ position }) => ({ type: "onionCloudGrew", position }));
-  const enemies = state.enemies.map((enemy) =>
-    enemy.health > 0 ? { ...enemy, lostLayersWithCloud: lostLayersOf(enemy) } : enemy,
-  );
-
-  return { state: { ...state, enemies }, events };
-};
-
-const onionCloudAt = ({ position }: Enemy, { id, lostLayers }: { id: number; lostLayers: number }): OnionCloud => ({
-  id,
-  position,
-  radius: ONION_CLOUD.radiusByLostLayers[lostLayers - 1],
-  ticksLeft: ONION_CLOUD.ticks,
-});
-
-const isInOnionCloud = ({ player, enemies, onionClouds }: GameState): boolean => {
-  const playerCircle = { position: player.position, radius: PLAYER.radius };
-
-  return [...onionClouds, ...carriedOnionCloudsOf(enemies)].some((cloud) => circlesTouch(playerCircle, cloud));
-};
