@@ -77,7 +77,7 @@ export const FLORET_GUN: FloretGun = {
 
 export const SECOND_FLORET_GUN: FloretGun = { ...FLORET_GUN, into: "broccoliCrownOnly" };
 
-export const CROWN_GUN: FloretGun = { ...FLORET_GUN, into: "broccoliStalk" };
+export const CROWN_GUN: FloretGun = { ...FLORET_GUN, ammunition: "crown", into: "broccoliStalk" };
 
 // Ce que le brocoli garde à chaque stade : sa vie, ses points et ses coups ne changent pas.
 const BROCCOLI_SHARED_FIGURES = { health: 6, contactDamage: 25, points: 30, isBoss: false, power: null };
@@ -179,6 +179,11 @@ export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNE
 
 export const FLORET = { speed: 5, radius: 14, damage: CORN_KERNEL.damage };
 
+// La couronne, le dernier fleuron, éclate en un anneau de petits fleurons qui volent 180 unités.
+export const CROWN = { speed: FLORET.speed, radius: 22, damage: FLORET.damage };
+
+export const SMALL_FLORET = { speed: FLORET.speed, radius: 9, damage: FLORET.damage / 2, reachTicks: 36 };
+
 export const SPROUT_LEAF = { speed: 7, radius: 12, damage: 15 };
 
 export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
@@ -189,6 +194,8 @@ export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   kernel: { ...CORN_KERNEL, burst: { into: "popcorn", shape: "cross" } },
   popcorn: POPCORN,
   floret: FLORET,
+  crown: { ...CROWN, burst: { into: "smallFloret", shape: "ring" } },
+  smallFloret: SMALL_FLORET,
   leaf: SPROUT_LEAF,
   bitterLeaf: ENDIVE_LEAF,
   seed: TOMATO_SEED,

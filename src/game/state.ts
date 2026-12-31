@@ -235,8 +235,8 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Le grain du maïs et son pop-corn, le fleuron du brocoli, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
-export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "leaf" | "bitterLeaf" | "seed";
+/** Le grain du maïs et son pop-corn, le fleuron du brocoli, sa couronne et ses petits fleurons, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
+export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "crown" | "smallFloret" | "leaf" | "bitterLeaf" | "seed";
 
 export interface Ammunition {
   speed: number;

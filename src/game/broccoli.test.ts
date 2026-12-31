@@ -1,6 +1,6 @@
 import { CORN_KERNEL, ENEMIES, PLAYER } from "./config";
 import { distanceBetween } from "./geometry";
-import { GameEvent, GameState } from "./state";
+import { GameEvent, GameState, Point } from "./state";
 import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
 
 const bintjeAt = { x: 900, y: 900 };
@@ -93,11 +93,11 @@ describe("the florets of a broccoli", () => {
   });
 
   test("a floret has a radius of 14 and fills the vitamins as much as a kernel", () => {
-    const touching = { id: 90, kind: "floret" as const, position: { x: 939, y: 900 }, velocity: { x: -5, y: 0 } };
-    const missing = { ...touching, position: { x: 940, y: 900 } };
+    const floretInReach = { id: 90, kind: "floret" as const, position: { x: 939, y: 900 }, velocity: { x: -5, y: 0 } };
+    const floretOutOfReach = { ...floretInReach, position: { x: 940, y: 900 } };
 
-    const hit = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [touching] }, 1).state;
-    const miss = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [missing] }, 1).state;
+    const hit = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [floretInReach] }, 1).state;
+    const miss = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [floretOutOfReach] }, 1).state;
 
     expect(hit.player.vitamins).toBe(CORN_KERNEL.damage);
     expect(miss.player.vitamins).toBe(0);
@@ -152,5 +152,77 @@ describe("the life of a broccoli", () => {
 
     expect(throwsOf(events)).toHaveLength(3);
     expect(state.enemies[0].health).toBe(1);
+  });
+});
+
+describe("the crown of a broccoli", () => {
+  const farFromTheShot = { x: 900, y: 500 };
+  // La couronne couvre 300 par pas de 5, soit 60 pas. Elle fait le premier dès le tick du tir.
+  const TICKS_FROM_THROW_TO_BURST = 59;
+
+  // Le brocoli marche de 1,6 avant de tirer : sa couronne part à 300 de la mascotte, qui s'en va ensuite en `position`.
+  const crownThrownThenPlayerAt = (position: Point) => {
+    const game = addEnemy(gameWithPlayerAt(bintjeAt), "broccoliCrownOnly", { x: bintjeAt.x + 301.6, y: bintjeAt.y });
+    const ready = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+
+    return movePlayerTo(play(ready, 1).state, position);
+  };
+
+  const rounded = ({ x, y }: Point) => `${Math.round(x)} ${Math.round(y)}`;
+
+  test("the third throw is a crown, which bursts where the broccoli aimed into a ring of eight small florets", () => {
+    const thrown = crownThrownThenPlayerAt(farFromTheShot);
+
+    const justBefore = play(thrown, TICKS_FROM_THROW_TO_BURST - 1).state;
+    const { state, events } = play(justBefore, 1);
+
+    expect(justBefore.enemyShots.map((shot) => shot.kind)).toEqual(["crown"]);
+    expect(state.enemyShots.map((shot) => shot.kind)).toEqual(new Array(8).fill("smallFloret"));
+    expect(state.enemyShots.map((shot) => rounded(shot.position))).toEqual(new Array(8).fill("900 900"));
+    // Huit directions à 45 degrés l'une de l'autre, à la vitesse de la couronne.
+    expect(state.enemyShots.map((shot) => rounded(shot.velocity)).sort()).toEqual(
+      ["5 0", "-5 0", "0 5", "0 -5", "4 4", "-4 4", "4 -4", "-4 -4"].sort(),
+    );
+    expect(events).toContainEqual({ type: "shotBurst", position: state.enemyShots[0].position });
+  });
+
+  test("the small florets of a burst crown fly 180, then disappear", () => {
+    const burst = play(crownThrownThenPlayerAt(farFromTheShot), TICKS_FROM_THROW_TO_BURST).state;
+
+    const almostLanded = play(burst, 35).state;
+    const { state } = play(almostLanded, 1);
+
+    // 35 pas de 5 sur les 180 du vol.
+    almostLanded.enemyShots.forEach((shot) => expect(distanceBetween(shot.position, bintjeAt)).toBeCloseTo(175));
+    expect(almostLanded.enemyShots).toHaveLength(8);
+    expect(state.enemyShots).toEqual([]);
+  });
+
+  test("a crown that hits the mascot on its way does not burst", () => {
+    const thrown = crownThrownThenPlayerAt({ x: 1050, y: 900 });
+
+    const { state } = play(thrown, TICKS_FROM_THROW_TO_BURST);
+
+    expect(state.player.vitamins).toBe(CORN_KERNEL.damage);
+    expect(state.enemyShots).toEqual([]);
+  });
+
+  test("a crown has a radius of 22", () => {
+    const crownInReach = { id: 90, kind: "crown" as const, position: { x: 947, y: 900 }, velocity: { x: -5, y: 0 } };
+    const crownOutOfReach = { ...crownInReach, position: { x: 948, y: 900 } };
+
+    const hit = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [crownInReach] }, 1).state;
+    const miss = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [crownOutOfReach] }, 1).state;
+
+    expect(hit.player.vitamins).toBe(CORN_KERNEL.damage);
+    expect(miss.player.vitamins).toBe(0);
+  });
+
+  test("a small floret fills half the vitamins of a floret", () => {
+    const smallFloret = { id: 90, kind: "smallFloret" as const, position: { x: 920, y: 900 }, velocity: { x: -5, y: 0 } };
+
+    const { state } = play({ ...gameWithPlayerAt(bintjeAt), enemyShots: [smallFloret] }, 1);
+
+    expect(state.player.vitamins).toBe(CORN_KERNEL.damage / 2);
   });
 });
