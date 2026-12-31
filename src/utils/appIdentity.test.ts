@@ -64,4 +64,24 @@ describe("App identity", () => {
     expect(readPngSize("icon-192.png")).toBe("192x192");
     expect(readPngSize("icon-512.png")).toBe("512x512");
   });
+
+  test("the page is in French, its message without JavaScript included", () => {
+    const page = readIndexPage();
+
+    expect(page.documentElement.lang).toBe("fr");
+    expect(page.querySelector("noscript")?.textContent).toBe("Activez JavaScript pour utiliser OnlyFries.");
+  });
+
+  test("index.html and robots.txt keep none of Create React App's comments", () => {
+    const indexPageSource = readFileSync("public/index.html", "utf8");
+    const robotsSource = readFileSync("public/robots.txt", "utf8");
+
+    expect(indexPageSource).not.toContain("<!--");
+    expect(robotsSource).toBe("User-agent: *\nDisallow:\n");
+  });
+
+  test("public/ holds none of Create React App's logo files", () => {
+    expect(existsSync("public/logo192.png")).toBe(false);
+    expect(existsSync("public/logo512.png")).toBe(false);
+  });
 });
