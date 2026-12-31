@@ -169,6 +169,12 @@ describe("Bintje in a spore patch", () => {
     expect(state.player.vitamins).toBe(vitaminsPerSecond);
   });
 
+  test("is hurt for ten seconds by a bloomed patch", () => {
+    const { state } = play(gameWithPatchesAt([center]), warningTicks + 20 * TICKS_PER_SECOND);
+
+    expect(state.player.vitamins).toBe(10 * vitaminsPerSecond);
+  });
+
   test("is no longer hurt once the patch is gone", () => {
     const { state } = play(gameWithPatchesAt([center]), warningTicks + bloomTicks + TICKS_PER_SECOND);
 
