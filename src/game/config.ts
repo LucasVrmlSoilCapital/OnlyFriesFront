@@ -135,7 +135,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
   onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
   mushroom: { radius: 22, health: 5, speed: 1.3, contactDamage: 15, points: 30, isBoss: false, gun: MUSHROOM_GUN, power: null },
-  garlic: { radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30, isBoss: false, gun: null, power: null },
+  garlic: { radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30, isBoss: false, gun: null, power: null, holdingDistance: 350 },
   sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP, guardCall: { atHealthShare: 0.5 } },
   endive: { radius: 55, health: 80, speed: 0.9, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_FAN, power: ENDIVE_CHARGE, bigLeaf: { everySalvos: 3 }, shedding: { into: "endiveHeart", atHealthShare: 0.5 } },
   endiveHeart: { radius: 36, health: 80, speed: 1.6, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_HEART_FAN, power: ENDIVE_HEART_CHARGE, bigLeaf: { everySalvos: 2 } },

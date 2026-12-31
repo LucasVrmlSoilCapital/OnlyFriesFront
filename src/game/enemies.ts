@@ -165,8 +165,7 @@ const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Poin
   const distance = distanceBetween(position, player);
 
   if (gun === null || !("keptDistance" in gun)) {
-    // Un peu plus près que le contact : l'arrondi ne doit pas faire manquer le coup.
-    const stoppingDistance = ENEMIES[kind].radius + PLAYER.radius - CONTACT_OVERLAP;
+    const stoppingDistance = stoppingDistanceOf(kind);
     return vectorTowards(position, player, Math.min(speed, Math.max(0, distance - stoppingDistance)));
   }
   if (distance > gun.keptDistance + gun.tolerance) {
@@ -177,6 +176,13 @@ const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Poin
   }
 
   return { x: 0, y: 0 };
+};
+
+const stoppingDistanceOf = (kind: Enemy["kind"]): number => {
+  const { holdingDistance, radius } = ENEMIES[kind];
+
+  // Un peu plus près que le contact : l'arrondi ne doit pas faire manquer le coup.
+  return holdingDistance ?? radius + PLAYER.radius - CONTACT_OVERLAP;
 };
 
 const walkingSpeed = (enemy: Enemy, { waveNumber, player }: GameState): number => {

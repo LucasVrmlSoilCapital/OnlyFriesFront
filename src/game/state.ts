@@ -170,6 +170,8 @@ export interface EnemySpec {
   isBoss: boolean;
   gun: Gun | null;
   power: Power | null;
+  /** La distance à la mascotte à laquelle le légume s'arrête, sans reculer quand elle approche. */
+  holdingDistance?: number;
   /** Une salve de l'arme sur `everySalvos` est la grande feuille, à partir de la deuxième. */
   bigLeaf?: { everySalvos: number };
   /** Tombé à `atHealthShare` de sa vie, le légume devient un légume `into`. */

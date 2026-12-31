@@ -1,6 +1,6 @@
 import { ENEMIES } from "./config";
 import { createGame } from "./createGame";
-import { countInWave, playWaveAt } from "./testGames";
+import { countInWave, playWaveAt, distanceWalkedTowardsPlayer } from "./testGames";
 
 test("a garlic has 22 of radius, 6 of life, a speed of 1.2, 10 vitamins by contact and 30 points", () => {
   expect(ENEMIES.garlic).toMatchObject({ radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30 });
@@ -43,5 +43,21 @@ describe("the order the vegetables walk in", () => {
     const kindsInOrder = Array.from(new Set(kindsInPlaceAt(8)));
 
     expect(kindsInOrder).toEqual(["carrot", "broccoli", "corn", "tomato", "peapod", "chili", "onion"]);
+  });
+});
+
+const center = { x: 500, y: 500 };
+
+describe("the garlic that stays behind", () => {
+  test("walks towards Bintje while it is farther than 350", () => {
+    expect(distanceWalkedTowardsPlayer("garlic", { playerAt: center, distance: 500, ticks: 30 })).toBeCloseTo(30 * ENEMIES.garlic.speed);
+  });
+
+  test("holds its place once it is at 350 from her", () => {
+    expect(distanceWalkedTowardsPlayer("garlic", { playerAt: center, distance: 360, ticks: 30 })).toBeCloseTo(10);
+  });
+
+  test("does not flee when she comes closer", () => {
+    expect(distanceWalkedTowardsPlayer("garlic", { playerAt: center, distance: 200, ticks: 30 })).toBe(0);
   });
 });
