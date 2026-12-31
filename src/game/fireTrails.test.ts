@@ -31,6 +31,16 @@ describe("the chili's trail of fire", () => {
     expect(state.trailFlames.map((flame) => flame.position.y)).toEqual(flameXs.map(() => center.y));
   });
 
+  test("is announced once, when the dash starts", () => {
+    const windingUp = play(chiliFacingMascot(), windupTicks).state;
+
+    const { events } = play(windingUp, dashTicks);
+
+    expect(events.filter((event) => event.type === "fireTrailLit")).toEqual([
+      { type: "fireTrailLit", position: { x: inRange.x - dashSpeed, y: center.y } },
+    ]);
+  });
+
   test("keeps each flame 2 s", () => {
     const dashed = gameAfterMissedDash();
     const [first, second] = dashed.trailFlames;

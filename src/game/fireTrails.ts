@@ -1,6 +1,6 @@
 import { ENEMIES, FIRE_TRAIL } from "./config";
 import { fillVitaminsInZones, wearOffZones } from "./groundZones";
-import { Enemy, GameState, StepResult } from "./state";
+import { Enemy, GameEvent, GameState, StepResult } from "./state";
 
 export const dissipateFireTrails = (state: GameState): StepResult => ({
   state: { ...state, trailFlames: wearOffZones(state.trailFlames) },
@@ -12,7 +12,9 @@ export const layFireTrails = (state: GameState): StepResult => {
   const enemiesLayingFlame = state.enemies.filter(isLayingFlame);
   const flames = enemiesLayingFlame.map(({ position }, index) => ({ id: state.nextId + index, position, ticksLeft: FIRE_TRAIL.burnTicks }));
 
-  return { state: { ...state, nextId: state.nextId + flames.length, trailFlames: [...state.trailFlames, ...flames] }, events: [] };
+  const events: GameEvent[] = enemiesLayingFlame.filter(isStartingDash).map(({ position }) => ({ type: "fireTrailLit", position }));
+
+  return { state: { ...state, nextId: state.nextId + flames.length, trailFlames: [...state.trailFlames, ...flames] }, events };
 };
 
 export const burnInFireTrails = (state: GameState): StepResult => fillVitaminsInZones(state, state.trailFlames, FIRE_TRAIL);
@@ -25,4 +27,10 @@ const isLayingFlame = ({ kind, dash }: Enemy): boolean => {
   }
 
   return (power.dashTicks - dash.ticksLeft) % FIRE_TRAIL.ticksBetweenFlames === 0;
+};
+
+const isStartingDash = ({ kind, dash }: Enemy): boolean => {
+  const { power } = ENEMIES[kind];
+
+  return power?.type === "dash" && dash?.ticksLeft === power.dashTicks;
 };

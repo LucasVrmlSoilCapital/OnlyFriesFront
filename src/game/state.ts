@@ -359,6 +359,7 @@ export type GameEvent =
   | { type: "bossLanded"; position: Point; radius: number }
   | { type: "onionCloudGrew"; position: Point }
   | { type: "floretThrown"; position: Point }
+  | { type: "fireTrailLit"; position: Point }
   | { type: "shotBurst"; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }

@@ -44,6 +44,8 @@ const SOUND_VOICES: Record<SoundName, Voice[]> = {
   pop: [noise(0, 0.04, 3200, 900), note("sine", 0, 0.07, 500, 1100, 0.7)],
   // Un « fiou » : le fleuron arraché qui part.
   floretThrow: [noise(0, 0.14, 600, 2400, 0.6), note("triangle", 0, 0.14, 200, 560, 0.8)],
+  // Une flambée : un souffle qui s'ouvre puis retombe, et trois crépitements.
+  fireTrail: [noise(0, 0.4, 700, 1500, 0.8), ...[0.08, 0.17, 0.29].map((delay) => noise(delay, 0.03, 4200, 2500))],
   pickup: [note("sine", 0, 0.09, 660), note("sine", 0.08, 0.16, 990)],
   wave: [note("triangle", 0, 0.14, 392), note("triangle", 0.12, 0.14, 523), note("triangle", 0.24, 0.3, 659)],
   gameOver: [

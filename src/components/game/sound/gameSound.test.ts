@@ -66,6 +66,14 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["floretThrow"]);
   });
 
+  test("a trail of fire that lights crackles", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "fireTrailLit", position }]);
+
+    expect(audio.played).toEqual(["fireTrail"]);
+  });
+
   test("the boss that lands booms", () => {
     const { audio, sound } = startedGame();
 
