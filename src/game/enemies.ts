@@ -254,7 +254,8 @@ const nextVolleyOf = (
   if (velocities.length === 0) {
     return null;
   }
-  if (opensSalvo && isBigLeafNext(enemy)) {
+  const isWithinBigLeafReach = distanceBetween(enemy.position, target) <= BIG_LEAF.reach;
+  if (opensSalvo && isBigLeafNext(enemy) && isWithinBigLeafReach) {
     // La grande feuille remplace la salve entière. L'autre boss attend qu'elle fasse demi-tour.
     return { opensSalvo, isBigLeaf: true, velocities: [], volleysLeft: 0, attackTicks: BIG_LEAF.legTicks };
   }

@@ -1,4 +1,4 @@
-import { BIG_LEAF } from "./config";
+import { BIG_LEAF, ENDIVE_FAN, ENDIVE_HEART_FAN } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameState, Point } from "./state";
 import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
@@ -39,6 +39,34 @@ describe("the big leaf of the Baron Chicon", () => {
     expect(state.bigLeaves[0]).toMatchObject({ throwerId: state.enemies[0].id, thrownFrom: state.enemies[0].position });
     expect(state.bigLeaves[0].turnPoint.x).toBeLessThan(center.x);
     expect(state.enemyShots).toEqual([]);
+  });
+
+  test("is thrown at a mascot 740 away, within its reach of 750", () => {
+    const withinTheReach = { x: center.x + 740, y: center.y };
+
+    const { state } = play(baronAboutToThrow(withinTheReach), 1);
+
+    expect(state.bigLeaves).toHaveLength(1);
+  });
+
+  test("gives way to fans when the mascot is 760 away, beyond its reach", () => {
+    const beyondTheReach = { x: center.x + 760, y: center.y };
+
+    const { state } = play(baronAboutToThrow(beyondTheReach), 1);
+
+    expect(state.bigLeaves).toEqual([]);
+    expect(state.enemyShots).toHaveLength(ENDIVE_FAN.count);
+  });
+
+  test("gives way to fans beyond its reach, too, once the Baron has shed his leaves", () => {
+    const farBeyondTheReach = { x: center.x + 1200, y: center.y };
+    const game = baronAboutToThrow(farBeyondTheReach);
+    const baronWithoutLeaves = { ...game.enemies[0], kind: "endiveHeart" as const };
+
+    const { state } = play({ ...game, enemies: [baronWithoutLeaves] }, 1);
+
+    expect(state.bigLeaves).toEqual([]);
+    expect(state.enemyShots).toHaveLength(ENDIVE_HEART_FAN.count);
   });
 
   test("turns back on reaching a mascot who stands still, though it could fly further", () => {
