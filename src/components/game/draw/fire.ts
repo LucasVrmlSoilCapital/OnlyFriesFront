@@ -1,4 +1,4 @@
-import { FIRE_BLAST, FIRE_TRAIL, FireBlast, GroundZone, TrailFlame } from "../../../game";
+import { FIRE_TRAIL, GroundZone, TrailFlame } from "../../../game";
 import { drawKeptZone } from "./keptZone";
 import { Ctx, drawShape, ellipse, fillShape, PALETTE } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
@@ -28,7 +28,6 @@ const scorchOf = (radius: number) => {
 };
 
 const TRAIL_SCORCH: KeptDrawing = { key: "trail scorch", ...scorchOf(FIRE_TRAIL.radius) };
-const BLAST_SCORCH: KeptDrawing = { key: "blast scorch", ...scorchOf(FIRE_BLAST.radius) };
 const FLAME_BOX: SpriteBox = { ...TRAIL_SCORCH.box, top: -Math.ceil(HIGHEST_TONGUE + LINE) };
 
 interface Tongue {
@@ -53,34 +52,8 @@ const FLAME_PICTURES: Tongue[][] = [
   ],
 ];
 
-// Un rond de feu est fait des flammes de la traînée : une au milieu, et des cercles dont le dernier s'arrête à son bord.
-const OUTER_RING_RADIUS = FIRE_BLAST.radius - FIRE_TRAIL.radius;
-const WIDEST_GAP_BETWEEN_RINGS = 40;
-const BLAST_RING_COUNT = Math.ceil(OUTER_RING_RADIUS / WIDEST_GAP_BETWEEN_RINGS);
-// Chaque cercle porte six flammes de plus que le précédent, pour que l'écart entre deux flammes voisines reste le même d'un cercle à l'autre.
-const FLAMES_ADDED_PER_RING = 6;
-
-const flameOffsetsOfRing = (ringNumber: number) => {
-  const radius = (OUTER_RING_RADIUS * ringNumber) / BLAST_RING_COUNT;
-  const flameCount = FLAMES_ADDED_PER_RING * ringNumber;
-
-  return Array.from({ length: flameCount }, (_, index) => {
-    const angle = (index / flameCount) * 2 * Math.PI;
-
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
-  });
-};
-
-const BLAST_FLAME_OFFSETS = [{ x: 0, y: 0 }, ...Array.from({ length: BLAST_RING_COUNT }, (_, index) => flameOffsetsOfRing(index + 1)).flat()];
-
-export const flamesOfBlast = ({ id, position, ticksLeft }: FireBlast): GroundZone[] =>
-  BLAST_FLAME_OFFSETS.map(({ x, y }, index) => ({ id: id + index, position: { x: position.x + x, y: position.y + y }, ticksLeft }));
-
 export const drawTrailScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: TrailFlame) =>
   drawKeptZone(ctx, spriteCache, flame, { drawing: TRAIL_SCORCH, opacity: 1, stretch: 1 });
-
-export const drawBlastScorch = (ctx: Ctx, spriteCache: SpriteCache, blast: FireBlast) =>
-  drawKeptZone(ctx, spriteCache, blast, { drawing: BLAST_SCORCH, opacity: 1, stretch: 1 });
 
 /** Les flammes pointues d'un feu, qui vacillent. */
 export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) => {

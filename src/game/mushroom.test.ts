@@ -1,4 +1,4 @@
-import { CORN_KERNEL, ENEMIES, FIRE_BLAST, FIRE_TRAIL, MAP, MUSHROOM_GUN, PLAYER, SPORE_PATCH, SPRINT, TICKS_PER_SECOND, VITAMINS } from "./config";
+import { CORN_KERNEL, ENEMIES, FIRE_TRAIL, MAP, MUSHROOM_GUN, PLAYER, SPORE_PATCH, SPRINT, TICKS_PER_SECOND, VITAMINS } from "./config";
 import { GameState, Point, TickInput } from "./state";
 import { addEnemy, countInWave, gameWithEnemyAtDistance, gameWithPlayerAt, IDLE, movePlayerTo, play, distanceWalkedTowardsPlayer } from "./testGames";
 
@@ -230,15 +230,6 @@ describe("Bintje in a spore patch", () => {
     const { state } = play({ ...game, trailFlames }, TICKS_PER_SECOND);
 
     expect(state.player.vitamins).toBe(8 + FIRE_TRAIL.vitaminsPerSecond);
-  });
-
-  test("takes the damage of the patch plus the damage of a blast of fire when she stands in both", () => {
-    const game = justBloomed(gameWithPatchesAt([center]));
-    const fireBlasts = [{ id: 200, position: center, ticksLeft: FIRE_BLAST.burnTicks }];
-
-    const { state } = play({ ...game, fireBlasts }, TICKS_PER_SECOND);
-
-    expect(state.player.vitamins).toBe(8 + FIRE_BLAST.vitaminsPerSecond);
   });
 
   test("is no longer hurt once the patch is gone", () => {

@@ -31,7 +31,6 @@ export const createGame = (seed: number): GameState => ({
   onionClouds: [],
   sporePatches: [],
   trailFlames: [],
-  fireBlasts: [],
   boostTicks: { mayo: 0, samurai: 0 },
   upgrades: { multiShot: 0, blast: 0, sprint: 0 },
   upgradeOfferTicks: null,

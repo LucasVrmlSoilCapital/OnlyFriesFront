@@ -23,8 +23,6 @@ const soundOf = (event: SceneEvent): SoundName[] => {
       return ["floretThrow"];
     case "fireTrailLit":
       return ["fireTrail"];
-    case "fireBlastLit":
-      return ["fireBlast"];
     case "fireBallsThrown":
       return ["fireBalls"];
     case "shotBurst":

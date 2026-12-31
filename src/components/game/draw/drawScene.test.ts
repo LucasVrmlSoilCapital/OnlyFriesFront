@@ -1,11 +1,10 @@
-import { AmmunitionKind, BossKind, EnemyKind, FIRE_BLAST, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND } from "../../../game";
+import { AmmunitionKind, BossKind, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
-import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
 import { gameWithPlayerAt } from "../../../game/testGames";
 import { BACKDROP_AREA, cameraOrigin, SHAKE_REACH } from "../camera";
-import { toMap, toView, VIEW } from "../projection";
+import { toView, VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
@@ -841,76 +840,3 @@ describe("a garlic and its reach", () => {
   });
 });
 
-const sceneWithBlasts = (positions: Point[], { ticksLeft = FIRE_BLAST.burnTicks } = {}): Scene => {
-  const fireBlasts = positions.map((position, index) => ({ id: 100 * (index + 1), position, ticksLeft }));
-
-  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, fireBlasts } };
-};
-
-// Les points d'une grille au pas de `SAMPLE_STEP` unités qui tombent dans le disque.
-const SAMPLE_STEP = 5;
-const pointsOfDisc = (center: Point, radius: number): Point[] => {
-  const offsets = Array.from({ length: Math.floor((2 * radius) / SAMPLE_STEP) + 1 }, (_, index) => index * SAMPLE_STEP - radius);
-  const grid = offsets.flatMap((dx) => offsets.map((dy) => ({ x: center.x + dx, y: center.y + dy })));
-
-  return grid.filter((point) => distanceBetween(point, center) <= radius);
-};
-
-// La marge que l'image garde autour de la marque reste sous cette limite : une largeur de trait, arrondie au pixel supérieur.
-const MAX_MARGIN_AROUND_MARK = 5;
-
-describe("a blast of fire", () => {
-  const besideHer = { x: center.x + 200, y: center.y };
-
-  test("burns with the flames of the trail, all around where it lit", () => {
-    const flames = placesOfPictures(sceneWithBlasts([besideHer]), "flame ");
-
-    const blastCenter = toView(besideHer);
-    const halfRadius = FIRE_BLAST.radius / 2;
-    expect(flames.some((flame) => flame.x < blastCenter.x - halfRadius)).toBe(true);
-    expect(flames.some((flame) => flame.x > blastCenter.x + halfRadius)).toBe(true);
-    expect(flames.some((flame) => flame.y < blastCenter.y - halfRadius / 2)).toBe(true);
-    expect(flames.some((flame) => flame.y > blastCenter.y + halfRadius / 2)).toBe(true);
-  });
-
-  test("fills its disc with flames, with no bare ring between them or at its edge", () => {
-    const flames = placesOfPictures(sceneWithBlasts([besideHer]), "flame ").map((flame) => toMap(flame));
-
-    const barePoints = pointsOfDisc(besideHer, FIRE_BLAST.radius).filter((point) => flames.every((flame) => distanceBetween(point, flame) > 1.5 * FIRE_TRAIL.radius));
-    expect(barePoints).toEqual([]);
-  });
-
-  test("marks the ground where it burns, once for each blast", () => {
-    const scene = sceneWithBlasts([center, besideHer]);
-
-    const marks = placesOfPictures(scene, "blast scorch");
-
-    expect(marks.map(({ x, y }) => ({ x, y }))).toEqual([toView(center), toView(besideHer)]);
-  });
-
-  test("marks the ground as far as the edge of its disc", () => {
-    const [mark] = picturesOf(sceneWithBlasts([center]), "blast scorch");
-
-    const discHalfWidth = drawnHalfWidthOf(FIRE_BLAST.radius);
-    expect(mark.drawing.box.right).toBeGreaterThanOrEqual(discHalfWidth);
-    expect(mark.drawing.box.right).toBeLessThan(discHalfWidth + MAX_MARGIN_AROUND_MARK);
-  });
-
-  // La marque au sol et les deux images entre lesquelles la flamme vacille.
-  test("costs no more than three paints, however many blasts burn", () => {
-    const tenPositions = Array.from({ length: 10 }, (_, index) => ({ x: center.x - 20 * index, y: center.y }));
-    const paintedFrames = [0, 8, 16, 900];
-
-    const paintCountWithBlasts = countPaints(...paintedFrames.map((frame) => ({ ...sceneWithBlasts(tenPositions), frame })));
-    const paintCountWithoutBlast = countPaints(...paintedFrames.map((frame) => ({ ...sceneWithBlasts([]), frame })));
-
-    expect(paintCountWithBlasts - paintCountWithoutBlast).toBe(3);
-  });
-
-  test("fades as its time runs out", () => {
-    const freshBlastOpacities = pasteOpacitiesOf(sceneWithBlasts([center]));
-    const endingBlastOpacities = pasteOpacitiesOf(sceneWithBlasts([center], { ticksLeft: 3 }));
-
-    expect(Math.min(...endingBlastOpacities)).toBeLessThan(Math.min(...freshBlastOpacities) / 2);
-  });
-});

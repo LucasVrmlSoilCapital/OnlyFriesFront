@@ -1,5 +1,5 @@
 import { ENEMIES, FIRE_TRAIL } from "./config";
-import { wearOffZones } from "./groundZones";
+import { fillVitaminsInZones, wearOffZones } from "./groundZones";
 import { Enemy, GameEvent, GameState, StepResult } from "./state";
 
 export const dissipateFireTrails = (state: GameState): StepResult => ({
@@ -16,6 +16,8 @@ export const layFireTrails = (state: GameState): StepResult => {
 
   return { state: { ...state, nextId: state.nextId + flames.length, trailFlames: [...state.trailFlames, ...flames] }, events };
 };
+
+export const burnInFireTrails = (state: GameState): StepResult => fillVitaminsInZones(state, state.trailFlames, FIRE_TRAIL);
 
 // Le premier pas de la charge pose un feu, puis un pas sur `ticksBetweenFlames`.
 const isLayingFlame = ({ kind, dash }: Enemy): boolean => {

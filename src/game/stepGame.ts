@@ -4,8 +4,7 @@ import { advanceDuoTurn } from "./duoTurns";
 import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
 import { throwFireBalls } from "./fireBalls";
-import { burnInFires, dissipateFireBlasts, lightFireBlasts } from "./fireBlasts";
-import { dissipateFireTrails, layFireTrails } from "./fireTrails";
+import { burnInFireTrails, dissipateFireTrails, layFireTrails } from "./fireTrails";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
@@ -35,10 +34,8 @@ const TICK_PHASES: TickPhase[] = [
   separateEnemies,
   // Avant les nouveaux feux : un feu posé pendant ce tick garde toute sa durée pour les ticks suivants.
   dissipateFireTrails,
-  dissipateFireBlasts,
   // Après les bousculades : le feu est posé là où le piment se trouve vraiment.
   layFireTrails,
-  lightFireBlasts,
   throwFireBalls,
   fireGuns,
   // Avant les nouvelles plaques : une plaque semée pendant ce tick garde toute sa durée pour les ticks suivants.
@@ -63,7 +60,7 @@ const TICK_PHASES: TickPhase[] = [
   pickUpDrops,
   hurtPlayer,
   breatheSpores,
-  burnInFires,
+  burnInFireTrails,
   advanceWaves,
   // Après la vague : ses ennemis arrivent dès ce tick.
   admitWaitingEnemies,
