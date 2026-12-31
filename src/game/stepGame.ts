@@ -3,7 +3,7 @@ import { wearOffBoosts } from "./boosts";
 import { advanceDuoTurn } from "./duoTurns";
 import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
-import { dissipateFireTrails, layFireTrails } from "./fireTrails";
+import { burnInFireTrails, dissipateFireTrails, layFireTrails } from "./fireTrails";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
@@ -61,6 +61,7 @@ const TICK_PHASES: TickPhase[] = [
   pickUpDrops,
   hurtPlayer,
   breatheSpores,
+  burnInFireTrails,
   advanceWaves,
   // Après la vague : ses ennemis arrivent dès ce tick.
   admitWaitingEnemies,

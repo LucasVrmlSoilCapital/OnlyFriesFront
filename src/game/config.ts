@@ -106,7 +106,7 @@ export const PEAPOD_SPLIT: SplitPower = { type: "split", into: "pea" };
 export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36, dashTicks: 28, dashSpeed: 11, restTicks: 90, leavesFire: true };
 
 // La traînée est une file de feux ronds, un tous les `ticksBetweenFlames` de la charge.
-export const FIRE_TRAIL = { radius: 22, ticksBetweenFlames: 3, burnTicks: 2 * TICKS_PER_SECOND };
+export const FIRE_TRAIL = { radius: 22, ticksBetweenFlames: 3, burnTicks: 2 * TICKS_PER_SECOND, vitaminsPerSecond: 10 };
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
