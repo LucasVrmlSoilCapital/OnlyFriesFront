@@ -3,7 +3,7 @@ export * from "./config";
 export { createGame } from "./createGame";
 export { getDiagnosis } from "./diagnosis";
 export { flownShare, isAirborne } from "./jump";
-export { bossesOfWave } from "./bossTurns";
+export { bossesOfWave, isBossWave } from "./bossTurns";
 export { lostLayersOf } from "./layers";
 export { isCrying } from "./onionClouds";
 export { canOpenSalvo } from "./salvo";

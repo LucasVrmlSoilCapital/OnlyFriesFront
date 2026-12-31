@@ -1,4 +1,4 @@
-import { bossesOfWave } from "./bossTurns";
+import { bossesOfWave, isBossWave } from "./bossTurns";
 import { ENEMIES, MAP, WAVES } from "./config";
 import { SPLIT_COUNT } from "./defeatPowers";
 import { createEnemy, healthAtWave } from "./enemies";
@@ -117,5 +117,3 @@ const kindsOfWave = (wave: number): EnemyKind[] => {
     return new Array<EnemyKind>(count + Math.floor(addedPerWave * (wave - firstWave))).fill(kind);
   });
 };
-
-const isBossWave = (wave: number): boolean => wave % WAVES.boss.everyWaves === 0;
