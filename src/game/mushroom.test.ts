@@ -183,6 +183,14 @@ describe("Bintje in a spore patch", () => {
     expect(state.player.vitamins).toBe(bloomedSeconds * vitaminsPerSecond);
   });
 
+  test("is hurt as far as 90 from the middle of a patch, plus her own radius", () => {
+    const patchAt = { x: center.x + 90 + PLAYER.radius - 1, y: center.y };
+
+    const { state } = play(gameWithPatchesAt([patchAt]), warningTicks + TICKS_PER_SECOND);
+
+    expect(state.player.vitamins).toBeGreaterThan(0);
+  });
+
   test("is not hurt beside a patch", () => {
     const beside = { x: center.x + SPORE_PATCH.radius + PLAYER.radius + 1, y: center.y };
 
