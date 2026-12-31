@@ -1,4 +1,4 @@
-import { CORN_KERNEL, ENEMIES, PLAYER } from "./config";
+import { CORN_KERNEL, ENEMIES, MAP, PLAYER } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameEvent, GameState, Point } from "./state";
 import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
@@ -166,6 +166,51 @@ describe("the life of a broccoli", () => {
 
     expect(throwsOf(events)).toHaveLength(3);
     expect(state.enemies[0].health).toBe(1);
+  });
+});
+
+describe("the burst of a floret", () => {
+  test.each([
+    { floret: "first", kind: "broccoli" },
+    { floret: "second", kind: "broccoliTwoFlorets" },
+  ] as const)("the $floret floret bursts where the broccoli aimed into a ring of four small florets", ({ kind }) => {
+    const thrown = thrownThenPlayerAt(kind, farFromTheShot);
+
+    const justBefore = play(thrown, TICKS_FROM_THROW_TO_BURST - 1).state;
+    const { state, events } = play(justBefore, 1);
+
+    expect(justBefore.enemyShots.map((shot) => shot.kind)).toEqual(["floret"]);
+    expect(state.enemyShots.map((shot) => shot.kind)).toEqual(new Array(4).fill("smallFloret"));
+    expect(state.enemyShots.map((shot) => rounded(shot.position))).toEqual(new Array(4).fill("900 900"));
+    // Quatre directions à 90 degrés l'une de l'autre, à 45 degrés du vol du fleuron, à sa vitesse.
+    expect(state.enemyShots.map((shot) => rounded(shot.velocity)).sort()).toEqual(["4 4", "-4 4", "4 -4", "-4 -4"].sort());
+    expect(events).toContainEqual({ type: "shotBurst", position: state.enemyShots[0].position });
+  });
+
+  test("a floret that hits the mascot on its way does not burst", () => {
+    const thrown = thrownThenPlayerAt("broccoli", { x: 1050, y: 900 });
+
+    const { state } = play(thrown, TICKS_FROM_THROW_TO_BURST);
+
+    expect(state.player.vitamins).toBe(CORN_KERNEL.damage);
+    expect(state.enemyShots).toEqual([]);
+  });
+
+  test("a floret that hits a prop as it reaches the aimed point does not burst", () => {
+    const barrel = MAP.props[0];
+    const floret = { id: 90, kind: "floret" as const, position: { x: barrel.position.x + 5, y: barrel.position.y }, velocity: { x: -5, y: 0 }, ticksLeft: 1 };
+
+    const { state } = play({ ...gameWithPlayerAt(farFromTheShot), enemyShots: [floret] }, 1);
+
+    expect(state.enemyShots).toEqual([]);
+  });
+
+  test("a floret that leaves the map as it reaches the aimed point does not burst", () => {
+    const floret = { id: 90, kind: "floret" as const, position: { x: 3, y: 500 }, velocity: { x: -5, y: 0 }, ticksLeft: 1 };
+
+    const { state } = play({ ...gameWithPlayerAt(farFromTheShot), enemyShots: [floret] }, 1);
+
+    expect(state.enemyShots).toEqual([]);
   });
 });
 

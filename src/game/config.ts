@@ -180,7 +180,8 @@ export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNE
 
 export const FLORET = { speed: 5, radius: 14, damage: CORN_KERNEL.damage };
 
-// La couronne, le dernier fleuron, éclate en un anneau de petits fleurons qui volent 180 unités.
+// Les deux premiers fleurons éclatent chacun en quatre petits fleurons. La couronne, le dernier fleuron, éclate en un
+// anneau de huit. Les petits fleurons volent 180 unités.
 export const CROWN = { speed: FLORET.speed, radius: 22, damage: FLORET.damage };
 
 export const SMALL_FLORET = { speed: FLORET.speed, radius: 9, damage: FLORET.damage / 2, reachTicks: 36 };
@@ -194,7 +195,7 @@ export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   kernel: { ...CORN_KERNEL, burst: { into: "popcorn", shape: "cross" } },
   popcorn: POPCORN,
-  floret: FLORET,
+  floret: { ...FLORET, burst: { into: "smallFloret", shape: "cross" } },
   crown: { ...CROWN, burst: { into: "smallFloret", shape: "ring" } },
   smallFloret: SMALL_FLORET,
   leaf: SPROUT_LEAF,
