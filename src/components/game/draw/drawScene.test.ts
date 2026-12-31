@@ -1,4 +1,4 @@
-import { AmmunitionKind, BossKind, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
+import { AmmunitionKind, BossKind, EnemyKind, FLORET_GUN, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -9,7 +9,8 @@ import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
 import { drawOnionCloudBack } from "./onionCloud";
-import { PALETTE } from "./pen";
+import { Ctx, PALETTE } from "./pen";
+import { drawVegetable } from "./vegetables";
 import { createSpriteCache, SpriteCache } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
@@ -207,17 +208,82 @@ describe("what a frame shows of the larger map", () => {
   });
 });
 
-const sceneWithEnemyShot = (kind: AmmunitionKind): Scene => {
-  const shot = { id: 1, kind, position: { x: 800, y: 500 }, velocity: { x: 5, y: 0 } };
+const sceneWithEnemyShots = (kinds: AmmunitionKind[]): Scene => {
+  const enemyShots = kinds.map((kind, index) => ({ id: index + 1, kind, position: { x: 800, y: 500 + 30 * index }, velocity: { x: 5, y: 0 } }));
 
-  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), enemyShots: [shot] } };
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), enemyShots } };
 };
 
 describe("a piece of popcorn", () => {
   test("is drawn unlike a kernel", () => {
-    const picture = pictureOfFrame(sceneWithEnemyShot("popcorn"), document.createElement("canvas"));
+    const picture = pictureOfFrame(sceneWithEnemyShots(["popcorn"]), document.createElement("canvas"));
 
-    expect(picture).not.toEqual(pictureOfFrame(sceneWithEnemyShot("kernel"), document.createElement("canvas")));
+    expect(picture).not.toEqual(pictureOfFrame(sceneWithEnemyShots(["kernel"]), document.createElement("canvas")));
+  });
+});
+
+// Les couleurs des aplats peints par `draw`, dans l'ordre.
+const fillColorsPaintedBy = (draw: (ctx: Ctx) => void) => {
+  const colors: string[] = [];
+  const { ctx } = canvases.contextOf(document.createElement("canvas"));
+  const fill = ctx.fill.bind(ctx);
+  ctx.fill = ((path: Path2D) => {
+    colors.push(String(ctx.fillStyle));
+    fill(path);
+  }) as typeof ctx.fill;
+  draw(ctx);
+
+  return colors;
+};
+
+// Le nombre d'aplats du vert des fleurons sur ce brocoli.
+const floretFillCountOf = (kind: EnemyKind) => {
+  const pose = { x: 0, y: 0, face: "angry" as const, facing: 1 as const, frame: 0, seed: 0, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false };
+  const colors = fillColorsPaintedBy((ctx) => drawVegetable(ctx, kind, pose));
+
+  return colors.filter((color) => color === PALETTE.broccoli).length;
+};
+
+describe("a broccoli that throws its head", () => {
+  test("shows fewer florets at each stage, and none once it is a bare stalk", () => {
+    const counts = (["broccoli", "broccoliTwoFlorets", "broccoliCrownOnly", "broccoliStalk"] as const).map(floretFillCountOf);
+
+    expect(counts[0]).toBeGreaterThan(counts[1]);
+    expect(counts[1]).toBeGreaterThan(counts[2]);
+    expect(counts[2]).toBeGreaterThan(0);
+    expect(counts[3]).toBe(0);
+  });
+
+  // La mascotte à portée, et le brocoli qui vient d'être touché : son visage ne dit pas qu'il va tirer.
+  const sceneWithHitBroccoli = (gunCooldownTicks: number): Scene => {
+    const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + 300, y: center.y } }), gunCooldownTicks };
+
+    return {
+      ...sceneWithoutShot,
+      game: { ...gameWithPlayerAt(center), tick: 1, enemies: [broccoli] },
+      enemyLooks: { 1: { hurtTicks: 10, isWalking: false, facing: -1 } },
+    };
+  };
+
+  test("lifts a floret off its head before it throws it, even while it is being hit", () => {
+    const picture = pictureOfFrame(sceneWithHitBroccoli(FLORET_GUN.windupTicks), document.createElement("canvas"));
+
+    expect(picture).not.toEqual(pictureOfFrame(sceneWithHitBroccoli(FLORET_GUN.windupTicks + 1), document.createElement("canvas")));
+  });
+});
+
+describe.each(["floret", "crown", "smallFloret"] as const)("a %s in flight", (kind) => {
+  test("is painted once, then pasted on the next frames", () => {
+    const paintCountWithOne = countPaints(sceneWithEnemyShots([kind]), sceneWithEnemyShots([kind]));
+    const paintCountWithoutShot = countPaints(sceneWithEnemyShots([]), sceneWithEnemyShots([]));
+
+    expect(paintCountWithOne - paintCountWithoutShot).toBe(1);
+  });
+
+  test("costs no more paints when there are six", () => {
+    const paintCountOfSix = countPaints(sceneWithEnemyShots(new Array<AmmunitionKind>(6).fill(kind)));
+
+    expect(paintCountOfSix).toBe(countPaints(sceneWithEnemyShots([kind])));
   });
 });
 
@@ -338,19 +404,10 @@ describe("the frames drawn one after the other", () => {
   });
 });
 
-// Les couleurs des aplats d'une image, dans l'ordre où ils sont peints.
-const fillColorsOf = (scene: Scene) => {
-  const colors: string[] = [];
-  const { ctx } = canvases.contextOf(document.createElement("canvas"));
-  const fill = ctx.fill.bind(ctx);
-  ctx.fill = ((path: Path2D) => {
-    colors.push(String(ctx.fillStyle));
-    fill(path);
-  }) as typeof ctx.fill;
-  drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
-
-  return colors;
-};
+const fillColorsOf = (scene: Scene) =>
+  fillColorsPaintedBy((ctx) =>
+    drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) }),
+  );
 
 describe("Bintje during a reload", () => {
   // La mascotte au milieu d'un rechargement, ou sans rechargement, avec le même pot.

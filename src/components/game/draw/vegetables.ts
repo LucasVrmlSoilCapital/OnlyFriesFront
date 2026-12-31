@@ -18,6 +18,8 @@ export interface VegetablePose {
   isSwollen: boolean;
   /** Les couches que l'oignon a perdues. */
   lostLayers: number;
+  /** Le brocoli soulève un fleuron de sa tête : il va le lancer. */
+  isThrowing: boolean;
   /** La hauteur du légume qui saute, en pixels : son ombre reste au sol. */
   lift?: number;
   /** De 0 à 1, à quel point il s'écrase, à l'élan comme à la retombée. */
@@ -84,10 +86,10 @@ export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) =>
 
 /** Comme `drawVegetable`, avec une image gardée d'une pose à l'autre : pour une foule. */
 export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: EnemyKind, pose: VegetablePose) => {
-  const { face, isWalking, isStuck, isSwollen, lostLayers } = pose;
+  const { face, isWalking, isStuck, isSwollen, lostLayers, isThrowing } = pose;
   const time = timeOf(pose) % LOOP_TICKS;
   const poseTime = time - (time % TICKS_PER_POSE);
-  const appearance = [kind, face, isWalking, isStuck, isSwollen, lostLayers].join(" ");
+  const appearance = [kind, face, isWalking, isStuck, isSwollen, lostLayers, isThrowing].join(" ");
   const key = `${appearance} ${poseTime}`;
   // Le dessin tourné vers la gauche est le miroir de l'autre : une seule image sert aux deux.
   const paint = (spriteCtx: Ctx) => drawVegetable(spriteCtx, kind, { ...pose, x: 0, y: 0, facing: 1, frame: poseTime, seed: 0 });
@@ -124,30 +126,119 @@ const drawFist = (ctx: Ctx, arm: string, hand: { x: number; y: number }, color: 
   drawShape(ctx, ellipse(hand.x, hand.y, 19, 17), color);
 };
 
-const drawBroccoli = (ctx: Ctx, pose: VegetablePose, stride: number) => {
-  const swing = stride * 16 + loopingSine(pose.frame, 0.12) * 6;
-  drawShape(ctx, new Path2D("M-52 -148L52 -148Q46 -88 58 -52Q0 -28 -58 -52Q-46 -88 -52 -148Z"), PALETTE.stem);
+// Les fleurons de la tête, dans l'ordre où le brocoli les lance.
+type BroccoliFloret = "left" | "right" | "crown";
 
-  const florets = [
-    ellipse(-76, -158, 44),
-    ellipse(-48, -210, 46),
-    ellipse(6, -234, 52),
-    ellipse(60, -208, 46),
-    ellipse(80, -156, 42),
-    ellipse(30, -162, 46),
-    ellipse(-28, -166, 46),
-  ];
-  drawBlob(ctx, florets, PALETTE.broccoli);
-  strokeShape(
+interface FloretPlace {
+  /** Ses boules : la place et le rayon de chacune. */
+  lumps: { x: number; y: number; radius: number }[];
+  /** La coupe qu'il laisse sur la tige. */
+  stub: { x: number; y: number; tilt: number };
+  /** Le décalage du fleuron quand les mains le soulèvent, avant le tir. */
+  liftOffset: { x: number; y: number };
+  /** Les mains qui le soulèvent, `-1` à gauche et `1` à droite. */
+  hands: (1 | -1)[];
+}
+
+const BROCCOLI_FLORETS: Record<BroccoliFloret, FloretPlace> = {
+  left: {
+    lumps: [{ x: -96, y: -168, radius: 40 }, { x: -76, y: -206, radius: 36 }, { x: -58, y: -166, radius: 32 }],
+    stub: { x: -38, y: -150, tilt: -0.5 },
+    liftOffset: { x: -16, y: -66 },
+    hands: [-1],
+  },
+  right: {
+    lumps: [{ x: 96, y: -168, radius: 40 }, { x: 76, y: -206, radius: 36 }, { x: 58, y: -166, radius: 32 }],
+    stub: { x: 38, y: -150, tilt: 0.5 },
+    liftOffset: { x: 16, y: -66 },
+    hands: [1],
+  },
+  crown: {
+    lumps: [{ x: -30, y: -212, radius: 38 }, { x: 2, y: -244, radius: 48 }, { x: 36, y: -212, radius: 38 }, { x: 2, y: -186, radius: 42 }],
+    stub: { x: 0, y: -154, tilt: 0 },
+    liftOffset: { x: 0, y: -62 },
+    hands: [-1, 1],
+  },
+};
+
+const BOTH_HANDS: FloretPlace["hands"] = [-1, 1];
+// La couronne est devant les fleurons de côté.
+const FLORET_DRAWING_ORDER: BroccoliFloret[] = ["left", "right", "crown"];
+// Le trognon se penche en avant quand il court.
+const STALK_LEAN = 0.2;
+
+interface BroccoliStage {
+  /** Les fleurons qui restent, le prochain lancé en premier. */
+  florets: BroccoliFloret[];
+  /** La largeur de la tige, en part de celle du brocoli entier. */
+  stemWidth: number;
+}
+
+const broccoliDrawing = ({ florets, stemWidth }: BroccoliStage) => (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const lean = florets.length === 0 && pose.isWalking && !pose.isStuck ? STALK_LEAN : 0;
+
+  withTransform(
     ctx,
-    new Path2D("M-92 -168q8 -20 26 -16M-56 -230q14 -18 34 -8M10 -266q22 -6 32 12M70 -224q18 2 20 22M-20 -196q12 -14 28 -4M42 -184q14 -8 24 6"),
-    7,
-    PALETTE.broccoliLight,
+    () => ctx.rotate(lean),
+    () => drawBroccoliBody(ctx, pose, stride, { florets, stemWidth }),
   );
+};
 
-  drawVegetableFace(ctx, pose, { y: -108, spread: 24, size: 1.05 });
-  drawFist(ctx, `M-52 -92Q-86 -86 ${-92 - swing / 2} ${-112 + swing}`, { x: -92 - swing / 2, y: -112 + swing }, PALETTE.stem);
-  drawFist(ctx, `M52 -92Q86 -86 ${94 - swing / 2} ${-112 - swing}`, { x: 94 - swing / 2, y: -112 - swing }, PALETTE.stem);
+const drawBroccoliBody = (ctx: Ctx, pose: VegetablePose, stride: number, { florets, stemWidth }: BroccoliStage) => {
+  const swing = stride * 16 + loopingSine(pose.frame, 0.12) * 6;
+  const liftedFloret = pose.isThrowing ? florets[0] : undefined;
+
+  withTransform(
+    ctx,
+    () => ctx.scale(stemWidth, 1),
+    () => drawShape(ctx, new Path2D("M-52 -148L52 -148Q46 -88 58 -52Q0 -28 -58 -52Q-46 -88 -52 -148Z"), PALETTE.stem),
+  );
+  FLORET_DRAWING_ORDER.forEach((floret) => {
+    if (!florets.includes(floret) || floret === liftedFloret) {
+      drawStub(ctx, BROCCOLI_FLORETS[floret]);
+    }
+  });
+  FLORET_DRAWING_ORDER.filter((floret) => florets.includes(floret) && floret !== liftedFloret).forEach((floret) =>
+    drawHeadFloret(ctx, BROCCOLI_FLORETS[floret]),
+  );
+  drawVegetableFace(ctx, pose, { y: -100, spread: 24 * Math.max(0.85, stemWidth), size: 1 });
+  if (liftedFloret !== undefined) {
+    drawLiftedFloret(ctx, BROCCOLI_FLORETS[liftedFloret]);
+  }
+
+  const restingHands = BOTH_HANDS.filter((side) => liftedFloret === undefined || !BROCCOLI_FLORETS[liftedFloret].hands.includes(side));
+  restingHands.forEach((side) => {
+    const shoulder = side * 52 * stemWidth;
+    const hand = { x: shoulder + side * 41 - swing / 2, y: -112 - side * swing };
+    drawFist(ctx, `M${shoulder} -92Q${shoulder + side * 34} -86 ${hand.x} ${hand.y}`, hand, PALETTE.stem);
+  });
+};
+
+const drawHeadFloret = (ctx: Ctx, { lumps }: FloretPlace) => {
+  drawBlob(ctx, lumps.map(({ x, y, radius }) => ellipse(x, y, radius)), PALETTE.broccoli);
+  lumps.forEach(({ x, y, radius }) =>
+    strokeShape(ctx, new Path2D(`M${x - radius / 2} ${y - radius / 3}q${radius / 4} ${-radius / 2} ${radius / 2 + 6} ${-radius / 4}`), 7, PALETTE.broccoliLight),
+  );
+};
+
+const drawStub = (ctx: Ctx, { stub: { x, y, tilt } }: FloretPlace) => {
+  drawShape(ctx, ellipse(x, y, 19, 10, tilt), PALETTE.stem, 6);
+  fillShape(ctx, ellipse(x, y, 9, 4.5, tilt), PALETTE.leafLight);
+};
+
+// Le fleuron détaché de la tête, et les mains qui le tiennent par-dessous.
+const drawLiftedFloret = (ctx: Ctx, place: FloretPlace) => {
+  const { liftOffset, hands, stub } = place;
+
+  withTransform(
+    ctx,
+    () => ctx.translate(liftOffset.x, liftOffset.y),
+    () => drawHeadFloret(ctx, place),
+  );
+  hands.forEach((side) => {
+    const hand = { x: stub.x + liftOffset.x + side * 34, y: stub.y + liftOffset.y - 4 };
+    drawFist(ctx, `M${side * 40} -92Q${side * 112} -120 ${hand.x} ${hand.y}`, hand, PALETTE.stem);
+  });
 };
 
 const drawCarrot = (ctx: Ctx, pose: VegetablePose, stride: number) => {
@@ -545,11 +636,16 @@ const boxAround = (halfWidth: number, top: number, bottom: number): SpriteBox =>
   bottom,
 });
 
+const broccoliVegetable = (
+  { scale, shadowWidth, pace }: Pick<Vegetable, "scale" | "shadowWidth" | "pace">,
+  stage: BroccoliStage,
+): Vegetable => ({ scale, shadowWidth, pace, box: boxAround(100, -152, 17), draw: broccoliDrawing(stage) });
+
 const VEGETABLES: Record<EnemyKind, Vegetable> = {
-  broccoli: { scale: 0.43, box: boxAround(80, -140, 17), shadowWidth: 36, pace: 0.16, draw: drawBroccoli },
-  broccoliTwoFlorets: { scale: 0.39, box: boxAround(80, -140, 17), shadowWidth: 32, pace: 0.2, draw: drawBroccoli },
-  broccoliCrownOnly: { scale: 0.35, box: boxAround(80, -140, 17), shadowWidth: 28, pace: 0.26, draw: drawBroccoli },
-  broccoliStalk: { scale: 0.32, box: boxAround(80, -140, 17), shadowWidth: 22, pace: 0.45, draw: drawBroccoli },
+  broccoli: broccoliVegetable({ scale: 0.43, shadowWidth: 36, pace: 0.16 }, { florets: ["left", "right", "crown"], stemWidth: 1 }),
+  broccoliTwoFlorets: broccoliVegetable({ scale: 0.41, shadowWidth: 32, pace: 0.2 }, { florets: ["right", "crown"], stemWidth: 0.86 }),
+  broccoliCrownOnly: broccoliVegetable({ scale: 0.39, shadowWidth: 27, pace: 0.28 }, { florets: ["crown"], stemWidth: 0.74 }),
+  broccoliStalk: broccoliVegetable({ scale: 0.37, shadowWidth: 21, pace: 0.45 }, { florets: [], stemWidth: 0.66 }),
   carrot: { scale: 0.35, box: boxAround(60, -120, 13), shadowWidth: 22, pace: 0.42, draw: drawCarrot },
   tomato: { scale: 0.39, box: boxAround(71, -123, 16), shadowWidth: 33, pace: 0.2, draw: drawTomato },
   corn: { scale: 0.39, box: boxAround(64, -131, 14), shadowWidth: 27, pace: 0.26, draw: drawCorn },

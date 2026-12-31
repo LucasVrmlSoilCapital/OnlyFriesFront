@@ -256,6 +256,9 @@ export const isJumping = ({ jump }: Enemy): boolean => jump !== null && jump.pha
 export const isAboutToBurst = ({ kind, health, maxHealth }: Enemy): boolean =>
   ENEMIES[kind].power?.type === "burst" && health <= maxHealth * SWOLLEN_HEALTH_SHARE;
 
+export const isAboutToThrow = (enemy: Enemy, player: Point): boolean =>
+  ENEMIES[enemy.kind].gun?.type === "floret" && isAboutToShoot(enemy, player);
+
 const stoppedShotsOf = (previous: Shot[], current: Shot[], splat: SplatKind) => {
   const flyingIds = new Set(current.map((shot) => shot.id));
 
@@ -374,7 +377,7 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
 const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
   const { gun } = ENEMIES[kind];
 
-  if (gun === null || gunCooldownTicks > CHARGING_TICKS) {
+  if (gun === null || gunCooldownTicks > (gun.type === "floret" ? gun.windupTicks : CHARGING_TICKS)) {
     return false;
   }
 

@@ -3,7 +3,7 @@ import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
 import { SHOT_HEIGHT, toView, VIEW } from "../projection";
-import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
+import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToThrow, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
@@ -124,7 +124,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
         .forEach((shot) => drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
-      game.enemyShots.forEach((shot) => drawEnemyShot(ctx, shot, frame));
+      game.enemyShots.forEach((shot) => drawEnemyShot(ctx, spriteCache, shot, frame));
       game.bigLeaves.forEach((leaf) => drawBigLeaf(ctx, leaf, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
       scene.effects.filter((effect) => !isBanner(effect) && !isOnFloor(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
@@ -188,7 +188,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
     draw: () => {
       const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump: null, lostLayersWithCloud: 0 };
       const facing = toView(position).x < toView(game.player.position).x ? 1 : -1;
-      drawKeptVegetable(ctx, spriteCache, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, seed: index, frame });
+      drawKeptVegetable(ctx, spriteCache, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false, seed: index, frame });
     },
   }));
   // La partie finie, la mascotte tombée passe devant tout.
@@ -210,6 +210,7 @@ const drawEnemy = (ctx: Ctx, scene: Scene, enemy: Enemy, spriteCache: SpriteCach
     isStuck: game.boostTicks.mayo > 0,
     isSwollen: isAboutToBurst(enemy),
     lostLayers: lostLayersOf(enemy),
+    isThrowing: !game.isOver && isAboutToThrow(enemy, game.player.position),
     frame,
   };
 

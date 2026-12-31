@@ -52,7 +52,7 @@ const drawBadge = (ctx: Ctx, { kind, isBoss, radius }: Pick<Arrow, "kind" | "isB
       ctx.translate(0, radius * 0.8);
       ctx.scale(scale, scale);
     },
-    () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "angry", facing: 1, isWalking: false, isStuck: false, seed: 0, frame: 0, isSwollen: false, lostLayers: 0 }),
+    () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "angry", facing: 1, isWalking: false, isStuck: false, seed: 0, frame: 0, isSwollen: false, lostLayers: 0, isThrowing: false }),
   );
   strokeShape(ctx, badge, isBoss ? 4 : 2.5);
 };

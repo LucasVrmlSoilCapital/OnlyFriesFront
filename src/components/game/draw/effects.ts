@@ -120,7 +120,8 @@ export const drawBigLeaf = (ctx: Ctx, { id, position }: BigLeaf, frame: number) 
   );
 };
 
-export const drawEnemyShot = (ctx: Ctx, shot: EnemyShot, frame: number) => ENEMY_SHOTS[shot.kind](ctx, shot, frame);
+export const drawEnemyShot = (ctx: Ctx, spriteCache: SpriteCache, shot: EnemyShot, frame: number) =>
+  ENEMY_SHOTS[shot.kind](ctx, shot, frame, spriteCache);
 
 export const drawBurger = (ctx: Ctx, x: number, y: number, size: number, turn = 0) => {
   withTransform(
@@ -325,15 +326,77 @@ const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
   );
 };
 
-const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: number) => void> = {
+const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: number, spriteCache: SpriteCache) => void> = {
   kernel: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
   popcorn: drawPopcorn,
-  floret: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
-  crown: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
-  smallFloret: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
+  floret: (ctx, shot, frame, spriteCache) => drawFloretShot(ctx, spriteCache, "floret", shot, frame),
+  crown: (ctx, shot, frame, spriteCache) => drawFloretShot(ctx, spriteCache, "crown", shot, frame),
+  smallFloret: (ctx, shot, frame, spriteCache) => drawFloretShot(ctx, spriteCache, "smallFloret", shot, frame),
   leaf: (ctx, shot, frame) => drawLeafBall(ctx, shot, frame),
   bitterLeaf: (ctx, shot, frame) => drawBitterLeaf(ctx, shot, frame),
   seed: drawSeed,
+};
+
+type FloretShotKind = "floret" | "crown" | "smallFloret";
+
+interface FloretShotLook {
+  /** En pixels de la vue : tout le dessin tient dans le halo. */
+  haloRadius: number;
+  color: string;
+  lumps: { x: number; y: number; radius: number }[];
+  isAngry: boolean;
+}
+
+// La couronne a plus de boules que le fleuron et un visage rageur, le petit fleuron est plus clair.
+const FLORET_SHOT_LOOKS: Record<FloretShotKind, FloretShotLook> = {
+  floret: { haloRadius: 23, color: PALETTE.broccoli, lumps: [{ x: -8, y: -2, radius: 9 }, { x: 8, y: -2, radius: 9 }, { x: 0, y: -10, radius: 10 }], isAngry: false },
+  crown: {
+    haloRadius: 35,
+    color: PALETTE.broccoli,
+    lumps: [{ x: -18, y: -2, radius: 12 }, { x: 18, y: -2, radius: 12 }, { x: -10, y: -16, radius: 13 }, { x: 10, y: -16, radius: 13 }, { x: 0, y: -4, radius: 16 }],
+    isAngry: true,
+  },
+  smallFloret: { haloRadius: 15, color: PALETTE.broccoliLight, lumps: [{ x: -4, y: -4, radius: 6.5 }, { x: 4, y: -4, radius: 6.5 }], isAngry: false },
+};
+// Un fleuron en vol tourne d'un huitième de tour toutes les quatre images : huit dessins gardés suffisent.
+const FLORET_ORIENTATION_COUNT = 8;
+const FRAMES_PER_FLORET_ORIENTATION = 4;
+
+// L'image est gardée : une couronne éclate en huit morceaux, et ils se ressemblent tous.
+const drawFloretShot = (ctx: Ctx, spriteCache: SpriteCache, kind: FloretShotKind, { position }: Shot, frame: number) => {
+  const look = FLORET_SHOT_LOOKS[kind];
+  const orientation = Math.floor(frame / FRAMES_PER_FLORET_ORIENTATION) % FLORET_ORIENTATION_COUNT;
+  const reach = look.haloRadius + LINE;
+  const box = { left: -reach, right: reach, top: -SHOT_HEIGHT - reach, bottom: reach / 2 };
+  const paint = (spriteCtx: Ctx) => paintFloretShot(spriteCtx, look, orientation);
+  const { x, y } = toView(position);
+
+  spriteCache.draw(ctx, { key: `${kind} ${orientation}`, standInGroup: kind, box, paint }, { x, y, isMirrored: false });
+};
+
+const paintFloretShot = (ctx: Ctx, { haloRadius, color, lumps, isAngry }: FloretShotLook, orientation: number) => {
+  fillShape(ctx, ellipse(0, 0, haloRadius * 0.6, haloRadius * 0.27), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(0, -SHOT_HEIGHT);
+      ctx.rotate((orientation / FLORET_ORIENTATION_COUNT) * 2 * Math.PI);
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 0, haloRadius), "rgba(255, 251, 239, 0.55)");
+      const stem = haloRadius * 0.65;
+      drawShape(ctx, polygon([{ x: -stem / 3, y: -2 }, { x: stem / 3, y: -2 }, { x: stem / 4, y: stem }, { x: -stem / 4, y: stem }]), PALETTE.stem, LINE);
+      drawBlob(ctx, lumps.map(({ x, y, radius }) => ellipse(x, y, radius)), color, LINE);
+      if (isAngry) {
+        [-1, 1].forEach((side) => {
+          fillShape(ctx, ellipse(side * 8, -5, 5), PALETTE.white);
+          fillShape(ctx, ellipse(side * 7, -4, 2.5), INK);
+          strokeShape(ctx, new Path2D(`M${side * 15} -15L${side * 3} -9`), 3.5);
+        });
+      }
+    },
+  );
 };
 
 // Une feuille de chicon qui tournoie, pâle et pointue, au bout vert.
@@ -533,7 +596,7 @@ const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "
         ctx.rotate(spin * 2.4);
         ctx.scale(1 - spin * 0.7, 1 - spin * 0.7);
       },
-      () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "hurt", facing: 1, frame, seed: 0, isWalking: false, isStuck: false, isSwollen: true, lostLayers: ONION_LAYERS.count - 1 }),
+      () => drawVegetable(ctx, kind, { x: 0, y: 0, face: "hurt", facing: 1, frame, seed: 0, isWalking: false, isStuck: false, isSwollen: true, lostLayers: ONION_LAYERS.count - 1, isThrowing: false }),
     );
     return;
   }

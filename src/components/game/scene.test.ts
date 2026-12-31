@@ -324,6 +324,20 @@ describe("the mascot that sprints", () => {
   });
 });
 
+describe("the face of a broccoli", () => {
+  const faceWithCooldown = (gunCooldownTicks: number, distance: number) => {
+    const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + distance, y: center.y } }), gunCooldownTicks };
+    // Ni clignement ni grimace à cette image.
+    const scene = { ...sceneOf({ ...gameWithPlayerAt(center), enemies: [broccoli] }), frame: 40 };
+
+    return enemyFace(scene, broccoli);
+  };
+
+  test("is charging over the 36 ticks before it throws, with the mascot within range", () => {
+    expect([faceWithCooldown(36, 440), faceWithCooldown(37, 440), faceWithCooldown(36, 460)]).toEqual(["charging", "angry", "angry"]);
+  });
+});
+
 test("a broccoli that throws a floret is not shown shedding its leaves as the endive does", () => {
   const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + 300, y: center.y } }), gunCooldownTicks: 1 };
 

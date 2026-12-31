@@ -13,6 +13,7 @@ export const SOUND_VOLUMES: Record<SoundName, number> = {
   sprint: 0.14,
   onionCloud: 0.14,
   pop: 0.14,
+  floretThrow: 0.13,
 };
 
 /** La musique reste sous les sons. */
