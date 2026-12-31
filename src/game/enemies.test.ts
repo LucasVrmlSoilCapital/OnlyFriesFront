@@ -62,6 +62,25 @@ describe("enemies", () => {
     expect(state.enemyShots[0].velocity).toEqual({ x: -CORN_KERNEL.speed, y: 0 });
   });
 
+  // Le maïs est prêt à tirer. Il marche d'un pas avant de tirer : il part de `distance` plus ce pas.
+  const eventsOfReadyCornAt = (distance: number) => {
+    const game = addEnemy(gameWithPlayerAt(center), "corn", { x: center.x + distance + ENEMIES.corn.speed, y: center.y });
+
+    return play({ ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] }, 1).events;
+  };
+
+  test("a corn shoots at a mascot 399 away, just inside its range of 400", () => {
+    const events = eventsOfReadyCornAt(399);
+
+    expect(events.map(({ type }) => type)).toEqual(["shotFired"]);
+  });
+
+  test("a corn does not shoot at a mascot 401 away, just outside its range of 400", () => {
+    const events = eventsOfReadyCornAt(401);
+
+    expect(events).toEqual([]);
+  });
+
   test("a prop stops a kernel before the player behind it", () => {
     const barrel = MAP.props[0];
     const behindBarrel = { x: barrel.position.x - 100, y: barrel.position.y };

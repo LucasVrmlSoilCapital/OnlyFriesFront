@@ -20,6 +20,13 @@ const kernelFiredThenPlayerAt = (position: Point) => {
 
 const rounded = ({ x, y }: Point): string => `${x.toFixed(2)} ${y.toFixed(2)}`;
 
+// Les quatre morceaux d'un grain qui vient d'éclater, sans maïs ni vague pour tirer encore.
+const popcornInFlight = () => {
+  const burst = play(kernelFiredThenPlayerAt(farFromTheShot), TICKS_FROM_SHOT_TO_BURST).state;
+
+  return { ...burst, enemies: [], ticksBeforeNextWave: 10_000 };
+};
+
 describe("the popcorn", () => {
   test("a kernel bursts where the corn aimed into four pieces, in a cross turned from its direction", () => {
     const fired = kernelFiredThenPlayerAt(farFromTheShot);
@@ -54,16 +61,32 @@ describe("the popcorn", () => {
     expect(distanceBetween(state.enemyShots[0].position, aimedAt)).toBeLessThanOrEqual(CORN_KERNEL.speed / 2);
   });
 
-  test("the pieces of a burst kernel fly a short way, then disappear without bursting again", () => {
-    const burst = play(kernelFiredThenPlayerAt(farFromTheShot), TICKS_FROM_SHOT_TO_BURST).state;
+  test("a piece of popcorn that meets no prop flies until it leaves the map, without bursting again", () => {
+    // Des quatre morceaux, deux rencontrent des sacs ; les deux autres volent environ 1000 jusqu'au bord de la carte.
+    const almostOut = play(popcornInFlight(), 202).state;
+    const { state } = play(almostOut, 1);
 
-    const almostLanded = play(burst, POPCORN.reachTicks - 1).state;
-    const { state } = play(almostLanded, 1);
-
-    // 29 pas de 5 sur les 150 du vol.
-    almostLanded.enemyShots.forEach((shot) => expect(distanceBetween(shot.position, aimedAt)).toBeCloseTo(145));
-    expect(almostLanded.enemyShots).toHaveLength(4);
+    expect(almostOut.enemyShots.map((shot) => rounded(shot.velocity)).sort()).toEqual(["-0.71 4.95", "-4.95 -0.71"]);
     expect(state.enemyShots).toEqual([]);
+  });
+
+  test("a prop stops a piece of popcorn far from its burst", () => {
+    // Le morceau parti vers le nord atteint les sacs du haut de la carte après environ 680.
+    const justBeforeTheProp = play(popcornInFlight(), 136).state;
+
+    const { state } = play(justBeforeTheProp, 1);
+
+    expect(justBeforeTheProp.enemyShots.map((shot) => rounded(shot.velocity))).toContain("0.71 -4.95");
+    expect(state.enemyShots.map((shot) => rounded(shot.velocity))).not.toContain("0.71 -4.95");
+  });
+
+  test("a piece of popcorn hits the mascot 400 from its burst", () => {
+    const inTheWayOfAPiece = { x: 604, y: 943 };
+    const game = movePlayerTo(popcornInFlight(), inTheWayOfAPiece);
+
+    const { state } = play(game, 80);
+
+    expect(state.player.vitamins).toBe(CORN_KERNEL.damage / 2);
   });
 
   test("a piece fills half the vitamins of a kernel, and the next one none while the mascot is protected", () => {
@@ -75,6 +98,17 @@ describe("the popcorn", () => {
 
     expect(state.player.vitamins).toBe(6);
     expect(state.enemyShots).toEqual([]);
+  });
+
+  test("a piece of popcorn has a radius of 8", () => {
+    const pieceInReach = { id: 90, kind: "popcorn" as const, position: { x: 533, y: 500 }, velocity: { x: -5, y: 0 } };
+    const pieceOutOfReach = { ...pieceInReach, position: { x: 534, y: 500 } };
+
+    const hit = play({ ...gameWithPlayerAt({ x: 500, y: 500 }), enemyShots: [pieceInReach] }, 1).state;
+    const miss = play({ ...gameWithPlayerAt({ x: 500, y: 500 }), enemyShots: [pieceOutOfReach] }, 1).state;
+
+    expect(hit.player.vitamins).toBe(CORN_KERNEL.damage / 2);
+    expect(miss.player.vitamins).toBe(0);
   });
 
   test("a kernel that hits the mascot before the aimed point does not burst", () => {

@@ -199,8 +199,8 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 
-// Les morceaux d'un grain qui éclate. Ils volent 150 unités.
-export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNEL.damage / 2, reachTicks: 30 };
+// Les morceaux d'un grain qui éclate. Ils filent jusqu'à la mascotte, un décor ou le bord de la carte.
+export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNEL.damage / 2 };
 
 export const FLORET = { speed: 5, radius: 14, damage: CORN_KERNEL.damage };
 
