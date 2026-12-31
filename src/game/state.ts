@@ -93,12 +93,12 @@ export interface KeptDistanceGun {
   /** Distance au joueur que le tireur cherche à garder, à `tolerance` près. */
   keptDistance: number;
   tolerance: number;
-  range: number;
   cooldownTicks: number;
 }
 
 export interface AimedGun extends KeptDistanceGun {
   type: "aimed";
+  range: number;
 }
 
 /** Une arme dont le porteur lance une partie de lui-même, un projectile à la fois, sans garder ses distances. */
@@ -113,7 +113,7 @@ export interface FloretGun {
   windupTicks: number;
 }
 
-/** Une arme qui sème une plaque de spores sur le chemin de la mascotte, sans projectile. */
+/** Une arme qui sème de toute distance une plaque de spores sur le chemin de la mascotte, sans projectile. */
 export interface SporeGun extends KeptDistanceGun {
   type: "spores";
 }

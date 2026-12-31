@@ -355,6 +355,19 @@ describe("the face of the Baron Chicon", () => {
   });
 });
 
+describe("the face of the mushroom", () => {
+  test("is charging before a spore patch, however far the mascot is", () => {
+    const farFromMascot = { x: center.x + 1200, y: center.y };
+    const mushroom = { ...createEnemy({ id: 1, kind: "mushroom", position: farFromMascot }), gunCooldownTicks: 30 };
+    // Ni clignement ni grimace à cette image.
+    const scene = { ...sceneOf({ ...gameWithPlayerAt(center), enemies: [mushroom] }), frame: 40 };
+
+    const face = enemyFace(scene, mushroom);
+
+    expect(face).toBe("charging");
+  });
+});
+
 test("a broccoli that throws a floret is not shown shedding its leaves as the endive does", () => {
   const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + 300, y: center.y } }), gunCooldownTicks: 1 };
 

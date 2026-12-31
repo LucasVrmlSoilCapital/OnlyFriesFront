@@ -1,5 +1,5 @@
 import { ENEMIES, PLAYER, SPORE_PATCH } from "./config";
-import { distanceBetween, keepInsideMap } from "./geometry";
+import { keepInsideMap } from "./geometry";
 import { fillVitaminsInZones, wearOffZones } from "./groundZones";
 import { GameState, Player, Point, SporePatch, StepResult } from "./state";
 import { tickDown } from "./tickDown";
@@ -12,7 +12,7 @@ export const dissipateSporePatches = (state: GameState): StepResult => ({
   events: [],
 });
 
-/** Un champignon prêt, avec la mascotte à portée, sème une plaque là où la mascotte sera à l'éclosion si elle continue ainsi. */
+/** Un champignon prêt sème, de toute distance, une plaque là où la mascotte sera à l'éclosion si elle continue ainsi. */
 export const sowSporePatches = (state: GameState): StepResult => {
   let { nextId } = state;
   const sporePatches = [...state.sporePatches];
@@ -26,7 +26,7 @@ export const sowSporePatches = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
-    if (cooldown > 0 || distanceBetween(enemy.position, player.position) > gun.range) {
+    if (cooldown > 0) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 

@@ -25,9 +25,9 @@ describe("the mushroom in the waves", () => {
 
 const gameWithMushroomAt = (distance: number): GameState => gameWithEnemyAtDistance("mushroom", { playerAt: center, distance });
 
-/** La mascotte en `playerAt` et, à sa distance gardée, un champignon qui sème au tick suivant. */
-const gameWithReadyMushroom = (playerAt: Point): GameState => {
-  const game = gameWithEnemyAtDistance("mushroom", { playerAt, distance: MUSHROOM_GUN.keptDistance });
+/** La mascotte en `playerAt` et un champignon, à sa distance gardée sauf autre `distance`, qui sème au tick suivant. */
+const gameWithReadyMushroom = (playerAt: Point, distance = MUSHROOM_GUN.keptDistance): GameState => {
+  const game = gameWithEnemyAtDistance("mushroom", { playerAt, distance });
 
   return { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
 };
@@ -52,7 +52,7 @@ describe("the mushroom's kept distance", () => {
 const WALKING_SOUTH: TickInput = { ...IDLE, move: { x: 0, y: 1 } };
 
 describe("the mushroom's spore patches", () => {
-  const { cooldownTicks, keptDistance, range } = MUSHROOM_GUN;
+  const { cooldownTicks, keptDistance } = MUSHROOM_GUN;
   const patchTicks = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
 
   test("is sown where Bintje will be when it blooms if she keeps walking", () => {
@@ -132,13 +132,14 @@ describe("the mushroom's spore patches", () => {
     expect(state.sporePatches).toHaveLength(2);
   });
 
-  test("is not sown when Bintje is out of reach", () => {
-    const ready = gameWithReadyMushroom(center);
-    const outOfReach = movePlayerTo(ready, { x: center.x + keptDistance - range - 100, y: center.y });
+  test("is sown where Bintje will be, even when the mushroom is off screen", () => {
+    const offScreenDistance = 1400;
 
-    const { state } = play(outOfReach, 1);
+    const { state } = play(gameWithReadyMushroom(center, offScreenDistance), 1, WALKING_SOUTH);
 
-    expect(state.sporePatches).toEqual([]);
+    const distanceWalkedAtBloom = (1 + SPORE_PATCH.warningTicks) * PLAYER.speed;
+    const aheadOfBintje = { x: center.x, y: center.y + distanceWalkedAtBloom };
+    expect(state.sporePatches).toEqual([expect.objectContaining({ position: aheadOfBintje, ticksLeft: patchTicks })]);
   });
 });
 
