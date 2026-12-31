@@ -1,6 +1,7 @@
-import { isBloomed, SPORE_PATCH, SporePatch } from "../../../game";
+import { isBloomed, Player, SPORE_PATCH, SporePatch, sporeDamageLevelOf } from "../../../game";
+import { toView } from "../projection";
 import { drawKeptZone } from "./keptZone";
-import { Ctx, drawBlob, drawShape, ellipse, fillShape, PALETTE, strokeShape, withTransform } from "./pen";
+import { Ctx, drawBlob, drawShape, ellipse, fillShape, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
 import { SpriteBox, SpriteCache } from "./spriteCache";
 
@@ -19,6 +20,18 @@ const BOX: SpriteBox = {
   top: -Math.ceil(HALF_HEIGHT + HEADROOM),
   bottom: Math.ceil(HALF_HEIGHT + LOBE_RADIUS),
 };
+
+// Les chevrons s'empilent au-dessus de la flèche de la mascotte, qui monte jusqu'à 160.
+const LOWEST_CHEVRON_HEIGHT = 170;
+const CHEVRON_SPACING = 14;
+const CHEVRON = [
+  { x: -15, y: 0 },
+  { x: 0, y: -10 },
+  { x: 15, y: 0 },
+  { x: 15, y: 7 },
+  { x: 0, y: -3 },
+  { x: -15, y: 7 },
+];
 
 // La plaque bat : vite et fort pendant l'alerte, lentement et très peu une fois éclose.
 const WARNING_PULSE = { speed: 0.35, depth: 0.05 };
@@ -58,6 +71,17 @@ export const drawSporePatch = (ctx: Ctx, spriteCache: SpriteCache, patch: SporeP
   const stretch = 1 + Math.sin(frame * pulse.speed + patch.id) * pulse.depth;
 
   drawKeptZone(ctx, spriteCache, patch, { drawing: { key, box: BOX, paint }, opacity, stretch });
+};
+
+/** Au-dessus de la mascotte dans les spores, un chevron de plus à chaque seconde : les dégâts montent. */
+export const drawSporeDamageLevel = (ctx: Ctx, { position, sporeExposure }: Player) => {
+  const chevronCount = sporeDamageLevelOf(sporeExposure);
+
+  for (let index = 0; index < chevronCount; index++) {
+    const { x, y } = toView(position, LOWEST_CHEVRON_HEIGHT + index * CHEVRON_SPACING);
+    const corners = CHEVRON.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
+    drawShape(ctx, polygon(corners), PALETTE.sporeLight, 2.5);
+  }
 };
 
 const paintBloom = (ctx: Ctx) => {

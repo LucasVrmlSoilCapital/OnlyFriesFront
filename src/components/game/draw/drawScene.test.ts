@@ -1,4 +1,4 @@
-import { AmmunitionKind, BossKind, EnemyKind, FIRE_BLAST, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH } from "../../../game";
+import { AmmunitionKind, BossKind, EnemyKind, FIRE_BLAST, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -629,6 +629,44 @@ describe("a spore patch", () => {
     const ending = pasteOpacitiesOf(sceneWithPatches([center], { ticksLeft: 3 }));
 
     expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
+  });
+});
+
+describe("the mark of the spores Bintje breathes", () => {
+  const sceneWithExposure = (sporeExposure: SporeExposure | null): Scene => {
+    const game = gameWithPlayerAt(center);
+
+    return { ...sceneWithoutShot, game: { ...game, tick: 1, player: { ...game.player, sporeExposure } } };
+  };
+  const inSporesFor = (ticksInside: number): Scene => sceneWithExposure({ ticksInside, ticksOutside: 0 });
+  // Le nombre de formes peintes : la couleur n'y compte pas.
+  const shapeCountOf = (scene: Scene): number => pictureOfFrame(scene, document.createElement("canvas")).length;
+
+  test("gains a shape for each second she stays inside", () => {
+    const scenes = [sceneWithExposure(null), inSporesFor(1), inSporesFor(TICKS_PER_SECOND + 1), inSporesFor(2 * TICKS_PER_SECOND + 1)];
+
+    const [shapesOutside, shapesInFirstSecond, shapesInSecondSecond, shapesInThirdSecond] = scenes.map(shapeCountOf);
+
+    expect(shapesInFirstSecond).toBeGreaterThan(shapesOutside);
+    expect(shapesInSecondSecond).toBeGreaterThan(shapesInFirstSecond);
+    expect(shapesInThirdSecond).toBeGreaterThan(shapesInSecondSecond);
+  });
+
+  test("is gone once she has stepped out", () => {
+    const steppedOut = sceneWithExposure({ ticksInside: 2 * TICKS_PER_SECOND, ticksOutside: 1 });
+
+    const shapeCount = shapeCountOf(steppedOut);
+
+    expect(shapeCount).toBe(shapeCountOf(sceneWithExposure(null)));
+  });
+
+  test("is gone once the game is over", () => {
+    const inSpores = inSporesFor(1);
+    const unexposed = sceneWithExposure(null);
+
+    const shapeCount = shapeCountOf({ ...inSpores, game: { ...inSpores.game, isOver: true } });
+
+    expect(shapeCount).toBe(shapeCountOf({ ...unexposed, game: { ...unexposed.game, isOver: true } }));
   });
 });
 

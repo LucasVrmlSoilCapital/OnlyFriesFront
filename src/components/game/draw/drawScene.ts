@@ -11,7 +11,7 @@ import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemySh
 import { drawMascot } from "./mascot";
 import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
 import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
-import { drawSporePatch } from "./sporePatch";
+import { drawSporeDamageLevel, drawSporePatch } from "./sporePatch";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
 import { drawKeptVegetable, drawVegetable, headHeightOf, VegetablePose } from "./vegetables";
@@ -136,6 +136,9 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       flyingCloudsOnScreen.forEach((cloud) => drawFlyingOnionCloud(ctx, spriteCache, cloud, { target: game.player.position, frame }));
       scene.effects.filter((effect) => !isBanner(effect) && !isOnFloor(effect)).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerArrow(ctx, scene);
+      if (!game.isOver) {
+        drawSporeDamageLevel(ctx, game.player);
+      }
     },
   );
 

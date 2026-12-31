@@ -10,7 +10,7 @@ export { canOpenSalvo } from "./salvo";
 export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";
 export { speedUpReceivedBy } from "./speedUp";
-export { isBloomed } from "./sporePatches";
+export { isBloomed, sporeDamageLevelOf } from "./sporePatches";
 export * from "./state";
 export { stepGame } from "./stepGame";
 export { canChooseUpgrade, isAwaitingUpgrade, sprintRunTicks, UPGRADE_KINDS } from "./upgrades";
