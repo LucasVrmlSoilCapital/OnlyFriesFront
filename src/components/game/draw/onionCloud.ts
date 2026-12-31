@@ -1,10 +1,13 @@
-import { ONION_CLOUD, OnionCloud } from "../../../game";
+import { OnionCloud } from "../../../game";
 import { drawKeptZone } from "./keptZone";
 import { Ctx, drawBlob, drawShape, ellipse, fillShape, PALETTE, strokeShape, withTransform } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
-import { SpriteBox, SpriteCache } from "./spriteCache";
+import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 
-const HALF_WIDTH = ONION_CLOUD.radius * FLOOR_RADIUS;
+// Le rayon pour lequel les volutes, les rondelles et les larmes sont placées. Un nuage d'un autre rayon est le même
+// dessin, agrandi ou rétréci.
+const DRAWN_RADIUS = 90;
+const HALF_WIDTH = DRAWN_RADIUS * FLOOR_RADIUS;
 const HALF_HEIGHT = HALF_WIDTH / 2;
 const PUFF_COUNT = 11;
 const PUFF_RADIUS = 21;
@@ -49,24 +52,36 @@ const SLICE_RINGS = [15, 10, 5];
 
 /** La moitié du nuage derrière les personnages, avec le cercle au sol où il agit. */
 export const drawOnionCloudBack = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number) =>
-  drawHalf(ctx, spriteCache, cloud, frame, { key: "onion cloud back", paint: paintBack, opacity: BACK_OPACITY });
+  drawHalf(ctx, spriteCache, cloud, frame, { name: "onion cloud back", paint: paintBack, opacity: BACK_OPACITY });
 
 /** La moitié du nuage devant les personnages. */
 export const drawOnionCloudFront = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number) =>
-  drawHalf(ctx, spriteCache, cloud, frame, { key: "onion cloud front", paint: paintFront, opacity: FRONT_OPACITY });
+  drawHalf(ctx, spriteCache, cloud, frame, { name: "onion cloud front", paint: paintFront, opacity: FRONT_OPACITY });
 
 interface CloudHalf {
-  key: string;
+  name: string;
   paint: (ctx: Ctx) => void;
   opacity: number;
 }
 
-// Le dessin d'une moitié est gardé, puis étiré pour que le nuage respire.
-const drawHalf = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number, { key, paint, opacity }: CloudHalf) => {
+// Le dessin d'une moitié est gardé pour chaque rayon, puis étiré pour que le nuage respire.
+const drawHalf = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number, { name, paint, opacity }: CloudHalf) => {
   const stretch = 1 + Math.sin(frame * 0.06 + cloud.id) * BREATH;
+  const drawing = scaledDrawing(`${name} ${cloud.radius}`, paint, cloud.radius / DRAWN_RADIUS);
 
-  drawKeptZone(ctx, spriteCache, cloud, { drawing: { key, box: BOX, paint }, opacity, stretch });
+  drawKeptZone(ctx, spriteCache, cloud, { drawing, opacity, stretch });
 };
+
+const scaledDrawing = (key: string, paint: (ctx: Ctx) => void, scale: number): KeptDrawing => ({
+  key,
+  box: {
+    left: Math.floor(BOX.left * scale),
+    right: Math.ceil(BOX.right * scale),
+    top: Math.floor(BOX.top * scale),
+    bottom: Math.ceil(BOX.bottom * scale),
+  },
+  paint: (ctx) => withTransform(ctx, () => ctx.scale(scale, scale), () => paint(ctx)),
+});
 
 const paintBack = (ctx: Ctx) => {
   paintReach(ctx);

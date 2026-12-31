@@ -42,10 +42,10 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["sprint"]);
   });
 
-  test("a new onion cloud hisses", () => {
+  test("an onion cloud that is born or grows hisses", () => {
     const { audio, sound } = startedGame();
 
-    sound.playEvents([{ type: "onionCloudReleased", position }]);
+    sound.playEvents([{ type: "onionCloudGrew", position }]);
 
     expect(audio.played).toEqual(["onionCloud"]);
   });

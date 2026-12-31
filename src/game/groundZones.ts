@@ -8,5 +8,5 @@ export const isTouchingZone = (player: Point, zones: GroundZone[], radius: numbe
   zones.some(({ position }) => circlesTouch({ position: player, radius: PLAYER.radius }, { position, radius }));
 
 /** Les zones un tick plus tard, sans celles dont le temps est fini. */
-export const wearOffZones = (zones: GroundZone[]): GroundZone[] =>
+export const wearOffZones = <Zone extends GroundZone>(zones: Zone[]): Zone[] =>
   zones.map((zone) => ({ ...zone, ticksLeft: tickDown(zone.ticksLeft) })).filter((zone) => zone.ticksLeft > 0);

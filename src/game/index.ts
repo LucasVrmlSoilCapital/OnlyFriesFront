@@ -5,7 +5,7 @@ export { getDiagnosis } from "./diagnosis";
 export { flownShare, isAirborne } from "./jump";
 export { bossesOfWave } from "./bossTurns";
 export { lostLayersOf } from "./layers";
-export { isInOnionCloud } from "./onionClouds";
+export { carriedOnionCloudsOf, isInOnionCloud } from "./onionClouds";
 export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";
 export { speedUpReceivedBy } from "./speedUp";

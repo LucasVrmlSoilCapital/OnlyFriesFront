@@ -8,6 +8,7 @@ import { VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
+import { drawOnionCloudBack } from "./onionCloud";
 import { PALETTE } from "./pen";
 import { createSpriteCache, SpriteCache } from "./spriteCache";
 
@@ -384,8 +385,10 @@ const pasteOpacitiesOf = (scene: Scene) => {
   return opacities;
 };
 
+const groundCloudRadius = 90;
+
 const sceneWithClouds = (positions: Point[], { ticksLeft = ONION_CLOUD.ticks } = {}): Scene => {
-  const onionClouds = positions.map((position, index) => ({ id: index + 1, position, ticksLeft }));
+  const onionClouds = positions.map((position, index) => ({ id: index + 1, position, radius: groundCloudRadius, ticksLeft }));
 
   return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, onionClouds } };
 };
@@ -417,6 +420,56 @@ describe("an onion cloud", () => {
 
     expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
   });
+});
+
+// Un oignon qui a perdu une couche, et porte donc un nuage, ou un oignon entier.
+const sceneWithAnOnion = (position: Point, { isPeeled }: { isPeeled: boolean }): Scene => {
+  const whole = createEnemy({ id: 1, kind: "onion", position });
+  const onion = isPeeled ? { ...whole, health: whole.maxHealth / 2 } : whole;
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies: [onion] } };
+};
+
+describe("the cloud an onion carries", () => {
+  const movedPosition = { x: center.x + 200, y: center.y };
+
+  test("is painted once, then pasted as the onion moves", () => {
+    const sceneWithCarriedCloud = sceneWithAnOnion(center, { isPeeled: true });
+    const sceneWithWholeOnion = sceneWithAnOnion(center, { isPeeled: false });
+
+    const paintCountCarrying = countPaints(sceneWithCarriedCloud, sceneWithAnOnion(movedPosition, { isPeeled: true }));
+    const paintCountWhole = countPaints(sceneWithWholeOnion, sceneWithAnOnion(movedPosition, { isPeeled: false }));
+
+    expect(paintCountCarrying - paintCountWhole).toBe(2);
+  });
+
+  test("keeps one picture for each size", () => {
+    const small = { id: 1, position: center, radius: 70, ticksLeft: ONION_CLOUD.ticks };
+    const large = { ...small, id: 2, radius: 100 };
+    const scene = sceneWithClouds([]);
+
+    const paintCountOfBothSizes = countPaints({ ...scene, game: { ...scene.game, onionClouds: [small, large] } });
+
+    expect(paintCountOfBothSizes - countPaints(scene)).toBe(4);
+  });
+});
+
+// L'échelle à laquelle est tracé le cercle au sol d'un nuage de rayon `radius`. Ce cercle est la première forme remplie
+// du dessin.
+const reachScaleOf = (radius: number): number => {
+  const { ctx, picture } = canvases.contextOf(document.createElement("canvas"));
+  drawOnionCloudBack(ctx, createSpriteCache(1), { id: 1, position: center, radius, ticksLeft: ONION_CLOUD.ticks }, 0);
+  const marks = picture().map((mark) => JSON.parse(mark));
+  const reach = marks.find(([kind]) => kind === "fill");
+
+  return reach[2].scale.x;
+};
+
+test("the circle on the ground of an onion cloud widens in proportion to the cloud's radius", () => {
+  const smallScale = reachScaleOf(70);
+  const largeScale = reachScaleOf(100);
+
+  expect(largeScale / smallScale).toBeCloseTo(100 / 70);
 });
 
 describe("Bintje and the onion clouds", () => {

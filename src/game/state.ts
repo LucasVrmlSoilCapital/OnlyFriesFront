@@ -205,7 +205,7 @@ export interface Enemy {
   hasCalledGuard: boolean;
   /** `null` pour un légume qui ne saute pas. */
   jump: Jump | null;
-  /** Le nombre de couches perdues qui ont déjà laissé leur nuage. */
+  /** Le nombre de couches perdues que comptait son nuage au dernier tick, zéro sans nuage. */
   lostLayersWithCloud: number;
 }
 
@@ -253,8 +253,10 @@ export interface GroundZone {
   ticksLeft: number;
 }
 
-/** Le nuage d'oignon. */
-export type OnionCloud = GroundZone;
+/** Un nuage d'oignon, porté par un oignon ou laissé au sol. */
+export interface OnionCloud extends GroundZone {
+  radius: number;
+}
 
 /** La plaque de spores d'un champignon. */
 export type SporePatch = GroundZone;
@@ -319,7 +321,7 @@ export type GameEvent =
   | { type: "burgerThrown"; position: Point }
   | { type: "explosion"; position: Point; radius: number }
   | { type: "bossLanded"; position: Point; radius: number }
-  | { type: "onionCloudReleased"; position: Point }
+  | { type: "onionCloudGrew"; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }
   | { type: "pickup"; kind: DropKind; position: Point }

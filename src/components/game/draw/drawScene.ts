@@ -1,4 +1,4 @@
-import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isInOnionCloud, lostLayersOf, MAP, Point, speedUpReceivedBy } from "../../../game";
+import { carriedOnionCloudsOf, ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isInOnionCloud, lostLayersOf, MAP, Point, speedUpReceivedBy } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -83,7 +83,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   const isOnScreen = ({ position }: { position: Point }) => isPointOnScreen(position, origin);
   // Un légume en l'air peut se voir quand sa place au sol est hors de l'écran.
   const enemiesOnScreen = game.enemies.filter((enemy) => isAirborne(enemy) || isOnScreen(enemy));
-  const cloudsOnScreen = game.onionClouds.filter(isOnScreen);
+  const cloudsOnScreen = [...game.onionClouds, ...carriedOnionCloudsOf(game.enemies)].filter(isOnScreen);
   const patchesOnScreen = game.sporePatches.filter(isOnScreen);
   const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
   // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.

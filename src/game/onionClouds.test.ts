@@ -1,9 +1,12 @@
-import { CORN_KERNEL, ENEMIES, KETCHUP, ONION_CLOUD, ONION_LAYERS, PLAYER } from "./config";
+import { CORN_KERNEL, ENEMIES, KETCHUP, ONION_CLOUD, ONION_LAYERS, PLAYER, TICKS_PER_SECOND } from "./config";
+import { distanceBetween } from "./geometry";
+import { carriedOnionCloudsOf } from "./onionClouds";
 import { GameState, Point, Shot } from "./state";
 import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const east = { x: 900, y: 500 };
+const groundCloudRadius = 90;
 const layerHealth = ENEMIES.onion.health / ONION_LAYERS.count;
 
 const gameWithOnionAt = (health: number): GameState => {
@@ -12,46 +15,104 @@ const gameWithOnionAt = (health: number): GameState => {
   return { ...start, enemies: [{ ...start.enemies[0], health }] };
 };
 
-describe("the onion's crying cloud", () => {
-  test("appears where an onion stands when it loses a layer", () => {
+// Un oignon à sa dernière couche, qui porte son nuage, et meurt au prochain tick.
+const onionAboutToDie = (): GameState => {
+  const carrying = play(gameWithOnionAt(layerHealth), 1).state;
+
+  return { ...carrying, enemies: [{ ...carrying.enemies[0], health: 0 }] };
+};
+
+describe("the cloud an onion carries", () => {
+  test("is none while the onion is whole", () => {
+    const game = gameWithOnionAt(ENEMIES.onion.health);
+
+    const { state } = play(game, 1);
+
+    expect(carriedOnionCloudsOf(state.enemies)).toEqual([]);
+  });
+
+  test("is born at its first layer lost, with a radius of 70", () => {
     const game = gameWithOnionAt(2 * layerHealth);
 
     const { state } = play(game, 1);
 
-    expect(state.onionClouds).toEqual([expect.objectContaining({ position: state.enemies[0].position, ticksLeft: ONION_CLOUD.ticks })]);
+    expect(carriedOnionCloudsOf(state.enemies)).toEqual([expect.objectContaining({ radius: 70 })]);
   });
 
-  test("is announced when it appears", () => {
+  test("grows to a radius of 100 at its second layer lost", () => {
+    const game = gameWithOnionAt(layerHealth);
+
+    const { state } = play(game, 1);
+
+    expect(carriedOnionCloudsOf(state.enemies)).toEqual([expect.objectContaining({ radius: 100 })]);
+  });
+
+  test("moves with the onion", () => {
+    const born = play(gameWithOnionAt(2 * layerHealth), 1).state;
+
+    const { state } = play(born, 60);
+
+    expect(state.enemies[0].position).not.toEqual(born.enemies[0].position);
+    expect(carriedOnionCloudsOf(state.enemies)[0].position).toEqual(state.enemies[0].position);
+  });
+
+  test("has a radius for each layer an onion can lose and live", () => {
+    expect(ONION_CLOUD.radiusByLostLayers).toHaveLength(ONION_LAYERS.count - 1);
+  });
+
+  test("scatters Bintje's jets while she touches it", () => {
+    const edgeOfReach = center.x + 70 + PLAYER.radius;
     const game = gameWithOnionAt(2 * layerHealth);
+    const touching = { ...game, enemies: [{ ...game.enemies[0], position: { x: edgeOfReach - ENEMIES.onion.speed, y: center.y } }] };
 
-    const { state, events } = play(game, 1);
+    const { state } = play(play(touching, 1).state, 1, { ...IDLE, shootAt: east });
 
-    expect(events).toEqual([{ type: "onionCloudReleased", position: state.onionClouds[0].position }]);
+    expect(state.shots[0].velocity.y).not.toBe(0);
   });
+});
 
-  test("appears where an onion dies", () => {
-    const start = gameWithOnionAt(layerHealth);
-    const onItsLastLayer = play(start, 1).state;
-    const dying = { ...onItsLastLayer, onionClouds: [], enemies: [{ ...onItsLastLayer.enemies[0], health: 0 }] };
-
-    const { state } = play(dying, 1);
-
-    expect(state.enemies).toEqual([]);
-    expect(state.onionClouds).toHaveLength(1);
-  });
-
-  test("appears once for each layer lost", () => {
+describe("the cloud an onion leaves on the ground", () => {
+  test("is none while it lives, even when it loses a layer", () => {
     const game = gameWithOnionAt(2 * layerHealth);
 
     const { state } = play(game, 30);
 
-    expect(state.onionClouds).toHaveLength(1);
+    expect(state.onionClouds).toEqual([]);
   });
 
-  test("is gone once its time is over", () => {
-    const born = play(gameWithOnionAt(2 * layerHealth), 1).state;
+  test("appears where it dies, of the size it carried", () => {
+    const carrying = play(gameWithOnionAt(2 * layerHealth), 1).state;
+    const dying = { ...carrying, enemies: [{ ...carrying.enemies[0], health: 0 }] };
 
-    const beforeTheEnd = play(born, ONION_CLOUD.ticks - 1).state;
+    const { state } = play(dying, 1);
+
+    expect(state.enemies).toEqual([]);
+    expect(state.onionClouds).toEqual([expect.objectContaining({ radius: 70, ticksLeft: ONION_CLOUD.ticks })]);
+    // Le légume fait encore son dernier pas pendant le tick de sa mort.
+    expect(distanceBetween(state.onionClouds[0].position, carrying.enemies[0].position)).toBeLessThan(5);
+  });
+
+  test("keeps the radius of 100 it had on an onion that lost two layers", () => {
+    const gameWithDyingOnion = onionAboutToDie();
+
+    const { state } = play(gameWithDyingOnion, 1);
+
+    expect(state.onionClouds).toEqual([expect.objectContaining({ radius: 100 })]);
+  });
+
+  test("is none for an onion killed whole, which carried none", () => {
+    const game = gameWithOnionAt(0);
+
+    const { state } = play(game, 1);
+
+    expect(state.enemies).toEqual([]);
+    expect(state.onionClouds).toEqual([]);
+  });
+
+  test("is gone after 4 s", () => {
+    const born = play(onionAboutToDie(), 1).state;
+
+    const beforeTheEnd = play(born, 4 * TICKS_PER_SECOND - 1).state;
     const atTheEnd = play(beforeTheEnd, 1).state;
 
     expect(beforeTheEnd.onionClouds).toHaveLength(1);
@@ -59,9 +120,30 @@ describe("the onion's crying cloud", () => {
   });
 });
 
+describe("the sound of a carried cloud", () => {
+  test("is asked for at its birth, where the onion stands", () => {
+    const game = gameWithOnionAt(2 * layerHealth);
+
+    const birth = play(game, 1);
+    const afterBirth = play(birth.state, 30);
+
+    expect(birth.events).toEqual([{ type: "onionCloudGrew", position: birth.state.enemies[0].position }]);
+    expect(afterBirth.events).toEqual([]);
+  });
+
+  test("is asked for again at its growth", () => {
+    const born = play(gameWithOnionAt(2 * layerHealth), 1).state;
+    const peeledAgain = { ...born, enemies: [{ ...born.enemies[0], health: layerHealth }] };
+
+    const { events } = play(peeledAgain, 30);
+
+    expect(events.filter((event) => event.type === "onionCloudGrew")).toHaveLength(1);
+  });
+});
+
 const gameInClouds = (positions: Point[]): GameState => {
   const game = gameWithPlayerAt(center);
-  const onionClouds = positions.map((position, index) => ({ id: 100 + index, position, ticksLeft: ONION_CLOUD.ticks }));
+  const onionClouds = positions.map((position, index) => ({ id: 100 + index, position, radius: groundCloudRadius, ticksLeft: ONION_CLOUD.ticks }));
 
   return { ...game, ticksBeforeNextWave: 10_000, onionClouds };
 };
@@ -122,7 +204,7 @@ describe("ketchup shot from inside a cloud", () => {
 });
 
 describe("a ketchup shot as Bintje enters or leaves a cloud", () => {
-  const edgeOfReach = center.x + ONION_CLOUD.radius + PLAYER.radius;
+  const edgeOfReach = center.x + groundCloudRadius + PLAYER.radius;
 
   test("scatters as soon as Bintje touches the cloud", () => {
     const game = gameInClouds([{ x: edgeOfReach, y: center.y }]);

@@ -6,7 +6,7 @@ import { unleashDefeatPowers } from "./defeatPowers";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
-import { dissipateOnionClouds, releaseOnionClouds } from "./onionClouds";
+import { dissipateOnionClouds, leaveCloudsOfDefeatedOnions, recordOnionCloudGrowth } from "./onionClouds";
 import { movePlayer } from "./player";
 import { reloadPot } from "./reload";
 import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades";
@@ -43,8 +43,9 @@ const TICK_PHASES: TickPhase[] = [
   unleashDefeatPowers,
   // Avant les nouveaux nuages : un nuage né pendant ce tick garde toute sa durée pour les ticks suivants.
   dissipateOnionClouds,
-  // Avant que les vaincus quittent la partie : un oignon battu laisse son dernier nuage.
-  releaseOnionClouds,
+  // Avant que les vaincus quittent la partie : un oignon battu laisse son nuage au sol.
+  leaveCloudsOfDefeatedOnions,
+  recordOnionCloudGrowth,
   // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
   offerUpgrade,
   removeDefeatedEnemies,
