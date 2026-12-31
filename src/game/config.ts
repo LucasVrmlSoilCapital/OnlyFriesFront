@@ -1,4 +1,4 @@
-import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun } from "./state";
+import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -63,6 +63,9 @@ export const BOOSTS = {
 };
 
 export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
+
+// Le brocoli lance les fleurons de sa tête à une mascotte à `range` de lui au plus.
+export const FLORET_GUN: FloretGun = { type: "floret", ammunition: "floret", range: 450, cooldownTicks: 3 * TICKS_PER_SECOND };
 
 export const MUSHROOM_GUN: SporeGun = { type: "spores", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 4 * TICKS_PER_SECOND };
 
@@ -136,7 +139,7 @@ export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 3
 export const BIG_LEAF = { radius: 28, damage: 20, reach: 550, legTicks: 90, curve: 180 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
-  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: null, power: null },
+  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: FLORET_GUN, power: null },
   carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null, power: null },
   tomato: { radius: 24, health: 3, speed: 1.4, contactDamage: 15, points: 20, isBoss: false, gun: null, power: TOMATO_BURST },
   corn: { radius: 20, health: 3, speed: 1.5, contactDamage: 10, points: 20, isBoss: false, gun: CORN_GUN, power: null },
@@ -156,6 +159,8 @@ export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 // Les morceaux d'un grain qui éclate. Ils volent 150 unités.
 export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNEL.damage / 2, reachTicks: 30 };
 
+export const FLORET = { speed: 5, radius: 14, damage: CORN_KERNEL.damage };
+
 export const SPROUT_LEAF = { speed: 7, radius: 12, damage: 15 };
 
 export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
@@ -165,6 +170,7 @@ export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   kernel: { ...CORN_KERNEL, burst: { into: "popcorn", shape: "cross" } },
   popcorn: POPCORN,
+  floret: FLORET,
   leaf: SPROUT_LEAF,
   bitterLeaf: ENDIVE_LEAF,
   seed: TOMATO_SEED,

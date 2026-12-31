@@ -5,7 +5,7 @@ import { nextDash } from "./dash";
 import { duoTurnAfterAttack, mayStartAttack } from "./duoTurns";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
-import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Point, ProjectileGun, RingGun, StepResult } from "./state";
+import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, FloretGun, GameEvent, GameState, Point, ProjectileGun, RingGun, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
 import { ticksBeforeBurstOf } from "./shotBurst";
@@ -14,7 +14,7 @@ import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
 
-const AMMUNITION_OF_GUN: Record<ProjectileGun["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf", fan: "bitterLeaf" };
+const AMMUNITION_OF_GUN: Record<Exclude<ProjectileGun, FloretGun>["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf", fan: "bitterLeaf" };
 
 // Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
@@ -114,7 +114,7 @@ export const fireGuns = (state: GameState): StepResult => {
     if (volley.isBigLeaf) {
       bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
     }
-    const kind = AMMUNITION_OF_GUN[gun.type];
+    const kind = ammunitionOf(gun);
     const ticksLeft = ticksBeforeBurstOf(kind, enemy.position, target);
     for (const velocity of volley.velocities) {
       enemyShots.push({ id: nextId++, kind, position: enemy.position, velocity, ticksLeft });
@@ -125,6 +125,9 @@ export const fireGuns = (state: GameState): StepResult => {
 
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves, duoTurn }, events };
 };
+
+const ammunitionOf = (gun: ProjectileGun): AmmunitionKind =>
+  gun.type === "floret" ? gun.ammunition : AMMUNITION_OF_GUN[gun.type];
 
 const jumpTicksOf = (kind: Enemy["kind"]): number => {
   const { power } = ENEMIES[kind];
@@ -247,13 +250,13 @@ const nextVolleyOf = (
     isBigLeaf: false,
     velocities: velocities.map((velocity) => scaledBy(velocity, shotSpeedFactor)),
     volleysLeft: volleysToFire - 1,
-    attackTicks: gun.type === "aimed" ? 0 : (volleysInSalvo - 1) * gun.volleyGapTicks,
+    attackTicks: "volleyGapTicks" in gun ? (volleysInSalvo - 1) * gun.volleyGapTicks : 0,
   };
 };
 
 /** Le nombre de volées d'une salve et le facteur de vitesse de ses tirs à cette vague. */
 const salvoStrengthOf = (gun: ProjectileGun, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
-  if (gun.type === "aimed") {
+  if (gun.type === "aimed" || gun.type === "floret") {
     return { volleysInSalvo: 1, shotSpeedFactor: 1 };
   }
 
@@ -297,7 +300,7 @@ const volleyVelocitiesOf = (gun: ProjectileGun, position: Point, target: Point, 
     return fanOf(gun, position, target);
   }
 
-  return [vectorTowards(position, target, AMMUNITION.kernel.speed)];
+  return [vectorTowards(position, target, AMMUNITION[ammunitionOf(gun)].speed)];
 };
 
 // Sans angle : chaque projectile vise un point décalé en travers de la direction de la cible.
@@ -314,7 +317,7 @@ const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point
 
 /** Le tireur après une volée qui laisse `volleysLeft` volées à sa salve. */
 const afterVolley = (gun: ProjectileGun, enemy: Enemy, volleysLeft: number): Enemy => {
-  if (gun.type !== "aimed" && volleysLeft > 0) {
+  if ("volleyGapTicks" in gun && volleysLeft > 0) {
     return { ...enemy, volleysLeft, gunCooldownTicks: gun.volleyGapTicks };
   }
 

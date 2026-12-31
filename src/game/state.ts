@@ -60,7 +60,7 @@ export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "
 
 export type Gun = ProjectileGun | SporeGun;
 
-export type ProjectileGun = AimedGun | RingGun | FanGun;
+export type ProjectileGun = AimedGun | RingGun | FanGun | FloretGun;
 
 /** Les tirs d'une arme qui se suivent de près : `volleys` volées, `volleyGapTicks` entre deux. */
 export interface Salvo {
@@ -99,6 +99,14 @@ export interface KeptDistanceGun {
 
 export interface AimedGun extends KeptDistanceGun {
   type: "aimed";
+}
+
+/** Une arme dont le porteur lance une partie de lui-même, un projectile à la fois, sans garder ses distances. */
+export interface FloretGun {
+  type: "floret";
+  ammunition: AmmunitionKind;
+  range: number;
+  cooldownTicks: number;
 }
 
 /** Une arme qui sème une plaque de spores sur le chemin de la mascotte, sans projectile. */
@@ -220,8 +228,8 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Le grain du maïs et son pop-corn, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
-export type AmmunitionKind = "kernel" | "popcorn" | "leaf" | "bitterLeaf" | "seed";
+/** Le grain du maïs et son pop-corn, le fleuron du brocoli, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
+export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "leaf" | "bitterLeaf" | "seed";
 
 export interface Ammunition {
   speed: number;

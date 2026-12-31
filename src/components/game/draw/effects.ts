@@ -19,6 +19,7 @@ const SPLAT_COLORS: Record<SplatKind, string> = {
   ketchup: PALETTE.ketchup,
   kernel: PALETTE.corn,
   popcorn: PALETTE.paper,
+  floret: PALETTE.broccoli,
   leaf: PALETTE.sprout,
   bitterLeaf: PALETTE.chiconTip,
   seed: PALETTE.tomato,
@@ -322,6 +323,7 @@ const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
 const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: number) => void> = {
   kernel: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
   popcorn: drawPopcorn,
+  floret: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
   leaf: (ctx, shot, frame) => drawLeafBall(ctx, shot, frame),
   bitterLeaf: (ctx, shot, frame) => drawBitterLeaf(ctx, shot, frame),
   seed: drawSeed,
