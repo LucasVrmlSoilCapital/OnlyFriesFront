@@ -11,6 +11,7 @@ import {
   ConfirmationModal,
   Field,
   FriesLoader,
+  FryRain,
   LoadingSpinner,
   LostMascot,
   MessageModal,
@@ -418,6 +419,7 @@ const ComponentSection: React.FC = () => (
       <ReceiptStates />
       <PaidReceiptStates />
       <ModalStates />
+      <FryRainStates />
       <ShakeStates />
       <MessageScreenStates />
       <ComponentStateList title="Indicateur de chargement">
@@ -529,6 +531,26 @@ const WaveExample: React.FC = () => {
       demoControl={<DemoControl onClick={() => setReplayCount((count) => count + 1)}>Rejouer l'animation</DemoControl>}
     >
       <WelcomeMascot key={replayCount} className="mx-auto h-40" />
+    </ComponentStateCard>
+  );
+};
+
+const FryRainStates: React.FC = () => (
+  <ComponentStateList title="Pluie de frites">
+    <FryRainExample />
+  </ComponentStateList>
+);
+
+// La clé recrée la pluie à chaque clic : elle repart du haut.
+const FryRainExample: React.FC = () => {
+  const [rainCount, setRainCount] = useState(0);
+
+  return (
+    <ComponentStateCard name="fry-rain" state="Commande confirmée : une fois, pendant 3 secondes">
+      <Button variant="secondary" onClick={() => setRainCount((count) => count + 1)}>
+        Faire pleuvoir les frites
+      </Button>
+      {rainCount > 0 && <FryRain key={rainCount} />}
     </ComponentStateCard>
   );
 };

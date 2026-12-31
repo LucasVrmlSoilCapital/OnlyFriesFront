@@ -695,4 +695,17 @@ describe("DesignPage", () => {
       expect(within(smallPicture).getAllByTestId(/^layer-/).length).toBeGreaterThan(2);
     }
   });
+
+  test("a button lets the rain of fries fall, again at each click", () => {
+    render(<DesignPage />);
+    const rainItem = screen.getByRole("listitem", { name: "fry-rain" });
+    const rainButton = within(rainItem).getByRole("button", { name: "Faire pleuvoir les frites" });
+    expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
+    fireEvent.click(rainButton);
+    const firstRain = screen.getByTestId("fry-rain");
+
+    fireEvent.click(rainButton);
+
+    expect(screen.getByTestId("fry-rain")).not.toBe(firstRain);
+  });
 });
