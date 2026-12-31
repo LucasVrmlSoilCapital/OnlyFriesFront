@@ -150,7 +150,7 @@ export interface DashPower {
   dashSpeed: number;
   /** Le temps de marche avant de pouvoir recommencer. */
   restTicks: number;
-  /** La charge laisse une traînée de feu sur son chemin. */
+  /** La charge laisse une traînée de feu sur son chemin et, à sa fin, un rond de feu autour du légume. */
   leavesFire?: true;
 }
 
@@ -305,6 +305,9 @@ export type SporePatch = GroundZone;
 /** Un des feux d'une traînée. */
 export type TrailFlame = GroundZone;
 
+/** Le rond de feu allumé à la fin d'une charge. */
+export type FireBlast = GroundZone;
+
 /** Un bonus dont l'effet dure un temps. */
 export type BoostKind = "mayo" | "samurai";
 
@@ -346,6 +349,7 @@ export interface GameState {
   onionClouds: OnionCloud[];
   sporePatches: SporePatch[];
   trailFlames: TrailFlame[];
+  fireBlasts: FireBlast[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
   /** Le nombre de fois que chaque amélioration a été choisie. */
@@ -370,6 +374,7 @@ export type GameEvent =
   | { type: "onionCloudCaughtPlayer"; position: Point }
   | { type: "floretThrown"; position: Point }
   | { type: "fireTrailLit"; position: Point }
+  | { type: "fireBlastLit"; position: Point }
   | { type: "shotBurst"; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }
