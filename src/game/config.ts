@@ -70,7 +70,7 @@ export const FLORET_GUN: FloretGun = {
   type: "floret",
   ammunition: "floret",
   into: "broccoliTwoFlorets",
-  range: 450,
+  range: 520,
   cooldownTicks: 3 * TICKS_PER_SECOND,
   windupTicks: 36,
 };

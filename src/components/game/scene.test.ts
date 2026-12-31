@@ -334,7 +334,7 @@ describe("the face of a broccoli", () => {
   };
 
   test("is charging over the 36 ticks before it throws, with the mascot within range", () => {
-    expect([faceWithCooldown(36, 440), faceWithCooldown(37, 440), faceWithCooldown(36, 460)]).toEqual(["charging", "angry", "angry"]);
+    expect([faceWithCooldown(36, 510), faceWithCooldown(37, 510), faceWithCooldown(36, 530)]).toEqual(["charging", "angry", "angry"]);
   });
 });
 

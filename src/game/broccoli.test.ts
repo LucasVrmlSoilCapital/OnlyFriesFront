@@ -51,7 +51,7 @@ const thrownThenPlayerAt = (kind: "broccoli" | "broccoliTwoFlorets" | "broccoliC
 const rounded = ({ x, y }: Point) => `${Math.round(x)} ${Math.round(y)}`;
 
 describe("the florets of a broccoli", () => {
-  test("a broccoli within 450 of the mascot throws a floret straight at her after 3 s", () => {
+  test("a broccoli within 520 of the mascot throws a floret straight at her after 3 s", () => {
     const game = gameWithBroccoliAt(440);
 
     const justBefore = play(game, THREE_SECONDS - 1).state;
@@ -90,14 +90,20 @@ describe("the florets of a broccoli", () => {
     expect(throwsOf(events)).toHaveLength(3);
   });
 
-  test("a broccoli more than 450 from the mascot throws nothing", () => {
-    const { events } = playAtDistance(gameWithBroccoliAt(440), 2 * THREE_SECONDS, 460);
+  test("a broccoli throws at a mascot who stays 510 away, just inside its range of 520", () => {
+    const { events } = playAtDistance(gameWithBroccoliAt(510), THREE_SECONDS, 510);
+
+    expect(throwsOf(events)).toHaveLength(1);
+  });
+
+  test("a broccoli more than 520 from the mascot throws nothing", () => {
+    const { events } = playAtDistance(gameWithBroccoliAt(510), 2 * THREE_SECONDS, 530);
 
     expect(throwsOf(events)).toEqual([]);
   });
 
   test("a broccoli whose wait is over still takes 36 ticks to throw once the mascot comes within range", () => {
-    const waiting = playAtDistance(gameWithBroccoliAt(440), 2 * THREE_SECONDS, 460).state;
+    const waiting = playAtDistance(gameWithBroccoliAt(510), 2 * THREE_SECONDS, 530).state;
 
     const justBefore = playKeepingAway(waiting, 35);
     const { events } = playKeepingAway(justBefore.state, 1);
