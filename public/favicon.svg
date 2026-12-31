@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 16 262 270" fill="none" stroke="#34190A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<!-- Bintje de mascot/rest.svg, simplifiée pour rester lisible à 16 pixels : cinq frites, un grand visage, ni bras ni ombre. -->
+<g id="fries">
+<g transform="translate(70 150) rotate(-30)"><rect x="-14.0" y="-82" width="28" height="102" rx="9" fill="#FFB627"/></g>
+<g transform="translate(186 150) rotate(21)"><rect x="-14.0" y="-100" width="28" height="120" rx="9" fill="#FFB627"/></g>
+<g transform="translate(98 150) rotate(-15)"><rect x="-16.0" y="-130" width="32" height="150" rx="9" fill="#FFB627"/></g>
+<g transform="translate(128 150) rotate(-4)"><rect x="-15.0" y="-108" width="30" height="128" rx="9" fill="#FFB627"/></g>
+<g transform="translate(158 150) rotate(7)"><rect x="-17.0" y="-128" width="34" height="148" rx="9" fill="#FFB627"/></g>
+</g>
+<path id="cone" d="M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z" fill="#E8BE86"/>
+<g id="face"><circle id="eye-left" cx="99" cy="190" r="17" fill="#34190A" stroke="none"/><circle id="eye-right" cx="149" cy="190" r="17" fill="#34190A" stroke="none"/><ellipse cx="82" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><ellipse cx="166" cy="205" rx="11" ry="7" fill="#F2866B" stroke="none"/><path id="mouth" d="M115 201q9 10 18 0" stroke-width="10"/></g>
+</svg>
