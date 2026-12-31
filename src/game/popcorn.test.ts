@@ -36,6 +36,14 @@ describe("the popcorn", () => {
     );
   });
 
+  test("a kernel that bursts says where", () => {
+    const justBefore = play(kernelFiredThenPlayerAt(farFromTheShot), TICKS_FROM_SHOT_TO_BURST - 1).state;
+
+    const { events } = play(justBefore, 1);
+
+    expect(events).toEqual([{ type: "shotBurst", position: aimedAt }]);
+  });
+
   test("a kernel whose aimed point falls between two steps of its flight bursts within half a step of that point", () => {
     const game = addEnemy(gameWithPlayerAt(aimedAt), "corn", { x: aimedAt.x + 263, y: aimedAt.y });
     const fired = movePlayerTo(play(game, CORN_GUN.cooldownTicks).state, farFromTheShot);

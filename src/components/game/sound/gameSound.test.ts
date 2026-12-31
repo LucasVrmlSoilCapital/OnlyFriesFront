@@ -50,6 +50,14 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["onionCloud"]);
   });
 
+  test("a kernel that bursts pops", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "shotBurst", position }]);
+
+    expect(audio.played).toEqual(["pop"]);
+  });
+
   test("the boss that lands booms", () => {
     const { audio, sound } = startedGame();
 

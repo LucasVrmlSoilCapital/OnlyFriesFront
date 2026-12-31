@@ -69,8 +69,9 @@ export const moveEnemyShots = (state: GameState): StepResult => {
   const shotsStillFlying = unstoppedShots.filter((shot) => shot.ticksLeft !== 0);
   const bursts = unstoppedShots.flatMap(burstsOf);
   const pieces = bursts.flatMap((burst) => burst.pieces).map((piece, index) => ({ id: state.nextId + index, ...piece }));
+  const events: GameEvent[] = bursts.map(({ position }) => ({ type: "shotBurst", position }));
 
-  return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events: [] };
+  return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events };
 };
 
 // Les départs de giclées côte à côte, de part et d'autre du joueur, en travers de leur direction.
