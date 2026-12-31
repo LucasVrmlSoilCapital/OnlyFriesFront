@@ -101,7 +101,7 @@ export const fireGuns = (state: GameState): StepResult => {
       return enemy;
     }
 
-    const cooldown = tickDown(enemy.gunCooldownTicks);
+    const cooldown = cooldownAfterTick(gun, enemy, target);
     const volley = cooldown > 0 ? null : nextVolleyOf(gun, enemy, { target, waveNumber: state.waveNumber, duoTurn });
     if (volley === null) {
       return { ...enemy, gunCooldownTicks: cooldown };
@@ -124,6 +124,16 @@ export const fireGuns = (state: GameState): StepResult => {
   });
 
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves, duoTurn }, events };
+};
+
+// Hors de portée, l'attente du brocoli ne descend pas sous la durée de son élan.
+const cooldownAfterTick = (gun: ProjectileGun, { position, gunCooldownTicks }: Enemy, target: Point): number => {
+  const cooldown = tickDown(gunCooldownTicks);
+  if (gun.type !== "floret" || distanceBetween(position, target) <= gun.range) {
+    return cooldown;
+  }
+
+  return Math.max(gun.windupTicks, cooldown);
 };
 
 const shotEventOf = (gun: ProjectileGun, position: Point): GameEvent =>

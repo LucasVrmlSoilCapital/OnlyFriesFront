@@ -112,6 +112,8 @@ export interface FloretGun {
   into: EnemyKind;
   range: number;
   cooldownTicks: number;
+  /** La durée de l'élan, visible avant chaque tir. Hors de portée, l'attente ne descend pas en dessous. */
+  windupTicks: number;
 }
 
 /** Une arme qui sème une plaque de spores sur le chemin de la mascotte, sans projectile. */

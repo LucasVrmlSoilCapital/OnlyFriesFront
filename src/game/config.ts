@@ -72,6 +72,7 @@ export const FLORET_GUN: FloretGun = {
   into: "broccoliTwoFlorets",
   range: 450,
   cooldownTicks: 3 * TICKS_PER_SECOND,
+  windupTicks: 36,
 };
 
 export const SECOND_FLORET_GUN: FloretGun = { ...FLORET_GUN, into: "broccoliCrownOnly" };
