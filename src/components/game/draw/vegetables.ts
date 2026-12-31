@@ -364,6 +364,45 @@ const drawOnionTears = (ctx: Ctx, frame: number, lostLayers: number) => {
   });
 };
 
+const MUSHROOM_CAP = "M-112 -158Q-114 -270 0 -274Q114 -270 112 -158Q108 -136 62 -142Q0 -156 -62 -142Q-108 -136 -112 -158Z";
+const MUSHROOM_STEM = "M-50 -160Q-42 -108 -60 -66Q-62 -40 0 -40Q62 -40 60 -66Q42 -108 50 -160Z";
+const MUSHROOM_CAP_SPOTS = [
+  { x: -68, y: -208, radiusX: 19, radiusY: 16 },
+  { x: -10, y: -244, radiusX: 23, radiusY: 16 },
+  { x: 60, y: -218, radiusX: 21, radiusY: 18 },
+  { x: 14, y: -186, radiusX: 13, radiusY: 11 },
+  { x: -40, y: -174, radiusX: 9, radiusY: 8 },
+  { x: 86, y: -172, radiusX: 10, radiusY: 10 },
+];
+
+// Un champignon trapu : un pied pâle qui porte son visage et un grand chapeau à pois, qui dodeline.
+const drawMushroom = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const swing = stride * 18 + loopingSine(pose.frame, 0.13) * 6;
+  const tilt = loopingSine(pose.frame, 0.1) * 0.05 - stride * 0.04;
+
+  drawShape(ctx, new Path2D(MUSHROOM_STEM), PALETTE.mushroomStem);
+  withTransform(
+    ctx,
+    () => {
+      // Le chapeau penche autour du haut du pied.
+      ctx.translate(0, -150);
+      ctx.rotate(tilt);
+      ctx.translate(0, 150);
+    },
+    () => {
+      drawShape(ctx, new Path2D(MUSHROOM_CAP), PALETTE.mushroom);
+      strokeShape(ctx, new Path2D("M-96 -154Q0 -176 96 -154"), 6, PALETTE.mushroomShade);
+      MUSHROOM_CAP_SPOTS.forEach(({ x, y, radiusX, radiusY }) => drawShape(ctx, ellipse(x, y, radiusX, radiusY), PALETTE.mushroomStem, 5));
+    },
+  );
+
+  drawVegetableFace(ctx, pose, { y: -102, spread: 23, size: 0.9 });
+  const left = { x: -84 - swing / 2, y: -82 + swing };
+  const right = { x: 84 - swing / 2, y: -82 - swing };
+  drawFist(ctx, `M-48 -88Q-72 -68 ${left.x} ${left.y}`, left, PALETTE.mushroomStem);
+  drawFist(ctx, `M48 -88Q72 -68 ${right.x} ${right.y}`, right, PALETTE.mushroomStem);
+};
+
 // Le Roi Chou : un gros chou de Bruxelles en couches de feuilles, couronné.
 const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flex = loopingSine(pose.frame, 0.1) * 5 + stride * 12;
@@ -489,6 +528,7 @@ const VEGETABLES: Record<EnemyKind, Vegetable> = {
   pea: { scale: 0.24, box: boxAround(48, -70, 11), shadowWidth: 16, pace: 0.5, draw: drawPea },
   chili: { scale: 0.37, box: boxAround(60, -119, 13), shadowWidth: 24, pace: 0.34, draw: drawChili },
   onion: { scale: 0.46, box: boxAround(81, -153, 19), shadowWidth: 40, pace: 0.18, draw: drawOnion },
+  mushroom: { scale: 0.36, box: boxAround(58, -112, 13), shadowWidth: 26, pace: 0.3, draw: drawMushroom },
   sprout: { scale: 0.62, box: boxAround(139, -229, 28), shadowWidth: 68, pace: 0.11, draw: drawSprout },
   endive: { scale: 0.6, box: boxAround(120, -240, 28), shadowWidth: 58, pace: 0.13, draw: drawEndive },
   endiveHeart: { scale: 0.52, box: boxAround(100, -160, 24), shadowWidth: 40, pace: 0.34, draw: drawEndiveHeart },

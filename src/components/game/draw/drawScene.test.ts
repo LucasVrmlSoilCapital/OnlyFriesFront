@@ -134,12 +134,13 @@ describe("the banner of a wave", () => {
     { wave: 6, newcomer: "les petits pois" },
     { wave: 7, newcomer: "le piment" },
     { wave: 8, newcomer: "l'oignon" },
+    { wave: 11, newcomer: "le champignon" },
   ])("names the newcomer of wave $wave", ({ wave, newcomer }) => {
     expect(bannerOf(wave)).toContain(`Nouveau : ${newcomer} !`);
   });
 
   test("names no newcomer once every kind has come", () => {
-    expect(bannerOf(9)).not.toContain("Nouveau");
+    expect(bannerOf(12)).not.toContain("Nouveau");
   });
 });
 
