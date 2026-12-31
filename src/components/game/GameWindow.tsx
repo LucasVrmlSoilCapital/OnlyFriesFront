@@ -126,8 +126,8 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
           >
             {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} />}
             {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
+            {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
           </GameStage>
-          {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
           {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}
           {!isStarted && <StartScreen onStart={start} />}
           {result && <EndScreen {...result} scoreboard={scoreboard} onReplay={replay} />}
