@@ -227,11 +227,14 @@ export interface Ammunition {
   speed: number;
   radius: number;
   damage: number;
-  /** Limite le vol. Sans lui ni `burstInto`, le projectile file jusqu'à un décor ou au bord de la carte. */
+  /** Limite le vol. Sans lui ni `burst`, le projectile file jusqu'à un décor ou au bord de la carte. */
   reachTicks?: number;
-  /** La munition des morceaux : au point visé, le projectile éclate en une croix de quatre. */
-  burstInto?: AmmunitionKind;
+  /** Au point visé, le projectile éclate en morceaux de la munition `into`. */
+  burst?: { into: AmmunitionKind; shape: BurstShape };
 }
+
+/** Une croix de quatre morceaux ou un anneau de huit. */
+export type BurstShape = "cross" | "ring";
 
 export interface EnemyShot extends Shot {
   kind: AmmunitionKind;

@@ -1,7 +1,7 @@
 import { ENEMIES } from "./config";
-import { createEnemy, healthAtWave, RING_AIMS } from "./enemies";
+import { createEnemy, healthAtWave } from "./enemies";
 import { moveWithinMap, vectorTowards } from "./geometry";
-import { burstShotsFrom } from "./shotBurst";
+import { burstShotsFrom, RING_AIMS } from "./shotBurst";
 import { Enemy, EnemyShot, GameState, StepResult } from "./state";
 
 /** Ce que les légumes battus pendant ce tick laissent derrière eux, avant qu'ils quittent la partie. */

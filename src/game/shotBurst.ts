@@ -1,9 +1,19 @@
 import { AMMUNITION } from "./config";
 import { distanceBetween, vectorTowards } from "./geometry";
-import { AmmunitionKind, EnemyShot, Point } from "./state";
+import { AmmunitionKind, BurstShape, EnemyShot, Point } from "./state";
 
-// La croix dans le repère du projectile, `x` le long de son vol et `y` en travers : chaque morceau part à 45 degrés.
-const CROSS_AIMS = [{ x: 1, y: 1 }, { x: -1, y: 1 }, { x: -1, y: -1 }, { x: 1, y: -1 }];
+// Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
+export const RING_AIMS: Point[] = [
+  { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 },
+  { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
+];
+
+// Les directions dans le repère du projectile, `x` le long de son vol et `y` en travers. Les morceaux de la croix
+// partent à 45 degrés de ce vol.
+const BURST_AIMS: Record<BurstShape, Point[]> = {
+  cross: [{ x: 1, y: 1 }, { x: -1, y: 1 }, { x: -1, y: -1 }, { x: 1, y: -1 }],
+  ring: RING_AIMS,
+};
 
 interface Burst {
   position: Point;
@@ -12,8 +22,8 @@ interface Burst {
 
 /** Les ticks de vol avant qu'un projectile tiré de `from` éclate en `target`, `undefined` s'il n'éclate pas. */
 export const ticksBeforeBurstOf = (kind: AmmunitionKind, from: Point, target: Point): number | undefined => {
-  const { speed, burstInto } = AMMUNITION[kind];
-  if (burstInto === undefined) {
+  const { speed, burst } = AMMUNITION[kind];
+  if (burst === undefined) {
     return undefined;
   }
 
@@ -23,14 +33,14 @@ export const ticksBeforeBurstOf = (kind: AmmunitionKind, from: Point, target: Po
 
 /** L'éclatement d'un projectile qui finit son vol : aucun avant, ou s'il n'éclate pas. */
 export const burstsOf = ({ kind, position, velocity, ticksLeft }: EnemyShot): Burst[] => {
-  const { burstInto } = AMMUNITION[kind];
-  if (burstInto === undefined || ticksLeft !== 0) {
+  const { burst } = AMMUNITION[kind];
+  if (burst === undefined || ticksLeft !== 0) {
     return [];
   }
 
-  const aims = CROSS_AIMS.map((aim) => turnedTowards(velocity, aim));
+  const aims = BURST_AIMS[burst.shape].map((aim) => turnedTowards(velocity, aim));
 
-  return [{ position, pieces: burstShotsFrom(burstInto, position, aims) }];
+  return [{ position, pieces: burstShotsFrom(burst.into, position, aims) }];
 };
 
 /** Les projectiles d'une sorte qui partent de `position`, un dans chacune des directions `aims`. */

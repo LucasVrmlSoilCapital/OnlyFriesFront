@@ -163,7 +163,7 @@ export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
 export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
-  kernel: { ...CORN_KERNEL, burstInto: "popcorn" },
+  kernel: { ...CORN_KERNEL, burst: { into: "popcorn", shape: "cross" } },
   popcorn: POPCORN,
   leaf: SPROUT_LEAF,
   bitterLeaf: ENDIVE_LEAF,

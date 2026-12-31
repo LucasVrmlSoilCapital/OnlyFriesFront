@@ -18,7 +18,6 @@ const AMMUNITION_OF_GUN: Record<ProjectileGun["type"], AmmunitionKind> = { aimed
 
 // Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
-export const RING_AIMS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(toPoint);
 
 // Les seize directions de l'anneau du chou, et les mêmes tournées d'un demi-écart, à partir d'un quart du cercle.
 const turnedByQuarter = ({ x, y }: Point): Point => ({ x: -y, y: x });
