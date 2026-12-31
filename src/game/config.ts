@@ -130,9 +130,9 @@ export const FIRE_BLAST = { radius: 140, burnTicks: 2 * TICKS_PER_SECOND, vitami
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
-// Le nuage qu'un oignon lâche à chaque couche perdue. Il vole vers la mascotte à `speed`, plus vite que sa course, puis
-// reste `stuckTicks` collé à elle. Tant qu'elle en porte un, elle pleure et chaque giclée de ketchup part à côté de la
-// visée : `scatter` est le plus grand écart, en part de la distance parcourue, soit 25 degrés.
+// Le seul nuage qu'un oignon lâche, à sa première couche perdue. Il vole vers la mascotte à `speed`, plus vite que sa
+// course, puis reste `stuckTicks` collé à elle. Tant qu'elle en porte un, elle pleure et chaque giclée de ketchup part à
+// côté de la visée : `scatter` est le plus grand écart, en part de la distance parcourue, soit 25 degrés.
 export const ONION_CLOUD = {
   speed: 8.5,
   stuckTicks: 3 * TICKS_PER_SECOND,

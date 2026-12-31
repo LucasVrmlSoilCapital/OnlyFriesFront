@@ -230,8 +230,8 @@ export interface Enemy {
   hasCalledGuard: boolean;
   /** `null` pour un légume qui ne saute pas. */
   jump: Jump | null;
-  /** Le nombre de couches perdues déjà comptées pour un nuage lâché : plusieurs perdues au même tick n'en lâchent qu'un. */
-  lostLayersWithCloud: number;
+  /** Vrai quand un oignon a déjà lâché son nuage. */
+  hasReleasedCloud: boolean;
 }
 
 /** Un ennemi d'une vague qui attend une place pour arriver. */

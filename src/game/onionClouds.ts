@@ -44,17 +44,17 @@ export const moveOnionClouds = (state: GameState): StepResult => {
   return { state: { ...state, onionClouds }, events };
 };
 
-/** Un oignon qui a perdu une couche, sa dernière comprise, lâche un nuage là où il se tient. */
+/** Un oignon lâche son seul nuage, là où il se tient, quand il perd sa première couche, même du coup qui le tue. */
 export const releaseOnionClouds = (state: GameState): StepResult => {
-  const releasers = state.enemies.filter(hasLostLayerSinceLastCloud);
+  const releasers = state.enemies.filter(isDueToReleaseCloud);
   const clouds: OnionCloud[] = releasers.map(({ position }, index) => ({ id: state.nextId + index, phase: "flying", position }));
   const events: GameEvent[] = releasers.map(({ position }) => ({ type: "onionCloudReleased", position }));
-  const enemies = state.enemies.map((enemy) => ({ ...enemy, lostLayersWithCloud: lostLayersOf(enemy) }));
+  const enemies = state.enemies.map((enemy) => (releasers.includes(enemy) ? { ...enemy, hasReleasedCloud: true } : enemy));
 
   return { state: { ...state, nextId: state.nextId + clouds.length, enemies, onionClouds: [...state.onionClouds, ...clouds] }, events };
 };
 
-const hasLostLayerSinceLastCloud = (enemy: Enemy): boolean => lostLayersOf(enemy) > enemy.lostLayersWithCloud;
+const isDueToReleaseCloud = (enemy: Enemy): boolean => !enemy.hasReleasedCloud && lostLayersOf(enemy) > 0;
 
 const wornOffCloud = (cloud: StuckOnionCloud): StuckOnionCloud[] => {
   const ticksLeft = tickDown(cloud.ticksLeft);

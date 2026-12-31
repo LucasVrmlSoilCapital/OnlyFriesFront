@@ -51,7 +51,7 @@ const TICK_PHASES: TickPhase[] = [
   unleashDefeatPowers,
   // Avant les nouveaux nuages : un nuage lâché pendant ce tick est encore à la place de son oignon.
   moveOnionClouds,
-  // Avant que les vaincus quittent la partie : un oignon battu lâche son dernier nuage.
+  // Avant que les vaincus quittent la partie : un oignon battu par le coup qui lui prend sa première couche lâche son nuage.
   releaseOnionClouds,
   // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
   offerUpgrade,

@@ -199,7 +199,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
     depth: depthOf(position),
     draw: () => {
-      const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump: null, lostLayersWithCloud: 0 };
+      const enemy = { id: index, kind, position, health: 1, maxHealth: 1, gunCooldownTicks: Number.MAX_SAFE_INTEGER, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump: null, hasReleasedCloud: false };
       const facing = toView(position).x < toView(game.player.position).x ? 1 : -1;
       drawKeptVegetable(ctx, spriteCache, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false, seed: index, frame });
     },

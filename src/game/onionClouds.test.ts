@@ -14,7 +14,7 @@ const gameWithOnionAt = (health: number): GameState => {
 };
 
 describe("an onion that loses a layer", () => {
-  test("lets go of one cloud where it stands", () => {
+  test("lets go of one cloud where it stands, at its first layer", () => {
     const game = gameWithOnionAt(2 * layerHealth);
 
     const { state, events } = play(game, 1);
@@ -24,21 +24,13 @@ describe("an onion that loses a layer", () => {
     expect(events).toEqual([{ type: "onionCloudReleased", position }]);
   });
 
-  test("lets go of no other cloud until its next layer is lost", () => {
-    const released = play(gameWithOnionAt(2 * layerHealth), 1).state;
-
-    const { events } = play(released, 30);
-
-    expect(events).toEqual([]);
-  });
-
-  test("lets go of another cloud at its next layer", () => {
+  test("lets go of no other cloud at a later layer", () => {
     const released = play(gameWithOnionAt(2 * layerHealth), 1).state;
     const peeledAgain = { ...released, enemies: [{ ...released.enemies[0], health: layerHealth }] };
 
     const { events } = play(peeledAgain, 1);
 
-    expect(events.map((event) => event.type)).toEqual(["onionCloudReleased"]);
+    expect(events).toEqual([]);
   });
 
   test("lets go of one cloud for two layers lost at once", () => {
@@ -51,12 +43,21 @@ describe("an onion that loses a layer", () => {
 });
 
 describe("an onion that dies", () => {
-  test("lets go of a cloud where it stood", () => {
-    const released = play(gameWithOnionAt(layerHealth), 1).state;
-    const dyingOnion = { ...released.enemies[0], health: 0 };
-    const gameWithDyingOnion = { ...released, enemies: [dyingOnion], onionClouds: [] };
+  test("lets go of no second cloud when it already let go of one", () => {
+    const released = play(gameWithOnionAt(2 * layerHealth), 1).state;
+    const gameWithDyingOnion = { ...released, enemies: [{ ...released.enemies[0], health: 0 }] };
 
-    const { state } = play(gameWithDyingOnion, 1);
+    const { state, events } = play(gameWithDyingOnion, 1);
+
+    expect(state.enemies).toEqual([]);
+    expect(events.map((event) => event.type)).not.toContain("onionCloudReleased");
+  });
+
+  test("still lets go of its cloud when the blow that takes its first layer kills it", () => {
+    const game = gameWithOnionAt(0);
+    const [dyingOnion] = game.enemies;
+
+    const { state } = play(game, 1);
 
     expect(state.enemies).toEqual([]);
     expect(state.onionClouds).toEqual([expect.objectContaining({ phase: "flying" })]);
@@ -64,15 +65,6 @@ describe("an onion that dies", () => {
     const [cloud] = state.onionClouds as FlyingOnionCloud[];
     // Le légume fait encore son dernier pas pendant le tick de sa mort.
     expect(distanceBetween(cloud.position, dyingOnion.position)).toBeLessThan(5);
-  });
-
-  test("lets go of one cloud when it is killed whole", () => {
-    const game = gameWithOnionAt(0);
-
-    const { state } = play(game, 1);
-
-    expect(state.enemies).toEqual([]);
-    expect(state.onionClouds).toHaveLength(1);
   });
 });
 
