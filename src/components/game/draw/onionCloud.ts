@@ -1,5 +1,5 @@
-import { ONION_CLOUD, OnionCloud, TICKS_PER_SECOND } from "../../../game";
-import { toView } from "../projection";
+import { ONION_CLOUD, OnionCloud } from "../../../game";
+import { drawKeptZone } from "./keptZone";
 import { Ctx, drawBlob, drawShape, ellipse, fillShape, PALETTE, strokeShape, withTransform } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
 import { SpriteBox, SpriteCache } from "./spriteCache";
@@ -16,7 +16,6 @@ const BACK_PUFF_HEIGHT = 24;
 const FRONT_PUFF_HEIGHT = 6;
 const BACK_OPACITY = 0.85;
 const FRONT_OPACITY = 0.7;
-const FADE_TICKS = TICKS_PER_SECOND / 2;
 // De quelle part de sa taille la vapeur gonfle et dégonfle.
 const BREATH = 0.03;
 
@@ -64,19 +63,9 @@ interface CloudHalf {
 
 // Le dessin d'une moitié est gardé, puis étiré pour que le nuage respire.
 const drawHalf = (ctx: Ctx, spriteCache: SpriteCache, cloud: OnionCloud, frame: number, { key, paint, opacity }: CloudHalf) => {
-  const { x, y } = toView(cloud.position);
   const stretch = 1 + Math.sin(frame * 0.06 + cloud.id) * BREATH;
-  // Un nuage sur deux est en miroir : des nuages serrés ne se répètent pas.
-  const isMirrored = cloud.id % 2 === 0;
-  const remainingOpacity = Math.min(1, cloud.ticksLeft / FADE_TICKS);
 
-  withTransform(
-    ctx,
-    () => {
-      ctx.globalAlpha = opacity * remainingOpacity;
-    },
-    () => spriteCache.draw(ctx, { key, box: BOX, paint }, { x, y, isMirrored, stretch }),
-  );
+  drawKeptZone(ctx, spriteCache, cloud, { drawing: { key, box: BOX, paint }, opacity, stretch });
 };
 
 const paintBack = (ctx: Ctx) => {
