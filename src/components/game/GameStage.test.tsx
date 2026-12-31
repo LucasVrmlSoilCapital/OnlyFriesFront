@@ -184,6 +184,20 @@ describe("a running GameStage that waits for an upgrade", () => {
 
   afterEach(() => jest.useRealTimers());
 
+  test("what is laid on the drawing stays under the upgrade choice", () => {
+    render(
+      <GameStage isStarted isEndScreenShown={false} {...callbacks}>
+        <p>bloc posé</p>
+      </GameStage>,
+    );
+
+    nextFrame();
+
+    // Ce qui suit dans la page est peint par-dessus.
+    const block = screen.getByText("bloc posé");
+    expect(block.compareDocumentPosition(screen.getByText("Boss battu !"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   test("the card picked gives its upgrade, and the choice closes", () => {
     const onStats = jest.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
