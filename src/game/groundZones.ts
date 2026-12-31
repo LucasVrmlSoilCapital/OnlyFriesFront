@@ -4,7 +4,7 @@ import { GameState, GroundZone, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
 /** Les zones un tick plus tard, sans celles dont le temps est fini. */
-export const wearOffZones = <Zone extends GroundZone>(zones: Zone[]): Zone[] =>
+export const wearOffZones = (zones: GroundZone[]): GroundZone[] =>
   zones.map((zone) => ({ ...zone, ticksLeft: tickDown(zone.ticksLeft) })).filter((zone) => zone.ticksLeft > 0);
 
 /**
