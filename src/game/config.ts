@@ -1,4 +1,4 @@
-import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun } from "./state";
+import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun, Point } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -33,6 +33,13 @@ const PROPS: Prop[] = [
 ];
 
 export const MAP = { width: 2000, height: 2000, props: PROPS };
+
+// Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre. Elles
+// se suivent en tournant.
+export const EIGHT_DIRECTIONS: Point[] = [
+  { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 },
+  { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
+];
 
 // La part de la carte à l'écran. Son centre reste à `edgeMargin` des bords. Les trois autres nombres vont du
 // centre aux bords de l'écran, avec la taille d'un personnage en plus : `reachAcross` sur la largeur (`x - y`),

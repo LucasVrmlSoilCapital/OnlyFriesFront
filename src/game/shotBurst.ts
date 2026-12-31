@@ -1,18 +1,12 @@
-import { AMMUNITION } from "./config";
+import { AMMUNITION, EIGHT_DIRECTIONS } from "./config";
 import { distanceBetween, vectorTowards } from "./geometry";
 import { AmmunitionKind, BurstShape, EnemyShot, Point } from "./state";
-
-// Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
-export const RING_AIMS: Point[] = [
-  { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 },
-  { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
-];
 
 // Les directions dans le repère du projectile, `x` le long de son vol et `y` en travers. Les morceaux de la croix
 // partent à 45 degrés de ce vol.
 const BURST_AIMS: Record<BurstShape, Point[]> = {
   cross: [{ x: 1, y: 1 }, { x: -1, y: 1 }, { x: -1, y: -1 }, { x: 1, y: -1 }],
-  ring: RING_AIMS,
+  ring: EIGHT_DIRECTIONS,
 };
 
 interface Burst {
