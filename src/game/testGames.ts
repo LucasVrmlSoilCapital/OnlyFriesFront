@@ -42,9 +42,29 @@ export const play = (start: GameState, ticks: number, input: TickInput = IDLE): 
   return { state, events };
 };
 
+/** La mascotte en `playerAt` et un ennemi à cette distance d'elle, à l'est, sans vague à venir avant longtemps. */
+export const gameWithEnemyAtDistance = (kind: EnemyKind, { playerAt, distance }: { playerAt: Point; distance: number }): GameState =>
+  addEnemy({ ...gameWithPlayerAt(playerAt), ticksBeforeNextWave: 10_000 }, kind, { x: playerAt.x + distance, y: playerAt.y });
+
+/** Le chemin de cet ennemi vers la mascotte pendant ces ticks : négatif quand il recule. */
+export const distanceWalkedTowardsPlayer = (kind: EnemyKind, { playerAt, distance, ticks }: { playerAt: Point; distance: number; ticks: number }): number => {
+  const start = gameWithEnemyAtDistance(kind, { playerAt, distance });
+
+  const { state } = play(start, ticks);
+
+  return start.enemies[0].position.x - state.enemies[0].position.x;
+};
+
 /** La partie à l'arrivée de cette vague, avec la mascotte en `position`. */
 export const playWaveAt = (position: Point, wave: number): StepResult =>
   play({ ...gameWithPlayerAt(position), waveNumber: wave - 1 }, WAVES.pauseTicks);
+
+/** Le nombre d'ennemis d'une sorte que la vague amène, ceux qui attendent une place compris. */
+export const countInWave = (wave: number, kind: EnemyKind): number => {
+  const { state } = playWaveAt(createGame(1).player.position, wave);
+
+  return [...state.enemies, ...state.waitingEnemies].filter((enemy) => enemy.kind === kind).length;
+};
 
 /** Les sortes d'ennemis qui arrivent à cette vague, sur une place vide. */
 export const kindsAtWave = (wave: number): EnemyKind[] => {

@@ -1,16 +1,8 @@
 import { CORN_KERNEL, ENEMIES, MUSHROOM_GUN, PLAYER, SPORE_PATCH, TICKS_PER_SECOND, VITAMINS } from "./config";
-import { createGame } from "./createGame";
-import { EnemyKind, GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play, playWaveAt } from "./testGames";
+import { GameState, Point } from "./state";
+import { addEnemy, countInWave, gameWithEnemyAtDistance, gameWithPlayerAt, IDLE, movePlayerTo, play, distanceWalkedTowardsPlayer } from "./testGames";
 
 const center = { x: 500, y: 500 };
-
-/** Les ennemis d'une sorte que la vague amène, ceux qui attendent une place compris. */
-const countInWave = (wave: number, kind: EnemyKind): number => {
-  const { state } = playWaveAt(createGame(1).player.position, wave);
-
-  return [...state.enemies, ...state.waitingEnemies].filter((enemy) => enemy.kind === kind).length;
-};
 
 describe("the mushroom in the waves", () => {
   test("first comes at the eleventh wave, one of them", () => {
@@ -31,32 +23,22 @@ describe("the mushroom in the waves", () => {
   });
 });
 
-const gameWithMushroomAt = (distance: number): GameState =>
-  addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "mushroom", { x: center.x + distance, y: center.y });
-
-/** Le chemin du champignon vers la mascotte en 30 ticks, depuis cette distance : négatif quand il recule. */
-const walkedByMushroomFrom = (distance: number): number => {
-  const start = gameWithMushroomAt(distance);
-
-  const { state } = play(start, 30);
-
-  return center.x + distance - state.enemies[0].position.x;
-};
+const gameWithMushroomAt = (distance: number): GameState => gameWithEnemyAtDistance("mushroom", { playerAt: center, distance });
 
 describe("the mushroom's kept distance", () => {
   const { keptDistance, tolerance } = MUSHROOM_GUN;
   const walk = 30 * ENEMIES.mushroom.speed;
 
   test("walks up to Bintje when it is too far", () => {
-    expect(walkedByMushroomFrom(keptDistance + tolerance + 100)).toBeCloseTo(walk);
+    expect(distanceWalkedTowardsPlayer("mushroom", { playerAt: center, distance: keptDistance + tolerance + 100, ticks: 30 })).toBeCloseTo(walk);
   });
 
   test("backs off when Bintje comes too close", () => {
-    expect(walkedByMushroomFrom(keptDistance - tolerance - 100)).toBeCloseTo(-walk);
+    expect(distanceWalkedTowardsPlayer("mushroom", { playerAt: center, distance: keptDistance - tolerance - 100, ticks: 30 })).toBeCloseTo(-walk);
   });
 
   test("stands still at its distance", () => {
-    expect(walkedByMushroomFrom(keptDistance)).toBe(0);
+    expect(distanceWalkedTowardsPlayer("mushroom", { playerAt: center, distance: keptDistance, ticks: 30 })).toBe(0);
   });
 });
 
