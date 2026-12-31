@@ -70,6 +70,8 @@ const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|w
 
 const confirmButtonName = "Confirmer que la commande est passée";
 
+const confirmedMessage = "Commande confirmée ! Les participants le voient sur leur page.";
+
 const confirmationFailureMessage = "La confirmation n'a pas pu être enregistrée. Réessayez.";
 
 const clickCloseButton = async () =>
@@ -638,7 +640,7 @@ describe("SessionDetailsPage", () => {
     expect(screen.getByRole("button", { name: /Rouvrir les commandes/ })).toBeDisabled();
   });
 
-  test("after the confirmation the total block says the participants see it, and offers no more action", async () => {
+  test("after the confirmation the total block says the participants see it, and no longer offers to confirm or reopen", async () => {
     (getSession as jest.Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
@@ -648,11 +650,41 @@ describe("SessionDetailsPage", () => {
     fireEvent.click(await findConfirmButton());
 
     const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
-    expect(
-      await totalBlock.findByText("Commande confirmée ! Les participants le voient sur leur page.")
-    ).toBeInTheDocument();
-    expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
-    expect(totalBlock.queryByRole("button")).not.toBeInTheDocument();
+    expect(await totalBlock.findByText(confirmedMessage)).toBeInTheDocument();
+    expect(totalBlock.queryByRole("button", { name: confirmButtonName })).not.toBeInTheDocument();
+    expect(totalBlock.queryByRole("button", { name: "Rouvrir les commandes" })).not.toBeInTheDocument();
+  });
+
+  test("after the confirmation the owner keeps the Fritzy link with the same cart, under the message", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([
+        orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
+        orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
+        orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
+      ])
+    );
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<SessionDetailsPage userId="owner" />);
+
+    fireEvent.click(await findConfirmButton());
+
+    const confirmationParagraph = await screen.findByText(confirmedMessage);
+    const fritzyLink = screen.getByRole("link", { name: "Commander sur Fritzy" });
+    expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
+    expect(confirmationParagraph.compareDocumentPosition(fritzyLink)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("after the confirmation the owner still has the help for a first order on Fritzy", async () => {
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<SessionDetailsPage userId="owner" />);
+
+    fireEvent.click(await findConfirmButton());
+
+    await screen.findByText(confirmedMessage);
+    expect(screen.getByRole("button", { name: helpLinkName })).toBeInTheDocument();
   });
 
   test("a session ordered without a closing offers neither the closing nor the reopening", async () => {
@@ -902,15 +934,20 @@ describe("SessionDetailsPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  test("a failed menu shows no banner once the order is placed", async () => {
+  test("after the confirmation a failed menu keeps the same red banner", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
-    const { session } = closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...session, is_ordered: true } });
-
+    (getSession as jest.Mock).mockResolvedValue(
+      closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByRole("region", { name: "Résumé total" })).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.click(await findConfirmButton());
+
+    await screen.findByText(confirmedMessage);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Fritzy ne répond pas : le lien de commande manque. Rechargez la page dans quelques minutes."
+    );
   });
 });

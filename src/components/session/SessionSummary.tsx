@@ -62,7 +62,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   // };
 
   const renderFritzyLinkOrMenuFailure = () => {
-    if (!isClosed || orderConfirmed) {
+    if (!isClosed) {
       return null;
     }
 
@@ -88,7 +88,12 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
 
   const renderOwnerStep = () => {
     if (orderConfirmed) {
-      return <p className="font-medium">Commande confirmée ! Les participants le voient sur leur page.</p>;
+      return (
+        <>
+          <p className="font-medium">Commande confirmée ! Les participants le voient sur leur page.</p>
+          {renderFritzyLinkOrMenuFailure()}
+        </>
+      );
     }
 
     if (!isClosed) {
@@ -118,7 +123,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
       </div>
 
-      {renderFritzyLinkOrMenuFailure()}
+      {!orderConfirmed && renderFritzyLinkOrMenuFailure()}
 
       {isMainUser && renderOwnerStep()}
 
