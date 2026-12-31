@@ -14,6 +14,7 @@ import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
 import { shedLeaves } from "./shedding";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
+import { sowSporePatches } from "./sporePatches";
 import { admitWaitingEnemies, advanceWaves } from "./waves";
 import { GameState, StepResult, TickInput } from "./state";
 
@@ -30,6 +31,7 @@ const TICK_PHASES: TickPhase[] = [
   moveEnemies,
   separateEnemies,
   fireGuns,
+  sowSporePatches,
   moveShots,
   flyBurgers,
   moveEnemyShots,

@@ -66,6 +66,9 @@ export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance:
 
 export const MUSHROOM_GUN: SporeGun = { type: "spores", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 4 * TICKS_PER_SECOND };
 
+// La plaque que le champignon sème : un cercle d'alerte, puis des spores qui font monter les vitamines.
+export const SPORE_PATCH = { radius: 70, warningTicks: TICKS_PER_SECOND, bloomTicks: 5 * TICKS_PER_SECOND, vitaminsPerSecond: 8 };
+
 // Le Roi Chou crache des anneaux de seize feuilles à la suite, un sur deux tourné : le joueur se glisse par les trous.
 export const SPROUT_RING: RingGun = {
   type: "ring",

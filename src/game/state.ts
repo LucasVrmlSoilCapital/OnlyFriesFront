@@ -245,6 +245,9 @@ export interface GroundZone {
 /** Le nuage d'oignon. */
 export type OnionCloud = GroundZone;
 
+/** La plaque de spores d'un champignon. */
+export type SporePatch = GroundZone;
+
 /** Un bonus dont l'effet dure un temps. */
 export type BoostKind = "mayo" | "samurai";
 
@@ -284,6 +287,7 @@ export interface GameState {
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
   onionClouds: OnionCloud[];
+  sporePatches: SporePatch[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
   /** Le nombre de fois que chaque amélioration a été choisie. */

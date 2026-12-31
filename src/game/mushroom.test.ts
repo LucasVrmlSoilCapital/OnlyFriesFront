@@ -1,7 +1,7 @@
-import { ENEMIES, MUSHROOM_GUN } from "./config";
+import { ENEMIES, MUSHROOM_GUN, SPORE_PATCH } from "./config";
 import { createGame } from "./createGame";
-import { EnemyKind } from "./state";
-import { addEnemy, gameWithPlayerAt, play, playWaveAt } from "./testGames";
+import { EnemyKind, GameState } from "./state";
+import { addEnemy, gameWithPlayerAt, movePlayerTo, play, playWaveAt } from "./testGames";
 
 const center = { x: 500, y: 500 };
 
@@ -54,5 +54,39 @@ describe("the mushroom's kept distance", () => {
 
   test("stands still at its distance", () => {
     expect(walkedByMushroomFrom(keptDistance)).toBe(0);
+  });
+});
+
+const gameWithMushroomAt = (distance: number): GameState =>
+  addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "mushroom", { x: center.x + distance, y: center.y });
+
+describe("the mushroom's spore patches", () => {
+  const { cooldownTicks, keptDistance, range } = MUSHROOM_GUN;
+  const patchTicks = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
+
+  test("is sown where Bintje stands, once the mushroom is ready", () => {
+    const readying = play(gameWithMushroomAt(keptDistance), cooldownTicks - 1).state;
+    const steppedAside = movePlayerTo(readying, { x: center.x, y: center.y + 30 });
+
+    const { state } = play(steppedAside, 1);
+
+    expect(readying.sporePatches).toEqual([]);
+    expect(state.sporePatches).toEqual([expect.objectContaining({ position: { x: center.x, y: center.y + 30 }, ticksLeft: patchTicks })]);
+  });
+
+  test("is sown again each time the mushroom is ready", () => {
+    const { state } = play(gameWithMushroomAt(keptDistance), 2 * cooldownTicks);
+
+    expect(state.sporePatches).toHaveLength(2);
+  });
+
+  test("is not sown when Bintje is out of reach", () => {
+    const game = gameWithMushroomAt(keptDistance);
+    const ready = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+    const outOfReach = movePlayerTo(ready, { x: center.x + keptDistance - range - 100, y: center.y });
+
+    const { state } = play(outOfReach, 1);
+
+    expect(state.sporePatches).toEqual([]);
   });
 });
