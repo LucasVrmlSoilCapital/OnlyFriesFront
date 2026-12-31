@@ -47,6 +47,8 @@ export interface Player {
   burgerCount: number;
   vitamins: number;
   protectedTicks: number;
+  /** Les ticks de larmes qu'il lui reste hors des nuages d'oignon. */
+  tearsTicksLeft: number;
   /** De zéro à `SPRINT.refillTicks`. */
   sprintGauge: number;
 }

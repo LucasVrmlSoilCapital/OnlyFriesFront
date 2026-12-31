@@ -90,9 +90,15 @@ export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
 // Le nuage qu'un oignon porte dès sa première couche perdue, avec un rayon par couche perdue de son vivant, et qu'il
-// laisse au sol pendant `ticks` à sa mort. Dedans, chaque giclée de ketchup part à côté de la visée : `scatter` est
-// le plus grand écart, en part de la distance parcourue, soit 25 degrés.
-export const ONION_CLOUD = { radiusByLostLayers: [70, 100], ticks: 4 * TICKS_PER_SECOND, scatter: 0.466 };
+// laisse au sol pendant `ticks` à sa mort. La mascotte pleure dans le nuage, puis pendant `tearsTicks` après en être
+// sortie. Tant qu'elle pleure, chaque giclée de ketchup part à côté de la visée : `scatter` est le plus grand écart,
+// en part de la distance parcourue, soit 25 degrés.
+export const ONION_CLOUD = {
+  radiusByLostLayers: [70, 100],
+  ticks: 4 * TICKS_PER_SECOND,
+  tearsTicks: 1.5 * TICKS_PER_SECOND,
+  scatter: 0.466,
+};
 
 // Les légumes à `reach` d'un ail, de centre à centre, marchent `speedFactor` fois plus vite.
 export const GARLIC_SPEED_UP: SpeedUpPower = { type: "speedUp", reach: 220, speedFactor: 1.4 };

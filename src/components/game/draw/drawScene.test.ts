@@ -479,6 +479,15 @@ describe("Bintje and the onion clouds", () => {
     expect(colors).toContain(PALETTE.tear);
   });
 
+  test("still cries after she has left one", () => {
+    const scene = sceneWithClouds([]);
+    const tearful = { ...scene, game: { ...scene.game, player: { ...scene.game.player, tearsTicksLeft: 1 } } };
+
+    const colors = fillColorsOf(tearful);
+
+    expect(colors).toContain(PALETTE.tear);
+  });
+
   test("keeps dry eyes beside one", () => {
     const beside = { x: center.x + 300, y: center.y };
 

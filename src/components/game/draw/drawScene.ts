@@ -1,4 +1,4 @@
-import { carriedOnionCloudsOf, ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isInOnionCloud, lostLayersOf, MAP, Point, speedUpReceivedBy } from "../../../game";
+import { carriedOnionCloudsOf, ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isCrying, lostLayersOf, MAP, Point, speedUpReceivedBy } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -267,7 +267,7 @@ const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
     runningToward: mascot.runningToward,
     aimAngle: Math.atan2(aimedPoint.y - (position.y - SHOT_HEIGHT), aimedPoint.x - position.x),
     isOnSamurai: game.boostTicks.samurai > 0 && !game.isOver,
-    isCrying: isInOnionCloud(game),
+    isCrying: isCrying(game),
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,
     reloadProgress: reloadProgressOf(game.player),

@@ -17,6 +17,7 @@ export const createGame = (seed: number): GameState => ({
     burgerCount: PLAYER.startingBurgers,
     vitamins: 0,
     protectedTicks: 0,
+    tearsTicksLeft: 0,
     sprintGauge: SPRINT.refillTicks,
   },
   enemies: [],

@@ -1,6 +1,6 @@
 import { CORN_KERNEL, ENEMIES, KETCHUP, ONION_CLOUD, ONION_LAYERS, PLAYER, TICKS_PER_SECOND } from "./config";
 import { distanceBetween } from "./geometry";
-import { carriedOnionCloudsOf } from "./onionClouds";
+import { carriedOnionCloudsOf, isCrying } from "./onionClouds";
 import { GameState, Point, Shot } from "./state";
 import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
@@ -223,14 +223,14 @@ describe("a ketchup shot as Bintje enters or leaves a cloud", () => {
     expect(state.randomState).toBe(game.randomState);
   });
 
-  test("is exact again at once when she leaves a cloud", () => {
+  test("still scatters just after she leaves a cloud", () => {
     const inCloud = play(gameInClouds([center]), 1, { ...IDLE, shootAt: east }).state;
     const ready = { ...inCloud, shots: [], player: { ...inCloud.player, ketchupCooldownTicks: 0 } };
     const outOfCloud = movePlayerTo(ready, { x: center.x, y: 800 });
 
     const { state } = play(outOfCloud, 1, { ...IDLE, shootAt: { x: 900, y: 800 } });
 
-    expect(state.shots[0].velocity).toEqual({ x: KETCHUP.speed, y: 0 });
+    expect(state.shots[0].velocity.y).not.toBe(0);
   });
 });
 
@@ -243,6 +243,55 @@ test("a cloud changes nothing for Bintje's walk, her burgers, the vegetables or 
   const clear = play(withoutCloud, 60, input);
   const clouded = play(withCloud, 60, input);
 
-  expect({ ...clouded.state, onionClouds: [] }).toEqual(clear.state);
+  // Seules ses larmes diffèrent.
+  expect({ ...clouded.state, onionClouds: [], player: { ...clouded.state.player, tearsTicksLeft: 0 } }).toEqual(clear.state);
   expect(clouded.events).toEqual(clear.events);
+});
+
+/** La mascotte hors de tout nuage, après un tick dans un nuage laissé au sol. */
+const justOutOfACloud = (): GameState => {
+  const inCloud = play(gameInClouds([center]), 1).state;
+
+  return movePlayerTo({ ...inCloud, onionClouds: [] }, center);
+};
+
+const playShootingEast = (game: GameState) => play(game, 1, { ...IDLE, shootAt: east }).state;
+
+describe("Bintje's tears after she leaves a cloud", () => {
+  const tearsTicks = 1.5 * TICKS_PER_SECOND;
+
+  test("still scatter her jets until 1.5 s have passed", () => {
+    const gameAtLastTearfulTick = play(justOutOfACloud(), tearsTicks - 1).state;
+
+    const state = playShootingEast(gameAtLastTearfulTick);
+
+    expect(state.shots[0].velocity.y).not.toBe(0);
+  });
+
+  test("are over after 1.5 s", () => {
+    const dry = play(justOutOfACloud(), tearsTicks).state;
+
+    const state = playShootingEast(dry);
+
+    expect(state.shots[0].velocity).toEqual({ x: KETCHUP.speed, y: 0 });
+    expect(isCrying(state)).toBe(false);
+  });
+
+  test("start again when she touches a cloud again", () => {
+    const halfDried = play(justOutOfACloud(), tearsTicks / 2).state;
+    const touchingAgain = play({ ...halfDried, onionClouds: gameInClouds([center]).onionClouds }, 1).state;
+
+    const stillTearful = play({ ...touchingAgain, onionClouds: [] }, tearsTicks - 1).state;
+
+    expect(isCrying(stillTearful)).toBe(true);
+    expect(isCrying(play(stillTearful, 1).state)).toBe(false);
+  });
+
+  test("last no longer for several clouds than for one", () => {
+    const inThreeClouds = play(gameInClouds([center, center, center]), 1).state;
+
+    const dry = play({ ...inThreeClouds, onionClouds: [] }, tearsTicks).state;
+
+    expect(isCrying(dry)).toBe(false);
+  });
 });

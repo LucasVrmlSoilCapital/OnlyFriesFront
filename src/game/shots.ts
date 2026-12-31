@@ -1,7 +1,7 @@
 import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
-import { scatterVelocity, isInOnionCloud } from "./onionClouds";
+import { isCrying, scatterVelocity } from "./onionClouds";
 import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
 import { ketchupPerShot, shotCooldownFactor } from "./upgrades";
 
@@ -80,11 +80,11 @@ const muzzlesOf = (position: Point, velocity: Point, count: number): Point[] => 
   });
 };
 
-// Dans un nuage d'oignon, chaque giclée a son propre écart. Hors d'un nuage, aucun tirage.
+// Quand la mascotte pleure, chaque giclée a son propre écart. Les yeux secs, aucun tirage.
 const jetVelocitiesOf = (state: GameState, aimedVelocity: Point, count: number): { velocities: Point[]; randomState: number } => {
   let { randomState } = state;
 
-  if (!isInOnionCloud(state)) {
+  if (!isCrying(state)) {
     return { velocities: new Array<Point>(count).fill(aimedVelocity), randomState };
   }
 
