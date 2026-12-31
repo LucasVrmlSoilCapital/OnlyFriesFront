@@ -3,6 +3,7 @@ import {
   AmmunitionKind,
   BossKind,
   bossesOfWave,
+  canOpenSalvo,
   createGame,
   DropKind,
   ENEMIES,
@@ -381,7 +382,7 @@ const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Poi
     return false;
   }
 
-  return gun.type === "ring" || distanceBetween(position, player) <= gun.range;
+  return canOpenSalvo(gun, position, player);
 };
 
 const countDown = (ticks: number): number => Math.max(0, ticks - 1);

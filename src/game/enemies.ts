@@ -7,6 +7,7 @@ import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, FloretGun, GameEvent, GameState, Point, ProjectileGun, RingGun, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
+import { canOpenSalvo } from "./salvo";
 import { isInSight } from "./sight";
 import { ticksBeforeBurstOf } from "./shotBurst";
 import { speedUpReceivedBy } from "./speedUp";
@@ -306,7 +307,7 @@ const volleyVelocitiesOf = (gun: ProjectileGun, position: Point, target: Point, 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
   // Une salve commencée va jusqu'au bout.
-  if (volleyIndex === 0 && distanceBetween(position, target) > gun.range) {
+  if (volleyIndex === 0 && !canOpenSalvo(gun, position, target)) {
     return [];
   }
   if (gun.type === "fan") {

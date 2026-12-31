@@ -6,6 +6,7 @@ export { flownShare, isAirborne } from "./jump";
 export { bossesOfWave } from "./bossTurns";
 export { lostLayersOf } from "./layers";
 export { isCrying } from "./onionClouds";
+export { canOpenSalvo } from "./salvo";
 export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";
 export { speedUpReceivedBy } from "./speedUp";
