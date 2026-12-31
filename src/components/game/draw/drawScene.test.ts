@@ -1,4 +1,4 @@
-import { AmmunitionKind, BossKind, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH } from "../../../game";
+import { AmmunitionKind, BossKind, EnemyKind, FIRE_BLAST, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -717,5 +717,52 @@ describe("a garlic and its reach", () => {
     const paintCountFar = countPaints(sceneWithGarlicAndCarrotsAt(sixPositionsFarFromGarlic));
 
     expect(paintCountNear - paintCountFar).toBe(1);
+  });
+});
+
+const sceneWithBlasts = (positions: Point[], { ticksLeft = FIRE_BLAST.burnTicks } = {}): Scene => {
+  const fireBlasts = positions.map((position, index) => ({ id: 100 * (index + 1), position, ticksLeft }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, fireBlasts } };
+};
+
+describe("a blast of fire", () => {
+  const besideHer = { x: center.x + 200, y: center.y };
+
+  test("burns with the flames of the trail, all around where it lit", () => {
+    const flames = placesOfPictures(sceneWithBlasts([besideHer]), "flame ");
+
+    const blastCenter = toView(besideHer);
+    const halfRadius = FIRE_BLAST.radius / 2;
+    expect(flames.some((flame) => flame.x < blastCenter.x - halfRadius)).toBe(true);
+    expect(flames.some((flame) => flame.x > blastCenter.x + halfRadius)).toBe(true);
+    expect(flames.some((flame) => flame.y < blastCenter.y - halfRadius / 2)).toBe(true);
+    expect(flames.some((flame) => flame.y > blastCenter.y + halfRadius / 2)).toBe(true);
+  });
+
+  test("marks the ground where it burns, once for each blast", () => {
+    const scene = sceneWithBlasts([center, besideHer]);
+
+    const marks = placesOfPictures(scene, "blast scorch");
+
+    expect(marks.map(({ x, y }) => ({ x, y }))).toEqual([toView(center), toView(besideHer)]);
+  });
+
+  // La marque au sol et les deux images entre lesquelles la flamme vacille.
+  test("costs no more than three paints, however many blasts burn", () => {
+    const tenPositions = Array.from({ length: 10 }, (_, index) => ({ x: center.x - 20 * index, y: center.y }));
+    const paintedFrames = [0, 8, 16, 900];
+
+    const paintCountWithBlasts = countPaints(...paintedFrames.map((frame) => ({ ...sceneWithBlasts(tenPositions), frame })));
+    const paintCountWithoutBlast = countPaints(...paintedFrames.map((frame) => ({ ...sceneWithBlasts([]), frame })));
+
+    expect(paintCountWithBlasts - paintCountWithoutBlast).toBe(3);
+  });
+
+  test("fades as its time runs out", () => {
+    const freshBlastOpacities = pasteOpacitiesOf(sceneWithBlasts([center]));
+    const endingBlastOpacities = pasteOpacitiesOf(sceneWithBlasts([center], { ticksLeft: 3 }));
+
+    expect(Math.min(...endingBlastOpacities)).toBeLessThan(Math.min(...freshBlastOpacities) / 2);
   });
 });

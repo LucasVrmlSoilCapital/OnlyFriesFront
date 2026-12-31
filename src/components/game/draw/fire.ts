@@ -1,23 +1,35 @@
-import { FIRE_TRAIL, GroundZone, TrailFlame } from "../../../game";
+import { FIRE_BLAST, FIRE_TRAIL, FireBlast, GroundZone, TrailFlame } from "../../../game";
 import { drawKeptZone } from "./keptZone";
 import { Ctx, drawShape, ellipse, fillShape, PALETTE } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
-import { SpriteBox, SpriteCache } from "./spriteCache";
+import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 
-const HALF_WIDTH = FIRE_TRAIL.radius * FLOOR_RADIUS;
-const HALF_HEIGHT = HALF_WIDTH / 2;
 // La hauteur des plus grandes flammes au-dessus du sol.
 const HIGHEST_TONGUE = 38;
 const LINE = 2;
 const FRAMES_PER_FLICKER = 8;
 
-const SCORCH_BOX: SpriteBox = {
-  left: -Math.ceil(HALF_WIDTH + LINE),
-  right: Math.ceil(HALF_WIDTH + LINE),
-  top: -Math.ceil(HALF_HEIGHT + LINE),
-  bottom: Math.ceil(HALF_HEIGHT + LINE),
+// La marque au sol est aussi large que le rond où le feu brûle.
+const scorchOf = (radius: number) => {
+  const halfWidth = radius * FLOOR_RADIUS;
+  const halfHeight = halfWidth / 2;
+  const box: SpriteBox = {
+    left: -Math.ceil(halfWidth + LINE),
+    right: Math.ceil(halfWidth + LINE),
+    top: -Math.ceil(halfHeight + LINE),
+    bottom: Math.ceil(halfHeight + LINE),
+  };
+  const paint = (ctx: Ctx) => {
+    fillShape(ctx, ellipse(0, 0, halfWidth, halfHeight), "rgba(52, 25, 10, 0.55)");
+    fillShape(ctx, ellipse(0, 0, halfWidth * 0.6, halfHeight * 0.6), "rgba(255, 74, 28, 0.55)");
+  };
+
+  return { box, paint };
 };
-const FLAME_BOX: SpriteBox = { ...SCORCH_BOX, top: -Math.ceil(HIGHEST_TONGUE + LINE) };
+
+const TRAIL_SCORCH: KeptDrawing = { key: "trail scorch", ...scorchOf(FIRE_TRAIL.radius) };
+const BLAST_SCORCH: KeptDrawing = { key: "blast scorch", ...scorchOf(FIRE_BLAST.radius) };
+const FLAME_BOX: SpriteBox = { ...TRAIL_SCORCH.box, top: -Math.ceil(HIGHEST_TONGUE + LINE) };
 
 interface Tongue {
   x: number;
@@ -41,9 +53,26 @@ const FLAME_PICTURES: Tongue[][] = [
   ],
 ];
 
-/** La marque noircie au sol sous un feu : sa largeur est celle où le feu brûle. */
-export const drawScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: TrailFlame) =>
-  drawKeptZone(ctx, spriteCache, flame, { drawing: { key: "trail scorch", box: SCORCH_BOX, paint: paintScorch }, opacity: 1, stretch: 1 });
+// Un rond de feu est fait des flammes de la traînée : une au milieu, et un cercle qui s'arrête à son bord.
+const BLAST_RING_FLAME_COUNT = 8;
+const BLAST_RING_RADIUS = FIRE_BLAST.radius - FIRE_TRAIL.radius;
+const BLAST_FLAME_OFFSETS = [
+  { x: 0, y: 0 },
+  ...Array.from({ length: BLAST_RING_FLAME_COUNT }, (_, index) => {
+    const angle = (index / BLAST_RING_FLAME_COUNT) * 2 * Math.PI;
+
+    return { x: Math.cos(angle) * BLAST_RING_RADIUS, y: Math.sin(angle) * BLAST_RING_RADIUS };
+  }),
+];
+
+export const flamesOfBlast = ({ id, position, ticksLeft }: FireBlast): GroundZone[] =>
+  BLAST_FLAME_OFFSETS.map(({ x, y }, index) => ({ id: id + index, position: { x: position.x + x, y: position.y + y }, ticksLeft }));
+
+export const drawTrailScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: TrailFlame) =>
+  drawKeptZone(ctx, spriteCache, flame, { drawing: TRAIL_SCORCH, opacity: 1, stretch: 1 });
+
+export const drawBlastScorch = (ctx: Ctx, spriteCache: SpriteCache, blast: FireBlast) =>
+  drawKeptZone(ctx, spriteCache, blast, { drawing: BLAST_SCORCH, opacity: 1, stretch: 1 });
 
 /** Les flammes pointues d'un feu, qui vacillent. */
 export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) => {
@@ -52,11 +81,6 @@ export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone,
   const paint = (spriteCtx: Ctx) => FLAME_PICTURES[pictureIndex].forEach((tongue) => paintTongue(spriteCtx, tongue));
 
   drawKeptZone(ctx, spriteCache, flame, { drawing: { key: `flame ${pictureIndex}`, box: FLAME_BOX, paint }, opacity: 1, stretch: 1 });
-};
-
-const paintScorch = (ctx: Ctx) => {
-  fillShape(ctx, ellipse(0, 0, HALF_WIDTH, HALF_HEIGHT), "rgba(52, 25, 10, 0.55)");
-  fillShape(ctx, ellipse(0, 0, HALF_WIDTH * 0.6, HALF_HEIGHT * 0.6), "rgba(255, 74, 28, 0.55)");
 };
 
 // Trois pointes l'une dans l'autre : le rouge, l'orange et le cœur jaune.
