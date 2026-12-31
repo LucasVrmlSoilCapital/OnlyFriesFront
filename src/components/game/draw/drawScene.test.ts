@@ -583,6 +583,9 @@ const sceneWithPatches = (positions: Point[], { ticksLeft = SPORE_PATCH.bloomTic
   return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, sporePatches } };
 };
 
+// La demi-largeur à l'écran d'un disque au sol de ce rayon.
+const drawnHalfWidthOf = (radius: number): number => toView({ x: radius * Math.SQRT1_2, y: -radius * Math.SQRT1_2 }).x;
+
 describe("a spore patch", () => {
   test.each([
     { state: "warning", ticksLeft: freshPatchTicks },
@@ -812,8 +815,7 @@ describe("a blast of fire", () => {
   test("marks the ground as far as the edge of its disc", () => {
     const [mark] = picturesOf(sceneWithBlasts([center]), "blast scorch");
 
-    const discPointDrawnRightmost = { x: FIRE_BLAST.radius * Math.SQRT1_2, y: -FIRE_BLAST.radius * Math.SQRT1_2 };
-    const discHalfWidth = toView(discPointDrawnRightmost).x;
+    const discHalfWidth = drawnHalfWidthOf(FIRE_BLAST.radius);
     expect(mark.drawing.box.right).toBeGreaterThanOrEqual(discHalfWidth);
     expect(mark.drawing.box.right).toBeLessThan(discHalfWidth + MAX_MARGIN_AROUND_MARK);
   });
