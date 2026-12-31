@@ -1,4 +1,4 @@
-import { CORN_KERNEL, ENEMIES, MAP, MUSHROOM_GUN, PLAYER, SPORE_PATCH, SPRINT, TICKS_PER_SECOND, VITAMINS } from "./config";
+import { CORN_KERNEL, ENEMIES, FIRE_BLAST, FIRE_TRAIL, MAP, MUSHROOM_GUN, PLAYER, SPORE_PATCH, SPRINT, TICKS_PER_SECOND, VITAMINS } from "./config";
 import { GameState, Point, TickInput } from "./state";
 import { addEnemy, countInWave, gameWithEnemyAtDistance, gameWithPlayerAt, IDLE, movePlayerTo, play, distanceWalkedTowardsPlayer } from "./testGames";
 
@@ -50,6 +50,15 @@ describe("the mushroom's kept distance", () => {
 });
 
 const WALKING_SOUTH: TickInput = { ...IDLE, move: { x: 0, y: 1 } };
+
+/** La mascotte au centre, avec une plaque neuve à chacun de ces endroits. */
+const gameWithPatchesAt = (positions: Point[]): GameState => {
+  const game = gameWithPlayerAt(center);
+  const ticksLeft = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
+  const sporePatches = positions.map((position, index) => ({ id: 100 + index, position, ticksLeft }));
+
+  return { ...game, ticksBeforeNextWave: 10_000, sporePatches };
+};
 
 describe("the mushroom's spore patches", () => {
   const { cooldownTicks, keptDistance } = MUSHROOM_GUN;
@@ -141,20 +150,40 @@ describe("the mushroom's spore patches", () => {
     const aheadOfBintje = { x: center.x, y: center.y + distanceWalkedAtBloom };
     expect(state.sporePatches).toEqual([expect.objectContaining({ position: aheadOfBintje, ticksLeft: patchTicks })]);
   });
+
+  test("stays on the ground for 10 s once it has bloomed", () => {
+    const awayFromBintje = { x: center.x + 300, y: center.y };
+    const warningAndBloomTicks = 11 * TICKS_PER_SECOND;
+
+    const gameBeforePatchIsGone = play(gameWithPatchesAt([awayFromBintje]), warningAndBloomTicks - 1).state;
+    const { state } = play(gameBeforePatchIsGone, 1);
+
+    expect(gameBeforePatchIsGone.sporePatches).toHaveLength(1);
+    expect(state.sporePatches).toEqual([]);
+  });
 });
 
-/** La mascotte au centre, avec une plaque neuve à chacun de ces endroits. */
-const gameWithPatchesAt = (positions: Point[]): GameState => {
-  const game = gameWithPlayerAt(center);
-  const ticksLeft = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
-  const sporePatches = positions.map((position, index) => ({ id: 100 + index, position, ticksLeft }));
+/** La partie jouée jusqu'au tick où les plaques neuves éclosent. */
+const justBloomed = (game: GameState): GameState => play(game, SPORE_PATCH.warningTicks - 1).state;
 
-  return { ...game, ticksBeforeNextWave: 10_000, sporePatches };
+/** Les vitamines prises à chacune de ces secondes, la jauge vidée avant chaque seconde pour ne jamais être pleine. */
+const vitaminsGainedEachSecond = (start: GameState, seconds: number): { gains: number[]; state: GameState } => {
+  let state = start;
+  const gains: number[] = [];
+
+  for (let second = 0; second < seconds; second++) {
+    state = play({ ...state, player: { ...state.player, vitamins: 0 } }, TICKS_PER_SECOND).state;
+    gains.push(state.player.vitamins);
+  }
+
+  return { gains, state };
 };
 
 describe("Bintje in a spore patch", () => {
-  const { warningTicks, bloomTicks, vitaminsPerSecond } = SPORE_PATCH;
-  const bloomedSeconds = bloomTicks / TICKS_PER_SECOND;
+  const { warningTicks, bloomTicks } = SPORE_PATCH;
+  // 8 la première seconde, 20 la deuxième.
+  const vitaminsOfTwoSeconds = 28;
+  const farFromThePatch = { x: center.x + 300, y: center.y };
 
   test("is not hurt while the patch only warns", () => {
     const { state } = play(gameWithPatchesAt([center]), warningTicks - 1);
@@ -167,20 +196,59 @@ describe("Bintje in a spore patch", () => {
 
     const { state } = play(warned, TICKS_PER_SECOND);
 
-    expect(state.player.vitamins).toBe(vitaminsPerSecond);
+    expect(state.player.vitamins).toBe(8);
   });
 
-  test("is hurt for ten seconds by a bloomed patch", () => {
-    const { state } = play(gameWithPatchesAt([center]), warningTicks + 20 * TICKS_PER_SECOND);
+  test("is hurt more for each second she has spent in the patch", () => {
+    const { gains } = vitaminsGainedEachSecond(justBloomed(gameWithPatchesAt([center])), 6);
 
-    expect(state.player.vitamins).toBe(10 * vitaminsPerSecond);
+    expect(gains).toEqual([8, 20, 32, 44, 56, 68]);
+  });
+
+  test("is hurt as on entering once she has been out of every patch for 1 s", () => {
+    const gameAfterTwoSecondsInside = vitaminsGainedEachSecond(justBloomed(gameWithPatchesAt([center])), 2).state;
+    const gameAfterSteppingOut = play(movePlayerTo(gameAfterTwoSecondsInside, farFromThePatch), TICKS_PER_SECOND).state;
+
+    const { gains } = vitaminsGainedEachSecond(movePlayerTo(gameAfterSteppingOut, center), 2);
+
+    expect(gains).toEqual([8, 20]);
+  });
+
+  test("is hurt as if she had never left when she steps back in before 1 s", () => {
+    const gameAfterTwoSecondsInside = vitaminsGainedEachSecond(justBloomed(gameWithPatchesAt([center])), 2).state;
+    const gameAfterSteppingOut = play(movePlayerTo(gameAfterTwoSecondsInside, farFromThePatch), TICKS_PER_SECOND - 1).state;
+
+    const { gains } = vitaminsGainedEachSecond(movePlayerTo(gameAfterSteppingOut, center), 2);
+
+    expect(gains).toEqual([32, 44]);
+  });
+
+  test("takes the damage of the patch plus the damage of a trail of fire when she stands in both", () => {
+    const game = justBloomed(gameWithPatchesAt([center]));
+    const trailFlames = [{ id: 200, position: center, ticksLeft: FIRE_TRAIL.burnTicks }];
+
+    const { state } = play({ ...game, trailFlames }, TICKS_PER_SECOND);
+
+    expect(state.player.vitamins).toBe(8 + FIRE_TRAIL.vitaminsPerSecond);
+  });
+
+  test("takes the damage of the patch plus the damage of a blast of fire when she stands in both", () => {
+    const game = justBloomed(gameWithPatchesAt([center]));
+    const fireBlasts = [{ id: 200, position: center, ticksLeft: FIRE_BLAST.burnTicks }];
+
+    const { state } = play({ ...game, fireBlasts }, TICKS_PER_SECOND);
+
+    expect(state.player.vitamins).toBe(8 + FIRE_BLAST.vitaminsPerSecond);
   });
 
   test("is no longer hurt once the patch is gone", () => {
-    const { state } = play(gameWithPatchesAt([center]), warningTicks + bloomTicks + TICKS_PER_SECOND);
+    const game = gameWithPatchesAt([center]);
+    const endingGame = { ...game, sporePatches: [{ ...game.sporePatches[0], ticksLeft: 2 * TICKS_PER_SECOND + 1 }] };
+
+    const { state } = play(endingGame, 3 * TICKS_PER_SECOND);
 
     expect(state.sporePatches).toEqual([]);
-    expect(state.player.vitamins).toBe(bloomedSeconds * vitaminsPerSecond);
+    expect(state.player.vitamins).toBe(vitaminsOfTwoSeconds);
   });
 
   test("is hurt as far as 90 from the middle of a patch, plus her own radius", () => {
@@ -200,18 +268,18 @@ describe("Bintje in a spore patch", () => {
   });
 
   test("gains no more vitamins in several patches than in one", () => {
-    const { state } = play(gameWithPatchesAt([center, center, center]), warningTicks + bloomTicks);
+    const { state } = play(justBloomed(gameWithPatchesAt([center, center, center])), 2 * TICKS_PER_SECOND);
 
-    expect(state.player.vitamins).toBe(bloomedSeconds * vitaminsPerSecond);
+    expect(state.player.vitamins).toBe(vitaminsOfTwoSeconds);
   });
 
   test("is hurt while protected after a hit", () => {
     const game = gameWithPatchesAt([center]);
     const protectedGame = { ...game, player: { ...game.player, protectedTicks: warningTicks + bloomTicks } };
 
-    const { state } = play(protectedGame, warningTicks + bloomTicks);
+    const { state } = play(justBloomed(protectedGame), 2 * TICKS_PER_SECOND);
 
-    expect(state.player.vitamins).toBe(bloomedSeconds * vitaminsPerSecond);
+    expect(state.player.vitamins).toBe(vitaminsOfTwoSeconds);
   });
 
   test("gets no protection from the patch", () => {
@@ -251,7 +319,7 @@ test("a patch lives on when its mushroom dies", () => {
   const { state } = play(dying, SPORE_PATCH.warningTicks - 1 + TICKS_PER_SECOND);
 
   expect(state.enemies).toEqual([]);
-  expect(state.player.vitamins).toBe(SPORE_PATCH.vitaminsPerSecond);
+  expect(state.player.vitamins).toBe(SPORE_PATCH.vitaminsPerSecondOnEntering);
 });
 
 test("a patch changes nothing for the vegetables, their shots, Bintje's shots or her burgers", () => {
@@ -266,7 +334,7 @@ test("a patch changes nothing for the vegetables, their shots, Bintje's shots or
   const clear = play(withoutPatch, ticks, input);
   const patched = play(withPatch, ticks, input);
 
-  expect({ ...patched.state, sporePatches: [], player: { ...patched.state.player, vitamins: 0 } }).toEqual({
+  expect({ ...patched.state, sporePatches: [], player: { ...patched.state.player, vitamins: 0, sporeExposure: null } }).toEqual({
     ...clear.state,
     player: { ...clear.state.player, vitamins: 0 },
   });

@@ -18,6 +18,7 @@ export const createGame = (seed: number): GameState => ({
     vitamins: 0,
     protectedTicks: 0,
     sprintGauge: SPRINT.refillTicks,
+    sporeExposure: null,
   },
   enemies: [],
   waitingEnemies: [],

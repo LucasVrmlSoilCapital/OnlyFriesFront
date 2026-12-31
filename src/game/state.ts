@@ -49,6 +49,15 @@ export interface Player {
   protectedTicks: number;
   /** De zéro à `SPRINT.refillTicks`. */
   sprintGauge: number;
+  /** `null` tant qu'elle n'a pas touché de plaque éclose, et de nouveau après une seconde hors de toute plaque éclose. */
+  sporeExposure: SporeExposure | null;
+}
+
+export interface SporeExposure {
+  /** Les ticks passés dans des plaques écloses depuis la dernière remise à zéro. */
+  ticksInside: number;
+  /** Les ticks de suite hors de toute plaque éclose, zéro quand elle y est. */
+  ticksOutside: number;
 }
 
 /** Le chou de Bruxelles géant et le chicon sont les boss. `endiveHeart` est le chicon qui a perdu ses feuilles. */

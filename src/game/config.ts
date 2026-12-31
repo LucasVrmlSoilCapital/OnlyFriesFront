@@ -92,8 +92,17 @@ const BROCCOLI_SHARED_FIGURES = { health: 6, contactDamage: 25, points: 30, isBo
 // Le champignon sème de toute distance, même hors de l'écran : ses premières plaques peuvent apparaître avant lui.
 export const MUSHROOM_GUN: SporeGun = { type: "spores", keptDistance: 260, tolerance: 20, cooldownTicks: 4 * TICKS_PER_SECOND };
 
-// La plaque que le champignon sème : un cercle d'alerte, puis des spores qui font monter les vitamines.
-export const SPORE_PATCH = { radius: 90, warningTicks: TICKS_PER_SECOND, bloomTicks: 10 * TICKS_PER_SECOND, vitaminsPerSecond: 8 };
+// La plaque que le champignon sème : un cercle d'alerte, puis des spores qui font monter les vitamines, d'autant plus
+// vite que la mascotte y reste longtemps.
+export const SPORE_PATCH = {
+  radius: 90,
+  warningTicks: TICKS_PER_SECOND,
+  bloomTicks: 10 * TICKS_PER_SECOND,
+  vitaminsPerSecondOnEntering: 8,
+  vitaminsPerSecondAddedEachSecond: 12,
+  // Le temps hors de toute plaque éclose après lequel les dégâts repartent de ceux de l'entrée.
+  ticksOutBeforeReset: TICKS_PER_SECOND,
+};
 
 // Le Roi Chou crache des anneaux de seize feuilles à la suite, un sur deux tourné : le joueur se glisse par les trous.
 export const SPROUT_RING: RingGun = {
