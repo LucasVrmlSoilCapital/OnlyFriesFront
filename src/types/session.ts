@@ -73,3 +73,8 @@ export interface Session extends ReceivedSession {
   // Commandes avec des articles : toutes pour le créateur de la session, seulement la sienne pour un participant
   visibleCommandsWithItems: UserCommand[];
 }
+
+// Un article d'une commande passée, sans ses prix : ils viennent du menu du jour
+export type PastItem = Pick<Item, "uuid_fritzy" | "name" | "number"> & {
+  extras: Pick<ItemExtra, "group_uuid" | "selection_id" | "choice_name">[];
+};

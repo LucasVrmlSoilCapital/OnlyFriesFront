@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { PaidOrderLockedError } from './paidOrderLockedError';
 import { SessionClosedError } from './sessionClosedError';
+import { PastItem } from '../types/session';
 
 // set_items et set_has_refund répondent 423 pour une session clôturée ou commandée
 const SESSION_CLOSED_STATUS = 423;
@@ -54,4 +55,19 @@ export const setOrderIsPaid = async (sessionCode: string) => {
   }
 
   return data;
-}; 
+};
+
+/**
+ * Rend les articles de la dernière commande passée par la personne à la friterie de la session
+ */
+export const getLastOrder = async (sessionCode: string): Promise<PastItem[]> => {
+  const { data, error } = await supabase.functions.invoke("get_last_order", {
+    body: { code: sessionCode },
+  });
+
+  if (error) {
+    throw new Error(`Error reading the last order: ${error.message}`);
+  }
+
+  return data.items;
+};

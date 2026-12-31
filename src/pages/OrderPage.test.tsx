@@ -1,13 +1,14 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { OrderPage } from "./OrderPage";
 import { getMenu } from "../api/menu";
 import { getRestaurant } from "../api/restaurant";
 import { getSession } from "../api/sessions";
-import { setItems } from "../api/orders";
+import { getLastOrder, setItems } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
 import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { MenuItemOptionT, MenuItemT } from "../types/menu";
+import { PastItem } from "../types/session";
 
 jest.mock("../api/menu");
 jest.mock("../api/orders");
@@ -97,10 +98,33 @@ const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", 
 // Une promesse jamais tenue : la réponse n'arrive pas pendant le test.
 const noAnswer = () => new Promise<never>(() => {});
 
+const LAST_ORDER_BUTTON = "Comme la dernière fois";
+
+// Un article de la dernière commande, tel que le serveur le rend
+const pastItem = (menuItemId: string, name: string, { number = 1, extras = [] as PastItem["extras"] } = {}): PastItem => ({
+  uuid_fritzy: menuItemId,
+  name,
+  number,
+  extras,
+});
+
+const pastChoice = (groupId: string, choiceId: number, choiceName: string) => ({
+  group_uuid: groupId,
+  selection_id: choiceId,
+  choice_name: { fr: choiceName },
+});
+
+// Attend que la page ait reçu la dernière commande : avant cela, l'absence du bouton ne prouve rien
+const waitForLastOrder = async () => {
+  await waitFor(() => expect(getLastOrder).toHaveBeenCalled());
+  await act(() => (getLastOrder as jest.Mock).mock.results[0].value);
+};
+
 describe("OrderPage", () => {
   beforeEach(() => {
     (getRestaurant as jest.Mock).mockImplementation(noAnswer);
     (getSession as jest.Mock).mockResolvedValue({ session: { user_command: null, users_command: [] } });
+    (getLastOrder as jest.Mock).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -621,5 +645,240 @@ describe("OrderPage", () => {
     const cart = await screen.findByRole("region", { name: "Mon panier" });
     await within(cart).findByRole("listitem");
     expect(screen.getByRole("link", { name: "Gérer la session" })).toBeInTheDocument();
+  });
+
+  test("a person with a past order and an empty cart gets the button to take it again", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    expect(await screen.findByRole("button", { name: LAST_ORDER_BUTTON })).toBeInTheDocument();
+    expect(getLastOrder).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("the only button to take the last order is in the empty cart, under its text", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const button = await screen.findByRole("button", { name: LAST_ORDER_BUTTON });
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    expect(cart).toContainElement(button);
+    expect(within(cart).getByText("Votre panier est vide.").compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getAllByRole("button", { name: LAST_ORDER_BUTTON })).toHaveLength(1);
+  });
+
+  test("in a filled cart, the list of what was not added is above the lines", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("poulycroc", "Poulycroc")]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const notAdded = within(screen.getByTestId("cart-panel")).getByTestId("not-added");
+    const receipt = screen.getByRole("region", { name: "Mon panier" });
+    expect(notAdded.compareDocumentPosition(receipt)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("when nothing could be added, the list of what was not added is in the empty cart, under the cart's text", async () => {
+    (getMenu as jest.Mock).mockResolvedValue([]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("poulycroc", "Poulycroc")]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const notAdded = within(cart).getByTestId("not-added");
+    expect(within(cart).getByText("Votre panier est vide.").compareDocumentPosition(notAdded)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("the button fills the cart with the past items and options at today's prices, and sends nothing", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([cornet, burger]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet", { number: 2 }), pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 2, "Fromage")] })]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const [cornetLine, burgerLine, ...otherLines] = within(cart).getAllByRole("listitem");
+    expect(cornetLine).toHaveTextContent("2×Grand cornet6,60 €");
+    expect(burgerLine).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(otherLines).toHaveLength(0);
+    expect(setItems).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("not-added")).not.toBeInTheDocument();
+  });
+
+  test("a line filled from the past order can be removed, then the cart is sent as any other", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    const water = menuItem({ id: "water", name: "Eau plate", price: 2, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet, water]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("water", "Eau plate")]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Retirer Eau plate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
+
+    await waitFor(() => expect(setItems).toHaveBeenCalledWith("OPEN01", [expect.objectContaining({ uuid_fritzy: "cornet", price: 3.3 })]));
+  });
+
+  test("items and choices gone from the menu are left out of the cart and listed by name", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [{ ...extrasOption, required: false }] });
+    const hiddenItem = menuItem({ id: "secret", name: "Frite secrète", price: 1, category: friesCategory, hidden: true });
+    const inactiveItem = menuItem({ id: "old", name: "Ancien ravier", price: 2, category: friesCategory, active: false });
+    (getMenu as jest.Mock).mockResolvedValue([burger, hiddenItem, inactiveItem]);
+    (getLastOrder as jest.Mock).mockResolvedValue([
+      pastItem("poulycroc", "Poulycroc"),
+      pastItem("secret", "Frite secrète"),
+      pastItem("old", "Ancien ravier"),
+      // L'ananas n'est plus actif, le cheddar et le groupe des sauces n'existent plus
+      pastItem("burger", "Chicken burger", {
+        extras: [
+          pastChoice("extras", 4, "Ananas"),
+          pastChoice("extras", 9, "Cheddar"),
+          pastChoice("sauce", 7, "Andalouse"),
+          pastChoice("extras", 2, "Fromage"),
+        ],
+      }),
+    ]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(within(screen.getByTestId("not-added")).getAllByRole("listitem").map((line) => line.textContent)).toEqual([
+      "Poulycroc",
+      "Frite secrète",
+      "Ancien ravier",
+      "Ananas (Chicken burger)",
+      "Cheddar (Chicken burger)",
+      "Andalouse (Chicken burger)",
+    ]);
+  });
+
+  test("an item gone from the menu that was on two lines is listed once", async () => {
+    (getMenu as jest.Mock).mockResolvedValue([]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("poulycroc", "Poulycroc"), pastItem("poulycroc", "Poulycroc")]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    expect(within(screen.getByTestId("not-added")).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  test("choices over the maximum of their group today are left out and listed", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [{ ...extrasOption, max: 1 }] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 2, "Fromage"), pastChoice("extras", 3, "Bacon")] })]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const cart = screen.getByRole("region", { name: "Mon panier" });
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Bacon (Chicken burger)");
+  });
+
+  test("an item whose required group has no past choice left is not added, and the page says to choose again", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 9, "Cheddar")] })]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    expect(screen.queryByRole("button", { name: /^Retirer/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Chicken burger : choisissez à nouveau « Suppléments »");
+  });
+
+  test("the list reads without the spaces Fritzy leaves at the end of its names", async () => {
+    const meatGroup = { ...extrasOption, name: { fr: "Option " } };
+    const cervelas = menuItem({ id: "cervelas", name: "Cervelas ", price: 2.5, category: friesCategory, options: [meatGroup] });
+    (getMenu as jest.Mock).mockResolvedValue([cervelas]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cervelas", "Cervelas ", { extras: [pastChoice("extras", 9, "Tiède ")] })]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const lines = within(screen.getByTestId("not-added")).getAllByRole("listitem").map((line) => line.textContent);
+    expect(lines).toEqual(["Tiède (Cervelas)", "Cervelas : choisissez à nouveau « Option »"]);
+  });
+
+  test("an emptied cart gets the button again, and a second take replaces the list of what was not added", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("poulycroc", "Poulycroc")]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Retirer Grand cornet" }));
+    fireEvent.click(screen.getByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    expect(within(screen.getByTestId("not-added")).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  test("a person with no past order gets no button", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    await screen.findByRole("article", { name: "Grand cornet" });
+    await waitForLastOrder();
+    expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
+  });
+
+  test("a person with a saved cart gets no button", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { items: [{ id: 1, uuid_fritzy: "cornet", number: 1, extras: [] }] }, users_command: [] } });
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    await within(await screen.findByRole("region", { name: "Mon panier" })).findByRole("listitem");
+    await waitForLastOrder();
+    expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
+  });
+
+  test("a person who has paid in this session never gets the button, even with an empty cart", async () => {
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { has_refund: true, items: [] }, users_command: [] } });
+    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    await screen.findByRole("article", { name: "Grand cornet" });
+    expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
+    expect(getLastOrder).not.toHaveBeenCalled();
+  });
+
+  test("when the last order cannot be read, the page works as usual with no button and no error", async () => {
+    const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+    const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
+    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getLastOrder as jest.Mock).mockRejectedValue(new Error("Function not found"));
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });
+
+    await waitFor(() => expect(logError).toHaveBeenCalled());
+    // Le panier est encore vide : seul l'échec de la lecture peut cacher le bouton
+    expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
+
+    fireEvent.click(addButton);
+
+    expect(within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem")).toHaveTextContent("Grand cornet");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

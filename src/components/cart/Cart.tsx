@@ -12,6 +12,8 @@ interface CartProps {
   onRemove: (uniqueId: string) => void;
   isLoading: boolean;
   serviceFee: number;
+  /** Au-dessus des lignes d'un panier rempli, sous le texte d'un panier vide */
+  lastOrderBlock?: React.ReactNode;
 }
 
 export const Cart: React.FC<CartProps> = ({
@@ -20,6 +22,7 @@ export const Cart: React.FC<CartProps> = ({
   onRemove,
   isLoading,
   serviceFee,
+  lastOrderBlock,
 }) => {
   const { sessionCode } = useParams();
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -59,12 +62,14 @@ export const Cart: React.FC<CartProps> = ({
         onOpen={() => setIsCartOpen(true)}
       />
       <CartPanel isOpen={isCartOpen} isLoading={isLoadingCart} onClose={() => setIsCartOpen(false)}>
+        {cart.length > 0 && lastOrderBlock && <div className="mb-between">{lastOrderBlock}</div>}
         <Receipt
           title="Mon panier"
           lines={receiptLines}
           serviceFee={serviceFee}
           total={totalWithServiceFee}
           onRemoveLine={onRemove}
+          emptyContent={lastOrderBlock}
         />
 
         {cart.length > 0 && (

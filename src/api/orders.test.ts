@@ -1,4 +1,4 @@
-import { setItems, setOrderIsPaid } from "./orders";
+import { getLastOrder, setItems, setOrderIsPaid } from "./orders";
 import { PaidOrderLockedError } from "./paidOrderLockedError";
 import { SessionClosedError } from "./sessionClosedError";
 import { supabase } from "./supabase";
@@ -55,5 +55,23 @@ describe("setOrderIsPaid", () => {
     (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(500));
 
     await expect(setOrderIsPaid("OPEN01")).rejects.not.toThrow(SessionClosedError);
+  });
+});
+
+describe("getLastOrder", () => {
+  test("the backend is asked for the person's last order at the friterie of the given session", async () => {
+    const cornet = { uuid_fritzy: "cornet", name: "Grand cornet", number: 1, extras: [] };
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: { items: [cornet] }, error: null });
+
+    const items = await getLastOrder("OPEN01");
+
+    expect(supabase.functions.invoke).toHaveBeenCalledWith("get_last_order", { body: { code: "OPEN01" } });
+    expect(items).toEqual([cornet]);
+  });
+
+  test("a function that fails or is not deployed is reported as a failure", async () => {
+    (supabase.functions.invoke as jest.Mock).mockResolvedValue(refusedWithStatus(404));
+
+    await expect(getLastOrder("OPEN01")).rejects.toThrow("Error reading the last order");
   });
 });

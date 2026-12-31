@@ -6,6 +6,7 @@ import { Item, Session } from "../types/session";
 import { useParams } from "react-router-dom";
 import { useCart, useMenu, CartItem } from "../hooks";
 import { getServiceFee } from "../config/serviceFee";
+import { useLastOrder } from "./useLastOrder";
 
 export const useOrderPageLogic = (user: any) => {
   const { sessionCode } = useParams();
@@ -16,6 +17,9 @@ export const useOrderPageLogic = (user: any) => {
 
   const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(session?.friterieId);
   const { cart, setCart, addToCart, removeFromCart } = useCart();
+  // Une commande payée ne change plus : rien à reprendre pour elle
+  const canStillFillCart = session !== null && !session.user_command?.has_refund;
+  const lastOrder = useLastOrder(sessionCode, canStillFillCart);
   const isMainUser = session?.isMainUser ?? false;
 
   // La session se charge sans attendre le menu : le propriétaire la gère même quand Fritzy ne répond pas.
@@ -110,6 +114,15 @@ export const useOrderPageLogic = (user: any) => {
     addToCart(item, selectedOptions);
   };
 
+  const canOfferLastOrder = !isLoading && cart.length === 0 && menuData !== null && lastOrder.items.length > 0;
+
+  const fillCartWithLastOrder = () => {
+    if (!menuData) return;
+
+    const linesToAdd = lastOrder.applyLastOrderToMenu(menuData);
+    linesToAdd.forEach(({ item, selectedOptions, quantity }) => addToCart(item, selectedOptions, quantity));
+  };
+
   const closeModal = () => {
     setModalItem(null);
   };
@@ -126,11 +139,14 @@ export const useOrderPageLogic = (user: any) => {
     menuFailure,
     hasSessionLoadFailed,
     cart,
+    canOfferLastOrder,
+    notAddedFromLastOrder: lastOrder.notAdded,
     serviceFee: getServiceFee({ isOwner: isMainUser, isPaidByCompany: session?.is_paid_by_company ?? false }),
     
     // Actions
     handleAddToCart,
     handleAddToCartWithOptions,
+    fillCartWithLastOrder,
     closeModal,
     removeFromCart,
   };

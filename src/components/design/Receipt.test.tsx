@@ -50,6 +50,21 @@ describe("Receipt", () => {
     expect(screen.queryByTestId("receipt-total")).not.toBeInTheDocument();
   });
 
+  test("an empty receipt shows the given content under the empty-cart text", () => {
+    render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} emptyContent={<button>Recommencer</button>} />);
+
+    const button = screen.getByRole("button", { name: "Recommencer" });
+    expect(screen.getByText("Votre panier est vide.").compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("a receipt with lines does not show the content given for an empty one", () => {
+    const lines = [{ id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 }];
+
+    render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={3.3} emptyContent={<button>Recommencer</button>} />);
+
+    expect(screen.queryByRole("button", { name: "Recommencer" })).not.toBeInTheDocument();
+  });
+
   test("the receipt is white paper in till type, with a torn bottom edge and the outline around it", () => {
     render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />);
 

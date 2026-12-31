@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Menu, OptionsModal } from "../components/menu";
 import { Cart } from "../components/cart";
+import { LastOrder } from "../components/cart/LastOrder";
 import { Banner } from "../components/design";
 import { BLOCK_LINK_CLASSES } from "../components/design/blockLinkClasses";
 import { SessionLoadFailureBanner } from "../components/session/SessionLoadFailureBanner";
@@ -21,9 +22,12 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
     menuFailure,
     hasSessionLoadFailed,
     cart,
+    canOfferLastOrder,
+    notAddedFromLastOrder,
     serviceFee,
     handleAddToCart,
     handleAddToCartWithOptions,
+    fillCartWithLastOrder,
     closeModal,
     removeFromCart,
   } = useOrderPageLogic(user);
@@ -68,6 +72,11 @@ export const OrderPage: React.FC<{ user: any }> = ({ user }) => {
           user={user}
           isLoading={isLoading}
           serviceFee={serviceFee}
+          lastOrderBlock={
+            (canOfferLastOrder || notAddedFromLastOrder.length > 0) && (
+              <LastOrder canOffer={canOfferLastOrder} notAdded={notAddedFromLastOrder} onTake={fillCartWithLastOrder} />
+            )
+          }
         />
       
         {modalItem && (

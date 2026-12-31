@@ -308,6 +308,14 @@ describe("DesignPage", () => {
     expect(within(emptyItem).getByTestId("receipt-mascot")).toBeInTheDocument();
   });
 
+  test("the empty receipt is also shown with an action under its text", () => {
+    render(<DesignPage />);
+
+    const actionItem = screen.getByRole("listitem", { name: "receipt-empty-action" });
+    expect(actionItem).toHaveTextContent("Vide, avec une action");
+    expect(within(actionItem).getByRole("button", { name: "Comme la dernière fois" })).toBeInTheDocument();
+  });
+
   test("a button replays the bounce of a line of the receipt", () => {
     render(<DesignPage />);
     const bounceItem = screen.getByRole("listitem", { name: "receipt-bounce" });

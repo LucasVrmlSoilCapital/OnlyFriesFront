@@ -704,6 +704,15 @@ const ReceiptStates: React.FC = () => (
     <ComponentStateCard name="receipt-empty" componentWidth="full" state="Vide" verticalAlignment="top">
       <Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} onRemoveLine={() => {}} />
     </ComponentStateCard>
+    <ComponentStateCard name="receipt-empty-action" componentWidth="full" state="Vide, avec une action" verticalAlignment="top">
+      <Receipt
+        title="Mon panier"
+        lines={[]}
+        serviceFee={0}
+        total={0}
+        emptyContent={<Button variant="secondary">Comme la dernière fois</Button>}
+      />
+    </ComponentStateCard>
     <ReceiptBounceExample />
   </ComponentStateList>
 );
