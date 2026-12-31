@@ -12,6 +12,7 @@ import { canOpenSalvo } from "./salvo";
 import { isInSight } from "./sight";
 import { ticksBeforeBurstOf } from "./shotBurst";
 import { speedUpReceivedBy } from "./speedUp";
+import { nextPlaceOnWayRound } from "./surround";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
@@ -185,12 +186,18 @@ const walkingOffsetOf = (enemy: Enemy, state: GameState): Point => {
   const slowedSpeed = speed * mayoFactor(state);
   const cutPoint = cutPointOf(enemy, state, slowedSpeed);
   if (cutPoint === null) {
-    return offsetOf(enemy, state.player.position, speed);
+    return offsetWhenNotCuttingPath(enemy, state, speed);
   }
 
   const distanceToCutPoint = distanceBetween(enemy.position, cutPoint);
 
   return vectorTowards(enemy.position, cutPoint, Math.min(speed, distanceToCutPoint));
+};
+
+const offsetWhenNotCuttingPath = (enemy: Enemy, state: GameState, speed: number): Point => {
+  const nextPlace = nextPlaceOnWayRound(enemy, state);
+
+  return nextPlace === null ? offsetOf(enemy, state.player.position, speed) : vectorTowards(enemy.position, nextPlace, speed);
 };
 
 // Un tireur garde ses distances, les autres ennemis foncent sur le joueur.

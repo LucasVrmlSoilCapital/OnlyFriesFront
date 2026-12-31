@@ -225,6 +225,14 @@ const RUNNER_KINDS: EnemyKind[] = ["carrot", "pea", "broccoliStalk"];
 // où elle sera dans `longestLeadTicks`. Quand il est à `straightWalkRange` d'elle au plus, il marche droit sur elle.
 export const PATH_CUTTING = { runnerKinds: RUNNER_KINDS, oneRunnerIn: 2, firstWave: 3, straightWalkRange: 120, longestLeadTicks: 1.5 * TICKS_PER_SECOND };
 
+const SURROUNDING_KINDS: EnemyKind[] = ["carrot", "tomato", "peapod", "pea", "chili", "onion", "broccoliStalk"];
+
+// À partir de la vague `firstWave`, chaque légume d'une de ces sortes, sauf les coureurs qui coupent la route, garde
+// toute sa vie un des huit côtés de la mascotte. Tant qu'il n'est pas sur ce côté, il la contourne, à `ringRadius`
+// d'elle, par le plus court des deux chemins qui reste dans la carte et hors des décors. Il marche droit sur elle quand
+// les deux sont fermés, et quand il est à `straightWalkRange` d'elle au plus.
+export const SURROUND = { kinds: SURROUNDING_KINDS, firstWave: 3, ringRadius: 220, straightWalkRange: 60 };
+
 // Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
 const BOSS_TURNS: BossKind[][] = [["endive"], ["sprout"], ["sprout", "endive"]];
 

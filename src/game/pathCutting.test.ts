@@ -9,6 +9,8 @@ const walkingSouth = { ...IDLE, move: { x: 0 as const, y: 1 as const } };
 const eastOfHer = { x: 1380, y: 904 };
 // Un coureur sur deux coupe la route : ceux dont le numéro est pair.
 const CUTTER_ID = 2;
+// Un numéro pair dont le côté est l'est.
+const EAST_EVEN_ID = 16;
 
 const gameWithCutter = (playerAt: Point, carrotAt: Point) => addEnemy({ ...gameAtWave3(playerAt), nextId: CUTTER_ID }, "carrot", carrotAt);
 
@@ -49,7 +51,8 @@ describe("the runners that cut the mascot's path", () => {
   });
 
   test("a vegetable that is not a runner walks straight at her", () => {
-    const game = addEnemy({ ...gameAtWave3(bintjeAt), nextId: CUTTER_ID }, "tomato", eastOfHer);
+    // La tomate est déjà sur son côté, elle ne contourne pas la mascotte.
+    const game = addEnemy({ ...gameAtWave3(bintjeAt), nextId: EAST_EVEN_ID }, "tomato", eastOfHer);
 
     const { state } = play(game, 1, walkingSouth);
 
