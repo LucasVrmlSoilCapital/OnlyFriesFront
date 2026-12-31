@@ -1,4 +1,5 @@
 import React from "react";
+import { Fry } from "./Fry";
 
 const FRY_TILT_AND_DELAY_CLASSES = [
   "-rotate-6",
@@ -11,14 +12,10 @@ export const FriesLoader: React.FC = () => (
   // La hauteur laisse aux frites la place de sauter.
   <span role="status" aria-label="Chargement" className="inline-flex h-12 items-end gap-tight">
     {FRY_TILT_AND_DELAY_CLASSES.map((tiltAndDelayClasses) => (
-      <span
+      <Fry
         key={tiltAndDelayClasses}
-        data-testid="fry"
-        className={`h-9 w-3.5 rounded border-line border-ink bg-fry shadow-hard-sm motion-safe:animate-fry-jump ${tiltAndDelayClasses}`}
-      >
-        {/* Le reflet, comme sur les frites de la mascotte. */}
-        <span className="ml-0.5 mt-1 block h-3 w-0.5 rounded-full bg-block" />
-      </span>
+        className={`h-9 w-3.5 motion-safe:animate-fry-jump ${tiltAndDelayClasses}`}
+      />
     ))}
     <span className="sr-only">Chargement</span>
   </span>
