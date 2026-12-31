@@ -155,7 +155,7 @@ export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 3
 
 // La grande feuille du Baron vole vers la mascotte jusqu'à `reach`, puis revient à lui. L'aller dure `legTicks`, le
 // retour aussi. Au retour, elle s'écarte de la ligne droite de `curve` au plus fort de sa courbe.
-export const BIG_LEAF = { radius: 28, damage: 20, reach: 550, legTicks: 90, curve: 180 };
+export const BIG_LEAF = { radius: 28, damage: 20, reach: 750, legTicks: 90, curve: 180 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   broccoli: { ...BROCCOLI_SHARED_FIGURES, radius: 28, speed: 1, gun: FLORET_GUN },

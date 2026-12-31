@@ -1,7 +1,7 @@
 import { BIG_LEAF } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 850 };
 // À portée de ses feuilles, hors de portée de sa charge.
@@ -59,6 +59,15 @@ describe("the big leaf of the Baron Chicon", () => {
     expect(closest).toBeLessThan(10);
     expect(leaf.position).toEqual(leaf.turnPoint);
     expect(distanceBetween(leaf.thrownFrom, leaf.position)).toBeCloseTo(BIG_LEAF.reach);
+  });
+
+  test("flies out up to 750 from the Baron, after a mascot who is farther", () => {
+    const farWest = { x: 100, y: 850 };
+
+    const { state } = play(movePlayerTo(leafJustThrown(), farWest), ticksToTurn);
+
+    const [leaf] = state.bigLeaves;
+    expect(distanceBetween(leaf.thrownFrom, leaf.position)).toBeCloseTo(750);
   });
 
   test("comes back along a curve, away from the line it left by", () => {
