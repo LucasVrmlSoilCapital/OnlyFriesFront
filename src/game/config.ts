@@ -211,6 +211,13 @@ export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   seed: TOMATO_SEED,
 };
 
+const RUNNER_KINDS: EnemyKind[] = ["carrot", "pea", "broccoliStalk"];
+
+// Un coureur sur `oneRunnerIn` coupe la route de la mascotte, toute sa vie, à partir de la vague `firstWave`. Il marche
+// vers la place où elle sera quand il y arrivera, si elle continue comme au dernier tick. Il vise au plus loin la place
+// où elle sera dans `longestLeadTicks`. Quand il est à `straightWalkRange` d'elle au plus, il marche droit sur elle.
+export const PATH_CUTTING = { runnerKinds: RUNNER_KINDS, oneRunnerIn: 2, firstWave: 3, straightWalkRange: 120, longestLeadTicks: 1.5 * TICKS_PER_SECOND };
+
 // Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
 const BOSS_TURNS: BossKind[][] = [["endive"], ["sprout"], ["sprout", "endive"]];
 

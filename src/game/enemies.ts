@@ -2,6 +2,7 @@ import { isDuoWave, roundsBeforeWave } from "./bossTurns";
 import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
+import { cutPointOf } from "./pathCutting";
 import { duoTurnAfterAttack, mayStartAttack } from "./duoTurns";
 import { jumpPositionOf, nextJump } from "./jump";
 import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
@@ -164,7 +165,7 @@ const dashTicksOf = (kind: Enemy["kind"]): number => {
 
 const walkedPosition = (enemy: Enemy, dash: Dash | null, state: GameState): Point => {
   const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
-  const offset = dashOffsetOf(enemy.kind, dash) ?? offsetOf(enemy, state.player.position, walkingSpeed(enemy, state));
+  const offset = dashOffsetOf(enemy.kind, dash) ?? walkingOffsetOf(enemy, state);
 
   return moveWithinMap(enemyCircle, scaledBy(offset, mayoFactor(state)));
 };
@@ -177,6 +178,19 @@ const dashOffsetOf = (kind: Enemy["kind"], dash: Dash | null): Point | null => {
   }
 
   return scaledBy(dash.direction, dash.phase === "dashing" ? power.dashSpeed : 0);
+};
+
+const walkingOffsetOf = (enemy: Enemy, state: GameState): Point => {
+  const speed = walkingSpeed(enemy, state);
+  const slowedSpeed = speed * mayoFactor(state);
+  const cutPoint = cutPointOf(enemy, state, slowedSpeed);
+  if (cutPoint === null) {
+    return offsetOf(enemy, state.player.position, speed);
+  }
+
+  const distanceToCutPoint = distanceBetween(enemy.position, cutPoint);
+
+  return vectorTowards(enemy.position, cutPoint, Math.min(speed, distanceToCutPoint));
 };
 
 // Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
