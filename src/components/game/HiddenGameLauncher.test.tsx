@@ -22,6 +22,10 @@ jest.mock("./GameWindow", () => {
   return jest.requireActual("./GameWindow");
 });
 
+// Charge d'avance le vrai code de la fenêtre de jeu : le charger à son ouverture pourrait dépasser l'attente de findByRole.
+// Cet appel ne passe pas par le mock : mockIsGameCodeLoaded reste à false jusqu'à ce que le lanceur charge la fenêtre.
+jest.requireActual("./GameWindow");
+
 let mockAudio = createFakeAudio();
 
 // jsdom n'a pas de matchMedia : l'écran dit s'il peut jouer.
