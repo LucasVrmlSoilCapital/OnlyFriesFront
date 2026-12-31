@@ -35,6 +35,12 @@ export const pointBetween = (from: Point, to: Point, share: number): Point => ({
   y: from.y + (to.y - from.y) * share,
 });
 
+// Sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
+export const turnedTowards = (heading: Point, { x, y }: Point): Point => ({
+  x: heading.x * x - heading.y * y,
+  y: heading.y * x + heading.x * y,
+});
+
 export const circlesTouch = (circle: Circle, other: Circle): boolean =>
   distanceBetween(circle.position, other.position) <= circle.radius + other.radius;
 

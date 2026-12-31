@@ -1,5 +1,5 @@
 import { AMMUNITION, EIGHT_DIRECTIONS } from "./config";
-import { distanceBetween, vectorTowards } from "./geometry";
+import { distanceBetween, turnedTowards, vectorTowards } from "./geometry";
 import { AmmunitionKind, BurstShape, EnemyShot, Point } from "./state";
 
 // Les directions dans le repère du projectile, `x` le long de son vol et `y` en travers. Les morceaux de la croix
@@ -43,9 +43,3 @@ export const burstShotsFrom = (kind: AmmunitionKind, position: Point, aims: Poin
 
   return aims.map((aim) => ({ kind, position, velocity: vectorTowards({ x: 0, y: 0 }, aim, speed), ticksLeft: reachTicks }));
 };
-
-// Sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
-const turnedTowards = (heading: Point, { x, y }: Point): Point => ({
-  x: heading.x * x - heading.y * y,
-  y: heading.y * x + heading.x * y,
-});
