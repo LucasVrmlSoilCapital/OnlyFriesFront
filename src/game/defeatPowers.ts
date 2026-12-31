@@ -1,6 +1,7 @@
-import { AMMUNITION, ENEMIES } from "./config";
+import { ENEMIES } from "./config";
 import { createEnemy, healthAtWave, RING_AIMS } from "./enemies";
 import { moveWithinMap, vectorTowards } from "./geometry";
+import { burstShotsFrom } from "./shotBurst";
 import { Enemy, EnemyShot, GameState, StepResult } from "./state";
 
 /** Ce que les légumes battus pendant ce tick laissent derrière eux, avant qu'ils quittent la partie. */
@@ -30,14 +31,7 @@ const burstOf = ({ kind, position }: Enemy): Omit<EnemyShot, "id">[] => {
     return [];
   }
 
-  const { speed, reachTicks } = AMMUNITION[power.ammunition];
-
-  return RING_AIMS.map((aim) => ({
-    kind: power.ammunition,
-    position,
-    velocity: vectorTowards({ x: 0, y: 0 }, aim, speed),
-    ticksLeft: reachTicks,
-  }));
+  return burstShotsFrom(power.ammunition, position, RING_AIMS);
 };
 
 // Trois directions à un tiers de tour l'une de l'autre, sans sinus ni cosinus.
