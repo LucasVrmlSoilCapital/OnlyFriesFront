@@ -35,7 +35,10 @@ export const pointBetween = (from: Point, to: Point, share: number): Point => ({
   y: from.y + (to.y - from.y) * share,
 });
 
-// Sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
+/**
+ * La direction `aim`, donnée dans le repère d'un cap : `x` le long du cap et `y` à sa droite. Sans angle : sinus et cosinus
+ * peuvent varier d'un moteur à l'autre.
+ */
 export const turnedTowards = (heading: Point, { x, y }: Point): Point => ({
   x: heading.x * x - heading.y * y,
   y: heading.y * x + heading.x * y,

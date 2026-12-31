@@ -220,8 +220,9 @@ export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
 // Les boules de feu que le piment lance à la fin de sa charge, une dans chacune des `directions`. Elles filent jusqu'à
-// la mascotte, un décor ou le bord de la carte.
-export const FIRE_BALL = { directions: FIVE_DIRECTIONS, speed: 5, radius: 10, damage: 10 };
+// la mascotte, un décor ou le bord de la carte, en courbant leur route vers leur droite : quand une boule s'éloigne de 1
+// de son point de départ, elle se déporte de `bend` vers sa droite.
+export const FIRE_BALL = { directions: FIVE_DIRECTIONS, speed: 5, radius: 10, damage: 10, bend: 0.6 };
 
 export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   kernel: { ...CORN_KERNEL, burst: { into: "popcorn", shape: "cross" } },

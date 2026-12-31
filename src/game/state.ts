@@ -252,6 +252,11 @@ export interface Ammunition {
   damage: number;
   /** Limite le vol. Sans lui ni `burst`, le projectile file jusqu'à un décor ou au bord de la carte. */
   reachTicks?: number;
+  /**
+   * De combien le projectile se déporte vers sa droite quand il s'éloigne de 1 de son point de départ. Sans lui, il file
+   * tout droit.
+   */
+  bend?: number;
   /** Au point visé, le projectile éclate en morceaux de la munition `into`. */
   burst?: { into: AmmunitionKind; shape: BurstShape };
 }

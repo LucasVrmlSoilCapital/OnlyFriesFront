@@ -1,6 +1,6 @@
 import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
-import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
+import { addPoints, distanceBetween, isOutsideMap, touchesProp, turnedTowards, vectorTowards } from "./geometry";
 import { isCrying, scatterVelocity } from "./onionClouds";
 import { burstsOf } from "./shotBurst";
 import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
@@ -116,12 +116,27 @@ const cooldownAfterShot = ({ boostTicks, upgrades }: GameState, { isAutoShot }: 
 const overdueTicks = (ticksUntilNextShot: number): number => (ticksUntilNextShot > -1 ? ticksUntilNextShot : 0);
 
 const advancedEnemyShot = (shot: EnemyShot): EnemyShot => {
-  const position = addPoints(shot.position, shot.velocity);
+  const velocity = bentVelocityOf(shot);
+  const position = addPoints(shot.position, velocity);
   if (shot.ticksLeft === undefined) {
-    return { ...shot, position };
+    return { ...shot, position, velocity };
   }
 
-  return { ...shot, position, ticksLeft: shot.ticksLeft - 1 };
+  return { ...shot, position, velocity, ticksLeft: shot.ticksLeft - 1 };
+};
+
+// Un projectile qui courbe sa route garde le même angle avec la droite qui le relie à son point de départ : il tourne
+// autour de ce point sans jamais s'en rapprocher.
+const bentVelocityOf = ({ kind, position, velocity, thrownFrom }: EnemyShot): Point => {
+  const { speed, bend } = AMMUNITION[kind];
+  // À son point de départ, cette droite n'existe pas encore.
+  if (bend === undefined || thrownFrom === undefined || distanceBetween(thrownFrom, position) === 0) {
+    return velocity;
+  }
+
+  const awayFromStart = vectorTowards(thrownFrom, position, 1);
+
+  return vectorTowards({ x: 0, y: 0 }, turnedTowards(awayFromStart, { x: 1, y: bend }), speed);
 };
 
 const isStopped = ({ position }: Shot, radius: number): boolean =>

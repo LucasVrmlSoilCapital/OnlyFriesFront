@@ -116,3 +116,65 @@ describe("a fire ball in flight", () => {
     expect(miss.player.vitamins).toBe(0);
   });
 });
+
+// Les places de chaque boule, tick après tick, depuis le tick du lancer.
+const pathsOfFireBalls = (ticks: number): Point[][] => {
+  const thrown = play(gameBeforeDashEnd(), 1).state;
+  const states = [thrown];
+
+  for (let tick = 1; tick < ticks; tick++) {
+    states.push(play(states[tick - 1], 1).state);
+  }
+
+  return thrown.enemyShots.map(({ id }) => states.flatMap((state) => state.enemyShots.filter((shot) => shot.id === id).map((shot) => shot.position)));
+};
+
+const stepsOf = (path: Point[]): Point[] => path.slice(1).map((position, index) => ({ x: position.x - path[index].x, y: position.y - path[index].y }));
+
+describe("the path of a fire ball", () => {
+  test("turns to its right at every step, all five alike", () => {
+    const paths = pathsOfFireBalls(100);
+
+    // Le produit vectoriel de deux pas qui se suivent est positif quand le second tourne à droite, `y` vers le bas.
+    const turnsOfPaths = paths.map((path) => {
+      const steps = stepsOf(path);
+
+      return steps.slice(1).map((step, index) => steps[index].x * step.y - steps[index].y * step.x);
+    });
+    expect(paths).toHaveLength(5);
+    turnsOfPaths.forEach((turns) => expect(Math.min(...turns)).toBeGreaterThan(0));
+  });
+
+  test("never comes back toward where it started", () => {
+    const paths = pathsOfFireBalls(300);
+
+    const distancesOfPaths = paths.map((path) => path.map((position) => distanceBetween(dashEnd, position)));
+
+    distancesOfPaths.forEach((distances) => expect(distances).toEqual([...distances].sort((one, other) => one - other)));
+  });
+
+  test("draws a pinwheel: the five stay at the same distance and 72 degrees apart", () => {
+    const paths = pathsOfFireBalls(40);
+
+    const lastPositions = paths.map((path) => path[path.length - 1]);
+
+    const distances = lastPositions.map((position) => distanceBetween(dashEnd, position));
+    distances.forEach((distance) => expect(distance).toBeCloseTo(distances[0], 1));
+    const bearings = lastPositions.map((position) => bearingOf(dashEnd, position)).sort((one, other) => one - other);
+    bearings.slice(1).forEach((bearing, index) => expect(bearing - bearings[index]).toBeCloseTo(72, 2));
+  });
+
+  test("moves 5 each tick, sideways by 0.6 of what it moves away from its start", () => {
+    const fireBall = { id: 90, kind: "fireBall" as const, position: { x: 700, y: 500 }, velocity: { x: 5, y: 0 }, thrownFrom: center };
+    const game = { ...gameWithPlayerAt({ x: 500, y: 900 }), ticksBeforeNextWave: 10_000, enemyShots: [fireBall] };
+
+    const { state } = play(game, 1);
+
+    // La boule est à l'est de son départ : elle s'en éloigne vers l'est et se déporte à sa droite, au sud.
+    const [{ position }] = state.enemyShots;
+    const away = position.x - fireBall.position.x;
+    const sideways = position.y - fireBall.position.y;
+    expect(Math.sqrt(away * away + sideways * sideways)).toBeCloseTo(5);
+    expect(sideways / away).toBeCloseTo(0.6);
+  });
+});
