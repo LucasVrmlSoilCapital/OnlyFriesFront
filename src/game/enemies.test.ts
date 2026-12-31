@@ -118,14 +118,17 @@ describe("the pace of the enemies", () => {
   };
 
   // Le chemin d'un tick, en vue du joueur et hors de portée d'une charge.
-  const fastestStepOf = (kind: EnemyKind) => {
+  const fastestStepOf = (kind: EnemyKind, { garlicBeside = false } = {}) => {
     const start = { x: 900, y: 500 };
     const game = { ...gameWithPlayerAt(center), waveNumber: 100, ticksBeforeNextWave: 1000 };
     const gameWithEnemy = addEnemy(game, kind, start);
     // Avec 1 point de vie, un oignon a perdu ses couches et marche le plus vite.
     const dyingEnemy = { ...gameWithEnemy.enemies[0], health: 1 };
 
-    const { state } = play({ ...gameWithEnemy, enemies: [dyingEnemy] }, 1);
+    const gameWithEnemyAlone = { ...gameWithEnemy, enemies: [dyingEnemy] };
+    const gameToPlay = garlicBeside ? addEnemy(gameWithEnemyAlone, "garlic", { x: start.x, y: start.y + 100 }) : gameWithEnemyAlone;
+
+    const { state } = play(gameToPlay, 1);
 
     return distanceBetween(start, state.enemies[0].position);
   };
@@ -143,6 +146,14 @@ describe("the pace of the enemies", () => {
     const kinds = Object.keys(ENEMIES) as EnemyKind[];
 
     const kindsAsFastAsMascot = kinds.filter((kind) => fastestStepOf(kind) >= PLAYER.speed);
+
+    expect(kindsAsFastAsMascot).toEqual([]);
+  });
+
+  test("no kind of enemy sped up by a garlic walks as fast as the mascot, even in a very late wave", () => {
+    const kinds = Object.keys(ENEMIES) as EnemyKind[];
+
+    const kindsAsFastAsMascot = kinds.filter((kind) => fastestStepOf(kind, { garlicBeside: true }) >= PLAYER.speed);
 
     expect(kindsAsFastAsMascot).toEqual([]);
   });

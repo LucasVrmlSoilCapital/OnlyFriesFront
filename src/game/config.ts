@@ -1,4 +1,4 @@
-import { AimedGun, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SplitPower, SporeGun } from "./state";
+import { AimedGun, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -93,6 +93,9 @@ export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed:
 // `scatter` est le plus grand écart, en part de la distance parcourue, soit 25 degrés.
 export const ONION_CLOUD = { radius: 90, ticks: 4 * TICKS_PER_SECOND, scatter: 0.466 };
 
+// Les légumes à `reach` d'un ail, de centre à centre, marchent `speedFactor` fois plus vite.
+export const GARLIC_SPEED_UP: SpeedUpPower = { type: "speedUp", reach: 220, speedFactor: 1.4 };
+
 // Le joueur voit le cercle pendant l'accroupissement et le vol : le temps d'en sortir en marchant.
 export const SPROUT_JUMP: JumpPower = {
   type: "jump",
@@ -135,7 +138,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
   onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
   mushroom: { radius: 22, health: 5, speed: 1.3, contactDamage: 15, points: 30, isBoss: false, gun: MUSHROOM_GUN, power: null },
-  garlic: { radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30, isBoss: false, gun: null, power: null, holdingDistance: 350 },
+  garlic: { radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30, isBoss: false, gun: null, power: GARLIC_SPEED_UP, holdingDistance: 350 },
   sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP, guardCall: { atHealthShare: 0.5 } },
   endive: { radius: 55, health: 80, speed: 0.9, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_FAN, power: ENDIVE_CHARGE, bigLeaf: { everySalvos: 3 }, shedding: { into: "endiveHeart", atHealthShare: 0.5 } },
   endiveHeart: { radius: 36, health: 80, speed: 1.6, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_HEART_FAN, power: ENDIVE_HEART_CHARGE, bigLeaf: { everySalvos: 2 } },
@@ -172,8 +175,9 @@ export const WAVES = {
   aliveLimit: 40,
   // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond : en vue du joueur, aucun ne marche
   // aussi vite que la mascotte. Hors de sa vue, ils se pressent et peuvent la dépasser : la traversée de la carte ne
-  // fait pas attendre.
-  speed: { addedPerWave: 0.1, highestFactor: 1.5, hurryFactor: 2 },
+  // fait pas attendre. En vue du joueur, un légume accéléré par un
+  // ail ne dépasse pas `highestSpeedNearGarlic`, juste sous la vitesse de la mascotte.
+  speed: { addedPerWave: 0.1, highestFactor: 1.5, hurryFactor: 2, highestSpeedNearGarlic: 3.9 },
   // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
   healthAddedPerWave: 0.02,
   // Ce que les coups des ennemis gagnent à chaque vague, en part de leurs dégâts de départ, boss compris.

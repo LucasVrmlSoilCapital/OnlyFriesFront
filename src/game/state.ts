@@ -103,7 +103,14 @@ export interface SporeGun extends KeptDistanceGun {
 }
 
 /** Ce qu'un légume fait de plus que marcher et tirer. */
-export type Power = BurstPower | SplitPower | DashPower | LayersPower | JumpPower;
+export type Power = BurstPower | SplitPower | DashPower | LayersPower | JumpPower | SpeedUpPower;
+
+/** Le légume accélère ses voisins, mais ni ses pareils ni les boss. */
+export interface SpeedUpPower {
+  type: "speedUp";
+  reach: number;
+  speedFactor: number;
+}
 
 /** Battu, le légume éclate en une couronne de projectiles. */
 export interface BurstPower {

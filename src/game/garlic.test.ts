@@ -1,6 +1,8 @@
-import { ENEMIES } from "./config";
+import { BOOSTS, CHILI_DASH, ENEMIES, ONION_LAYERS, WAVES } from "./config";
 import { createGame } from "./createGame";
-import { countInWave, playWaveAt, distanceWalkedTowardsPlayer } from "./testGames";
+import { distanceBetween } from "./geometry";
+import { Enemy, EnemyKind, GameState, Point } from "./state";
+import { addEnemy, countInWave, gameWithPlayerAt, play, playWaveAt, distanceWalkedTowardsPlayer } from "./testGames";
 
 test("a garlic has 22 of radius, 6 of life, a speed of 1.2, 10 vitamins by contact and 30 points", () => {
   expect(ENEMIES.garlic).toMatchObject({ radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30 });
@@ -59,5 +61,93 @@ describe("the garlic that stays behind", () => {
 
   test("does not flee when she comes closer", () => {
     expect(distanceWalkedTowardsPlayer("garlic", { playerAt: center, distance: 200, ticks: 30 })).toBe(0);
+  });
+});
+
+/** Le premier ennemi de la partie est le légume observé, à 300 de la mascotte, avec des ails à ces distances de lui. */
+const gameWithVegetableByGarlics = (kind: EnemyKind, garlicDistances: number[], change: Partial<Enemy> = {}): GameState => {
+  const position = { x: center.x + 300, y: center.y };
+  const game = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, kind, position);
+  const gameWithChangedVegetable = { ...game, enemies: [{ ...game.enemies[0], ...change }] };
+
+  return garlicDistances.reduce((withGarlics, distance) => addEnemy(withGarlics, "garlic", { x: position.x, y: position.y + distance }), gameWithChangedVegetable);
+};
+
+/** Le chemin du premier ennemi de la partie pendant un tick. */
+const stepOfFirstEnemy = (game: GameState): number => {
+  const positionBefore: Point = game.enemies[0].position;
+
+  const { state } = play(game, 1);
+
+  return distanceBetween(positionBefore, state.enemies[0].position);
+};
+
+describe("a vegetable near a garlic", () => {
+  const { speed } = ENEMIES.broccoli;
+
+  test("walks 1.4 times faster within 220 of it", () => {
+    expect(stepOfFirstEnemy(gameWithVegetableByGarlics("broccoli", [219]))).toBeCloseTo(speed * 1.4);
+  });
+
+  test("keeps its own speed farther than 220", () => {
+    expect(stepOfFirstEnemy(gameWithVegetableByGarlics("broccoli", [221]))).toBeCloseTo(speed);
+  });
+
+  test("is not sped up more by a second garlic", () => {
+    expect(stepOfFirstEnemy(gameWithVegetableByGarlics("broccoli", [100, -100]))).toBeCloseTo(speed * 1.4);
+  });
+
+  test("is not sped up when it is a garlic too", () => {
+    expect(stepOfFirstEnemy(gameWithVegetableByGarlics("garlic", [100], { position: { x: center.x + 400, y: center.y } }))).toBeCloseTo(ENEMIES.garlic.speed);
+  });
+
+  test("is not sped up when it is a boss", () => {
+    expect(stepOfFirstEnemy(gameWithVegetableByGarlics("sprout", [100]))).toBeCloseTo(ENEMIES.sprout.speed);
+  });
+
+  test("gets its own speed back once the garlic is beaten", () => {
+    const game = gameWithVegetableByGarlics("broccoli", [100]);
+    const [broccoli, garlic] = game.enemies;
+    const afterDefeat = play({ ...game, enemies: [broccoli, { ...garlic, health: 0 }] }, 1).state;
+
+    expect(stepOfFirstEnemy(afterDefeat)).toBeCloseTo(speed);
+  });
+
+  test("is still slowed by the mayonnaise", () => {
+    const game = gameWithVegetableByGarlics("broccoli", [100]);
+    const inMayo = { ...game, boostTicks: { mayo: 100, samurai: 0 } };
+
+    expect(stepOfFirstEnemy(inMayo)).toBeCloseTo(speed * 1.4 * BOOSTS.mayo.enemySpeedFactor);
+  });
+
+  test("adds the speed of its lost layers before the garlic's", () => {
+    const game = gameWithVegetableByGarlics("onion", [100], { health: 1 });
+
+    expect(stepOfFirstEnemy(game)).toBeCloseTo((ENEMIES.onion.speed + 2 * ONION_LAYERS.addedSpeed) * 1.4);
+  });
+
+  test("dashes at its own speed", () => {
+    const dash = { phase: "dashing" as const, ticksLeft: 10, direction: { x: -1, y: 0 } };
+
+    expect(stepOfFirstEnemy(gameWithVegetableByGarlics("chili", [100], { dash }))).toBeCloseTo(CHILI_DASH.dashSpeed);
+  });
+
+  test("never walks faster than 3.9, just under Bintje's speed, at a late wave", () => {
+    const game = { ...gameWithVegetableByGarlics("carrot", [100]), waveNumber: 13 };
+
+    expect(stepOfFirstEnemy(game)).toBeCloseTo(3.9);
+  });
+
+  test("slows in the mayonnaise from that capped speed", () => {
+    const game = { ...gameWithVegetableByGarlics("carrot", [100]), waveNumber: 13, boostTicks: { mayo: 100, samurai: 0 } };
+
+    expect(stepOfFirstEnemy(game)).toBeCloseTo(3.9 * BOOSTS.mayo.enemySpeedFactor);
+  });
+
+  test("hurries no more than any other out of Bintje's sight", () => {
+    const position = { x: 1900, y: 1900 };
+    const game = addEnemy(addEnemy(gameWithPlayerAt(center), "broccoli", position), "garlic", { x: 1900, y: 1800 });
+
+    expect(stepOfFirstEnemy(game)).toBeCloseTo(speed * WAVES.speed.hurryFactor);
   });
 });

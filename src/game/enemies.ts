@@ -8,6 +8,7 @@ import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Point, ProjectileGun, RingGun, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
+import { speedUpReceivedBy } from "./speedUp";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
@@ -185,12 +186,19 @@ const stoppingDistanceOf = (kind: Enemy["kind"]): number => {
   return holdingDistance ?? radius + PLAYER.radius - CONTACT_OVERLAP;
 };
 
-const walkingSpeed = (enemy: Enemy, { waveNumber, player }: GameState): number => {
-  const { addedPerWave, highestFactor, hurryFactor } = WAVES.speed;
+const walkingSpeed = (enemy: Enemy, { waveNumber, player, enemies }: GameState): number => {
+  const { addedPerWave, highestFactor, hurryFactor, highestSpeedNearGarlic } = WAVES.speed;
   const waveFactor = Math.min(highestFactor, 1 + addedPerWave * Math.max(0, waveNumber - 1));
-  const hurry = isInSight(enemy.position, player.position) ? 1 : hurryFactor;
+  const speed = (ENEMIES[enemy.kind].speed + speedGainedFromLostLayers(enemy)) * waveFactor;
 
-  return (ENEMIES[enemy.kind].speed + speedGainedFromLostLayers(enemy)) * waveFactor * hurry;
+  // Hors de la vue, un légume se presse déjà : un ail n'y ajoute rien.
+  if (!isInSight(enemy.position, player.position)) {
+    return speed * hurryFactor;
+  }
+
+  const speedUp = speedUpReceivedBy(enemy, enemies);
+
+  return speedUp === null ? speed : Math.min(highestSpeedNearGarlic, speed * speedUp.speedFactor);
 };
 
 const speedGainedFromLostLayers = (enemy: Enemy): number => {
