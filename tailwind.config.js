@@ -189,6 +189,19 @@ const loaderAnimations = {
   'fry-jump': `fry-jump ${FRY_JUMP_DURATION} ease-in-out infinite`,
 };
 
+// La pluie de frites d'une commande confirmée : chacune tombe de haut en bas en tournant.
+// Sa place, son délai, sa durée et ses angles sont dans le composant.
+const rainKeyframes = {
+  'fry-fall': {
+    from: { transform: 'translateY(0) rotate(var(--fry-tilt))' },
+    to: { transform: 'translateY(calc(100vh + 12rem)) rotate(calc(var(--fry-tilt) + var(--fry-spin)))' },
+  },
+};
+const rainAnimations = {
+  // La durée est remplacée par celle de la frite. « both » garde la frite au-dessus de l'écran pendant son délai.
+  'fry-fall': `fry-fall ${motion.fryRainDurationMs}ms linear both`,
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
@@ -290,8 +303,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes, ...ketchupKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations, ...ketchupAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes, ...ketchupKeyframes, ...rainKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations, ...ketchupAnimations, ...rainAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,

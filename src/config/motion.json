@@ -1,4 +1,5 @@
 {
   "cartBounceDurationMs": 400,
-  "copiedStickerDurationMs": 1500
+  "copiedStickerDurationMs": 1500,
+  "fryRainDurationMs": 3000
 }

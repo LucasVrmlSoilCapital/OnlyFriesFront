@@ -194,6 +194,15 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: fry-jump[\s\S]*animation-delay: 150ms/);
   });
 
+  test("a fry of the rain falls from the top to under the screen while turning, only when motion is not reduced", async () => {
+    const css = await compileCssFor("motion-safe:animate-fry-fall");
+
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(css).toMatch(/@keyframes fry-fall\s*{\s*(from|0%)\s*{\s*transform: translateY\(0\) rotate\(var\(--fry-tilt\)\)/);
+    expect(css).toMatch(/(to|100%)\s*{\s*transform: translateY\(calc\(100vh \+ 12rem\)\) rotate\(calc\(var\(--fry-tilt\) \+ var\(--fry-spin\)\)\)/);
+    expect(css).toMatch(/animation: fry-fall 3000ms linear both;/);
+  });
+
   test("each text size is available with its line height", () => {
     expect(theme.extend.fontSize).toEqual({
       figure: ["64px", { lineHeight: "1" }],
