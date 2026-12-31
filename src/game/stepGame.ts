@@ -3,6 +3,7 @@ import { wearOffBoosts } from "./boosts";
 import { advanceDuoTurn } from "./duoTurns";
 import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
+import { throwFireBalls } from "./fireBalls";
 import { burnInFires, dissipateFireBlasts, lightFireBlasts } from "./fireBlasts";
 import { dissipateFireTrails, layFireTrails } from "./fireTrails";
 import { pickUpDrops, removeDefeatedEnemies } from "./drops";
@@ -38,6 +39,7 @@ const TICK_PHASES: TickPhase[] = [
   // Après les bousculades : le feu est posé là où le piment se trouve vraiment.
   layFireTrails,
   lightFireBlasts,
+  throwFireBalls,
   fireGuns,
   // Avant les nouvelles plaques : une plaque semée pendant ce tick garde toute sa durée pour les ticks suivants.
   dissipateSporePatches,

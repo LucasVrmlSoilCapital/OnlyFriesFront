@@ -88,12 +88,19 @@ export const installFakeCanvas = () => {
     return contextOf(this).ctx;
   } as unknown as HTMLCanvasElement["getContext"];
 
+  // La forme d'un chemin se lit dans l'image : son dessin SVG et ses ellipses.
   window.Path2D = class {
+    shapes: unknown[];
+    constructor(svgPath?: string) {
+      this.shapes = svgPath === undefined ? [] : [svgPath];
+    }
     moveTo() {}
     lineTo() {}
     arc() {}
     arcTo() {}
-    ellipse() {}
+    ellipse(...ellipse: unknown[]) {
+      this.shapes.push(ellipse);
+    }
     closePath() {}
   } as unknown as typeof Path2D;
 

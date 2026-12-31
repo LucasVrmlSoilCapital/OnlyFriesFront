@@ -158,7 +158,7 @@ export interface DashPower {
   dashSpeed: number;
   /** Le temps de marche avant de pouvoir recommencer. */
   restTicks: number;
-  /** La charge laisse une traînée de feu sur son chemin et, à sa fin, un rond de feu autour du légume. */
+  /** La charge laisse une traînée de feu sur son chemin et, à sa fin, un rond de feu autour du légume, qui lance aussi des boules de feu. */
   leavesFire?: true;
 }
 
@@ -243,8 +243,8 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Le grain du maïs et son pop-corn, le fleuron du brocoli, sa couronne et ses petits fleurons, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
-export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "crown" | "smallFloret" | "leaf" | "bitterLeaf" | "seed";
+/** Le grain du maïs et son pop-corn, le fleuron du brocoli, sa couronne et ses petits fleurons, la feuille du chou, la feuille amère du chicon, le pépin de la tomate ou la boule de feu du piment. */
+export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "crown" | "smallFloret" | "leaf" | "bitterLeaf" | "seed" | "fireBall";
 
 export interface Ammunition {
   speed: number;
@@ -263,6 +263,8 @@ export interface EnemyShot extends Shot {
   kind: AmmunitionKind;
   /** Les ticks de vol qu'il reste à un projectile à courte portée, ou avant qu'un projectile éclate. */
   ticksLeft?: number;
+  /** Le point d'où le projectile est parti, gardé pour celui qui courbe sa route. */
+  thrownFrom?: Point;
 }
 
 /** La grande feuille d'un boss : elle vole vers la mascotte et revient à celui qui l'a lancée. */
@@ -383,6 +385,7 @@ export type GameEvent =
   | { type: "floretThrown"; position: Point }
   | { type: "fireTrailLit"; position: Point }
   | { type: "fireBlastLit"; position: Point }
+  | { type: "fireBallsThrown"; position: Point }
   | { type: "shotBurst"; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }

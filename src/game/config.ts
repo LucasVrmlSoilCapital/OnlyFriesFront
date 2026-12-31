@@ -41,6 +41,12 @@ export const EIGHT_DIRECTIONS: Point[] = [
   { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
 ];
 
+// Cinq directions à 72 degrés l'une de l'autre, données par leurs coordonnées comme les huit.
+const FIVE_DIRECTIONS: Point[] = [
+  { x: 1, y: 0 }, { x: 0.309017, y: 0.951057 }, { x: -0.809017, y: 0.587785 },
+  { x: -0.809017, y: -0.587785 }, { x: 0.309017, y: -0.951057 },
+];
+
 // La part de la carte à l'écran. Son centre reste à `edgeMargin` des bords. Les trois autres nombres vont du
 // centre aux bords de l'écran, avec la taille d'un personnage en plus : `reachAcross` sur la largeur (`x - y`),
 // `reachUp` et `reachDown` sur la hauteur (`x + y`).
@@ -216,6 +222,10 @@ export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
 
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
+// Les boules de feu que le piment lance à la fin de sa charge, une dans chacune des `directions`. Elles filent jusqu'à
+// la mascotte, un décor ou le bord de la carte.
+export const FIRE_BALL = { directions: FIVE_DIRECTIONS, speed: 5, radius: 10, damage: 10 };
+
 export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   kernel: { ...CORN_KERNEL, burst: { into: "popcorn", shape: "cross" } },
   popcorn: POPCORN,
@@ -225,6 +235,7 @@ export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
   leaf: SPROUT_LEAF,
   bitterLeaf: ENDIVE_LEAF,
   seed: TOMATO_SEED,
+  fireBall: FIRE_BALL,
 };
 
 const RUNNER_KINDS: EnemyKind[] = ["carrot", "pea", "broccoliStalk"];

@@ -90,6 +90,14 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["fireBlast"]);
   });
 
+  test("fire balls that are thrown make their own sound", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "fireBallsThrown", position }]);
+
+    expect(audio.played).toEqual(["fireBalls"]);
+  });
+
   test("the boss that lands booms", () => {
     const { audio, sound } = startedGame();
 

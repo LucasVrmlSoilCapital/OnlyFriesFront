@@ -17,6 +17,7 @@ export const SOUND_VOLUMES: Record<SoundName, number> = {
   floretThrow: 0.13,
   fireTrail: 0.14,
   fireBlast: 0.2,
+  fireBalls: 0.18,
 };
 
 /** La musique reste sous les sons. */

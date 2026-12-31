@@ -272,6 +272,68 @@ describe("a broccoli that throws its head", () => {
   });
 });
 
+const sceneWithFireBallFlying = (velocity: Point, { frame = 0 } = {}): Scene => {
+  const fireBall = { id: 1, kind: "fireBall" as const, position: { x: 800, y: 500 }, velocity };
+
+  return { ...sceneWithoutShot, frame, game: { ...gameWithPlayerAt(center), enemyShots: [fireBall] } };
+};
+
+const fireBallKeyOf = (scene: Scene): string => picturesOf(scene, "fireBall ")[0].drawing.key;
+
+describe("a fire ball", () => {
+  test("is drawn with other shapes than a tomato seed", () => {
+    // Les chemins peints, sans leur couleur ni leur place.
+    const shapesOf = (kind: AmmunitionKind) =>
+      pictureOfFrame(sceneWithEnemyShots([kind]), document.createElement("canvas"))
+        .map((mark) => JSON.parse(mark))
+        .filter(([method]) => method === "fill" || method === "stroke")
+        .map(([, path]) => path);
+
+    const fireBallShapes = shapesOf("fireBall");
+
+    expect(fireBallShapes).not.toEqual(shapesOf("seed"));
+  });
+
+  test("points the way it flies", () => {
+    const flyingEast = sceneWithFireBallFlying({ x: 5, y: 0 });
+    const flyingSouth = sceneWithFireBallFlying({ x: 0, y: 5 });
+
+    const eastKey = fireBallKeyOf(flyingEast);
+
+    expect(eastKey).not.toBe(fireBallKeyOf(flyingSouth));
+  });
+
+  test("flickers: it changes picture from one moment to the next", () => {
+    const now = sceneWithFireBallFlying({ x: 5, y: 0 }, { frame: 0 });
+    const later = sceneWithFireBallFlying({ x: 5, y: 0 }, { frame: 6 });
+
+    const keyNow = fireBallKeyOf(now);
+
+    expect(keyNow).not.toBe(fireBallKeyOf(later));
+  });
+
+  // Les deux images entre lesquelles la boule vacille.
+  test("keeps only two pictures for all the balls that fly the same way", () => {
+    const sixFireBalls = sceneWithEnemyShots(new Array<AmmunitionKind>(6).fill("fireBall"));
+
+    const pictureKeys = [0, 6].flatMap((frame) => picturesOf({ ...sixFireBalls, frame }, "fireBall ").map(({ drawing }) => drawing.key));
+
+    expect(pictureKeys).toHaveLength(12);
+    expect(new Set(pictureKeys).size).toBe(2);
+  });
+
+  test("shows the picture of another ball once the paints of the frame are spent", () => {
+    const fireBallVelocities = [{ x: 5, y: 0 }, { x: 0, y: 5 }, { x: -5, y: 0 }, { x: 0, y: -5 }, { x: 5, y: 5 }];
+    const enemyShots = fireBallVelocities.map((velocity, index) => ({ id: index + 1, kind: "fireBall" as const, position: { x: 800, y: 500 }, velocity }));
+    const fireBallsFlyingFiveWays: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), enemyShots } };
+
+    const paintCountWithFiveBalls = countPaints(fireBallsFlyingFiveWays);
+    const paintCountWithoutShot = countPaints(sceneWithEnemyShots([]));
+
+    expect(paintCountWithFiveBalls - paintCountWithoutShot).toBeLessThan(fireBallVelocities.length);
+  });
+});
+
 describe.each(["floret", "crown", "smallFloret"] as const)("a %s in flight", (kind) => {
   test("is painted once, then pasted on the next frames", () => {
     const paintCountWithOne = countPaints(sceneWithEnemyShots([kind]), sceneWithEnemyShots([kind]));

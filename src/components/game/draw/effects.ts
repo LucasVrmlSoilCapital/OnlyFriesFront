@@ -25,6 +25,7 @@ const SPLAT_COLORS: Record<SplatKind, string> = {
   leaf: PALETTE.sprout,
   bitterLeaf: PALETTE.chiconTip,
   seed: PALETTE.tomato,
+  fireBall: PALETTE.chiliHot,
 };
 const DEBRIS_COLORS = {
   broccoli: PALETTE.broccoli,
@@ -335,6 +336,7 @@ const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: numbe
   leaf: (ctx, shot, frame) => drawLeafBall(ctx, shot, frame),
   bitterLeaf: (ctx, shot, frame) => drawBitterLeaf(ctx, shot, frame),
   seed: drawSeed,
+  fireBall: (ctx, shot, frame, spriteCache) => drawFireBall(ctx, spriteCache, shot, frame),
 };
 
 type FloretShotKind = "floret" | "crown" | "smallFloret";
@@ -395,6 +397,49 @@ const paintFloretShot = (ctx: Ctx, { haloRadius, color, lumps, isAngry }: Floret
           strokeShape(ctx, new Path2D(`M${side * 15} -15L${side * 3} -9`), 3.5);
         });
       }
+    },
+  );
+};
+
+// Une boule de feu en vol est gardée dans seize sens, avec deux queues entre lesquelles elle vacille.
+const FIRE_BALL_HEADING_COUNT = 16;
+const FRAMES_PER_FIRE_BALL_FLICKER = 6;
+// Des langues pointues derrière un cœur rond : la silhouette ne ressemble pas aux gouttes rondes du pépin.
+const FIRE_BALL_TAILS = [
+  "M13 0C13 -9 5 -12 -3 -10L-25 -13L-15 -4L-33 0L-15 4L-25 13L-3 10C5 12 13 9 13 0Z",
+  "M13 0C13 -9 5 -12 -3 -10L-33 -9L-17 -3L-24 2L-12 5L-30 12L-3 10C5 12 13 9 13 0Z",
+];
+const FIRE_BALL_INNER_FLAME = "M10 0C10 -6 4 -8 -2 -6L-19 -2L-9 0L-19 5L-2 6C4 8 10 6 10 0Z";
+// La queue la plus longue, à partir du centre de la boule.
+const FIRE_BALL_REACH = 34;
+
+const drawFireBall = (ctx: Ctx, spriteCache: SpriteCache, shot: Shot, frame: number) => {
+  const { floor, angle } = headingOf(shot);
+  const turns = angle / (2 * Math.PI);
+  const headingIndex = (Math.round(turns * FIRE_BALL_HEADING_COUNT) + FIRE_BALL_HEADING_COUNT) % FIRE_BALL_HEADING_COUNT;
+  // Deux boules voisines ne vacillent pas ensemble.
+  const tailIndex = Math.floor((frame + shot.id * 5) / FRAMES_PER_FIRE_BALL_FLICKER) % FIRE_BALL_TAILS.length;
+  const reach = FIRE_BALL_REACH + LINE;
+  const box = { left: -reach, right: reach, top: -SHOT_HEIGHT - reach, bottom: reach };
+  const paint = (spriteCtx: Ctx) => paintFireBall(spriteCtx, headingIndex, FIRE_BALL_TAILS[tailIndex]);
+
+  spriteCache.draw(ctx, { key: `fireBall ${headingIndex} ${tailIndex}`, standInGroup: "fireBall", box, paint }, { ...floor, isMirrored: false });
+};
+
+const paintFireBall = (ctx: Ctx, headingIndex: number, tail: string) => {
+  fillShape(ctx, ellipse(0, 0, 10, 4.5), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(0, -SHOT_HEIGHT);
+      ctx.rotate((headingIndex / FIRE_BALL_HEADING_COUNT) * 2 * Math.PI);
+    },
+    () => {
+      fillShape(ctx, ellipse(0, 0, 18), "rgba(255, 251, 239, 0.55)");
+      drawShape(ctx, new Path2D(tail), PALETTE.chiliHot, LINE);
+      fillShape(ctx, new Path2D(FIRE_BALL_INNER_FLAME), PALETTE.samurai);
+      fillShape(ctx, ellipse(3, 0, 5), PALETTE.flame);
     },
   );
 };
