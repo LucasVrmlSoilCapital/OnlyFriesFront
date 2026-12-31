@@ -220,12 +220,22 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Le grain du maïs, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
-export type AmmunitionKind = "kernel" | "leaf" | "bitterLeaf" | "seed";
+/** Le grain du maïs et son pop-corn, la feuille du chou, la feuille amère du chicon ou le pépin de la tomate. */
+export type AmmunitionKind = "kernel" | "popcorn" | "leaf" | "bitterLeaf" | "seed";
+
+export interface Ammunition {
+  speed: number;
+  radius: number;
+  damage: number;
+  /** Limite le vol. Sans lui ni `burstInto`, le projectile file jusqu'à un décor ou au bord de la carte. */
+  reachTicks?: number;
+  /** La munition des morceaux : au point visé, le projectile éclate en une croix de quatre. */
+  burstInto?: AmmunitionKind;
+}
 
 export interface EnemyShot extends Shot {
   kind: AmmunitionKind;
-  /** Les ticks de vol qu'il reste à un projectile à courte portée. */
+  /** Les ticks de vol qu'il reste à un projectile à courte portée, ou avant qu'un projectile éclate. */
   ticksLeft?: number;
 }
 

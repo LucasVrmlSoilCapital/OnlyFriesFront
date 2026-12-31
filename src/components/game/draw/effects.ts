@@ -18,6 +18,7 @@ const LARGEST_SPLASH = { radiusX: 12, radiusY: 6 };
 const SPLAT_COLORS: Record<SplatKind, string> = {
   ketchup: PALETTE.ketchup,
   kernel: PALETTE.corn,
+  popcorn: PALETTE.paper,
   leaf: PALETTE.sprout,
   bitterLeaf: PALETTE.chiconTip,
   seed: PALETTE.tomato,
@@ -280,6 +281,24 @@ export const drawCrosshair = (ctx: Ctx, { x, y }: Point, frame: number) => {
   drawShape(ctx, ellipse(x, y, 3), PALETTE.ketchup, 2);
 };
 
+// Un grain éclaté : quatre boules blanches et son germe jaune, qui tournoient.
+const drawPopcorn = (ctx: Ctx, shot: Shot, frame: number) => {
+  const floor = toView(shot.position);
+  fillShape(ctx, ellipse(floor.x, floor.y, 10, 4.5), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(frame * 0.25 + shot.id);
+    },
+    () => {
+      drawBlob(ctx, [ellipse(-6, -3, 7), ellipse(5, -6, 7), ellipse(7, 5, 6.5), ellipse(-4, 6, 6.5)], PALETTE.white, LINE);
+      fillShape(ctx, ellipse(1, 1, 4, 3, 0.6), PALETTE.corn);
+    },
+  );
+};
+
 // Un pépin dans sa pulpe, pointe en arrière.
 const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
   const { floor, angle } = headingOf(shot);
@@ -302,6 +321,7 @@ const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
 
 const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: number) => void> = {
   kernel: (ctx, shot, frame) => drawKernel(ctx, shot, frame),
+  popcorn: drawPopcorn,
   leaf: (ctx, shot, frame) => drawLeafBall(ctx, shot, frame),
   bitterLeaf: (ctx, shot, frame) => drawBitterLeaf(ctx, shot, frame),
   seed: drawSeed,

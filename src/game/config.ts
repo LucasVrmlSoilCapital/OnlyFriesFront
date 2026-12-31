@@ -1,4 +1,4 @@
-import { AimedGun, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun } from "./state";
+import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -153,15 +153,18 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 
+// Les morceaux d'un grain qui éclate. Ils volent 150 unités.
+export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNEL.damage / 2, reachTicks: 30 };
+
 export const SPROUT_LEAF = { speed: 7, radius: 12, damage: 15 };
 
 export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
 
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
-/** `reachTicks` limite le vol : sans lui, le projectile file jusqu'à un décor ou au bord de la carte. */
-export const AMMUNITION: Record<AmmunitionKind, { speed: number; radius: number; damage: number; reachTicks?: number }> = {
-  kernel: CORN_KERNEL,
+export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
+  kernel: { ...CORN_KERNEL, burstInto: "popcorn" },
+  popcorn: POPCORN,
   leaf: SPROUT_LEAF,
   bitterLeaf: ENDIVE_LEAF,
   seed: TOMATO_SEED,

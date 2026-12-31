@@ -8,6 +8,7 @@ import { distanceBetween, moveWithinMap, vectorTowards } from "./geometry";
 import { AmmunitionKind, BigLeaf, Dash, DuoTurn, Enemy, EnemyShot, FanGun, GameEvent, GameState, Point, ProjectileGun, RingGun, StepResult } from "./state";
 import { lostLayersOf } from "./layers";
 import { isInSight } from "./sight";
+import { ticksBeforeBurstOf } from "./shotBurst";
 import { speedUpReceivedBy } from "./speedUp";
 import { tickDown } from "./tickDown";
 
@@ -114,8 +115,10 @@ export const fireGuns = (state: GameState): StepResult => {
     if (volley.isBigLeaf) {
       bigLeaves.push(bigLeafThrownBy(enemy, nextId++, target));
     }
+    const kind = AMMUNITION_OF_GUN[gun.type];
+    const ticksLeft = ticksBeforeBurstOf(kind, enemy.position, target);
     for (const velocity of volley.velocities) {
-      enemyShots.push({ id: nextId++, kind: AMMUNITION_OF_GUN[gun.type], position: enemy.position, velocity });
+      enemyShots.push({ id: nextId++, kind, position: enemy.position, velocity, ticksLeft });
     }
 
     return afterVolley(gun, enemy, volley.volleysLeft);

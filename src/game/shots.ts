@@ -2,6 +2,7 @@ import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, vectorTowards } from "./geometry";
 import { isCrying, scatterVelocity } from "./onionClouds";
+import { burstsOf } from "./shotBurst";
 import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
 import { ketchupPerShot, shotCooldownFactor } from "./upgrades";
 
@@ -62,11 +63,14 @@ export const moveShots = (state: GameState): StepResult => {
 };
 
 export const moveEnemyShots = (state: GameState): StepResult => {
-  const enemyShots = state.enemyShots
+  const unstoppedShots = state.enemyShots
     .map(advancedEnemyShot)
-    .filter((shot) => shot.ticksLeft !== 0 && !isStopped(shot, AMMUNITION[shot.kind].radius));
+    .filter((shot) => !isStopped(shot, AMMUNITION[shot.kind].radius));
+  const shotsStillFlying = unstoppedShots.filter((shot) => shot.ticksLeft !== 0);
+  const bursts = unstoppedShots.flatMap(burstsOf);
+  const pieces = bursts.flatMap((burst) => burst.pieces).map((piece, index) => ({ id: state.nextId + index, ...piece }));
 
-  return { state: { ...state, enemyShots }, events: [] };
+  return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events: [] };
 };
 
 // Les départs de giclées côte à côte, de part et d'autre du joueur, en travers de leur direction.

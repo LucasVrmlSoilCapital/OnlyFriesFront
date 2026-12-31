@@ -1,4 +1,4 @@
-import { BossKind, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
+import { AmmunitionKind, BossKind, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -204,6 +204,20 @@ describe("what a frame shows of the larger map", () => {
     const during = pictureOfFrame({ ...sceneWithoutShot, frame: passingFrame }, document.createElement("canvas"));
 
     expect(during.length - before.length).toBeGreaterThan(50);
+  });
+});
+
+const sceneWithEnemyShot = (kind: AmmunitionKind): Scene => {
+  const shot = { id: 1, kind, position: { x: 800, y: 500 }, velocity: { x: 5, y: 0 } };
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), enemyShots: [shot] } };
+};
+
+describe("a piece of popcorn", () => {
+  test("is drawn unlike a kernel", () => {
+    const picture = pictureOfFrame(sceneWithEnemyShot("popcorn"), document.createElement("canvas"));
+
+    expect(picture).not.toEqual(pictureOfFrame(sceneWithEnemyShot("kernel"), document.createElement("canvas")));
   });
 });
 
