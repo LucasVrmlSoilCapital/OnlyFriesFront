@@ -1,6 +1,7 @@
 import { TICKS_PER_SECOND } from "./config";
-import { GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
+import { distanceBetween } from "./geometry";
+import { Point } from "./state";
+import { addEnemy, gameAtWave3, IDLE, movePlayerTo, play } from "./testGames";
 
 const bintjeAt = { x: 900, y: 900 };
 const walkingSouth = { ...IDLE, move: { x: 0 as const, y: 1 as const } };
@@ -9,14 +10,7 @@ const eastOfHer = { x: 1380, y: 904 };
 // Un coureur sur deux coupe la route : ceux dont le numéro est pair.
 const CUTTER_ID = 2;
 
-const gameAtWave3 = (playerAt: Point): GameState => ({ ...gameWithPlayerAt(playerAt), waveNumber: 3, ticksBeforeNextWave: 10_000 });
-
 const gameWithCutter = (playerAt: Point, carrotAt: Point) => addEnemy({ ...gameAtWave3(playerAt), nextId: CUTTER_ID }, "carrot", carrotAt);
-
-const expectPosition = ({ enemies: [{ position }] }: GameState, expected: Point) => {
-  expect(position.x).toBeCloseTo(expected.x);
-  expect(position.y).toBeCloseTo(expected.y);
-};
 
 describe("the runners that cut the mascot's path", () => {
   test("a runner walks at the place where Bintje will be 1.5 s later if she keeps walking", () => {
@@ -25,7 +19,7 @@ describe("the runners that cut the mascot's path", () => {
     const { state } = play(game, 1, walkingSouth);
 
     // Elle sera en (900, 1264) : la carotte y va d'un pas de 3.
-    expectPosition(state, { x: 1377.6, y: 905.8 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1377.6, y: 905.8 })).toBeCloseTo(0);
   });
 
   test("a runner that has walked for 1.5 s still cuts her path", () => {
@@ -35,7 +29,7 @@ describe("the runners that cut the mascot's path", () => {
 
     const { state } = play(gameBackAtStart, 1, walkingSouth);
 
-    expectPosition(state, { x: 1377.6, y: 905.8 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1377.6, y: 905.8 })).toBeCloseTo(0);
   });
 
   test("the other runner in two walks straight at her", () => {
@@ -43,7 +37,7 @@ describe("the runners that cut the mascot's path", () => {
 
     const { state } = play(game, 1, walkingSouth);
 
-    expectPosition(state, { x: 1377, y: 904 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1377, y: 904 })).toBeCloseTo(0);
   });
 
   test.each(["pea", "broccoliStalk"] as const)("a %s cuts her path too", (kind) => {
@@ -68,7 +62,7 @@ describe("the runners that cut the mascot's path", () => {
 
     const { state } = play(game, 1, walkingSouth);
 
-    expectPosition(state, { x: 1051, y: 1104 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1051, y: 1104 })).toBeCloseTo(0);
   });
 
   test("a runner slowed by the mayonnaise aims further ahead of her", () => {
@@ -78,7 +72,7 @@ describe("the runners that cut the mascot's path", () => {
     const { state } = play(game, 1, walkingSouth);
 
     // Au pas de 1,2, la carotte ne rattrape plus la mascotte : elle vise la place où la mascotte sera dans 1,5 s, (904, 1264).
-    expectPosition(state, { x: 1053.179, y: 1104.876 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1053.179, y: 1104.876 })).toBeCloseTo(0);
   });
 
   test("the place a runner aims at stays on the map", () => {
@@ -87,7 +81,7 @@ describe("the runners that cut the mascot's path", () => {
 
     const { state } = play(game, 1, walkingSouth);
 
-    expectPosition(state, { x: 1217.6, y: 1741.8 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1217.6, y: 1741.8 })).toBeCloseTo(0);
   });
 
   test("a runner within 120 of her walks straight at her", () => {
@@ -95,7 +89,7 @@ describe("the runners that cut the mascot's path", () => {
 
     const { state } = play(game, 1, walkingSouth);
 
-    expectPosition(state, { x: 1017, y: 904 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1017, y: 904 })).toBeCloseTo(0);
   });
 
   test("a runner 125 from her still cuts her path", () => {
@@ -111,7 +105,7 @@ describe("the runners that cut the mascot's path", () => {
 
     const { state } = play(game, 1);
 
-    expectPosition(state, { x: 1377, y: 900 });
+    expect(distanceBetween(state.enemies[0].position, { x: 1377, y: 900 })).toBeCloseTo(0);
   });
 
   test("no runner cuts her path before wave 3", () => {

@@ -42,6 +42,9 @@ export const play = (start: GameState, ticks: number, input: TickInput = IDLE): 
   return { state, events };
 };
 
+/** La mascotte en `position` à la vague 3, sans vague à venir avant longtemps. */
+export const gameAtWave3 = (position: Point): GameState => ({ ...gameWithPlayerAt(position), waveNumber: 3, ticksBeforeNextWave: 10_000 });
+
 /** La mascotte en `playerAt` et un ennemi à cette distance d'elle, à l'est, sans vague à venir avant longtemps. */
 export const gameWithEnemyAtDistance = (kind: EnemyKind, { playerAt, distance }: { playerAt: Point; distance: number }): GameState =>
   addEnemy({ ...gameWithPlayerAt(playerAt), ticksBeforeNextWave: 10_000 }, kind, { x: playerAt.x + distance, y: playerAt.y });
