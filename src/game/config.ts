@@ -135,6 +135,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   chili: { radius: 18, health: 4, speed: 1.6, contactDamage: 20, points: 30, isBoss: false, gun: null, power: CHILI_DASH },
   onion: { radius: 32, health: 9, speed: 0.9, contactDamage: 20, points: 45, isBoss: false, gun: null, power: ONION_LAYERS },
   mushroom: { radius: 22, health: 5, speed: 1.3, contactDamage: 15, points: 30, isBoss: false, gun: MUSHROOM_GUN, power: null },
+  garlic: { radius: 22, health: 6, speed: 1.2, contactDamage: 10, points: 30, isBoss: false, gun: null, power: null },
   sprout: { radius: 60, health: 60, speed: 0.8, contactDamage: 30, points: 300, isBoss: true, gun: SPROUT_RING, power: SPROUT_JUMP, guardCall: { atHealthShare: 0.5 } },
   endive: { radius: 55, health: 80, speed: 0.9, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_FAN, power: ENDIVE_CHARGE, bigLeaf: { everySalvos: 3 }, shedding: { into: "endiveHeart", atHealthShare: 0.5 } },
   endiveHeart: { radius: 36, health: 80, speed: 1.6, contactDamage: 25, points: 300, isBoss: true, gun: ENDIVE_HEART_FAN, power: ENDIVE_HEART_CHARGE, bigLeaf: { everySalvos: 2 } },
@@ -183,6 +184,7 @@ export const WAVES = {
     chili: { firstWave: 7, count: 2, addedPerWave: 1 },
     onion: { firstWave: 8, count: 1, addedPerWave: 1 },
     mushroom: { firstWave: 11, count: 1, addedPerWave: 0.5 },
+    garlic: { firstWave: 13, count: 1, addedPerWave: 0.5 },
   },
   // Toutes les `everyWaves` vagues, les boss d'un tour de `turns` remplacent la vague, avec quelques carottes. Leur
   // vie est multipliée par le numéro de la venue d'un boss. Quand ils viennent à plusieurs, chacun n'en garde que

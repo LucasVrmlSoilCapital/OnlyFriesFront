@@ -32,6 +32,7 @@ const DEBRIS_COLORS = {
   chili: PALETTE.chili,
   onion: PALETTE.onion,
   mushroom: PALETTE.mushroom,
+  garlic: PALETTE.garlic,
   sprout: PALETTE.sprout,
   endive: PALETTE.chiconLeaf,
   endiveHeart: PALETTE.chiconHeart,
@@ -608,6 +609,7 @@ const NEWCOMER_NAMES: Record<keyof typeof WAVES.enemies, string> = {
   chili: "le piment",
   onion: "l'oignon",
   mushroom: "le champignon",
+  garlic: "l'ail",
 };
 
 const drawWaveBanner = (ctx: Ctx, wave: number, age: number, progress: number) => {

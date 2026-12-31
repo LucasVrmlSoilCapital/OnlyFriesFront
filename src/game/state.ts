@@ -52,7 +52,7 @@ export interface Player {
 /** Le chou de Bruxelles géant et le chicon sont les boss. `endiveHeart` est le chicon qui a perdu ses feuilles. */
 export type BossKind = "sprout" | "endive" | "endiveHeart";
 
-export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "mushroom" | BossKind;
+export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "mushroom" | "garlic" | BossKind;
 
 export type Gun = ProjectileGun | SporeGun;
 

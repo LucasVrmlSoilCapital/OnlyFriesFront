@@ -403,6 +403,29 @@ const drawMushroom = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   drawFist(ctx, `M48 -88Q72 -68 ${right.x} ${right.y}`, right, PALETTE.mushroomStem);
 };
 
+const GARLIC_BULB =
+  "M-12 -252Q0 -262 12 -252Q10 -214 40 -204Q74 -214 94 -172Q116 -112 80 -70Q60 -42 30 -54Q16 -36 0 -40Q-16 -36 -30 -54Q-60 -42 -80 -70Q-116 -112 -94 -172Q-74 -214 -40 -204Q-10 -214 -12 -252Z";
+
+// Une tête d'ail ventrue : des gousses qui bombent, un long col, des veines violettes et une tige qui frise.
+const drawGarlic = (ctx: Ctx, pose: VegetablePose, stride: number) => {
+  const swing = stride * 18 + loopingSine(pose.frame, 0.12) * 6;
+  const curl = loopingSine(pose.frame, 0.09) * 6;
+  const stem = new Path2D(`M2 -252q-6 -32 ${22 + curl} -36q26 0 18 26q-8 12 -18 2`);
+
+  strokeShape(ctx, stem, 22);
+  strokeShape(ctx, stem, 9, PALETTE.leafLight);
+  strokeShape(ctx, new Path2D("M-22 -44l-10 14M0 -38v16M22 -44l10 14"), 6);
+  drawShape(ctx, new Path2D(GARLIC_BULB), PALETTE.garlic);
+  strokeShape(ctx, new Path2D("M-36 -200Q-66 -128 -30 -54M36 -200Q66 -128 30 -54M-4 -236v30"), 6, PALETTE.garlicShade);
+  strokeShape(ctx, new Path2D("M-72 -176q-20 34 -10 74M74 -172q18 34 6 70M-14 -208q-12 14 -16 30"), 8, PALETTE.garlicStreak);
+
+  drawVegetableFace(ctx, pose, { y: -128, spread: 26, size: 1 });
+  const left = { x: -104 - swing / 2, y: -92 + swing };
+  const right = { x: 104 - swing / 2, y: -92 - swing };
+  drawFist(ctx, `M-82 -92Q-100 -74 ${left.x} ${left.y}`, left, PALETTE.garlicShade);
+  drawFist(ctx, `M82 -92Q100 -74 ${right.x} ${right.y}`, right, PALETTE.garlicShade);
+};
+
 // Le Roi Chou : un gros chou de Bruxelles en couches de feuilles, couronné.
 const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flex = loopingSine(pose.frame, 0.1) * 5 + stride * 12;
@@ -529,6 +552,7 @@ const VEGETABLES: Record<EnemyKind, Vegetable> = {
   chili: { scale: 0.37, box: boxAround(60, -119, 13), shadowWidth: 24, pace: 0.34, draw: drawChili },
   onion: { scale: 0.46, box: boxAround(81, -153, 19), shadowWidth: 40, pace: 0.18, draw: drawOnion },
   mushroom: { scale: 0.36, box: boxAround(64, -112, 13), shadowWidth: 26, pace: 0.3, draw: drawMushroom },
+  garlic: { scale: 0.36, box: boxAround(64, -120, 13), shadowWidth: 26, pace: 0.24, draw: drawGarlic },
   sprout: { scale: 0.62, box: boxAround(139, -229, 28), shadowWidth: 68, pace: 0.11, draw: drawSprout },
   endive: { scale: 0.6, box: boxAround(120, -240, 28), shadowWidth: 58, pace: 0.13, draw: drawEndive },
   endiveHeart: { scale: 0.52, box: boxAround(100, -160, 24), shadowWidth: 40, pace: 0.34, draw: drawEndiveHeart },
