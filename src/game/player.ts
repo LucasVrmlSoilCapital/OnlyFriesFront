@@ -1,6 +1,6 @@
 import { PLAYER, SPRINT } from "./config";
-import { moveWithinMap, vectorTowards } from "./geometry";
-import { GameState, StepResult, TickInput } from "./state";
+import { keepInsideMap, moveWithinMap, vectorTowards } from "./geometry";
+import { GameState, Player, Point, StepResult, TickInput } from "./state";
 import { sprintRunTicks } from "./upgrades";
 
 export const movePlayer = (state: GameState, { move, isSprintKeyHeld }: TickInput): StepResult => {
@@ -15,6 +15,13 @@ export const movePlayer = (state: GameState, { move, isSprintKeyHeld }: TickInpu
   const sprintGauge = nextSprintGauge(player.sprintGauge, { isRunning, isSprintKeyHeld, runTicks });
 
   return { state: { ...state, player: { ...player, position, lastStep, sprintGauge } }, events: [] };
+};
+
+/** La place de la mascotte dans `ticks`, si elle continue comme au dernier tick, sans sortir de la carte. */
+export const positionAfter = ({ position, lastStep }: Player, ticks: number): Point => {
+  const pointAhead = { x: position.x + lastStep.x * ticks, y: position.y + lastStep.y * ticks };
+
+  return keepInsideMap(pointAhead, PLAYER.radius);
 };
 
 // La jauge ne se remplit que la touche relâchée. Un tick de course retire de quoi la vider en `runTicks`.

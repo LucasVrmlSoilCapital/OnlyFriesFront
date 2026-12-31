@@ -1,7 +1,7 @@
-import { ENEMIES, PLAYER, SPORE_PATCH } from "./config";
-import { keepInsideMap } from "./geometry";
+import { ENEMIES, SPORE_PATCH } from "./config";
 import { fillVitaminsInZones, wearOffZones } from "./groundZones";
-import { GameState, Player, Point, SporePatch, StepResult } from "./state";
+import { positionAfter } from "./player";
+import { GameState, SporePatch, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
 /** Passée l'alerte, la plaque est éclose : ses spores font monter les vitamines. */
@@ -17,7 +17,7 @@ export const sowSporePatches = (state: GameState): StepResult => {
   let { nextId } = state;
   const sporePatches = [...state.sporePatches];
   const { player } = state;
-  const patchPosition = positionAtBloom(player);
+  const patchPosition = positionAfter(player, SPORE_PATCH.warningTicks);
 
   const enemies = state.enemies.map((enemy) => {
     const { gun } = ENEMIES[enemy.kind];
@@ -40,12 +40,3 @@ export const sowSporePatches = (state: GameState): StepResult => {
 
 export const breatheSpores = (state: GameState): StepResult =>
   fillVitaminsInZones(state, state.sporePatches.filter(isBloomed), SPORE_PATCH);
-
-const positionAtBloom = ({ position, lastStep }: Player): Point => {
-  const pointAhead = {
-    x: position.x + lastStep.x * SPORE_PATCH.warningTicks,
-    y: position.y + lastStep.y * SPORE_PATCH.warningTicks,
-  };
-
-  return keepInsideMap(pointAhead, PLAYER.radius);
-};
