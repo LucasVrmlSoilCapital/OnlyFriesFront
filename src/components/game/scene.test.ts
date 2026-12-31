@@ -338,6 +338,23 @@ describe("the face of a broccoli", () => {
   });
 });
 
+describe("the face of the Baron Chicon", () => {
+  const faceBeforeAFan = (position: { x: number; y: number }) => {
+    const baron = { ...createEnemy({ id: 1, kind: "endive", position }), gunCooldownTicks: 30 };
+    // Ni clignement ni grimace à cette image.
+    const scene = { ...sceneOf({ ...gameWithPlayerAt(center), enemies: [baron] }), frame: 40 };
+
+    return enemyFace(scene, baron);
+  };
+
+  test("is charging before a fan while he is on screen, however far", () => {
+    const farOnScreen = { x: center.x + 1200, y: center.y };
+    const offScreen = { x: center.x + 1300, y: center.y };
+
+    expect([faceBeforeAFan(farOnScreen), faceBeforeAFan(offScreen)]).toEqual(["charging", "angry"]);
+  });
+});
+
 test("a broccoli that throws a floret is not shown shedding its leaves as the endive does", () => {
   const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + 300, y: center.y } }), gunCooldownTicks: 1 };
 

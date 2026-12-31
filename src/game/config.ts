@@ -136,8 +136,9 @@ export const SPROUT_JUMP: JumpPower = {
 };
 
 // Le Baron Chicon lance trois éventails de feuilles amères, chacun vers la mascotte là où elle est alors, et charge
-// en ligne droite. Le joueur sort de l'éventail et ne s'arrête pas.
-export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2 * TICKS_PER_SECOND, range: 600, count: 7, spread: 0.16, volleys: 3, volleyGapTicks: 24 };
+// en ligne droite. Il lance ses éventails de toute distance tant qu'il est à l'écran : s'éloigner de lui ne protège pas. Le
+// joueur sort de l'éventail et ne s'arrête pas.
+export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2 * TICKS_PER_SECOND, count: 7, spread: 0.16, volleys: 3, volleyGapTicks: 24 };
 
 export const ENDIVE_CHARGE: DashPower = {
   type: "dash",

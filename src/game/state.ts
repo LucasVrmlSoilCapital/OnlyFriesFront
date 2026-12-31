@@ -69,11 +69,10 @@ export interface Salvo {
   volleyGapTicks: number;
 }
 
-/** Une arme qui lance des projectiles en éventail vers la cible. */
+/** Une arme sans portée, qui lance des projectiles en éventail vers la cible. */
 export interface FanGun extends Salvo {
   type: "fan";
   cooldownTicks: number;
-  range: number;
   /** Le nombre de projectiles, centrés sur la cible. */
   count: number;
   /** L'écart entre deux projectiles voisins, en part de la distance parcourue. */

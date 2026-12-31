@@ -54,6 +54,26 @@ describe("the Baron Chicon's attacks", () => {
     expect(headings).toEqual(new Set(["-0.48", "-0.32", "-0.16", "0.00", "0.16", "0.32", "0.48"]));
   });
 
+  test("throws a fan at a mascot 1200 away, who still has the Baron on screen", () => {
+    const farthestEast = { x: center.x + 1200, y: center.y };
+    const game = gameWithBaron(farthestEast);
+    const gameWithBaronReadyToFire = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+
+    const { state } = play(gameWithBaronReadyToFire, 1);
+
+    expect(state.enemyShots).toHaveLength(ENDIVE_FAN.count);
+  });
+
+  test("throws nothing off screen, even from a distance at which he throws on screen", () => {
+    const offScreenNorthEast = { x: center.x + 700, y: center.y - 700 };
+    const game = gameWithBaron(offScreenNorthEast);
+    const gameWithBaronReadyToFire = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+
+    const { state } = play(gameWithBaronReadyToFire, 1);
+
+    expect(state.enemyShots).toEqual([]);
+  });
+
   const { volleyGapTicks } = ENDIVE_FAN;
   const southEast = { x: farEast.x, y: center.y + 500 };
 
@@ -75,8 +95,9 @@ describe("the Baron Chicon's attacks", () => {
     expect(Math.atan2(middleLeaf.velocity.y, middleLeaf.velocity.x)).toBeCloseTo(toMascot, 1);
   });
 
-  test("throws three fans in a salvo, even at a mascot that left its range", () => {
-    const gone = movePlayerTo(firstFanJustThrown(), { x: farEast.x + ENDIVE_FAN.range + 200, y: center.y });
+  test("throws three fans in a salvo, even once the mascot no longer has the Baron on screen", () => {
+    const farSouthWest = { x: 300, y: 1700 };
+    const gone = movePlayerTo(firstFanJustThrown(), farSouthWest);
 
     const { events } = play(gone, 3 * volleyGapTicks);
 
