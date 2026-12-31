@@ -1,5 +1,5 @@
 import { BIG_LEAF, ENEMIES } from "./config";
-import { addPoints, pointBetween, vectorTowards } from "./geometry";
+import { addPoints, distanceBetween, pointBetween, vectorTowards } from "./geometry";
 import { BigLeaf, Enemy, GameState, Point, StepResult } from "./state";
 
 /** Vrai quand la prochaine salve de ce légume est sa grande feuille. */
@@ -24,10 +24,24 @@ export const moveBigLeaves = (state: GameState): StepResult => {
       return [];
     }
 
-    return [{ ...leaf, ticksFlown, position: bigLeafPositionAt(leaf, ticksFlown, thrower.position) }];
+    const turnPoint = ticksFlown <= BIG_LEAF.legTicks ? turnPointMovedToward(leaf, state.player.position) : leaf.turnPoint;
+    const position = bigLeafPositionAt({ ...leaf, turnPoint }, ticksFlown, thrower.position);
+
+    return [{ ...leaf, ticksFlown, turnPoint, position }];
   });
 
   return { state: { ...state, bigLeaves }, events: [] };
+};
+
+/** Le demi-tour glisse vers la mascotte, sans dépasser la portée de la feuille. */
+const turnPointMovedToward = ({ thrownFrom, turnPoint }: BigLeaf, playerPosition: Point): Point => {
+  const stepLength = Math.min(BIG_LEAF.turnPointSpeed, distanceBetween(turnPoint, playerPosition));
+  const movedTurnPoint = addPoints(turnPoint, vectorTowards(turnPoint, playerPosition, stepLength));
+  if (distanceBetween(thrownFrom, movedTurnPoint) <= BIG_LEAF.reach) {
+    return movedTurnPoint;
+  }
+
+  return addPoints(thrownFrom, vectorTowards(thrownFrom, movedTurnPoint, BIG_LEAF.reach));
 };
 
 /** La place de la feuille après `ticksFlown` ticks de vol, quand son lanceur est en `throwerPosition`. */

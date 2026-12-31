@@ -153,9 +153,11 @@ export const ENDIVE_HEART_FAN: FanGun = { ...ENDIVE_FAN, count: 5 };
 
 export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 36, restTicks: 1.5 * TICKS_PER_SECOND };
 
-// La grande feuille du Baron vole vers la mascotte jusqu'à `reach`, puis revient à lui. L'aller dure `legTicks`, le
-// retour aussi. Au retour, elle s'écarte de la ligne droite de `curve` au plus fort de sa courbe.
-export const BIG_LEAF = { radius: 28, damage: 20, reach: 750, legTicks: 90, curve: 180 };
+// La grande feuille du Baron part vers la mascotte, puis revient à lui. L'aller dure `legTicks`, le retour aussi. À
+// l'aller, son demi-tour glisse vers la mascotte de `turnPointSpeed` par tick au plus, moins vite que la mascotte ne
+// marche, et reste à `reach` au plus du point de départ. Au retour, la feuille s'écarte de la ligne droite de `curve`
+// au plus fort de sa courbe.
+export const BIG_LEAF = { radius: 28, damage: 20, reach: 750, turnPointSpeed: 3, legTicks: 90, curve: 180 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   broccoli: { ...BROCCOLI_SHARED_FIGURES, radius: 28, speed: 1, gun: FLORET_GUN },

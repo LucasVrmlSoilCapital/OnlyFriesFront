@@ -1,7 +1,7 @@
 import { BIG_LEAF } from "./config";
 import { distanceBetween } from "./geometry";
 import { GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 850 };
 // À portée de ses feuilles, hors de portée de sa charge.
@@ -31,16 +31,6 @@ const { legTicks } = BIG_LEAF;
 const ticksToTurn = legTicks - 1;
 const ticksToReturn = 2 * legTicks - 1;
 
-// La partie à chaque tick joué, départ compris.
-const playEachTick = (start: GameState, ticks: number): GameState[] => {
-  const games = [start];
-  for (let tick = 0; tick < ticks; tick++) {
-    games.push(play(games[games.length - 1], 1).state);
-  }
-
-  return games;
-};
-
 describe("the big leaf of the Baron Chicon", () => {
   test("is thrown toward the mascot in place of his second fan", () => {
     const { state } = play(baronAboutToThrow(), 1);
@@ -51,14 +41,12 @@ describe("the big leaf of the Baron Chicon", () => {
     expect(state.enemyShots).toEqual([]);
   });
 
-  test("flies past the mascot to its turning point", () => {
-    const flight = playEachTick(leafJustThrown(), ticksToTurn);
+  test("turns back on reaching a mascot who stands still, though it could fly further", () => {
+    const { state } = play(leafJustThrown(), ticksToTurn);
 
-    const closest = Math.min(...flight.map((game) => distanceBetween(game.bigLeaves[0].position, center)));
-    const [leaf] = flight[flight.length - 1].bigLeaves;
-    expect(closest).toBeLessThan(10);
+    const [leaf] = state.bigLeaves;
     expect(leaf.position).toEqual(leaf.turnPoint);
-    expect(distanceBetween(leaf.thrownFrom, leaf.position)).toBeCloseTo(BIG_LEAF.reach);
+    expect(distanceBetween(leaf.position, center)).toBeCloseTo(0);
   });
 
   test("flies out up to 750 from the Baron, after a mascot who is farther", () => {
@@ -68,6 +56,26 @@ describe("the big leaf of the Baron Chicon", () => {
 
     const [leaf] = state.bigLeaves;
     expect(distanceBetween(leaf.thrownFrom, leaf.position)).toBeCloseTo(750);
+  });
+
+  test("moves its turning point toward where the mascot is now, by 3 a tick", () => {
+    const thrown = leafJustThrown();
+    const north = { x: 500, y: 400 };
+
+    const { state } = play(movePlayerTo(thrown, north), 1);
+
+    const turnPointBefore = thrown.bigLeaves[0].turnPoint;
+    const turnPointAfter = state.bigLeaves[0].turnPoint;
+    expect(distanceBetween(turnPointBefore, turnPointAfter)).toBeCloseTo(3);
+    expect(distanceBetween(turnPointAfter, north)).toBeCloseTo(distanceBetween(turnPointBefore, north) - 3);
+  });
+
+  test("keeps its turning point once it has turned back", () => {
+    const turned = play(leafJustThrown(), ticksToTurn).state;
+
+    const { state } = play(movePlayerTo(turned, { x: 500, y: 400 }), legTicks / 2);
+
+    expect(state.bigLeaves[0].turnPoint).toEqual(turned.bigLeaves[0].turnPoint);
   });
 
   test("comes back along a curve, away from the line it left by", () => {
@@ -97,9 +105,11 @@ describe("the big leaf of the Baron Chicon", () => {
     });
     const thrown = leafJustThrown({ ...game, enemies: [{ ...game.enemies[0], salvosFired: 1, gunCooldownTicks: 1 }] });
 
-    const { state } = play(thrown, ticksToTurn + 10);
+    // La mascotte passe derrière le tonneau : la feuille la suit en volant au-dessus du tonneau.
+    const { state } = play(movePlayerTo(thrown, { x: 150, y: 300 }), ticksToTurn);
 
-    expect(state.bigLeaves).toHaveLength(1);
+    const [leaf] = state.bigLeaves;
+    expect(leaf.position.x).toBeLessThan(200);
   });
 
   // La mascotte, que rien ne protège, se tient là pendant que la feuille vole.
@@ -115,6 +125,14 @@ describe("the big leaf of the Baron Chicon", () => {
 
     expect(state.player.vitamins).toBe(BIG_LEAF.damage);
     expect(state.bigLeaves).toHaveLength(1);
+  });
+
+  test("misses a mascot who walks out of its way, though it bends after her", () => {
+    const game = unprotectedAt(leafJustThrown(), center);
+
+    const { state } = play(game, ticksToTurn, { ...IDLE, move: { x: 0, y: 1 } });
+
+    expect(state.player.vitamins).toBe(0);
   });
 
   test("hurts a mascot that stepped aside, on its way back", () => {
