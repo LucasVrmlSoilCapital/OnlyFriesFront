@@ -56,7 +56,10 @@ export interface Player {
 /** Le chou de Bruxelles géant et le chicon sont les boss. `endiveHeart` est le chicon qui a perdu ses feuilles. */
 export type BossKind = "sprout" | "endive" | "endiveHeart";
 
-export type EnemyKind = "broccoli" | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "mushroom" | "garlic" | BossKind;
+/** Le brocoli à mesure qu'il lance sa tête : deux fleurons, puis sa seule couronne, puis le trognon nu. */
+export type TrimmedBroccoliKind = "broccoliTwoFlorets" | "broccoliCrownOnly" | "broccoliStalk";
+
+export type EnemyKind = "broccoli" | TrimmedBroccoliKind | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "mushroom" | "garlic" | BossKind;
 
 export type Gun = ProjectileGun | SporeGun;
 
@@ -105,6 +108,8 @@ export interface AimedGun extends KeptDistanceGun {
 export interface FloretGun {
   type: "floret";
   ammunition: AmmunitionKind;
+  /** Après son tir, le légume devient un légume `into`. */
+  into: EnemyKind;
   range: number;
   cooldownTicks: number;
 }
@@ -345,6 +350,7 @@ export type GameEvent =
   | { type: "explosion"; position: Point; radius: number }
   | { type: "bossLanded"; position: Point; radius: number }
   | { type: "onionCloudGrew"; position: Point }
+  | { type: "floretThrown"; position: Point }
   | { type: "shotBurst"; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }

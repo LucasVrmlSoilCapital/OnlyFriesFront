@@ -323,3 +323,12 @@ describe("the mascot that sprints", () => {
     expect(next.events).not.toContainEqual({ type: "sprintStart" });
   });
 });
+
+test("a broccoli that throws a floret is not shown shedding its leaves as the endive does", () => {
+  const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + 300, y: center.y } }), gunCooldownTicks: 1 };
+
+  const scene = play(sceneOf({ ...gameWithPlayerAt(center), enemies: [broccoli] }), 1);
+
+  expect(scene.game.enemies[0].kind).toBe("broccoliTwoFlorets");
+  expect(scene.effects.filter(({ type }) => type === "shedding")).toEqual([]);
+});

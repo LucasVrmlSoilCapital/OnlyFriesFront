@@ -316,9 +316,13 @@ const sheddingsOf = (previous: GameState, current: GameState): Effect[] => {
   const previousKindsById = new Map(previous.enemies.map((enemy) => [enemy.id, enemy.kind]));
 
   return current.enemies
-    .filter((enemy) => (previousKindsById.get(enemy.id) ?? enemy.kind) !== enemy.kind)
+    .filter((enemy) => hasShed(previousKindsById.get(enemy.id), enemy.kind))
     .map(({ position }) => ({ type: "shedding", position, age: 0 }));
 };
+
+// Un brocoli change aussi de sorte, à chaque fleuron lancé, sans perdre de feuilles.
+const hasShed = (previous: EnemyKind | undefined, current: EnemyKind): boolean =>
+  previous !== undefined && ENEMIES[previous].shedding?.into === current;
 
 // Une explosion laisse une grande flaque de sauce. Son numéro négatif ne croise pas ceux des tirs.
 const blastStainsOf = (events: GameEvent[], tick: number): Stain[] =>

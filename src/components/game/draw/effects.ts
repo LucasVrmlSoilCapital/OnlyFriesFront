@@ -26,6 +26,9 @@ const SPLAT_COLORS: Record<SplatKind, string> = {
 };
 const DEBRIS_COLORS = {
   broccoli: PALETTE.broccoli,
+  broccoliTwoFlorets: PALETTE.broccoli,
+  broccoliCrownOnly: PALETTE.broccoli,
+  broccoliStalk: PALETTE.stem,
   carrot: PALETTE.carrot,
   tomato: PALETTE.tomato,
   corn: PALETTE.corn,

@@ -64,8 +64,22 @@ export const BOOSTS = {
 
 export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
 
-// Le brocoli lance les fleurons de sa tête à une mascotte à `range` de lui au plus.
-export const FLORET_GUN: FloretGun = { type: "floret", ammunition: "floret", range: 450, cooldownTicks: 3 * TICKS_PER_SECOND };
+// Le brocoli lance les fleurons de sa tête à une mascotte à `range` de lui au plus. Chaque tir le laisse plus mince
+// et plus vif : `into` dit ce qu'il devient, jusqu'au trognon nu, qui ne lance plus rien.
+export const FLORET_GUN: FloretGun = {
+  type: "floret",
+  ammunition: "floret",
+  into: "broccoliTwoFlorets",
+  range: 450,
+  cooldownTicks: 3 * TICKS_PER_SECOND,
+};
+
+export const SECOND_FLORET_GUN: FloretGun = { ...FLORET_GUN, into: "broccoliCrownOnly" };
+
+export const CROWN_GUN: FloretGun = { ...FLORET_GUN, into: "broccoliStalk" };
+
+// Ce que le brocoli garde à chaque stade : sa vie, ses points et ses coups ne changent pas.
+const BROCCOLI_SHARED_FIGURES = { health: 6, contactDamage: 25, points: 30, isBoss: false, power: null };
 
 export const MUSHROOM_GUN: SporeGun = { type: "spores", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 4 * TICKS_PER_SECOND };
 
@@ -139,7 +153,10 @@ export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 3
 export const BIG_LEAF = { radius: 28, damage: 20, reach: 550, legTicks: 90, curve: 180 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
-  broccoli: { radius: 28, health: 6, speed: 1, contactDamage: 25, points: 30, isBoss: false, gun: FLORET_GUN, power: null },
+  broccoli: { ...BROCCOLI_SHARED_FIGURES, radius: 28, speed: 1, gun: FLORET_GUN },
+  broccoliTwoFlorets: { ...BROCCOLI_SHARED_FIGURES, radius: 24, speed: 1.3, gun: SECOND_FLORET_GUN },
+  broccoliCrownOnly: { ...BROCCOLI_SHARED_FIGURES, radius: 20, speed: 1.6, gun: CROWN_GUN },
+  broccoliStalk: { ...BROCCOLI_SHARED_FIGURES, radius: 16, speed: 2.4, gun: null },
   carrot: { radius: 16, health: 2, speed: 2.5, contactDamage: 10, points: 10, isBoss: false, gun: null, power: null },
   tomato: { radius: 24, health: 3, speed: 1.4, contactDamage: 15, points: 20, isBoss: false, gun: null, power: TOMATO_BURST },
   corn: { radius: 20, health: 3, speed: 1.5, contactDamage: 10, points: 20, isBoss: false, gun: CORN_GUN, power: null },

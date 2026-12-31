@@ -547,6 +547,9 @@ const boxAround = (halfWidth: number, top: number, bottom: number): SpriteBox =>
 
 const VEGETABLES: Record<EnemyKind, Vegetable> = {
   broccoli: { scale: 0.43, box: boxAround(80, -140, 17), shadowWidth: 36, pace: 0.16, draw: drawBroccoli },
+  broccoliTwoFlorets: { scale: 0.39, box: boxAround(80, -140, 17), shadowWidth: 32, pace: 0.2, draw: drawBroccoli },
+  broccoliCrownOnly: { scale: 0.35, box: boxAround(80, -140, 17), shadowWidth: 28, pace: 0.26, draw: drawBroccoli },
+  broccoliStalk: { scale: 0.32, box: boxAround(80, -140, 17), shadowWidth: 22, pace: 0.45, draw: drawBroccoli },
   carrot: { scale: 0.35, box: boxAround(60, -120, 13), shadowWidth: 22, pace: 0.42, draw: drawCarrot },
   tomato: { scale: 0.39, box: boxAround(71, -123, 16), shadowWidth: 33, pace: 0.2, draw: drawTomato },
   corn: { scale: 0.39, box: boxAround(64, -131, 14), shadowWidth: 27, pace: 0.26, draw: drawCorn },

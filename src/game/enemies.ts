@@ -107,7 +107,7 @@ export const fireGuns = (state: GameState): StepResult => {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 
-    events.push({ type: "shotFired", shooter: "enemy", position: enemy.position });
+    events.push(shotEventOf(gun, enemy.position));
     if (volley.opensSalvo) {
       duoTurn = duoTurnAfterAttack(duoTurn, state.enemies, enemy, volley.attackTicks);
     }
@@ -125,6 +125,9 @@ export const fireGuns = (state: GameState): StepResult => {
 
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves, duoTurn }, events };
 };
+
+const shotEventOf = (gun: ProjectileGun, position: Point): GameEvent =>
+  gun.type === "floret" ? { type: "floretThrown", position } : { type: "shotFired", shooter: "enemy", position };
 
 const ammunitionOf = (gun: ProjectileGun): AmmunitionKind =>
   gun.type === "floret" ? gun.ammunition : AMMUNITION_OF_GUN[gun.type];
@@ -317,11 +320,12 @@ const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point
 
 /** Le tireur après une volée qui laisse `volleysLeft` volées à sa salve. */
 const afterVolley = (gun: ProjectileGun, enemy: Enemy, volleysLeft: number): Enemy => {
+  const kind = gun.type === "floret" ? gun.into : enemy.kind;
   if ("volleyGapTicks" in gun && volleysLeft > 0) {
     return { ...enemy, volleysLeft, gunCooldownTicks: gun.volleyGapTicks };
   }
 
-  return { ...enemy, volleysLeft, gunCooldownTicks: cooldownAfterSalvo(gun, enemy), salvosFired: enemy.salvosFired + 1 };
+  return { ...enemy, kind, volleysLeft, gunCooldownTicks: cooldownAfterSalvo(gun, enemy), salvosFired: enemy.salvosFired + 1 };
 };
 
 // L'attente raccourcit en proportion de la vie perdue.
