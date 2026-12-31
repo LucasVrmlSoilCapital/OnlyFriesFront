@@ -95,6 +95,9 @@ export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: Enem
   spriteCache.draw(ctx, { key, standInGroup: appearance, box: VEGETABLES[kind].box, paint }, { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
 };
 
+/** La hauteur du haut du dessin d'un légume, mesurée depuis ses pieds : une marque posée là passe au-dessus de sa tête. */
+export const headHeightOf = (kind: EnemyKind): number => -VEGETABLES[kind].box.top;
+
 const timeOf = ({ frame, seed }: VegetablePose): number => frame + seed * 17;
 
 /** La vitesse la plus proche de `speed`, en radians par tick, qui fait un nombre entier de tours par boucle. */

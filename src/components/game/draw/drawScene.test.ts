@@ -495,3 +495,53 @@ describe("a spore patch", () => {
     expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
   });
 });
+
+// Un ail à droite de la mascotte, et des carottes à ces endroits, toutes à l'écran.
+const sceneWithGarlicAndCarrotsAt = (positions: Point[]): Scene => {
+  const garlic = createEnemy({ id: 1, kind: "garlic", position: { x: center.x + 300, y: center.y } });
+  const carrots = positions.map((position, index) => createEnemy({ id: index + 2, kind: "carrot", position }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies: [garlic, ...carrots] } };
+};
+
+describe("a garlic and its reach", () => {
+  const nearGarlic = { x: center.x + 200, y: center.y };
+  const farFromGarlic = { x: center.x + 20, y: center.y };
+
+  // L'image de l'ail et celle de sa portée.
+  test("are each painted once, then pasted on the next frames", () => {
+    const scene = sceneWithGarlicAndCarrotsAt([]);
+    const withoutGarlic: Scene = { ...scene, game: { ...scene.game, enemies: [] } };
+
+    const paintCountWithGarlic = countPaints(scene, { ...scene, frame: 900 });
+    const paintCountWithoutGarlic = countPaints(withoutGarlic, { ...withoutGarlic, frame: 900 });
+
+    expect(paintCountWithGarlic - paintCountWithoutGarlic).toBe(2);
+  });
+
+  test("put a mark on a vegetable it speeds up", () => {
+    const paintCountNear = countPaints(sceneWithGarlicAndCarrotsAt([nearGarlic]));
+    const paintCountFar = countPaints(sceneWithGarlicAndCarrotsAt([farFromGarlic]));
+
+    expect(paintCountNear - paintCountFar).toBe(1);
+  });
+
+  test("do not have a vegetable painted again when it gets its mark", () => {
+    const sceneWithCarrotFar = sceneWithGarlicAndCarrotsAt([farFromGarlic]);
+
+    const paintCountGettingMark = countPaints(sceneWithCarrotFar, sceneWithGarlicAndCarrotsAt([nearGarlic]));
+    const paintCountWithoutMark = countPaints(sceneWithCarrotFar, sceneWithCarrotFar);
+
+    expect(paintCountGettingMark - paintCountWithoutMark).toBe(1);
+  });
+
+  test("share one picture of the mark between all the vegetables", () => {
+    const sixPositionsNearGarlic = [0, 1, 2, 3, 4, 5].map((index) => ({ x: nearGarlic.x, y: nearGarlic.y + 20 * index }));
+    const sixPositionsFarFromGarlic = [0, 1, 2, 3, 4, 5].map((index) => ({ x: farFromGarlic.x, y: farFromGarlic.y + 20 * index }));
+
+    const paintCountNear = countPaints(sceneWithGarlicAndCarrotsAt(sixPositionsNearGarlic));
+    const paintCountFar = countPaints(sceneWithGarlicAndCarrotsAt(sixPositionsFarFromGarlic));
+
+    expect(paintCountNear - paintCountFar).toBe(1);
+  });
+});

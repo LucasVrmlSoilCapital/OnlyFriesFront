@@ -8,6 +8,7 @@ export { lostLayersOf } from "./layers";
 export { isInOnionCloud } from "./onionClouds";
 export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";
+export { speedUpReceivedBy } from "./speedUp";
 export { isBloomed } from "./sporePatches";
 export * from "./state";
 export { stepGame } from "./stepGame";

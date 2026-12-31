@@ -1,4 +1,4 @@
-import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isInOnionCloud, lostLayersOf, MAP, Point } from "../../../game";
+import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isInOnionCloud, lostLayersOf, MAP, Point, speedUpReceivedBy } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -9,10 +9,11 @@ import { drawArrow } from "./arrowBadge";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { drawOnionCloudBack, drawOnionCloudFront } from "./onionCloud";
+import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
 import { drawSporePatch } from "./sporePatch";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
-import { drawKeptVegetable, drawVegetable, VegetablePose } from "./vegetables";
+import { drawKeptVegetable, drawVegetable, headHeightOf, VegetablePose } from "./vegetables";
 import { SpriteCache } from "./spriteCache";
 
 interface Sprite {
@@ -104,6 +105,8 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       if (game.boostTicks.mayo > 0) {
         enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, spriteCache, enemy, frame));
       }
+      // La portée d'un ail peut entrer à l'écran alors qu'il n'y est pas.
+      game.enemies.forEach((enemy) => drawSpeedUpReach(ctx, spriteCache, enemy));
       patchesOnScreen.forEach((patch) => drawSporePatch(ctx, spriteCache, patch, frame));
       cloudsOnScreen.forEach((cloud) => drawOnionCloudBack(ctx, spriteCache, cloud, frame));
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
@@ -217,6 +220,11 @@ const drawEnemy = (ctx: Ctx, scene: Scene, enemy: Enemy, spriteCache: SpriteCach
   }
 
   drawKeptVegetable(ctx, spriteCache, enemy.kind, pose);
+  // La marque est une image à part : elle ne multiplie pas les images gardées des légumes.
+  if (speedUpReceivedBy(enemy, game.enemies) !== null) {
+    const { x, y } = pose;
+    drawSpeedUpMark(ctx, spriteCache, { x, y: y - headHeightOf(enemy.kind) }, pose);
+  }
 };
 
 const isRecovering = ({ kind, jump }: Enemy): boolean => {
