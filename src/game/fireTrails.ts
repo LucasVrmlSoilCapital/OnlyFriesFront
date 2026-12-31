@@ -1,5 +1,11 @@
 import { ENEMIES, FIRE_TRAIL } from "./config";
+import { wearOffZones } from "./groundZones";
 import { Enemy, GameState, StepResult } from "./state";
+
+export const dissipateFireTrails = (state: GameState): StepResult => ({
+  state: { ...state, trailFlames: wearOffZones(state.trailFlames) },
+  events: [],
+});
 
 /** Un piment qui charge pose un feu là où il est, à intervalles réguliers. */
 export const layFireTrails = (state: GameState): StepResult => {

@@ -1,10 +1,11 @@
-import { CHILI_DASH, FIRE_TRAIL } from "./config";
+import { CHILI_DASH, FIRE_TRAIL, TICKS_PER_SECOND } from "./config";
 import { GameState } from "./state";
 import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const inRange = { x: 500 + CHILI_DASH.range - 20, y: 500 };
 const { windupTicks, dashTicks, dashSpeed } = CHILI_DASH;
+const twoSeconds = 2 * TICKS_PER_SECOND;
 
 /** Un piment à l'est de la mascotte, qui prend son élan au tick suivant, sans vague à venir avant longtemps. */
 const chiliFacingMascot = (): GameState =>
@@ -28,5 +29,23 @@ describe("the chili's trail of fire", () => {
     expect(flameXs[flameXs.length - 1]).toBeCloseTo(inRange.x - dashTicks * dashSpeed);
     expect(Math.max(...gapsBetweenFlames)).toBeLessThanOrEqual(2 * FIRE_TRAIL.radius);
     expect(state.trailFlames.map((flame) => flame.position.y)).toEqual(flameXs.map(() => center.y));
+  });
+
+  test("keeps each flame 2 s", () => {
+    const dashed = gameAfterMissedDash();
+    const [first, second] = dashed.trailFlames;
+    // Le premier feu a été posé au premier tick de la charge.
+    const firstStillBurning = play(dashed, twoSeconds - dashTicks).state;
+
+    const { state } = play(firstStillBurning, 1);
+
+    expect(firstStillBurning.trailFlames[0].id).toBe(first.id);
+    expect(state.trailFlames[0].id).toBe(second.id);
+  });
+
+  test("is gone 2 s after the end of the dash", () => {
+    const { state } = play(gameAfterMissedDash(), twoSeconds);
+
+    expect(state.trailFlames).toEqual([]);
   });
 });
