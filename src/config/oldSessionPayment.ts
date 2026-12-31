@@ -1,5 +1,6 @@
 // À supprimer avec l'item `drop-old-session-payment`, une fois les anciennes commandes payées.
-// Supprimer aussi `OLD_SESSIONS_CREATED_BEFORE` dans la fonction `set_has_refund`.
+// Supprimer aussi `OLD_SESSIONS_CREATED_BEFORE` dans la fonction `set_has_refund` et dans
+// `supabase/functions/_shared/lastOrderRules.ts`.
 // Avant pay-first, on commandait d'abord et on payait ensuite : une commande non marquée payée
 // d'une telle session a été envoyée à la friterie et reste à payer.
 // Le 19/12/2026 convient comme limite : aucune vraie session entre cette date et la réouverture de la friterie.
