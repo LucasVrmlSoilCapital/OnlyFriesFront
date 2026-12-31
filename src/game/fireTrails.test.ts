@@ -1,6 +1,6 @@
-import { CHILI_DASH, FIRE_TRAIL, PLAYER, TICKS_PER_SECOND } from "./config";
-import { GameState, Point } from "./state";
-import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
+import { CHILI_DASH, CORN_KERNEL, ENDIVE_CHARGE, FIRE_TRAIL, PLAYER, TICKS_PER_SECOND } from "./config";
+import { GameState, Point, StepResult } from "./state";
+import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const inRange = { x: 500 + CHILI_DASH.range - 20, y: 500 };
@@ -48,6 +48,15 @@ describe("the chili's trail of fire", () => {
 
     expect(state.trailFlames).toEqual([]);
   });
+
+  test("is not left by the Baron's charge", () => {
+    const facingBaron = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "endive", inRange);
+
+    const { state } = play(facingBaron, ENDIVE_CHARGE.windupTicks + ENDIVE_CHARGE.dashTicks);
+
+    expect(state.enemies[0].dash?.phase).toBe("dashing");
+    expect(state.trailFlames).toEqual([]);
+  });
 });
 
 /** La mascotte au centre, sur un feu neuf à chacun de ces endroits. */
@@ -92,4 +101,21 @@ describe("Bintje in a trail of fire", () => {
 
     expect(state.player.protectedTicks).toBe(0);
   });
+});
+
+test("a trail changes nothing for the vegetables, their shots, Bintje's shots or her burgers", () => {
+  const kernel = { id: 90, kind: "kernel" as const, position: { x: 900, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
+  const gameWithChili = addEnemy(gameWithFlamesAt([]), "chili", { x: 900, y: 500 });
+  // Assez de vie pour rester là jusqu'à la fin du test.
+  const withoutFlame = { ...gameWithChili, enemies: [{ ...gameWithChili.enemies[0], health: 1000 }], enemyShots: [kernel] };
+  const withFlames = { ...withoutFlame, trailFlames: gameWithFlamesAt([center, { x: 700, y: 500 }, { x: 900, y: 500 }]).trailFlames };
+  const input = { ...IDLE, shootAt: { x: 700, y: 500 }, throwAt: { x: 700, y: 500 } };
+
+  const playedWithoutFlame = play(withoutFlame, TICKS_PER_SECOND, input);
+  const playedWithFlames = play(withFlames, TICKS_PER_SECOND, input);
+
+  // Les deux parties se comparent sans ce que la traînée change : les feux et les vitamines de la mascotte.
+  const stateWithoutFlamesAndVitamins = ({ state }: StepResult) => ({ ...state, trailFlames: [], player: { ...state.player, vitamins: 0 } });
+  expect(stateWithoutFlamesAndVitamins(playedWithFlames)).toEqual(stateWithoutFlamesAndVitamins(playedWithoutFlame));
+  expect(playedWithFlames.events).toEqual(playedWithoutFlame.events);
 });
