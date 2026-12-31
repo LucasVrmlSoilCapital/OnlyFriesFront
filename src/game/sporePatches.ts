@@ -1,6 +1,6 @@
-import { ENEMIES, PLAYER, SPORE_PATCH, TICKS_PER_SECOND, VITAMINS } from "./config";
+import { ENEMIES, PLAYER, SPORE_PATCH } from "./config";
 import { distanceBetween, keepInsideMap } from "./geometry";
-import { isTouchingZone, wearOffZones } from "./groundZones";
+import { fillVitaminsInZones, wearOffZones } from "./groundZones";
 import { GameState, Player, Point, SporePatch, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
@@ -38,19 +38,8 @@ export const sowSporePatches = (state: GameState): StepResult => {
   return { state: { ...state, nextId, enemies, sporePatches }, events: [] };
 };
 
-/**
- * Dans une plaque éclose, les vitamines montent, même sous la protection qui suit un coup, et sans la déclencher.
- */
-export const breatheSpores = (state: GameState): StepResult => {
-  const { player } = state;
-  if (!isTouchingZone(player.position, state.sporePatches.filter(isBloomed), SPORE_PATCH.radius)) {
-    return { state, events: [] };
-  }
-
-  const vitamins = Math.min(VITAMINS.full, player.vitamins + vitaminsOfTick(state.tick));
-
-  return { state: { ...state, player: { ...player, vitamins } }, events: [] };
-};
+export const breatheSpores = (state: GameState): StepResult =>
+  fillVitaminsInZones(state, state.sporePatches.filter(isBloomed), SPORE_PATCH);
 
 const positionAtBloom = ({ position, lastStep }: Player): Point => {
   const pointAhead = {
@@ -60,8 +49,3 @@ const positionAtBloom = ({ position, lastStep }: Player): Point => {
 
   return keepInsideMap(pointAhead, PLAYER.radius);
 };
-
-// Des vitamines entières : sur une seconde, les parts des ticks font `vitaminsPerSecond` au total.
-const vitaminsOfTick = (tick: number): number => vitaminsUpTo(tick) - vitaminsUpTo(tick - 1);
-
-const vitaminsUpTo = (tick: number): number => Math.floor((tick * SPORE_PATCH.vitaminsPerSecond) / TICKS_PER_SECOND);
