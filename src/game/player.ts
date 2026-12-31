@@ -10,10 +10,11 @@ export const movePlayer = (state: GameState, { move, isSprintKeyHeld }: TickInpu
   const speed = isRunning ? PLAYER.speed * SPRINT.speedFactor : PLAYER.speed;
   const offset = vectorTowards({ x: 0, y: 0 }, move, speed);
   const position = moveWithinMap({ position: player.position, radius: PLAYER.radius }, offset);
+  const lastStep = { x: position.x - player.position.x, y: position.y - player.position.y };
   const runTicks = sprintRunTicks(state.upgrades.sprint);
   const sprintGauge = nextSprintGauge(player.sprintGauge, { isRunning, isSprintKeyHeld, runTicks });
 
-  return { state: { ...state, player: { ...player, position, sprintGauge } }, events: [] };
+  return { state: { ...state, player: { ...player, position, lastStep, sprintGauge } }, events: [] };
 };
 
 // La jauge ne se remplit que la touche relâchée. Un tick de course retire de quoi la vider en `runTicks`.

@@ -1,5 +1,5 @@
-import { CORN_KERNEL, ENEMIES, MUSHROOM_GUN, PLAYER, SPORE_PATCH, TICKS_PER_SECOND, VITAMINS } from "./config";
-import { GameState, Point } from "./state";
+import { CORN_KERNEL, ENEMIES, MAP, MUSHROOM_GUN, PLAYER, SPORE_PATCH, SPRINT, TICKS_PER_SECOND, VITAMINS } from "./config";
+import { GameState, Point, TickInput } from "./state";
 import { addEnemy, countInWave, gameWithEnemyAtDistance, gameWithPlayerAt, IDLE, movePlayerTo, play, distanceWalkedTowardsPlayer } from "./testGames";
 
 const center = { x: 500, y: 500 };
@@ -25,6 +25,13 @@ describe("the mushroom in the waves", () => {
 
 const gameWithMushroomAt = (distance: number): GameState => gameWithEnemyAtDistance("mushroom", { playerAt: center, distance });
 
+/** La mascotte en `playerAt` et, à sa distance gardée, un champignon qui sème au tick suivant. */
+const gameWithReadyMushroom = (playerAt: Point): GameState => {
+  const game = gameWithEnemyAtDistance("mushroom", { playerAt, distance: MUSHROOM_GUN.keptDistance });
+
+  return { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+};
+
 describe("the mushroom's kept distance", () => {
   const { keptDistance, tolerance } = MUSHROOM_GUN;
   const walk = 30 * ENEMIES.mushroom.speed;
@@ -42,9 +49,72 @@ describe("the mushroom's kept distance", () => {
   });
 });
 
+const WALKING_SOUTH: TickInput = { ...IDLE, move: { x: 0, y: 1 } };
+
 describe("the mushroom's spore patches", () => {
   const { cooldownTicks, keptDistance, range } = MUSHROOM_GUN;
   const patchTicks = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
+
+  test("is sown where Bintje will be when it blooms if she keeps walking", () => {
+    const { state } = play(gameWithReadyMushroom(center), 1, WALKING_SOUTH);
+
+    const distanceWalkedAtBloom = (1 + SPORE_PATCH.warningTicks) * PLAYER.speed;
+    expect(state.sporePatches[0].position).toEqual({ x: center.x, y: center.y + distanceWalkedAtBloom });
+  });
+
+  test("is sown further ahead when she sprints", () => {
+    const sprintingSouth = { ...WALKING_SOUTH, isSprintKeyHeld: true };
+
+    const { state } = play(gameWithReadyMushroom(center), 1, sprintingSouth);
+
+    const distanceSprintedAtBloom = (1 + SPORE_PATCH.warningTicks) * PLAYER.speed * SPRINT.speedFactor;
+    expect(state.sporePatches[0].position.y).toBeCloseTo(center.y + distanceSprintedAtBloom);
+  });
+
+  test("is sown on Bintje when she has stopped", () => {
+    const game = gameWithReadyMushroom(center);
+    const gameBeforeMushroomReady = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 2 }] };
+    const gameAfterWalking = play(gameBeforeMushroomReady, 1, WALKING_SOUTH).state;
+
+    const { state } = play(gameAfterWalking, 1);
+
+    expect(state.sporePatches[0].position).toEqual(gameAfterWalking.player.position);
+  });
+
+  test("is sown on Bintje when she pushes against a prop without moving", () => {
+    const barrel = MAP.props[0];
+    const againstBarrel = { x: barrel.position.x - barrel.radius - PLAYER.radius, y: barrel.position.y };
+    const pushingEast = { ...IDLE, move: { x: 1 as const, y: 0 as const } };
+
+    const { state } = play(gameWithReadyMushroom(againstBarrel), 1, pushingEast);
+
+    expect(state.sporePatches[0].position).toEqual(againstBarrel);
+  });
+
+  test("stays inside the map when Bintje walks towards its edge", () => {
+    const nearBottom = { x: center.x, y: MAP.height - 100 };
+
+    const { state } = play(gameWithReadyMushroom(nearBottom), 1, WALKING_SOUTH);
+
+    expect(state.sporePatches[0].position).toEqual({ x: center.x, y: MAP.height - PLAYER.radius });
+  });
+
+  test("hurts Bintje who keeps walking in a straight line", () => {
+    const sown = play(gameWithReadyMushroom(center), 1, WALKING_SOUTH).state;
+
+    const { state } = play(sown, SPORE_PATCH.warningTicks + TICKS_PER_SECOND, WALKING_SOUTH);
+
+    expect(state.player.vitamins).toBeGreaterThan(0);
+  });
+
+  test("does not hurt Bintje who turns back when it is sown", () => {
+    const sown = play(gameWithReadyMushroom(center), 1, WALKING_SOUTH).state;
+    const walkingNorth: TickInput = { ...IDLE, move: { x: 0, y: -1 } };
+
+    const { state } = play(sown, SPORE_PATCH.warningTicks + TICKS_PER_SECOND, walkingNorth);
+
+    expect(state.player.vitamins).toBe(0);
+  });
 
   test("is sown where Bintje stands, once the mushroom is ready", () => {
     const readying = play(gameWithMushroomAt(keptDistance), cooldownTicks - 1).state;
@@ -63,8 +133,7 @@ describe("the mushroom's spore patches", () => {
   });
 
   test("is not sown when Bintje is out of reach", () => {
-    const game = gameWithMushroomAt(keptDistance);
-    const ready = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
+    const ready = gameWithReadyMushroom(center);
     const outOfReach = movePlayerTo(ready, { x: center.x + keptDistance - range - 100, y: center.y });
 
     const { state } = play(outOfReach, 1);

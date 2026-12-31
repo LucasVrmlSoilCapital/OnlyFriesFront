@@ -36,6 +36,8 @@ export type UpgradeKind = "multiShot" | "blast" | "sprint";
 
 export interface Player {
   position: Point;
+  /** Le chemin fait pendant le dernier tick, sprint compris : nul quand la mascotte est arrêtée. */
+  lastStep: Point;
   ketchupCooldownTicks: number;
   /** Les tirs qui restent dans le pot. */
   shotsLeft: number;
@@ -97,7 +99,7 @@ export interface AimedGun extends KeptDistanceGun {
   type: "aimed";
 }
 
-/** Une arme qui sème une plaque de spores sous la mascotte, sans projectile. */
+/** Une arme qui sème une plaque de spores sur le chemin de la mascotte, sans projectile. */
 export interface SporeGun extends KeptDistanceGun {
   type: "spores";
 }

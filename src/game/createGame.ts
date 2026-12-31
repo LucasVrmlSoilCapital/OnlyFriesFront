@@ -9,6 +9,7 @@ export const createGame = (seed: number): GameState => ({
   nextId: 1,
   player: {
     position: { x: MAP.width / 2, y: MAP.height / 2 },
+    lastStep: { x: 0, y: 0 },
     ketchupCooldownTicks: 0,
     shotsLeft: KETCHUP.potSize,
     reloadTicksLeft: 0,

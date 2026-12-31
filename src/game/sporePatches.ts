@@ -1,7 +1,7 @@
-import { ENEMIES, SPORE_PATCH, TICKS_PER_SECOND, VITAMINS } from "./config";
-import { distanceBetween } from "./geometry";
+import { ENEMIES, PLAYER, SPORE_PATCH, TICKS_PER_SECOND, VITAMINS } from "./config";
+import { distanceBetween, keepInsideMap } from "./geometry";
 import { isTouchingZone, wearOffZones } from "./groundZones";
-import { GameState, SporePatch, StepResult } from "./state";
+import { GameState, Player, Point, SporePatch, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
 /** Passée l'alerte, la plaque est éclose : ses spores font monter les vitamines. */
@@ -12,11 +12,12 @@ export const dissipateSporePatches = (state: GameState): StepResult => ({
   events: [],
 });
 
-/** Un champignon prêt, avec la mascotte à portée, sème une plaque là où elle se tient. */
+/** Un champignon prêt, avec la mascotte à portée, sème une plaque là où la mascotte sera à l'éclosion si elle continue ainsi. */
 export const sowSporePatches = (state: GameState): StepResult => {
   let { nextId } = state;
   const sporePatches = [...state.sporePatches];
-  const target = state.player.position;
+  const { player } = state;
+  const patchPosition = positionAtBloom(player);
 
   const enemies = state.enemies.map((enemy) => {
     const { gun } = ENEMIES[enemy.kind];
@@ -25,11 +26,11 @@ export const sowSporePatches = (state: GameState): StepResult => {
     }
 
     const cooldown = tickDown(enemy.gunCooldownTicks);
-    if (cooldown > 0 || distanceBetween(enemy.position, target) > gun.range) {
+    if (cooldown > 0 || distanceBetween(enemy.position, player.position) > gun.range) {
       return { ...enemy, gunCooldownTicks: cooldown };
     }
 
-    sporePatches.push({ id: nextId++, position: target, ticksLeft: SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks });
+    sporePatches.push({ id: nextId++, position: patchPosition, ticksLeft: SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks });
 
     return { ...enemy, gunCooldownTicks: gun.cooldownTicks };
   });
@@ -49,6 +50,15 @@ export const breatheSpores = (state: GameState): StepResult => {
   const vitamins = Math.min(VITAMINS.full, player.vitamins + vitaminsOfTick(state.tick));
 
   return { state: { ...state, player: { ...player, vitamins } }, events: [] };
+};
+
+const positionAtBloom = ({ position, lastStep }: Player): Point => {
+  const pointAhead = {
+    x: position.x + lastStep.x * SPORE_PATCH.warningTicks,
+    y: position.y + lastStep.y * SPORE_PATCH.warningTicks,
+  };
+
+  return keepInsideMap(pointAhead, PLAYER.radius);
 };
 
 // Des vitamines entières : sur une seconde, les parts des ticks font `vitaminsPerSecond` au total.
