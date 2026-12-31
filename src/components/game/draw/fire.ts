@@ -53,17 +53,25 @@ const FLAME_PICTURES: Tongue[][] = [
   ],
 ];
 
-// Un rond de feu est fait des flammes de la traînée : une au milieu, et un cercle qui s'arrête à son bord.
-const BLAST_RING_FLAME_COUNT = 8;
-const BLAST_RING_RADIUS = FIRE_BLAST.radius - FIRE_TRAIL.radius;
-const BLAST_FLAME_OFFSETS = [
-  { x: 0, y: 0 },
-  ...Array.from({ length: BLAST_RING_FLAME_COUNT }, (_, index) => {
-    const angle = (index / BLAST_RING_FLAME_COUNT) * 2 * Math.PI;
+// Un rond de feu est fait des flammes de la traînée : une au milieu, et des cercles dont le dernier s'arrête à son bord.
+const OUTER_RING_RADIUS = FIRE_BLAST.radius - FIRE_TRAIL.radius;
+const WIDEST_GAP_BETWEEN_RINGS = 40;
+const BLAST_RING_COUNT = Math.ceil(OUTER_RING_RADIUS / WIDEST_GAP_BETWEEN_RINGS);
+// Chaque cercle porte six flammes de plus que le précédent, pour que l'écart entre deux flammes voisines reste le même d'un cercle à l'autre.
+const FLAMES_ADDED_PER_RING = 6;
 
-    return { x: Math.cos(angle) * BLAST_RING_RADIUS, y: Math.sin(angle) * BLAST_RING_RADIUS };
-  }),
-];
+const flameOffsetsOfRing = (ringNumber: number) => {
+  const radius = (OUTER_RING_RADIUS * ringNumber) / BLAST_RING_COUNT;
+  const flameCount = FLAMES_ADDED_PER_RING * ringNumber;
+
+  return Array.from({ length: flameCount }, (_, index) => {
+    const angle = (index / flameCount) * 2 * Math.PI;
+
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+  });
+};
+
+const BLAST_FLAME_OFFSETS = [{ x: 0, y: 0 }, ...Array.from({ length: BLAST_RING_COUNT }, (_, index) => flameOffsetsOfRing(index + 1)).flat()];
 
 export const flamesOfBlast = ({ id, position, ticksLeft }: FireBlast): GroundZone[] =>
   BLAST_FLAME_OFFSETS.map(({ x, y }, index) => ({ id: id + index, position: { x: position.x + x, y: position.y + y }, ticksLeft }));

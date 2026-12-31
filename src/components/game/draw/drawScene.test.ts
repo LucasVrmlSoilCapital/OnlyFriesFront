@@ -1,16 +1,17 @@
 import { AmmunitionKind, BossKind, EnemyKind, FIRE_BLAST, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
+import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
 import { gameWithPlayerAt } from "../../../game/testGames";
 import { BACKDROP_AREA, cameraOrigin, SHAKE_REACH } from "../camera";
-import { toView, VIEW } from "../projection";
+import { toMap, toView, VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
 import { createBackdrop, drawScene } from "./drawScene";
 import { installFakeCanvas } from "./fakeCanvas";
 import { Ctx, PALETTE } from "./pen";
 import { drawVegetable } from "./vegetables";
-import { createSpriteCache, SpriteCache, SpritePlace } from "./spriteCache";
+import { createSpriteCache, KeptDrawing, SpriteCache, SpritePlace } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
 const flyingShot = { id: 1, position: { x: 800, y: 500 }, velocity: { x: 12, y: 0 } };
@@ -461,15 +462,15 @@ const flyingCloudAt = (position: Point, id = 1): OnionCloud => ({ id, phase: "fl
 
 const cloudOnHer = (ticksLeft: number, id = 1): OnionCloud => ({ id, phase: "stuck", ticksLeft });
 
-// Où la scène colle les images gardées dont la clé commence par `keyStart`.
-const placesOfPictures = (scene: Scene, keyStart: string): SpritePlace[] => {
+// Les images gardées dont la clé commence par `keyStart`, avec la place où la scène les colle.
+const picturesOf = (scene: Scene, keyStart: string) => {
   const spriteCache = createSpriteCache(1);
-  const places: SpritePlace[] = [];
+  const pictures: { drawing: KeptDrawing; place: SpritePlace }[] = [];
   const recordingCache: SpriteCache = {
     startFrame: spriteCache.startFrame,
     draw: (ctx, drawing, place) => {
       if (drawing.key.startsWith(keyStart)) {
-        places.push(place);
+        pictures.push({ drawing, place });
       }
       spriteCache.draw(ctx, drawing, place);
     },
@@ -477,8 +478,11 @@ const placesOfPictures = (scene: Scene, keyStart: string): SpritePlace[] => {
   const { ctx } = canvases.contextOf(document.createElement("canvas"));
   drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: recordingCache });
 
-  return places;
+  return pictures;
 };
+
+// Où la scène colle les images gardées dont la clé commence par `keyStart`.
+const placesOfPictures = (scene: Scene, keyStart: string): SpritePlace[] => picturesOf(scene, keyStart).map(({ place }) => place);
 
 describe("a flying onion cloud", () => {
   const besideHer = { x: center.x + 200, y: center.y };
@@ -764,6 +768,18 @@ const sceneWithBlasts = (positions: Point[], { ticksLeft = FIRE_BLAST.burnTicks 
   return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, fireBlasts } };
 };
 
+// Les points d'une grille au pas de `SAMPLE_STEP` unités qui tombent dans le disque.
+const SAMPLE_STEP = 5;
+const pointsOfDisc = (center: Point, radius: number): Point[] => {
+  const offsets = Array.from({ length: Math.floor((2 * radius) / SAMPLE_STEP) + 1 }, (_, index) => index * SAMPLE_STEP - radius);
+  const grid = offsets.flatMap((dx) => offsets.map((dy) => ({ x: center.x + dx, y: center.y + dy })));
+
+  return grid.filter((point) => distanceBetween(point, center) <= radius);
+};
+
+// La marge que l'image garde autour de la marque reste sous cette limite : une largeur de trait, arrondie au pixel supérieur.
+const MAX_MARGIN_AROUND_MARK = 5;
+
 describe("a blast of fire", () => {
   const besideHer = { x: center.x + 200, y: center.y };
 
@@ -778,12 +794,28 @@ describe("a blast of fire", () => {
     expect(flames.some((flame) => flame.y > blastCenter.y + halfRadius / 2)).toBe(true);
   });
 
+  test("fills its disc with flames, with no bare ring between them or at its edge", () => {
+    const flames = placesOfPictures(sceneWithBlasts([besideHer]), "flame ").map((flame) => toMap(flame));
+
+    const barePoints = pointsOfDisc(besideHer, FIRE_BLAST.radius).filter((point) => flames.every((flame) => distanceBetween(point, flame) > 1.5 * FIRE_TRAIL.radius));
+    expect(barePoints).toEqual([]);
+  });
+
   test("marks the ground where it burns, once for each blast", () => {
     const scene = sceneWithBlasts([center, besideHer]);
 
     const marks = placesOfPictures(scene, "blast scorch");
 
     expect(marks.map(({ x, y }) => ({ x, y }))).toEqual([toView(center), toView(besideHer)]);
+  });
+
+  test("marks the ground as far as the edge of its disc", () => {
+    const [mark] = picturesOf(sceneWithBlasts([center]), "blast scorch");
+
+    const discPointDrawnRightmost = { x: FIRE_BLAST.radius * Math.SQRT1_2, y: -FIRE_BLAST.radius * Math.SQRT1_2 };
+    const discHalfWidth = toView(discPointDrawnRightmost).x;
+    expect(mark.drawing.box.right).toBeGreaterThanOrEqual(discHalfWidth);
+    expect(mark.drawing.box.right).toBeLessThan(discHalfWidth + MAX_MARGIN_AROUND_MARK);
   });
 
   // La marque au sol et les deux images entre lesquelles la flamme vacille.

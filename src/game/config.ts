@@ -126,7 +126,7 @@ export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36
 export const FIRE_TRAIL = { radius: 22, ticksBetweenFlames: 3, burnTicks: 2 * TICKS_PER_SECOND, vitaminsPerSecond: 10 };
 
 // Le rond de feu que le piment allume autour de lui à la fin de sa charge.
-export const FIRE_BLAST = { radius: 70, burnTicks: 2 * TICKS_PER_SECOND, vitaminsPerSecond: 10 };
+export const FIRE_BLAST = { radius: 140, burnTicks: 2 * TICKS_PER_SECOND, vitaminsPerSecond: 10 };
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 

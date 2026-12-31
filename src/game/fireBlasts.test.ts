@@ -61,8 +61,8 @@ const gameWithBlastsAt = (positions: Point[]): GameState => {
 };
 
 describe("Bintje in a blast", () => {
-  test("gains 10 vitamins each second, as far as its edge", () => {
-    const atEdge = { x: center.x + FIRE_BLAST.radius + PLAYER.radius - 1, y: center.y };
+  test("gains 10 vitamins each second, as far as 140 from its middle, plus her own radius", () => {
+    const atEdge = { x: center.x + 140 + PLAYER.radius - 1, y: center.y };
 
     const { state } = play(gameWithBlastsAt([atEdge]), TICKS_PER_SECOND);
 
