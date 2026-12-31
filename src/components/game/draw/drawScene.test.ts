@@ -1,4 +1,4 @@
-import { AmmunitionKind, BossKind, EnemyKind, FLORET_GUN, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
+import { AmmunitionKind, BossKind, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -624,6 +624,44 @@ describe("a spore patch", () => {
   test("fades as its time runs out", () => {
     const fresh = pasteOpacitiesOf(sceneWithPatches([center]));
     const ending = pasteOpacitiesOf(sceneWithPatches([center], { ticksLeft: 3 }));
+
+    expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
+  });
+});
+
+// Des feux en file à l'ouest de la mascotte, assez près pour être tous à l'écran.
+const sceneWithFlames = (count: number, { ticksLeft = FIRE_TRAIL.burnTicks } = {}): Scene => {
+  const trailFlames = Array.from({ length: count }, (_, index) => ({ id: index + 1, position: { x: center.x - 20 * index, y: center.y }, ticksLeft }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, trailFlames } };
+};
+
+describe("a trail of fire", () => {
+  // La marque au sol et les deux images entre lesquelles la flamme vacille.
+  test("costs no more than three paints, however long it is", () => {
+    const withTrail = sceneWithFlames(12);
+    const withoutTrail = sceneWithFlames(0);
+    const paintedFrames = [0, 8, 16, 900];
+
+    const paintCountWithTrail = countPaints(...paintedFrames.map((frame) => ({ ...withTrail, frame })));
+    const paintCountWithoutTrail = countPaints(...paintedFrames.map((frame) => ({ ...withoutTrail, frame })));
+
+    expect(paintCountWithTrail - paintCountWithoutTrail).toBe(3);
+  });
+
+  test("flickers: its flame changes picture from one moment to the next", () => {
+    const withFlame = sceneWithFlames(1);
+    const withoutFlame = sceneWithFlames(0);
+    const extraPaintsOfLaterFrame = (scene: Scene) => countPaints(scene, { ...scene, frame: 8 }) - countPaints(scene);
+
+    const flickerPaintCount = extraPaintsOfLaterFrame(withFlame) - extraPaintsOfLaterFrame(withoutFlame);
+
+    expect(flickerPaintCount).toBe(1);
+  });
+
+  test("fades as its time runs out", () => {
+    const fresh = pasteOpacitiesOf(sceneWithFlames(1));
+    const ending = pasteOpacitiesOf(sceneWithFlames(1, { ticksLeft: 3 }));
 
     expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
   });

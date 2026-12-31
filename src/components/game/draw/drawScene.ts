@@ -1,4 +1,4 @@
-import { carriedOnionCloudsOf, ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isCrying, lostLayersOf, MAP, Point, speedUpReceivedBy } from "../../../game";
+import { carriedOnionCloudsOf, ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, isCrying, lostLayersOf, MAP, Point, speedUpReceivedBy, TrailFlame } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -6,6 +6,7 @@ import { SHOT_HEIGHT, toView, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToThrow, isJumping, mascotFace, nearestEnemyPosition, Scene, SHOOTING_TICKS } from "../scene";
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
+import { drawScorch, drawTrailFlame } from "./fireTrail";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { drawOnionCloudBack, drawOnionCloudFront } from "./onionCloud";
@@ -85,6 +86,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   const enemiesOnScreen = game.enemies.filter((enemy) => isAirborne(enemy) || isOnScreen(enemy));
   const cloudsOnScreen = [...game.onionClouds, ...carriedOnionCloudsOf(game.enemies)].filter(isOnScreen);
   const patchesOnScreen = game.sporePatches.filter(isOnScreen);
+  const flamesOnScreen = game.trailFlames.filter(isOnScreen);
   const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
   // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
   const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
@@ -108,6 +110,8 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       // La portée d'un ail peut entrer à l'écran alors qu'il n'y est pas.
       game.enemies.forEach((enemy) => drawSpeedUpReach(ctx, spriteCache, enemy));
       patchesOnScreen.forEach((patch) => drawSporePatch(ctx, spriteCache, patch, frame));
+      // Les marques au sol passent avant toutes les flammes : aucune n'en couvre une.
+      flamesOnScreen.forEach((flame) => drawScorch(ctx, spriteCache, flame));
       cloudsOnScreen.forEach((cloud) => drawOnionCloudBack(ctx, spriteCache, cloud, frame));
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
@@ -115,7 +119,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       // La poussière reste au sol, derrière la mascotte.
       scene.effects.filter(isOnFloor).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerRing(ctx, scene);
-      spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen })
+      spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen, flamesOnScreen })
         .sort((one, other) => one.depth - other.depth)
         .forEach((sprite) => sprite.draw());
       // Devant les personnages, pas devant les tirs : ceux des ennemis doivent se voir.
@@ -171,9 +175,10 @@ interface SpriteSetting {
   spriteCache: SpriteCache;
   isOnScreen: (thing: { position: Point }) => boolean;
   enemiesOnScreen: Enemy[];
+  flamesOnScreen: TrailFlame[];
 }
 
-const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen }: SpriteSetting): Sprite[] => {
+const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen, flamesOnScreen }: SpriteSetting): Sprite[] => {
   const { game, frame } = scene;
   const depthOf = ({ x, y }: Point) => x + y;
 
@@ -183,6 +188,8 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
     depth: depthOf(enemy.position),
     draw: () => drawEnemy(ctx, scene, enemy, spriteCache),
   }));
+  // Les flammes se rangent parmi les personnages : la mascotte qui s'y tient en a devant elle.
+  const flames = flamesOnScreen.map((flame) => ({ depth: depthOf(flame.position), draw: () => drawTrailFlame(ctx, spriteCache, flame, frame) }));
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
     depth: depthOf(position),
     draw: () => {
@@ -195,7 +202,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
   const mascotDepth = game.isOver ? Number.POSITIVE_INFINITY : depthOf(game.player.position);
   const mascot = { depth: mascotDepth, draw: () => drawPlayer(ctx, scene, aimedPoint) };
 
-  return [...props, ...drops, ...enemies, ...lurkers, mascot];
+  return [...props, ...drops, ...enemies, ...flames, ...lurkers, mascot];
 };
 
 const drawEnemy = (ctx: Ctx, scene: Scene, enemy: Enemy, spriteCache: SpriteCache) => {
