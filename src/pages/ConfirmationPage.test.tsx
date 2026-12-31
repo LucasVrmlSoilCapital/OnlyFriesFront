@@ -15,6 +15,7 @@ jest.mock("../contexts/AuthContext", () => ({
 
 // Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
 const mockNavigate = jest.fn();
+let mockSessionCode = "OPEN01";
 jest.mock(
   "react-router-dom",
   () => ({
@@ -23,7 +24,7 @@ jest.mock(
         {children}
       </a>
     ),
-    useParams: () => ({ sessionCode: "OPEN01" }),
+    useParams: () => ({ sessionCode: mockSessionCode }),
     useNavigate: () => mockNavigate,
   }),
   { virtual: true }
@@ -95,11 +96,15 @@ const confirmThePayment = async () => {
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
 };
 
+// La pluie part d'un effet, après l'affichage du titre : avant de dire qu'il ne pleut pas, on laisse les effets passer.
+const letEffectsRun = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+
 const confirmTheGroupOrder = async () =>
   fireEvent.click(await screen.findByRole("button", { name: "Confirmer que la commande est passée" }));
 
 describe("ConfirmationPage", () => {
   beforeEach(() => {
+    localStorage.clear();
     jest.spyOn(window, "confirm");
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
     (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
@@ -1045,5 +1050,103 @@ describe("ConfirmationPage", () => {
 
     await screen.findByRole("heading", { name: "Commande payée !" });
     expect(gameButton()).not.toBeInTheDocument();
+  });
+
+  test("a rain of fries falls when the owner confirms the group order", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByRole("button", { name: "Confirmer que la commande est passée" });
+    expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
+
+    await confirmTheGroupOrder();
+
+    expect(await screen.findByTestId("fry-rain")).toBeInTheDocument();
+  });
+
+  test("a participant gets the rain when their open page learns that the order is placed", async () => {
+    jest.useFakeTimers();
+    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByRole("heading", { name: "Commande payée !" });
+    expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+
+    await act(async () => {
+      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+    });
+
+    expect(screen.getByTestId("fry-rain")).toBeInTheDocument();
+    jest.useRealTimers();
+  });
+
+  test("a participant gets the rain when they open the page of a placed order", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByTestId("fry-rain")).toBeInTheDocument();
+  });
+
+  test("a participant left out of the group order gets no rain", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Commande non incluse" });
+    await letEffectsRun();
+    expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
+  });
+
+  test("the rain does not fall again when the page is opened a second time", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    const view = render(<ConfirmationPage userId="ada" />);
+    await screen.findByTestId("fry-rain");
+    view.unmount();
+
+    render(<ConfirmationPage userId="ada" />);
+
+    await screen.findByRole("heading", { name: "Commande confirmée !" });
+    await letEffectsRun();
+    expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
+  });
+
+  test("the rain of one session does not take away the rain of another one", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    mockSessionCode = "LAST01";
+    const { unmount: leaveLastSessionPage } = render(<ConfirmationPage userId="ada" />);
+    await screen.findByTestId("fry-rain");
+    leaveLastSessionPage();
+    mockSessionCode = "OPEN01";
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByTestId("fry-rain")).toBeInTheDocument();
+  });
+
+  test("a person who shares the browser with another one still gets their own rain", async () => {
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    const { unmount: leaveGracePage } = render(<ConfirmationPage userId="grace" />);
+    await screen.findByTestId("fry-rain");
+    leaveGracePage();
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByTestId("fry-rain")).toBeInTheDocument();
+  });
+
+  test("the rain of a page in a hidden tab waits until the person looks at it", async () => {
+    const visibility = jest.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    render(<ConfirmationPage userId="ada" />);
+    await screen.findByRole("heading", { name: "Commande confirmée !" });
+    await letEffectsRun();
+    expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
+
+    visibility.mockReturnValue("visible");
+    fireEvent(document, new Event("visibilitychange"));
+
+    expect(screen.getByTestId("fry-rain")).toBeInTheDocument();
+    visibility.mockRestore();
   });
 });

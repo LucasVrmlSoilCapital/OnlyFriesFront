@@ -6,6 +6,7 @@ export { CategoryChips } from './CategoryChips';
 export { Checkbox } from './Checkbox';
 export { Field } from './Field';
 export { FriesLoader } from './FriesLoader';
+export { FryRain } from './FryRain';
 export { LoadingSpinner } from './LoadingSpinner';
 export { LostMascot } from './LostMascot';
 export { MessageScreen } from './MessageScreen';

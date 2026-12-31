@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
+import { ConfirmedOrderRain } from "../components/session/ConfirmedOrderRain";
 import { GameLauncher } from "../components/game";
 import { FriesLoader, LoadingSpinner } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
@@ -87,6 +88,8 @@ export const ConfirmationPage = (userId: any) => {
   const isOwnerOfPlacedGroupOrder = isMainUser && (isOrdered || hasJustConfirmedOrder);
 
   const isOwnerOfClosedSession = isMainUser && isClosed && !isOwnerOfPlacedGroupOrder;
+
+  const isGroupOrderPlaced = isOrdered || isOwnerOfPlacedGroupOrder;
 
   // Le jeu fait patienter : il faut une commande, et rien à payer pour qu'elle parte.
   const isStillToPay = isPayingParticipant && userTotal > 0 && !hasPaid;
@@ -194,6 +197,10 @@ export const ConfirmationPage = (userId: any) => {
 
   return (
     <div data-testid="confirmation-page" className={`flex-1 ${YELLOW_AREA_CLASSES}`}>
+      {isGroupOrderPlaced && !isOrderLeftOut && sessionCode && (
+        <ConfirmedOrderRain sessionCode={sessionCode} userId={userId.userId} />
+      )}
+
       <div className="space-y-between pb-section pt-inside">
         {/* Bouton retour - caché si la session est clôturée, si la commande groupée est passée, ou si la commande de la personne est payée */}
         {!isClosed && !isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
