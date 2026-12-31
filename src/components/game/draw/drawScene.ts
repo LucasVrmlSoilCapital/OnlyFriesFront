@@ -9,6 +9,7 @@ import { drawArrow } from "./arrowBadge";
 import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { drawOnionCloudBack, drawOnionCloudFront } from "./onionCloud";
+import { drawSporePatch } from "./sporePatch";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
 import { drawKeptVegetable, drawVegetable, VegetablePose } from "./vegetables";
@@ -82,6 +83,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   // Un légume en l'air peut se voir quand sa place au sol est hors de l'écran.
   const enemiesOnScreen = game.enemies.filter((enemy) => isAirborne(enemy) || isOnScreen(enemy));
   const cloudsOnScreen = game.onionClouds.filter(isOnScreen);
+  const patchesOnScreen = game.sporePatches.filter(isOnScreen);
   const target = isAutoShootingOn ? nearestEnemyPosition(game) : null;
   // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
   const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
@@ -102,6 +104,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       if (game.boostTicks.mayo > 0) {
         enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, spriteCache, enemy, frame));
       }
+      patchesOnScreen.forEach((patch) => drawSporePatch(ctx, spriteCache, patch, frame));
       cloudsOnScreen.forEach((cloud) => drawOnionCloudBack(ctx, spriteCache, cloud, frame));
       // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));

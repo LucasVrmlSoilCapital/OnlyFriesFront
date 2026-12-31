@@ -1,4 +1,4 @@
-import { BossKind, KETCHUP, ONION_CLOUD, Point, sightCenter } from "../../../game";
+import { BossKind, KETCHUP, ONION_CLOUD, Point, sightCenter, SPORE_PATCH } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -373,6 +373,16 @@ describe("Bintje during a reload", () => {
   });
 });
 
+// La transparence sous laquelle chaque image gardée est posée.
+const pasteOpacitiesOf = (scene: Scene) => {
+  const opacities: number[] = [];
+  const { ctx } = canvases.contextOf(document.createElement("canvas"));
+  ctx.drawImage = (() => void opacities.push(ctx.globalAlpha ?? 1)) as typeof ctx.drawImage;
+  drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
+
+  return opacities;
+};
+
 const sceneWithClouds = (positions: Point[], { ticksLeft = ONION_CLOUD.ticks } = {}): Scene => {
   const onionClouds = positions.map((position, index) => ({ id: index + 1, position, ticksLeft }));
 
@@ -400,16 +410,6 @@ describe("an onion cloud", () => {
     expect(paintCountOfSix).toBe(paintCountOfOne);
   });
 
-  // La transparence sous laquelle chaque image gardée est posée.
-  const pasteOpacitiesOf = (scene: Scene) => {
-    const opacities: number[] = [];
-    const { ctx } = canvases.contextOf(document.createElement("canvas"));
-    ctx.drawImage = (() => void opacities.push(ctx.globalAlpha ?? 1)) as typeof ctx.drawImage;
-    drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) });
-
-    return opacities;
-  };
-
   test("fades as its time runs out", () => {
     const fresh = pasteOpacitiesOf(sceneWithClouds([center]));
     const ending = pasteOpacitiesOf(sceneWithClouds([center], { ticksLeft: 3 }));
@@ -431,5 +431,66 @@ describe("Bintje and the onion clouds", () => {
     const colors = fillColorsOf(sceneWithClouds([beside]));
 
     expect(colors).not.toContain(PALETTE.tear);
+  });
+});
+
+const freshPatchTicks = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
+
+const sceneWithPatches = (positions: Point[], { ticksLeft = SPORE_PATCH.bloomTicks } = {}): Scene => {
+  const sporePatches = positions.map((position, index) => ({ id: index + 1, position, ticksLeft }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, sporePatches } };
+};
+
+describe("a spore patch", () => {
+  test.each([
+    { state: "warning", ticksLeft: freshPatchTicks },
+    { state: "bloomed", ticksLeft: SPORE_PATCH.bloomTicks },
+  ])("that is $state is painted once, then pasted on the next frames", ({ ticksLeft }) => {
+    const scene = sceneWithPatches([center], { ticksLeft });
+    const sceneWithoutPatch = sceneWithPatches([]);
+
+    const paintCountWithPatch = countPaints(scene, { ...scene, frame: 900 });
+    const paintCountWithoutPatch = countPaints(sceneWithoutPatch, { ...sceneWithoutPatch, frame: 900 });
+
+    expect(paintCountWithPatch - paintCountWithoutPatch).toBe(1);
+  });
+
+  test("costs no more paints when there are six", () => {
+    const sixPositions = [0, 1, 2, 3, 4, 5].map((index) => ({ x: center.x + 30 * index, y: center.y }));
+
+    const paintCountOfSix = countPaints(sceneWithPatches(sixPositions));
+    const paintCountOfOne = countPaints(sceneWithPatches([center]));
+
+    expect(paintCountOfSix).toBe(paintCountOfOne);
+  });
+
+  // Les méthodes du canvas qui peignent une image, dans l'ordre, sans leurs arguments ni leur place : le battement de la
+  // plaque ne compte pas.
+  const paintMethodsOf = (scene: Scene) => pictureOfFrame(scene, document.createElement("canvas")).map((mark) => JSON.parse(mark)[0]);
+
+  test("looks another way once it has bloomed", () => {
+    const warning = sceneWithPatches([center], { ticksLeft: freshPatchTicks });
+
+    const paintMethods = paintMethodsOf(sceneWithPatches([center]));
+
+    expect(paintMethods).not.toEqual(paintMethodsOf(warning));
+  });
+
+  test("is painted again when it blooms", () => {
+    const warning = sceneWithPatches([center], { ticksLeft: freshPatchTicks });
+    const sceneWithoutPatch = sceneWithPatches([]);
+
+    const paintCountWithPatch = countPaints(warning, sceneWithPatches([center]));
+    const paintCountWithoutPatch = countPaints(sceneWithoutPatch, sceneWithoutPatch);
+
+    expect(paintCountWithPatch - paintCountWithoutPatch).toBe(2);
+  });
+
+  test("fades as its time runs out", () => {
+    const fresh = pasteOpacitiesOf(sceneWithPatches([center]));
+    const ending = pasteOpacitiesOf(sceneWithPatches([center], { ticksLeft: 3 }));
+
+    expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
   });
 });

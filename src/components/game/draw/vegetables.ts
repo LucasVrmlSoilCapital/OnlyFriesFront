@@ -528,7 +528,7 @@ const VEGETABLES: Record<EnemyKind, Vegetable> = {
   pea: { scale: 0.24, box: boxAround(48, -70, 11), shadowWidth: 16, pace: 0.5, draw: drawPea },
   chili: { scale: 0.37, box: boxAround(60, -119, 13), shadowWidth: 24, pace: 0.34, draw: drawChili },
   onion: { scale: 0.46, box: boxAround(81, -153, 19), shadowWidth: 40, pace: 0.18, draw: drawOnion },
-  mushroom: { scale: 0.36, box: boxAround(58, -112, 13), shadowWidth: 26, pace: 0.3, draw: drawMushroom },
+  mushroom: { scale: 0.36, box: boxAround(64, -112, 13), shadowWidth: 26, pace: 0.3, draw: drawMushroom },
   sprout: { scale: 0.62, box: boxAround(139, -229, 28), shadowWidth: 68, pace: 0.11, draw: drawSprout },
   endive: { scale: 0.6, box: boxAround(120, -240, 28), shadowWidth: 58, pace: 0.13, draw: drawEndive },
   endiveHeart: { scale: 0.52, box: boxAround(100, -160, 24), shadowWidth: 40, pace: 0.34, draw: drawEndiveHeart },
