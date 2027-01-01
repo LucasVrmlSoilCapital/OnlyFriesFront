@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { gameWithPlayerAt } from "../../game/testGames";
+import { gameAwaitingOffer, gameWithPlayerAt } from "../../game/testGames";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 import * as scene from "./scene";
@@ -177,7 +177,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame = installFrameDriver();
     const waitingScene = {
       ...createScene(1),
-      game: { ...gameWithPlayerAt({ x: 500, y: 500 }), upgradeOfferTicks: 0 },
+      game: gameAwaitingOffer(gameWithPlayerAt({ x: 500, y: 500 }), ["sprint"]),
     };
     vi.spyOn(scene, "createScene").mockReturnValue(waitingScene);
   });

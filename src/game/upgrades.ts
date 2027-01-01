@@ -7,7 +7,7 @@ export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint"];
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
 export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefined): GameState => {
-  if (kind === undefined || !canChooseUpgrade(state.upgrades, kind)) {
+  if (kind === undefined || !state.upgradeOffer.includes(kind)) {
     return state;
   }
 

@@ -1,6 +1,6 @@
 import { BURGER, ENEMIES, KETCHUP, PLAYER, TICKS_PER_SECOND, UPGRADES, VITAMINS } from "./config";
 import { GameState, UpgradeKind } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
+import { addEnemy, gameAwaitingOffer, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 import { isAwaitingUpgrade } from "./upgrades";
 
 const center = { x: 500, y: 500 };
@@ -47,6 +47,14 @@ describe("after a boss is beaten", () => {
     expect(picked.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 1 });
     expect(state.tick).toBe(waiting.tick + 1);
     expect(state.upgradeOfferTicks).toBeNull();
+  });
+
+  test("a card outside the offer is refused and the game keeps waiting", () => {
+    const waiting = gameAwaitingOffer(gameWithPlayerAt(center), ["multiShot", "blast"]);
+
+    const { state } = play(waiting, 1, { ...IDLE, chosenUpgrade: "sprint" });
+
+    expect(state).toEqual(waiting);
   });
 
   test("a mascot that falls just as the choice is due gets no choice", () => {
@@ -135,7 +143,7 @@ describe("the bigger burger blast", () => {
   });
 
   test("comes with two more burgers", () => {
-    const waiting: GameState = { ...gameWithPlayerAt(center), upgradeOfferTicks: 0 };
+    const waiting = gameAwaitingOffer(gameWithPlayerAt(center), ["blast"]);
 
     const { state } = play(waiting, 1, { ...IDLE, chosenUpgrade: "blast" });
 
@@ -173,7 +181,9 @@ describe("the longer sprint", () => {
 
 describe("the highest level of an upgrade", () => {
   test("an upgrade picked twice cannot be picked again", () => {
-    const waiting: GameState = { ...gameWithUpgrade("sprint", 2), upgradeOfferTicks: 0 };
+    const game = { ...bossAboutToFall(), upgrades: { multiShot: 0, blast: 0, sprint: 2 } };
+    const beaten = play(game, 30, { ...IDLE, shootAt: east }).state;
+    const waiting = play(beaten, UPGRADES.offerDelayTicks).state;
 
     const { state } = play(waiting, 1, { ...IDLE, chosenUpgrade: "sprint" });
 

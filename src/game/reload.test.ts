@@ -1,7 +1,7 @@
 import { KETCHUP, PLAYER, TICKS_PER_SECOND } from "./config";
 import { createGame } from "./createGame";
 import { GameEvent, GameState } from "./state";
-import { gameWithPlayerAt, IDLE, play } from "./testGames";
+import { gameAwaitingOffer, gameWithPlayerAt, IDLE, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const shootEast = { ...IDLE, shootAt: { x: 800, y: 500 } };
@@ -123,7 +123,7 @@ describe("the reload key", () => {
 
 describe("a reload once started", () => {
   test("waits while the game waits for the choice of an upgrade, then ends", () => {
-    const waiting = { ...gameWithPotJustEmptied(), upgradeOfferTicks: 0 };
+    const waiting = gameAwaitingOffer(gameWithPotJustEmptied(), ["sprint"]);
 
     const stopped = play(waiting, 2 * TICKS_PER_SECOND).state;
     const resumed = play(stopped, 1, { ...IDLE, chosenUpgrade: "sprint" }).state;

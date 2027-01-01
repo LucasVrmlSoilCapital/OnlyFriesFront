@@ -233,7 +233,7 @@ describe("the upgrade after the duo", () => {
     const lastBoss = { ...gameWithOneBossLeft.enemies[0], health: 0 };
 
     const gameAwaitingUpgrade = play({ ...gameWithOneBossLeft, enemies: [lastBoss] }, UPGRADES.offerDelayTicks + 1).state;
-    const gameAfterUpgrade = play(gameAwaitingUpgrade, 1, { ...IDLE, chosenUpgrade: "sprint" }).state;
+    const gameAfterUpgrade = play(gameAwaitingUpgrade, 1, { ...IDLE, chosenUpgrade: gameAwaitingUpgrade.upgradeOffer[0] }).state;
     const gameTenSecondsLater = play(gameAfterUpgrade, 10 * TICKS_PER_SECOND).state;
 
     expect(isAwaitingUpgrade(gameAwaitingUpgrade)).toBe(true);

@@ -2,7 +2,7 @@ import { WAVES } from "./config";
 import { createGame } from "./createGame";
 import { createEnemy } from "./enemies";
 import { stepGame } from "./stepGame";
-import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput } from "./state";
+import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput, UpgradeKind } from "./state";
 
 export const IDLE: TickInput = { move: { x: 0, y: 0 }, shootAt: null, isAutoShot: false, throwAt: null, isReloadKeyPressed: false, isSprintKeyHeld: false };
 
@@ -28,6 +28,13 @@ export const addDrop = (game: GameState, kind: DropKind, position: Point): GameS
 
   return { ...game, nextId: game.nextId + 1, drops: [...game.drops, drop] };
 };
+
+/** La partie qui attend que le joueur choisisse l'une de ces cartes. */
+export const gameAwaitingOffer = (game: GameState, offer: UpgradeKind[]): GameState => ({
+  ...game,
+  upgradeOfferTicks: 0,
+  upgradeOffer: offer,
+});
 
 export const play = (start: GameState, ticks: number, input: TickInput = IDLE): StepResult => {
   let state = start;
