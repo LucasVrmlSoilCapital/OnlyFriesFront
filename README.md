@@ -76,12 +76,10 @@ A sentence with a bold or styled part stays one entry, with a named tag, and goe
   i18nKey="payment.transfer"
   values={{ amount, name }}
   components={{ bold: <span className="font-bold" /> }}
-  tOptions={{ interpolation: { escapeValue: true } }}
-  shouldUnescape
 />
 ```
 
-The last two props stop a value typed by a person from being read as a tag.
+`Trans` escapes the values itself, so a name typed by a person is never read as a tag.
 
 ### Prices, distances, the language itself
 
