@@ -1,4 +1,4 @@
-import { getLanguage } from "../i18n";
+import { getLanguage, i18n } from "../i18n";
 import { MenuItemOptionT, OptionChoiceT } from "../types/menu";
 
 /** Fritzy's name in the language shown, else its French one, else its English one. Empty when it has none. */
@@ -30,11 +30,12 @@ interface ChosenChoice {
 }
 
 /**
- * The name to show for a choice held by a cart or a saved order. They keep its French name only: the English one is
- * read from the item's groups of options.
+ * The name of a choice in the app's language: the menu's English one in English when it has one, else `frenchName`. A
+ * choice the menu lists without a name gets the placeholder.
  */
 export const getChosenChoiceName = (options: MenuItemOptionT[], { groupId, choiceId, frenchName }: ChosenChoice): string => {
   const menuChoice = findMenuChoice(findMenuGroup(options, groupId), choiceId);
+  if (menuChoice && !getMenuName(menuChoice.name)) return i18n.t("order.options.unnamedChoice");
 
   return getMenuName({ fr: frenchName, en: menuChoice?.name.en ?? "" });
 };

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { OrderPage } from "./OrderPage";
+import { OrderReceipt } from "../components/payment/OrderReceipt";
 import { getMenu } from "../api/menu";
 import { getRestaurant } from "../api/restaurant";
 import { getSession } from "../api/sessions";
@@ -287,6 +288,25 @@ describe("OrderPage", () => {
         ],
       }),
     ]);
+  });
+
+  test("a group and a choice Fritzy leaves unnamed are saved as shown, so the receipt never reads \"Choice ()\"", async () => {
+    const unnamedChoice = { ...toppingsOption.options[0], name: { fr: "" } };
+    const unnamedGroup = { ...toppingsOption, name: { fr: "" }, options: [unnamedChoice] };
+    (getMenu as Mock).mockResolvedValue([{ ...smallFries, options: [unnamedGroup] }]);
+    (setItems as Mock).mockReturnValue(noAnswer());
+    const orderPage = render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add Small fries" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Choice" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm my order" }));
+    const [, savedItems] = (setItems as Mock).mock.lastCall!;
+    orderPage.unmount();
+    const receiptItems = [{ ...savedItems[0], id: 1, price_total: 3 }];
+    render(<OrderReceipt title="Order" personName="Ada" items={receiptItems} serviceFee={0} total={3} hasPaid={false} hasJustPaid={false} />);
+
+    expect(screen.getByRole("listitem")).toHaveTextContent("Choice (Option)");
   });
 
   test("in French, the order saves the French names only", async () => {

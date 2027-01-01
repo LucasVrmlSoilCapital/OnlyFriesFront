@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { i18n } from '../i18n';
 import { CartItem } from './useCart';
 import { SelectedOption } from '../types/menu';
 import { findMenuGroup, getChosenChoiceName, getMenuName, toSavedName } from '../utils/menuName';
@@ -59,7 +60,7 @@ const toOrderExtras = ({ item, selectedOptions = [] }: CartItem) =>
 
 const toGroupExtras = (item: CartItem["item"], { optionId, optionName, choices }: SelectedOption) => {
   const menuGroup = findMenuGroup(item.options, optionId);
-  const groupName = getMenuName(menuGroup?.name ?? { fr: optionName });
+  const groupName = getMenuName(menuGroup?.name ?? { fr: optionName }) || i18n.t("order.options.unnamedOption");
 
   return choices.map(({ choiceId, choiceName, price }) => {
     const chosenChoice = { groupId: optionId, choiceId, frenchName: choiceName };
