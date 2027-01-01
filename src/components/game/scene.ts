@@ -13,6 +13,7 @@ import {
   GameEvent,
   GameState,
   hasPot,
+  heldWeapon,
   isAirborne,
   lostLayersOf,
   Point,
@@ -67,8 +68,11 @@ type EffectContent =
   | { type: "dust"; position: Point }
   | { type: "shake" };
 
-/** Ce qu'un tick a fait : les événements des règles, et ceux que seule la scène connaît (le sifflet du train, le départ du sprint). */
-export type SceneEvent = GameEvent | { type: "trainWhistle" } | { type: "sprintStart" };
+/**
+ * Ce qu'un tick a fait : les événements des règles, et ceux que seule la scène connaît (le sifflet du train, le départ du
+ * sprint, la fourchette lancée).
+ */
+export type SceneEvent = GameEvent | { type: "trainWhistle" } | { type: "sprintStart" } | { type: "forkThrown" };
 
 export type Effect = EffectContent & { age: number };
 
@@ -183,7 +187,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
     enemyLooks: nextEnemyLooks(scene, game, events),
     effects: [...ongoingEffects, ...newEffects],
     stains: [...scene.stains, ...newStains].slice(-MAXIMUM_STAINS),
-    events: [...events, ...soundOnlyEvents],
+    events: [...withForksThrown(events, game.upgrades), ...soundOnlyEvents],
   };
 };
 
@@ -278,6 +282,15 @@ const stoppedShotsOf = (previous: Shot[], current: Shot[], splat: SplatKind) => 
       position: { x: position.x + velocity.x, y: position.y + velocity.y },
       splat,
     }));
+};
+
+// L'événement `shotFired` ne dit pas avec quoi la mascotte tire : avec le pic à frites, son tir est une fourchette lancée.
+const withForksThrown = (events: GameEvent[], upgrades: GameState["upgrades"]): SceneEvent[] => {
+  if (heldWeapon(upgrades) !== "picAFrites") {
+    return events;
+  }
+
+  return events.map((event) => (event.type === "shotFired" && event.shooter === "player" ? { type: "forkThrown" } : event));
 };
 
 const shotsOfKind = ({ enemyShots }: GameState, kind: AmmunitionKind) =>

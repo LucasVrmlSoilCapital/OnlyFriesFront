@@ -8,6 +8,8 @@ const soundOf = (event: SceneEvent): SoundName[] => {
   switch (event.type) {
     case "shotFired":
       return event.shooter === "player" ? ["shot"] : [];
+    case "forkThrown":
+      return ["forkThrow"];
     case "enemyHit":
       return ["enemyHit"];
     case "playerHit":

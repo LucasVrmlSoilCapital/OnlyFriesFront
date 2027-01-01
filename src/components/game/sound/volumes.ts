@@ -3,6 +3,7 @@ import { SoundName } from "./gameAudio";
 /** Le volume de chaque son, de 0 à 1 : à régler à l'oreille. */
 export const SOUND_VOLUMES: Record<SoundName, number> = {
   shot: 0.08,
+  forkThrow: 0.09,
   enemyHit: 0.1,
   playerHit: 0.22,
   explosion: 0.22,

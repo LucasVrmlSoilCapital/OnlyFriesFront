@@ -1,4 +1,4 @@
-export type SoundName = "shot" | "enemyHit" | "playerHit" | "explosion" | "pickup" | "wave" | "gameOver" | "train" | "sprint" | "onionCloudRelease" | "onionCloudCatch" | "pop" | "floretThrow" | "fireTrail" | "fireBalls";
+export type SoundName = "shot" | "forkThrow" | "enemyHit" | "playerHit" | "explosion" | "pickup" | "wave" | "gameOver" | "train" | "sprint" | "onionCloudRelease" | "onionCloudCatch" | "pop" | "floretThrow" | "fireTrail" | "fireBalls";
 
 export type TuneName = "firstWaves" | "laterWaves" | "sproutKing" | "baron" | "bothBosses";
 

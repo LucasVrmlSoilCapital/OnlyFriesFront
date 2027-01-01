@@ -66,6 +66,14 @@ describe("the sounds of a game", () => {
     expect(audio.played).toEqual(["pop"]);
   });
 
+  test("a fork that is thrown has its own sound", () => {
+    const { audio, sound } = startedGame();
+
+    sound.playEvents([{ type: "forkThrown" }]);
+
+    expect(audio.played).toEqual(["forkThrow"]);
+  });
+
   test("a broccoli that throws a floret whooshes", () => {
     const { audio, sound } = startedGame();
 

@@ -287,6 +287,14 @@ describe("what a tick did", () => {
 
     expect(scene.events).toEqual([{ type: "shotFired", shooter: "player", position: center }]);
   });
+
+  test("a shot of the Pic à frites is a fork thrown, not a squirt fired", () => {
+    const game = gameWithWeapon(gameWithPlayerAt(center), "picAFrites");
+
+    const scene = play(sceneOf(game), 1, { ...IDLE, shootAt: east });
+
+    expect(scene.events).toEqual([{ type: "forkThrown" }]);
+  });
 });
 
 describe("the train behind a scene", () => {

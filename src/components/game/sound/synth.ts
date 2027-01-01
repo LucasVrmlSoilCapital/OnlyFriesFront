@@ -35,6 +35,8 @@ const noise = (delay: number, duration: number, startHertz: number, endHertz: nu
 const SOUND_VOICES: Record<SoundName, Voice[]> = {
   // Le « splurt » du pot : un souffle et une note qui tombe.
   shot: [noise(0, 0.07, 1800, 500), note("triangle", 0, 0.08, 420, 140)],
+  // Le « fwit » de la fourchette : un souffle bref qui monte et un petit claquement de bois.
+  forkThrow: [noise(0, 0.09, 900, 4200, 0.8), note("triangle", 0, 0.03, 1100, 600, 0.6)],
   enemyHit: [note("square", 0, 0.06, 300, 160, 0.5), noise(0, 0.05, 900, 400)],
   playerHit: [note("sawtooth", 0, 0.25, 220, 70), noise(0, 0.12, 1200, 200, 0.6)],
   explosion: [noise(0, 0.5, 2200, 90), note("sine", 0, 0.35, 120, 40)],
