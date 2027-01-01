@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Banner, Button, ConfirmationModal } from "../design";
 import { formatPrice } from "../../utils/formatPrice";
 import { SepaQr } from "./SepaQr";
@@ -22,6 +23,7 @@ export const PaymentRequest: React.FC<PaymentRequestProps> = ({
   hasMarkingAsPaidFailed,
   onPaymentConfirmed,
 }) => {
+  const { t } = useTranslation();
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
 
   const handleConfirm = () => {
@@ -32,9 +34,12 @@ export const PaymentRequest: React.FC<PaymentRequestProps> = ({
   return (
     <div className="space-y-between">
       <p className="break-words">
-        Scannez ce QR Code avec votre application bancaire pour payer{" "}
-        <span className="font-bold">{formatPrice(amount)}</span> à <span className="font-bold">{beneficiaryName}</span>{" "}
-        sur le compte suivant : <span className="font-bold">{iban}</span>
+        <Trans
+          t={t}
+          i18nKey="payment.request.instructions"
+          values={{ amount: formatPrice(amount), beneficiaryName, iban }}
+          components={{ bold: <span className="font-bold" /> }}
+        />
       </p>
       <div className="flex justify-center">
         <SepaQr
@@ -47,21 +52,21 @@ export const PaymentRequest: React.FC<PaymentRequestProps> = ({
       </div>
       <div className="space-y-tight">
         <Button onClick={() => setIsConfirmationOpen(true)} busy={isMarkingAsPaid}>
-          {isMarkingAsPaid ? "Confirmation en cours..." : "J'ai payé"}
+          {isMarkingAsPaid ? t("payment.request.confirming") : t("payment.request.markAsPaid")}
         </Button>
-        <p className="text-note">Cliquez uniquement après avoir effectué le paiement</p>
+        <p className="text-note">{t("payment.request.onlyAfterPaying")}</p>
         {hasMarkingAsPaidFailed && (
-          <Banner variant="alert" tag="ERREUR">
-            Le paiement n'a pas pu être enregistré. Réessayez.
+          <Banner variant="alert" tag={t("common.errorTag")}>
+            {t("payment.request.failed")}
           </Banner>
         )}
       </div>
       {isConfirmationOpen && (
         <ConfirmationModal
-          question="Vous avez bien payé ?"
-          detail="Après ce clic, votre commande n'est plus modifiable."
-          confirmLabel="J'ai payé"
-          cancelLabel="Annuler"
+          question={t("payment.markAsPaidDialog.question")}
+          detail={t("payment.markAsPaidDialog.detail")}
+          confirmLabel={t("payment.request.markAsPaid")}
+          cancelLabel={t("common.cancel")}
           onConfirm={handleConfirm}
           onCancel={() => setIsConfirmationOpen(false)}
         />

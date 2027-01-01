@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
 import { ConfirmedOrderRain } from "../components/session/ConfirmedOrderRain";
@@ -12,14 +13,18 @@ import { useAuth } from "../contexts/AuthContext";
 import { isSessionFromBeforePayFirst } from "../config/oldSessionPayment";
 import { formatPrice } from "../utils/formatPrice";
 
-// La colonne du haut de la page, et la section plus large de la session sous elle, sur la page du propriétaire.
+// The column at the top of the page, and the wider session section under it, on the owner's page.
 const TOP_COLUMN_CLASSES = "mx-auto w-full max-w-xl px-edge";
 const SESSION_SECTION_CLASSES = "mx-auto w-full max-w-6xl px-edge";
 
-// La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
+// The negative margin takes the yellow background behind the scalloped edge of the top bar.
 const YELLOW_AREA_CLASSES = "-mt-6 bg-page pt-6 font-body text-body text-ink";
 
+// The payment reference is bank data: it stays the same in every language.
+const UNNAMED_PERSON_IN_PAYMENT_REFERENCE = "Utilisateur";
+
 export const ConfirmationPage = (userId: any) => {
+  const { t } = useTranslation();
   const {
     isMainUser,
     iban,
@@ -44,7 +49,7 @@ export const ConfirmationPage = (userId: any) => {
   } = useConfirmationPageLogic(userId);
 
   const { user } = useAuth();
-  // Faux quand la page s'ouvre sur une commande déjà passée : la mascotte ne rebondit pas.
+  // False when the page opens on an order already placed: the mascot does not bounce.
   const [hasJustConfirmedOrder, setHasJustConfirmedOrder] = useState(false);
 
   if (isLoading || isTooLateWithoutCart) {
@@ -58,22 +63,21 @@ export const ConfirmationPage = (userId: any) => {
     );
   }
 
-  // Indicateur de polling pour les non-main-users en attente
+  // A participant still waiting for the group order: the page checks the session.
   const isPolling = initialLoadDone && !isMainUser && !isOrdered;
 
-  // Récupérer le nom de l'utilisateur depuis sessionData ou fallback sur email
-  const getUserName = () => {
-    return sessionData?.user_command?.user_name || user?.email || "Utilisateur";
-  };
+  // The account email stands in for a person with no name.
+  const userName: string | undefined = sessionData?.user_command?.user_name || user?.email;
+  const shownUserName = userName || t("payment.unnamedPerson");
 
-  // Une session créée avant l'ajout du champ « Nom du bénéficiaire » n'a pas ce nom : l'email du propriétaire le remplace
+  // A session created before the field "beneficiary name" has no such name: the owner's email stands in.
   const beneficiaryName = sessionData?.beneficiary_name || email;
 
   const isPayingParticipant = !isMainUser && !sessionData?.is_paid_by_company;
   const ownerName = sessionData?.owner_name || email;
-  // Une session commandée n'est plus « clôturée » pour la page : la commande est passée
+  // For the page, an ordered session is no longer "closed": the order is placed.
   const isParticipantInClosedSession = !isMainUser && isClosed && !isOrdered;
-  // Le lien Fritzy omet les commandes non payées, sauf celle du propriétaire et celles d'une session payée par la société
+  // The Fritzy link leaves out unpaid orders, except the owner's and those of a session the company pays for.
   const isOrderLeftOut =
     isPayingParticipant &&
     isOrdered &&
@@ -91,7 +95,7 @@ export const ConfirmationPage = (userId: any) => {
 
   const isGroupOrderPlaced = isOrdered || isOwnerOfPlacedGroupOrder;
 
-  // Le jeu fait patienter : il faut une commande, et rien à payer pour qu'elle parte.
+  // The game fills the wait. A person gets it when they have an order and nothing left to pay before that order is sent.
   const isStillToPay = isPayingParticipant && userTotal > 0 && !hasPaid;
   const isWaitingForSentOrder = userItems.length > 0 && !isStillToPay;
 
@@ -99,94 +103,85 @@ export const ConfirmationPage = (userId: any) => {
 
   const getHeroMascot = () => {
     if (isOwnerOfPlacedGroupOrder) {
-      return { src: "/mascot/carrying.svg", alt: "Bintje porte la commande dans un sac" };
+      return { src: "/mascot/carrying.svg", alt: t("payment.mascot.carryingOrder") };
     }
 
     if (isOrderLeftOut || isUnpaidParticipantInClosedSession) {
-      return { src: "/mascot/sad.svg", alt: "Bintje pleure, ses frites sont ramollies" };
+      return { src: "/mascot/sad.svg", alt: t("payment.mascot.crying") };
     }
 
     if (mustPayToBeIncluded) {
-      return { src: "/mascot/to-pay.svg", alt: "Bintje tend la main, un euro dans chaque œil" };
+      return { src: "/mascot/to-pay.svg", alt: t("payment.mascot.askingForPayment") };
     }
 
-    return { src: "/mascot/hug.svg", alt: "Bintje serre un cœur dans ses bras" };
+    return { src: "/mascot/hug.svg", alt: t("payment.mascot.huggingHeart") };
   };
 
   const heroMascot = getHeroMascot();
 
   const getPageTitle = () => {
     if (isOwnerOfPlacedGroupOrder) {
-      return { title: "Commande passée !", text: "Il ne reste plus qu'à aller la chercher." };
+      return { title: t("payment.heading.orderPlaced.title"), text: t("payment.heading.orderPlaced.text") };
     }
 
     if (isOwnerOfClosedSession) {
-      return { title: "Commandes clôturées", text: "Passez la commande sur Fritzy, puis confirmez-la en bas de page." };
+      return { title: t("payment.heading.ordersClosed.title"), text: t("payment.heading.ordersClosed.text") };
     }
 
     if (isMainUser && userItems.length === 0) {
-      return { title: "Votre session est ouverte", text: "Vous êtes l'administrateur de cette session." };
+      return { title: t("payment.heading.sessionOpen.title"), text: t("payment.heading.sessionOpen.text") };
     }
 
     if (isMainUser) {
       return {
-        title: "Commande ajoutée !",
-        text: "Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès.",
+        title: t("payment.heading.ownerOrderAdded.title"),
+        text: t("payment.heading.ownerOrderAdded.text"),
       };
     }
 
     if (isOrderLeftOut) {
-      return {
-        title: "Commande non incluse",
-        text: `Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée. Si vous avez déjà envoyé l'argent, demandez à ${ownerName} de vous rembourser.`,
-      };
+      return { title: t("payment.heading.leftOut.title"), text: t("payment.heading.leftOut.text", { ownerName }) };
     }
 
     if (isUnpaidParticipantInClosedSession) {
-      return {
-        title: "Trop tard, les commandes sont clôturées",
-        text: `Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez ${ownerName} tout de suite.`,
-      };
+      return { title: t("payment.heading.tooLate.title"), text: t("payment.heading.tooLate.text", { ownerName }) };
     }
 
     if (mustPayToBeIncluded) {
-      return {
-        title: "Plus qu'une étape : payez votre commande",
-        text: "Votre commande ne sera envoyée à la friterie qu'une fois payée.",
-      };
+      return { title: t("payment.heading.toPay.title"), text: t("payment.heading.toPay.text") };
     }
 
     return getRegisteredOrderPageTitle();
   };
 
   const getRegisteredOrderPageTitle = () => {
-    const thanks = "Merci d'avoir commandé sur OnlyFries ! Votre commande a été ajoutée à la session.";
+    const thanks = t("payment.heading.registeredText");
 
     if (isOrdered) {
-      return {
-        title: "Commande confirmée !",
-        text: "Excellente nouvelle ! La commande groupée a été confirmée et envoyée !",
-      };
+      return { title: t("payment.heading.confirmed.title"), text: t("payment.heading.confirmed.text") };
     }
 
     if (isParticipantInClosedSession) {
-      return { title: "Commande payée !", text: `Les commandes sont clôturées. ${ownerName} passe la commande.` };
+      return {
+        title: t("payment.heading.paidInClosedSession.title"),
+        text: t("payment.heading.paidInClosedSession.text", { ownerName }),
+      };
     }
 
     if (isPaidOrderAwaitingGroupOrder) {
-      return { title: "Commande payée !", text: thanks };
+      return { title: t("payment.heading.paidTitle"), text: thanks };
     }
 
-    return { title: "Commande ajoutée !", text: thanks };
+    return { title: t("payment.heading.addedTitle"), text: thanks };
   };
 
-  const paymentReference = `OnlyFries ${sessionCode} ${getUserName()}`;
+  const paymentReference = `OnlyFries ${sessionCode} ${userName || UNNAMED_PERSON_IN_PAYMENT_REFERENCE}`;
 
-  // Récapitulatif de commande pour les non-main users
+  // The order summary of a participant
   const orderSummary = !isMainUser && userItems.length > 0 && (
     <OrderReceipt
-      title="Récapitulatif de votre commande"
-      personName={getUserName()}
+      title={t("payment.summaryTitle")}
+      personName={shownUserName}
       items={userItems}
       serviceFee={serviceFee}
       total={userTotal + serviceFee}
@@ -202,9 +197,9 @@ export const ConfirmationPage = (userId: any) => {
       )}
 
       <div className="space-y-between pb-section pt-inside">
-        {/* Bouton retour - caché si la session est clôturée, si la commande groupée est passée, ou si la commande de la personne est payée */}
+        {/* The back link is hidden once the session is closed, the group order is placed or the person's order is paid */}
         {!isClosed && !isOrdered && !isOwnerOfPlacedGroupOrder && !hasPaid && (
-          // Le lien s'aligne à gauche sur la section de la session pour le propriétaire, et sur la colonne du haut pour un participant.
+          // The link is aligned on the left of the session section for the owner, and of the top column for a participant.
           <div data-testid="back-to-menu" className={`text-left ${isMainUser ? SESSION_SECTION_CLASSES : TOP_COLUMN_CLASSES}`}>
             <BackToMenuLink sessionCode={sessionCode} />
           </div>
@@ -223,16 +218,13 @@ export const ConfirmationPage = (userId: any) => {
 
           {isMainUser && !isClosed && !isOwnerOfPlacedGroupOrder && (
             <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
-              <h2 className="font-display text-heading">Instructions pour l'administrateur</h2>
-              <p>
-                Quand tout le monde a commandé et payé, clôturez les commandes en bas de page. Le lien Fritzy apparaît
-                ensuite.
-              </p>
+              <h2 className="font-display text-heading">{t("payment.ownerInstructions.title")}</h2>
+              <p>{t("payment.ownerInstructions.text")}</p>
             </div>
           )}
 
           {!isMainUser && !isOrderLeftOut && !isUnpaidParticipantInClosedSession && (
-            /* Bloc unifié pour les non-main users : statut + paiement */
+            /* One block for a participant: status and payment */
             <div className={`space-y-section p-inside ${BLOCK_CLASSES}`}>
               {!mustPayToBeIncluded && <GroupOrderStatus isOrdered={isOrdered} isPolling={isPolling} />}
 
@@ -256,7 +248,7 @@ export const ConfirmationPage = (userId: any) => {
 
           {!isMainUser && gameBlock}
 
-          {/* Tant que le paiement est attendu, il vient juste sous le titre, avant le récapitulatif */}
+          {/* While the payment is awaited, it comes right under the title, before the summary */}
           {mustPayToBeIncluded && orderSummary}
         </div>
       </div>
@@ -271,25 +263,29 @@ export const ConfirmationPage = (userId: any) => {
         </div>
       )}
 
-      {/* Sur la page du propriétaire, le jeu et son podium ne doivent pas repousser les commandes */}
+      {/* On the owner's page, the game and its podium must not push the orders down */}
       {isMainUser && gameBlock && (
-        // Sur un téléphone, le jeu n'affiche rien : sa colonne ne doit pas laisser un vide.
+        // On a phone, the game shows nothing: its column must not leave a gap.
         <div className={`pb-section text-center empty:hidden ${TOP_COLUMN_CLASSES}`}>{gameBlock}</div>
       )}
     </div>
   );
 };
 
-const BackToMenuLink: React.FC<{ sessionCode: string | undefined }> = ({ sessionCode }) => (
-  <div>
-    <Link to={`/session/${sessionCode}`} className={BLOCK_LINK_CLASSES}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-      Retour au menu
-    </Link>
-  </div>
-);
+const BackToMenuLink: React.FC<{ sessionCode: string | undefined }> = ({ sessionCode }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div>
+      <Link to={`/session/${sessionCode}`} className={BLOCK_LINK_CLASSES}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        {t("payment.backToMenu")}
+      </Link>
+    </div>
+  );
+};
 
 const PageTitle: React.FC<{ title: string; text: string }> = ({ title, text }) => (
   <div className="space-y-tight">
@@ -298,30 +294,36 @@ const PageTitle: React.FC<{ title: string; text: string }> = ({ title, text }) =
   </div>
 );
 
-const GroupOrderStatus: React.FC<{ isOrdered: boolean; isPolling: boolean }> = ({ isOrdered, isPolling }) => (
-  <div className="space-y-tight">
-    <h2 className="flex items-center justify-center gap-tight font-display text-heading">
-      {isPolling && <LoadingSpinner />}
-      {isOrdered ? "Commande finalisée" : "En attente de confirmation"}
-    </h2>
-    {isPolling ? (
-      <>
-        <p>L'administrateur de la session doit confirmer que la commande groupée a été passée.</p>
-        <p className="text-note">Vérification automatique toutes les 5 secondes...</p>
-      </>
-    ) : (
-      <p>Votre commande a été envoyée avec succès ! Vous devriez recevoir votre délicieuse commande bientôt.</p>
-    )}
-  </div>
-);
+const GroupOrderStatus: React.FC<{ isOrdered: boolean; isPolling: boolean }> = ({ isOrdered, isPolling }) => {
+  const { t } = useTranslation();
 
-const PaymentDone: React.FC<{ amount: number }> = ({ amount }) => (
-  <div className="space-y-tight">
-    <h2 className="font-display text-heading">Parfait !</h2>
-    <p>Vous avez confirmé avoir payé {formatPrice(amount)}</p>
-    <p className="text-note">
-      Votre commande n'est plus modifiable. Pour un changement, contactez l'administrateur de la session.
-    </p>
-    <p className="text-note">Merci d'avoir utilisé OnlyFries !</p>
-  </div>
-);
+  return (
+    <div className="space-y-tight">
+      <h2 className="flex items-center justify-center gap-tight font-display text-heading">
+        {isPolling && <LoadingSpinner />}
+        {isOrdered ? t("payment.groupOrder.placedTitle") : t("payment.groupOrder.awaitedTitle")}
+      </h2>
+      {isPolling ? (
+        <>
+          <p>{t("payment.groupOrder.awaitedText")}</p>
+          <p className="text-note">{t("payment.groupOrder.automaticCheck")}</p>
+        </>
+      ) : (
+        <p>{t("payment.groupOrder.placedText")}</p>
+      )}
+    </div>
+  );
+};
+
+const PaymentDone: React.FC<{ amount: number }> = ({ amount }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-tight">
+      <h2 className="font-display text-heading">{t("payment.done.title")}</h2>
+      <p>{t("payment.done.amountPaid", { amount: formatPrice(amount) })}</p>
+      <p className="text-note">{t("payment.done.locked")}</p>
+      <p className="text-note">{t("payment.done.thanks")}</p>
+    </div>
+  );
+};

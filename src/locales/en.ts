@@ -243,6 +243,93 @@ export const en = {
 
   // payment
   payment: {
+    unnamedPerson: "User",
+    summaryTitle: "Your order summary",
+    backToMenu: "Back to the menu",
+    mascot: {
+      carryingOrder: "Bintje is carrying the order in a bag",
+      crying: "Bintje is crying, the fries have gone soggy",
+      askingForPayment: "Bintje holds out a hand, with a euro in each eye",
+      huggingHeart: "Bintje hugs a heart",
+    },
+    heading: {
+      orderPlaced: {
+        title: "Order placed!",
+        text: "All that is left is to go and pick it up.",
+      },
+      ordersClosed: {
+        title: "Orders closed",
+        text: "Place the order on Fritzy, then confirm it at the bottom of the page.",
+      },
+      sessionOpen: {
+        title: "Your session is open",
+        text: "You are the administrator of this session.",
+      },
+      ownerOrderAdded: {
+        title: "Order added!",
+        text: "Perfect! You are now the administrator of this session. Your order has been added.",
+      },
+      leftOut: {
+        title: "Order not included",
+        text: "Your order was not included in the group order, because it was not paid. If you already sent the money, ask {{ownerName}} to pay you back.",
+      },
+      tooLate: {
+        title: "Too late, orders are closed",
+        text: "Your order is not paid, so it will not be included. If you already sent the money, tell {{ownerName}} right away.",
+      },
+      toPay: {
+        title: "One more step: pay for your order",
+        text: "Your order is only sent to the friterie once it is paid.",
+      },
+      confirmed: {
+        title: "Order confirmed!",
+        text: "Great news! The group order has been confirmed and sent!",
+      },
+      paidInClosedSession: {
+        title: "Order paid!",
+        text: "Orders are closed. {{ownerName}} is placing the order.",
+      },
+      paidTitle: "Order paid!",
+      addedTitle: "Order added!",
+      registeredText: "Thanks for ordering on OnlyFries! Your order has been added to the session.",
+    },
+    ownerInstructions: {
+      title: "Instructions for the administrator",
+      text: "When everyone has ordered and paid, close the orders at the bottom of the page. The Fritzy link then appears.",
+    },
+    groupOrder: {
+      placedTitle: "Order complete",
+      awaitedTitle: "Waiting for confirmation",
+      awaitedText: "The session administrator has to confirm that the group order has been placed.",
+      automaticCheck: "Checking automatically every 5 seconds...",
+      placedText: "Your order has been sent! You should get your delicious food soon.",
+    },
+    done: {
+      title: "Perfect!",
+      amountPaid: "You confirmed that you paid {{amount}}",
+      locked: "Your order can no longer be changed. For a change, contact the session administrator.",
+      thanks: "Thanks for using OnlyFries!",
+    },
+    request: {
+      instructions:
+        "Scan this QR code with your banking app to pay <bold>{{amount}}</bold> to <bold>{{beneficiaryName}}</bold> into this account: <bold>{{iban}}</bold>",
+      markAsPaid: "I have paid",
+      confirming: "Confirming...",
+      onlyAfterPaying: "Only click after you have made the payment",
+      failed: "The payment could not be recorded. Try again.",
+    },
+    markAsPaidDialog: {
+      question: "Have you paid?",
+      detail: "After this click, your order can no longer be changed.",
+    },
+    receipt: {
+      unitPrice: "{{price}} each",
+      comment: "Note: {{comment}}",
+    },
+    qrCode: {
+      alt: "SEPA QR code",
+      generating: "Generating the QR code…",
+    },
   },
 
   // profile

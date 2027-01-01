@@ -5,14 +5,15 @@ import { setOrderIsPaid } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
 import { toDataURL } from "qrcode";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../testLanguage";
+import { renderIn } from "../testLanguage";
 
 vi.mock("../api/sessions");
 vi.mock("../api/orders");
 vi.mock("../api/gameScores", () => ({ getSessionPodium: () => Promise.resolve([]) }));
 vi.mock("qrcode");
+let mockUserEmail: string | undefined;
 vi.mock("../contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),
+  useAuth: () => ({ user: { id: "ada", email: mockUserEmail } }),
 }));
 
 const mockNavigate = vi.fn();
@@ -74,6 +75,14 @@ const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "G
 
 const closedOwnerSession = { ...ownerSession, is_closed: true };
 
+// Texts of the session page and the game, which are not in the language files yet.
+const PLAY_WHILE_WAITING_BUTTON = "Jouer en attendant";
+const SESSION_HEADING = "La session";
+const CLOSE_ORDERS_BUTTON = "Clôturer les commandes";
+const REOPEN_ORDERS_BUTTON = "Rouvrir les commandes";
+const CONFIRM_GROUP_ORDER_BUTTON = "Confirmer que la commande est passée";
+const TOTAL_SUMMARY_REGION = "Résumé total";
+
 // jsdom has no matchMedia: the screen answers the query about the pointer and the minimum width.
 const givenScreen = ({ hasFinePointer, width }: { hasFinePointer: boolean; width: number }) => {
   window.matchMedia = (query: string) => {
@@ -84,7 +93,7 @@ const givenScreen = ({ hasFinePointer, width }: { hasFinePointer: boolean; width
   };
 };
 
-const gameButton = () => screen.queryByRole("button", { name: "Jouer en attendant" });
+const gameButton = () => screen.queryByRole("button", { name: PLAY_WHILE_WAITING_BUTTON });
 
 const paidSession = {
   ...sessionNotOrderedYet,
@@ -92,21 +101,20 @@ const paidSession = {
 };
 
 const confirmThePayment = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
-  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+  fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "I have paid" }));
 };
 
 // The rain starts in an effect, after the title shows: before saying it does not rain, let the effects run.
 const letEffectsRun = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
 
 const confirmTheGroupOrder = async () =>
-  fireEvent.click(await screen.findByRole("button", { name: "Confirmer que la commande est passée" }));
-
-runTestsInFrench();
+  fireEvent.click(await screen.findByRole("button", { name: CONFIRM_GROUP_ORDER_BUTTON }));
 
 describe("ConfirmationPage", () => {
   beforeEach(() => {
     localStorage.clear();
+    mockUserEmail = "ada@example.com";
     vi.spyOn(window, "confirm");
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
     (toDataURL as Mock).mockResolvedValue("data:image/png;base64,qr");
@@ -118,12 +126,21 @@ describe("ConfirmationPage", () => {
     (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "J'ai payé" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+    expect(await screen.findByAltText("SEPA QR code")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "I have paid" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "I have paid" }));
 
-    expect(await screen.findByText("Vous avez confirmé avoir payé 3,10 €")).toBeInTheDocument();
+    expect(await screen.findByText("You confirmed that you paid €3.10")).toBeInTheDocument();
     expect(setOrderIsPaid).toHaveBeenCalledWith("OPEN01");
+  });
+
+  test("while the QR code is being made, the page says so", async () => {
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (toDataURL as Mock).mockReturnValue(new Promise(() => {}));
+
+    render(<ConfirmationPage userId="ada" />);
+
+    expect(await screen.findByText("Generating the QR code…")).toBeInTheDocument();
   });
 
   test("the QR code carries the session code and the person as payment reference", async () => {
@@ -131,9 +148,35 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
+    await screen.findByAltText("SEPA QR code");
+    const [qrPayload] = (toDataURL as Mock).mock.calls[0];
+    expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 Ada Lovelace");
+  });
+
+  test("the payment reference keeps the same form in French", async () => {
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+
+    renderIn("fr", <ConfirmationPage userId="ada" />);
+
     await screen.findByAltText("QR Code SEPA");
     const [qrPayload] = (toDataURL as Mock).mock.calls[0];
     expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 Ada Lovelace");
+  });
+
+  test("a person with no name and no email reads as User, and the payment reference says Utilisateur", async () => {
+    mockUserEmail = undefined;
+    const { user_name, ...commandWithoutUserName } = sessionNotOrderedYet.user_command;
+    (getSession as Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, user_command: commandWithoutUserName },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const receipt = await screen.findByRole("region", { name: "Your order summary" });
+    expect(receipt).toHaveTextContent("User");
+    await screen.findByAltText("SEPA QR code");
+    const [qrPayload] = (toDataURL as Mock).mock.calls[0];
+    expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 Utilisateur");
   });
 
   test("the payment reference shows the account email when the person has no name", async () => {
@@ -144,7 +187,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByAltText("QR Code SEPA");
+    await screen.findByAltText("SEPA QR code");
     const [qrPayload] = (toDataURL as Mock).mock.calls[0];
     expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 ada@example.com");
   });
@@ -156,7 +199,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByAltText("QR Code SEPA");
+    await screen.findByAltText("SEPA QR code");
     const [qrPayload] = (toDataURL as Mock).mock.calls[0];
     expect(qrPayload.split("\n")[BENEFICIARY_NAME_LINE]).toBe("GRACE HOPPER");
   });
@@ -168,10 +211,10 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByText("Récapitulatif de votre commande");
-    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Scannez ce QR Code/)).not.toBeInTheDocument();
-    expect(screen.queryByText("Frais de service Fritzy")).not.toBeInTheDocument();
+    await screen.findByText("Your order summary");
+    expect(screen.queryByRole("button", { name: "I have paid" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Scan this QR code/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Fritzy service fee")).not.toBeInTheDocument();
   });
 
   test("an unpaid order is shown as left out once the session is ordered", async () => {
@@ -179,12 +222,12 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande non incluse" })).toBeInTheDocument();
-    expect(screen.getByText(/n'a pas été incluse dans la commande groupée/)).toBeInTheDocument();
-    expect(screen.queryByText("Commande confirmée !")).not.toBeInTheDocument();
-    expect(screen.queryByText(/envoyée avec succès/)).not.toBeInTheDocument();
-    expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order not included" })).toBeInTheDocument();
+    expect(screen.getByText(/was not included in the group order/)).toBeInTheDocument();
+    expect(screen.queryByText("Order confirmed!")).not.toBeInTheDocument();
+    expect(screen.queryByText(/has been sent/)).not.toBeInTheDocument();
+    expect(screen.queryByAltText("SEPA QR code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I have paid" })).not.toBeInTheDocument();
   });
 
   test("a paid order is confirmed once the session is ordered", async () => {
@@ -195,7 +238,14 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order confirmed!" })).toBeInTheDocument();
+    expect(screen.getByText("Great news! The group order has been confirmed and sent!")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Order complete" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Your order has been sent! You should get your delicious food soon.")
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Perfect!" })).toBeInTheDocument();
+    expect(screen.getByText("Thanks for using OnlyFries!")).toBeInTheDocument();
   });
 
   test("an order the company pays for is confirmed once the session is ordered", async () => {
@@ -205,7 +255,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order confirmed!" })).toBeInTheDocument();
   });
 
   test("the owner's own order is never shown as left out", async () => {
@@ -213,20 +263,20 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande passée !" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order placed!" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Order not included" })).not.toBeInTheDocument();
   });
 
-  test("a click on J'ai payé asks the person to confirm before anything is marked", async () => {
+  test("a click on I have paid asks the person to confirm before anything is marked", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
 
-    const dialog = screen.getByRole("dialog", { name: "Vous avez bien payé ?" });
-    expect(dialog).toHaveTextContent("Après ce clic, votre commande n'est plus modifiable.");
-    expect(within(dialog).getByRole("button", { name: "Annuler" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Have you paid?" });
+    expect(dialog).toHaveTextContent("After this click, your order can no longer be changed.");
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "I have paid" })).toBeInTheDocument();
     expect(window.confirm).not.toHaveBeenCalled();
     expect(setOrderIsPaid).not.toHaveBeenCalled();
   });
@@ -234,19 +284,19 @@ describe("ConfirmationPage", () => {
   test("an order stays unpaid and editable when the person cancels the confirmation", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
-    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Annuler" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(setOrderIsPaid).not.toHaveBeenCalled();
-    expect(screen.getByText("Retour au menu")).toBeInTheDocument();
+    expect(screen.getByText("Back to the menu")).toBeInTheDocument();
   });
 
   test("Escape closes the confirmation and marks nothing", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
-    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
@@ -262,8 +312,8 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByText(/contactez l'administrateur de la session/)).toBeInTheDocument();
-    expect(screen.queryByText("Retour au menu")).not.toBeInTheDocument();
+    expect(await screen.findByText(/contact the session administrator/)).toBeInTheDocument();
+    expect(screen.queryByText("Back to the menu")).not.toBeInTheDocument();
   });
 
   test("an unpaid order asks for the payment instead of reading as done", async () => {
@@ -272,14 +322,13 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     expect(
-      await screen.findByRole("heading", { name: "Plus qu'une étape : payez votre commande" })
+      await screen.findByRole("heading", { name: "One more step: pay for your order" })
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Votre commande ne sera envoyée à la friterie qu'une fois payée.")
+      screen.getByText("Your order is only sent to the friterie once it is paid.")
     ).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Commande ajoutée !" })).not.toBeInTheDocument();
-    expect(screen.queryByText("En attente de confirmation")).not.toBeInTheDocument();
-    expect(screen.queryByText(/que si vous la payez/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Order added!" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Waiting for confirmation")).not.toBeInTheDocument();
   });
 
   test("an unpaid order shows the mascot that asks for the payment", async () => {
@@ -287,7 +336,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("Bintje tend la main, un euro dans chaque œil");
+    const mascot = await screen.findByAltText("Bintje holds out a hand, with a euro in each eye");
     expect(mascot).toHaveAttribute("src", "/mascot/to-pay.svg");
   });
 
@@ -299,7 +348,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("Bintje serre un cœur dans ses bras");
+    const mascot = await screen.findByAltText("Bintje hugs a heart");
     expect(mascot).toHaveAttribute("src", "/mascot/hug.svg");
   });
 
@@ -308,7 +357,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("Bintje pleure, ses frites sont ramollies");
+    const mascot = await screen.findByAltText("Bintje is crying, the fries have gone soggy");
     expect(mascot).toHaveAttribute("src", "/mascot/sad.svg");
   });
 
@@ -317,8 +366,8 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const payButton = await screen.findByRole("button", { name: "J'ai payé" });
-    const summaryHeading = screen.getByText("Récapitulatif de votre commande");
+    const payButton = await screen.findByRole("button", { name: "I have paid" });
+    const summaryHeading = screen.getByText("Your order summary");
     expect(payButton.compareDocumentPosition(summaryHeading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
@@ -330,9 +379,16 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
-    expect(screen.getByText("En attente de confirmation")).toBeInTheDocument();
-    expect(screen.getByText(/n'est plus modifiable/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order paid!" })).toBeInTheDocument();
+    expect(screen.getByText("Waiting for confirmation")).toBeInTheDocument();
+    expect(screen.getByText(/can no longer be changed/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Thanks for ordering on OnlyFries! Your order has been added to the session.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The session administrator has to confirm that the group order has been placed.")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Checking automatically every 5 seconds...")).toBeInTheDocument();
   });
 
   test("an order the company pays for reads as added while the session is open", async () => {
@@ -342,8 +398,8 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
-    expect(screen.getByText("En attente de confirmation")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order added!" })).toBeInTheDocument();
+    expect(screen.getByText("Waiting for confirmation")).toBeInTheDocument();
   });
 
   test("a participant waiting on the page sees the group order being placed", async () => {
@@ -354,7 +410,7 @@ describe("ConfirmationPage", () => {
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("heading", { name: "Commande payée !" });
+    await screen.findByRole("heading", { name: "Order paid!" });
 
     (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
@@ -363,7 +419,7 @@ describe("ConfirmationPage", () => {
       vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
-    expect(screen.getByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Order confirmed!" })).toBeInTheDocument();
     vi.useRealTimers();
   });
 
@@ -374,10 +430,10 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Commande non incluse" })).not.toBeInTheDocument();
+    expect(await screen.findByAltText("SEPA QR code")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "I have paid" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Order confirmed!" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Order not included" })).not.toBeInTheDocument();
   });
 
   test("the order summary is a receipt with the person's name, each item with its choices, and the total", async () => {
@@ -400,17 +456,17 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const receipt = await screen.findByRole("region", { name: "Récapitulatif de votre commande" });
+    const receipt = await screen.findByRole("region", { name: "Your order summary" });
     expect(receipt).toHaveTextContent("Ada Lovelace");
     const line = within(receipt).getByRole("listitem");
     expect(line).toHaveTextContent("2×Chicken burger");
-    expect(line).toHaveTextContent("4,00 € pièce");
+    expect(line).toHaveTextContent("€4.00 each");
     expect(within(line).getByText("Algérienne (Sauce)")).toBeInTheDocument();
-    expect(within(line).getByText("Fromage (Suppléments) +1,00 €")).toBeInTheDocument();
-    expect(within(line).getByText("Note : Bien cuit")).toBeInTheDocument();
-    expect(line).toHaveTextContent("9,00 €");
-    expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("0,10 €");
-    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("9,10 €");
+    expect(within(line).getByText("Fromage (Suppléments) +€1.00")).toBeInTheDocument();
+    expect(within(line).getByText("Note: Bien cuit")).toBeInTheDocument();
+    expect(line).toHaveTextContent("€9.00");
+    expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("€0.10");
+    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("€9.10");
     expect(within(receipt).queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -419,7 +475,7 @@ describe("ConfirmationPage", () => {
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByAltText("QR Code SEPA");
+    await screen.findByAltText("SEPA QR code");
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -431,7 +487,7 @@ describe("ConfirmationPage", () => {
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Commande confirmée !" });
+    await screen.findByRole("heading", { name: "Order confirmed!" });
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -440,14 +496,14 @@ describe("ConfirmationPage", () => {
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Instructions for the administrator" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Quand tout le monde a commandé et payé, clôturez les commandes en bas de page. Le lien Fritzy apparaît ensuite."
+        "When everyone has ordered and paid, close the orders at the bottom of the page. The Fritzy link then appears."
       )
     ).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Récapitulatif de votre commande" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("heading", { name: "La session" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Your order summary" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: SESSION_HEADING })).toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -459,7 +515,6 @@ describe("ConfirmationPage", () => {
     const loadingScreen = screen.getByTestId("confirmation-loading-screen");
     expect(loadingScreen).toHaveClass("bg-page", "flex-1", "items-center", "justify-center");
     expect(within(loadingScreen).getAllByTestId("fry")).toHaveLength(3);
-    expect(screen.queryByText(/Chargement des détails/)).not.toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -468,8 +523,8 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("Bintje tend la main, un euro dans chaque œil");
-    const backLink = screen.getByRole("link", { name: "Retour au menu" });
+    const mascot = await screen.findByAltText("Bintje holds out a hand, with a euro in each eye");
+    const backLink = screen.getByRole("link", { name: "Back to the menu" });
     expect(backLink.compareDocumentPosition(mascot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(backLink).not.toHaveClass("absolute");
     expect(backLink).toHaveAttribute("href", "/session/OPEN01");
@@ -479,22 +534,22 @@ describe("ConfirmationPage", () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setOrderIsPaid as Mock).mockReturnValue(new Promise(() => {}));
     render(<ConfirmationPage userId="ada" />);
-    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "I have paid" }));
 
-    expect(screen.getByRole("button", { name: /Confirmation en cours/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Confirming/ })).toBeDisabled();
   });
 
   test("the mascot bounces when the person confirms the payment", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
-    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "I have paid" }));
 
-    const mascot = await screen.findByAltText("Bintje serre un cœur dans ses bras");
+    const mascot = await screen.findByAltText("Bintje hugs a heart");
     expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
   });
 
@@ -506,23 +561,23 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("Bintje serre un cœur dans ses bras");
+    const mascot = await screen.findByAltText("Bintje hugs a heart");
     expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
   });
 
-  test("a Payé sticker pops onto the order summary when the person confirms the payment", async () => {
+  test("a Paid sticker pops onto the order summary when the person confirms the payment", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
-    fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
-    expect(screen.queryByText("Payé")).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "I have paid" }));
+    expect(screen.queryByText("Paid")).not.toBeInTheDocument();
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "I have paid" }));
 
-    expect(await screen.findByText("Payé")).toHaveClass("motion-safe:animate-sticker-pop");
+    expect(await screen.findByText("Paid")).toHaveClass("motion-safe:animate-sticker-pop");
   });
 
-  test("the Payé sticker shows without animation when the page opens on an order already paid", async () => {
+  test("the Paid sticker shows without animation when the page opens on an order already paid", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
     (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
@@ -530,7 +585,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
+    expect(await screen.findByText("Paid")).not.toHaveClass("motion-safe:animate-sticker-pop");
   });
 
   test("the payment request says how much to pay, to whom and on which account", async () => {
@@ -540,9 +595,34 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
+    const request = await screen.findByText(/Scan this QR code/);
+    expect(request).toHaveTextContent(
+      "to pay €3.10 to Grace Hopper into this account: BE68539007547034"
+    );
+    expect(screen.getByText("Only click after you have made the payment")).toBeInTheDocument();
+  });
+
+  test("a beneficiary name that looks like a tag is shown as typed", async () => {
+    (getSession as Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, beneficiary_name: "<bold>Grace</bold> & co" },
+    });
+
+    render(<ConfirmationPage userId="ada" />);
+
+    const request = await screen.findByText(/Scan this QR code/);
+    expect(request).toHaveTextContent("to <bold>Grace</bold> & co into this account");
+  });
+
+  test("in French, the payment request says how much to pay, to whom and on which account", async () => {
+    (getSession as Mock).mockResolvedValue({
+      session: { ...sessionNotOrderedYet, beneficiary_name: "Grace Hopper" },
+    });
+
+    renderIn("fr", <ConfirmationPage userId="ada" />);
+
     const request = await screen.findByText(/Scannez ce QR Code/);
     expect(request).toHaveTextContent(
-      "pour payer 3,10 € à Grace Hopper sur le compte suivant : BE68539007547034"
+      "Scannez ce QR Code avec votre application bancaire pour payer 3,10 € à Grace Hopper sur le compte suivant : BE68539007547034"
     );
   });
 
@@ -551,7 +631,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const sessionTitle = await screen.findByRole("heading", { name: "La session" });
+    const sessionTitle = await screen.findByRole("heading", { name: SESSION_HEADING });
     const page = screen.getByTestId("confirmation-page");
     expect(page).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
     expect(page).toContainElement(sessionTitle);
@@ -562,7 +642,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const sessionTitle = await screen.findByRole("heading", { name: "La session" });
+    const sessionTitle = await screen.findByRole("heading", { name: SESSION_HEADING });
     const sessionSection = screen.getByTestId("session-section");
     expect(sessionSection).toHaveClass("mx-auto", "max-w-6xl", "px-edge");
     expect(sessionSection).toContainElement(sessionTitle);
@@ -574,10 +654,10 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "La session" });
+    await screen.findByRole("heading", { name: SESSION_HEADING });
     // Same width, margin and centering as the section: both left edges match.
     expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-6xl", "px-edge", "text-left");
-    expect(screen.getByTestId("back-to-menu")).toContainElement(screen.getByRole("link", { name: "Retour au menu" }));
+    expect(screen.getByTestId("back-to-menu")).toContainElement(screen.getByRole("link", { name: "Back to the menu" }));
   });
 
   test("on a participant's page, the link back to the menu starts on the left edge of the column", async () => {
@@ -585,7 +665,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("link", { name: "Retour au menu" });
+    await screen.findByRole("link", { name: "Back to the menu" });
     expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-xl", "px-edge", "text-left");
   });
 
@@ -593,15 +673,15 @@ describe("ConfirmationPage", () => {
     (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
-    expect(await screen.findByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(await screen.findByAltText("Bintje hugs a heart")).toBeInTheDocument();
 
     await confirmTheGroupOrder();
 
-    const mascot = await screen.findByAltText("Bintje porte la commande dans un sac");
+    const mascot = await screen.findByAltText("Bintje is carrying the order in a bag");
     expect(mascot).toHaveAttribute("src", "/mascot/carrying.svg");
     expect(mascot).toHaveClass("motion-safe:animate-mascot-bounce");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
-    expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Order placed!");
+    expect(screen.getByText("All that is left is to go and pick it up.")).toBeInTheDocument();
   });
 
   test("an owner who opens a session already ordered sees no instructions and no link back to the menu", async () => {
@@ -609,9 +689,9 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "La session" });
-    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: SESSION_HEADING });
+    expect(screen.queryByRole("heading", { name: "Instructions for the administrator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
   test("an owner who opens a session already ordered sees the order carried, without the bounce", async () => {
@@ -619,10 +699,10 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    const mascot = await screen.findByAltText("Bintje porte la commande dans un sac");
+    const mascot = await screen.findByAltText("Bintje is carrying the order in a bag");
     expect(mascot).not.toHaveClass("motion-safe:animate-mascot-bounce");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
-    expect(screen.getByText("Il ne reste plus qu'à aller la chercher.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Order placed!");
+    expect(screen.getByText("All that is left is to go and pick it up.")).toBeInTheDocument();
   });
 
   test("the owner of a closed session is told to order on Fritzy, and sees no instructions and no link back to the menu", async () => {
@@ -630,11 +710,11 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
-    expect(screen.getByText("Passez la commande sur Fritzy, puis confirmez-la en bas de page.")).toBeInTheDocument();
-    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Orders closed");
+    expect(screen.getByText("Place the order on Fritzy, then confirm it at the bottom of the page.")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje hugs a heart")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions for the administrator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
   test("the top of the page turns to closed when the owner closes the orders", async () => {
@@ -642,11 +722,11 @@ describe("ConfirmationPage", () => {
     (closeSession as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
+    fireEvent.click(await screen.findByRole("button", { name: CLOSE_ORDERS_BUTTON }));
 
-    expect(await screen.findByRole("heading", { name: "Commandes clôturées" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Instructions pour l'administrateur" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Orders closed" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions for the administrator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
   test("the top of the page turns back to open when the owner reopens the orders", async () => {
@@ -654,26 +734,26 @@ describe("ConfirmationPage", () => {
     (reopenSession as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Rouvrir les commandes" }));
+    fireEvent.click(await screen.findByRole("button", { name: REOPEN_ORDERS_BUTTON }));
 
-    expect(await screen.findByRole("heading", { name: "Commande ajoutée !" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Instructions pour l'administrateur" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Retour au menu" })).toBeInTheDocument();
-    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order added!" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Instructions for the administrator" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to the menu" })).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje hugs a heart")).toBeInTheDocument();
   });
 
   test("the top of the owner's page follows a closing made on another device", async () => {
     vi.useFakeTimers();
     (getSession as Mock).mockResolvedValue({ session: ownerSession });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("button", { name: "Clôturer les commandes" });
+    await screen.findByRole("button", { name: CLOSE_ORDERS_BUTTON });
     (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
 
     await act(async () => {
       vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Orders closed");
     vi.useRealTimers();
   });
 
@@ -681,15 +761,15 @@ describe("ConfirmationPage", () => {
     vi.useFakeTimers();
     (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("button", { name: "Confirmer que la commande est passée" });
+    await screen.findByRole("button", { name: CONFIRM_GROUP_ORDER_BUTTON });
     (getSession as Mock).mockResolvedValue({ session: { ...closedOwnerSession, is_ordered: true } });
 
     await act(async () => {
       vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
-    expect(screen.getByAltText("Bintje porte la commande dans un sac")).not.toHaveClass(
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Order placed!");
+    expect(screen.getByAltText("Bintje is carrying the order in a bag")).not.toHaveClass(
       "motion-safe:animate-mascot-bounce"
     );
     vi.useRealTimers();
@@ -703,8 +783,8 @@ describe("ConfirmationPage", () => {
     await confirmTheGroupOrder();
 
     await screen.findByRole("alert");
-    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
+    expect(screen.getByAltText("Bintje hugs a heart")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Orders closed");
   });
 
   test("a participant who paid reads that the orders are closed and that the owner places the order", async () => {
@@ -713,9 +793,9 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
-    expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
-    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toHaveAttribute("src", "/mascot/hug.svg");
+    expect(await screen.findByRole("heading", { name: "Order paid!" })).toBeInTheDocument();
+    expect(screen.getByText("Orders are closed. Grace Hopper is placing the order.")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje hugs a heart")).toHaveAttribute("src", "/mascot/hug.svg");
   });
 
   test("a participant who did not mark their order as paid reads that it is too late, with no way to pay", async () => {
@@ -724,16 +804,16 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     expect(
-      await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" })
+      await screen.findByRole("heading", { name: "Too late, orders are closed" })
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez Grace Hopper tout de suite."
+        "Your order is not paid, so it will not be included. If you already sent the money, tell Grace Hopper right away."
       )
     ).toBeInTheDocument();
-    expect(screen.getByAltText("Bintje pleure, ses frites sont ramollies")).toHaveAttribute("src", "/mascot/sad.svg");
-    expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+    expect(screen.getByAltText("Bintje is crying, the fries have gone soggy")).toHaveAttribute("src", "/mascot/sad.svg");
+    expect(screen.queryByAltText("SEPA QR code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I have paid" })).not.toBeInTheDocument();
   });
 
   test("an unpaid participant of a closed session gets no link back to the menu", async () => {
@@ -741,8 +821,8 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" });
-    expect(screen.queryByRole("link", { name: "Retour au menu" })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Too late, orders are closed" });
+    expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
   test("in a closed session the company pays for, a participant reads the same texts as a participant who paid", async () => {
@@ -750,9 +830,9 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande payée !" })).toBeInTheDocument();
-    expect(screen.getByText("Les commandes sont clôturées. Grace Hopper passe la commande.")).toBeInTheDocument();
-    expect(screen.getByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order paid!" })).toBeInTheDocument();
+    expect(screen.getByText("Orders are closed. Grace Hopper is placing the order.")).toBeInTheDocument();
+    expect(screen.getByAltText("Bintje hugs a heart")).toBeInTheDocument();
   });
 
   test("an owner without a name is named by their email in a closed session", async () => {
@@ -760,22 +840,22 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByText(/prévenez owner@example.com tout de suite/)).toBeInTheDocument();
+    expect(await screen.findByText(/tell owner@example.com right away/)).toBeInTheDocument();
   });
 
   test("a participant waiting on the page sees the session closing", async () => {
     vi.useFakeTimers();
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByAltText("QR Code SEPA");
+    await screen.findByAltText("SEPA QR code");
 
     (getSession as Mock).mockResolvedValue({ session: closedSession });
     await act(async () => {
       vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
-    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
-    expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Too late, orders are closed" })).toBeInTheDocument();
+    expect(screen.queryByAltText("SEPA QR code")).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 
@@ -783,19 +863,19 @@ describe("ConfirmationPage", () => {
     vi.useFakeTimers();
     (getSession as Mock).mockResolvedValue({ session: closedSession });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" });
+    await screen.findByRole("heading", { name: "Too late, orders are closed" });
 
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     await act(async () => {
       vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
-    expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
+    expect(await screen.findByAltText("SEPA QR code")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "I have paid" })).toBeInTheDocument();
     vi.useRealTimers();
   });
 
-  test("a J'ai payé refused because the session is closed shows at once that it is too late", async () => {
+  test("a click on 'I have paid' refused because the session is closed shows at once that it is too late", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setOrderIsPaid as Mock).mockRejectedValue(new SessionClosedError());
     render(<ConfirmationPage userId="ada" />);
@@ -803,13 +883,13 @@ describe("ConfirmationPage", () => {
     await confirmThePayment();
 
     expect(
-      await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" })
+      await screen.findByRole("heading", { name: "Too late, orders are closed" })
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "J'ai payé" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I have paid" })).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  test("a J'ai payé that fails for any reason other than a closed session shows a red banner under the button", async () => {
+  test("a click on 'I have paid' that fails for any reason other than a closed session shows a red banner under the button", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setOrderIsPaid as Mock).mockRejectedValue(new Error("Error marking the order as paid"));
     render(<ConfirmationPage userId="ada" />);
@@ -817,12 +897,12 @@ describe("ConfirmationPage", () => {
     await confirmThePayment();
 
     const banner = await screen.findByRole("alert");
-    expect(banner).toHaveTextContent("Le paiement n'a pas pu être enregistré. Réessayez.");
-    const payButton = screen.getByRole("button", { name: "J'ai payé" });
+    expect(banner).toHaveTextContent("The payment could not be recorded. Try again.");
+    const payButton = screen.getByRole("button", { name: "I have paid" });
     expect(payButton.compareDocumentPosition(banner)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  test("the red banner of a failed J'ai payé leaves at the next try", async () => {
+  test("the red banner of a failed click on 'I have paid' leaves at the next try", async () => {
     (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     (setOrderIsPaid as Mock).mockRejectedValue(new Error("Error marking the order as paid"));
     render(<ConfirmationPage userId="ada" />);
@@ -842,9 +922,9 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Commande non incluse" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order not included" })).toBeInTheDocument();
     expect(
-      screen.getByText(/Si vous avez déjà envoyé l'argent, demandez à Grace Hopper de vous rembourser\./)
+      screen.getByText(/If you already sent the money, ask Grace Hopper to pay you back\./)
     ).toBeInTheDocument();
   });
 
@@ -868,7 +948,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("button", { name: "Rouvrir les commandes" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: REOPEN_ORDERS_BUTTON })).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -880,7 +960,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("region", { name: "Résumé total" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: TOTAL_SUMMARY_REGION })).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -903,8 +983,8 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
+    expect(await screen.findByAltText("SEPA QR code")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "I have paid" })).toBeInTheDocument();
   });
 
   test("an owner who orders nothing reads that their session is open", async () => {
@@ -915,9 +995,9 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Votre session est ouverte");
-    expect(screen.getByText("Vous êtes l'administrateur de cette session.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Commande ajoutée !" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Your session is open");
+    expect(screen.getByText("You are the administrator of this session.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Order added!" })).not.toBeInTheDocument();
   });
 
   test("while the session is open, an owner with an order reads that their order is added", async () => {
@@ -925,10 +1005,10 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Commande ajoutée !");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Order added!");
     expect(
       screen.getByText(
-        "Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès."
+        "Perfect! You are now the administrator of this session. Your order has been added."
       )
     ).toBeInTheDocument();
   });
@@ -943,10 +1023,10 @@ describe("ConfirmationPage", () => {
     (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
+    fireEvent.click(await screen.findByRole("button", { name: CLOSE_ORDERS_BUTTON }));
     await confirmTheGroupOrder();
 
-    expect(await screen.findByRole("heading", { name: "Commande passée !" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Order placed!" })).toBeInTheDocument();
     expect(closeSession).toHaveBeenCalledWith("OPEN01");
     expect(setSessionIsOrdered).toHaveBeenCalledWith("OPEN01");
   });
@@ -956,7 +1036,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: PLAY_WHILE_WAITING_BUTTON })).toBeInTheDocument();
   });
 
   test("a person who has paid can play once the group order is placed", async () => {
@@ -964,7 +1044,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: PLAY_WHILE_WAITING_BUTTON })).toBeInTheDocument();
   });
 
   test("a person who has just paid gets the game at once", async () => {
@@ -974,7 +1054,7 @@ describe("ConfirmationPage", () => {
 
     await confirmThePayment();
 
-    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: PLAY_WHILE_WAITING_BUTTON })).toBeInTheDocument();
   });
 
   test("a person who still has to pay has no game", async () => {
@@ -982,7 +1062,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("button", { name: "J'ai payé" });
+    await screen.findByRole("button", { name: "I have paid" });
     expect(gameButton()).not.toBeInTheDocument();
   });
 
@@ -991,14 +1071,14 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: PLAY_WHILE_WAITING_BUTTON })).toBeInTheDocument();
   });
 
   test("on the owner's page, the game comes below the session section", async () => {
     (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
-    const button = await screen.findByRole("button", { name: "Jouer en attendant" });
+    const button = await screen.findByRole("button", { name: PLAY_WHILE_WAITING_BUTTON });
 
     const sessionSection = screen.getByTestId("session-section");
     expect(sessionSection.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -1009,7 +1089,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("button", { name: "Jouer en attendant" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: PLAY_WHILE_WAITING_BUTTON })).toBeInTheDocument();
   });
 
   test("the owner without an order of their own has no game", async () => {
@@ -1020,7 +1100,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Votre session est ouverte" });
+    await screen.findByRole("heading", { name: "Your session is open" });
     expect(gameButton()).not.toBeInTheDocument();
   });
 
@@ -1030,7 +1110,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Commande payée !" });
+    await screen.findByRole("heading", { name: "Order paid!" });
     expect(gameButton()).not.toBeInTheDocument();
   });
 
@@ -1040,7 +1120,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Commande payée !" });
+    await screen.findByRole("heading", { name: "Order paid!" });
     expect(gameButton()).not.toBeInTheDocument();
   });
 
@@ -1050,7 +1130,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Commande payée !" });
+    await screen.findByRole("heading", { name: "Order paid!" });
     expect(gameButton()).not.toBeInTheDocument();
   });
 
@@ -1058,7 +1138,7 @@ describe("ConfirmationPage", () => {
     (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
     (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("button", { name: "Confirmer que la commande est passée" });
+    await screen.findByRole("button", { name: CONFIRM_GROUP_ORDER_BUTTON });
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
 
     await confirmTheGroupOrder();
@@ -1070,7 +1150,7 @@ describe("ConfirmationPage", () => {
     vi.useFakeTimers();
     (getSession as Mock).mockResolvedValue({ session: paidSession });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("heading", { name: "Commande payée !" });
+    await screen.findByRole("heading", { name: "Order paid!" });
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
     (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
 
@@ -1095,7 +1175,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Commande non incluse" });
+    await screen.findByRole("heading", { name: "Order not included" });
     await letEffectsRun();
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
   });
@@ -1108,7 +1188,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    await screen.findByRole("heading", { name: "Commande confirmée !" });
+    await screen.findByRole("heading", { name: "Order confirmed!" });
     await letEffectsRun();
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
   });
@@ -1141,7 +1221,7 @@ describe("ConfirmationPage", () => {
     const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
     (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
     render(<ConfirmationPage userId="ada" />);
-    await screen.findByRole("heading", { name: "Commande confirmée !" });
+    await screen.findByRole("heading", { name: "Order confirmed!" });
     await letEffectsRun();
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
 

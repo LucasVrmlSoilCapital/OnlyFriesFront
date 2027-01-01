@@ -245,6 +245,93 @@ export const fr: typeof en = {
 
   // payment
   payment: {
+    unnamedPerson: "Utilisateur",
+    summaryTitle: "Récapitulatif de votre commande",
+    backToMenu: "Retour au menu",
+    mascot: {
+      carryingOrder: "Bintje porte la commande dans un sac",
+      crying: "Bintje pleure, ses frites sont ramollies",
+      askingForPayment: "Bintje tend la main, un euro dans chaque œil",
+      huggingHeart: "Bintje serre un cœur dans ses bras",
+    },
+    heading: {
+      orderPlaced: {
+        title: "Commande passée !",
+        text: "Il ne reste plus qu'à aller la chercher.",
+      },
+      ordersClosed: {
+        title: "Commandes clôturées",
+        text: "Passez la commande sur Fritzy, puis confirmez-la en bas de page.",
+      },
+      sessionOpen: {
+        title: "Votre session est ouverte",
+        text: "Vous êtes l'administrateur de cette session.",
+      },
+      ownerOrderAdded: {
+        title: "Commande ajoutée !",
+        text: "Parfait ! Vous êtes maintenant l'administrateur de cette session. Votre commande a été ajoutée avec succès.",
+      },
+      leftOut: {
+        title: "Commande non incluse",
+        text: "Votre commande n'a pas été incluse dans la commande groupée, car elle n'a pas été payée. Si vous avez déjà envoyé l'argent, demandez à {{ownerName}} de vous rembourser.",
+      },
+      tooLate: {
+        title: "Trop tard, les commandes sont clôturées",
+        text: "Votre commande n'est pas payée, elle ne sera pas incluse. Si vous avez déjà envoyé l'argent, prévenez {{ownerName}} tout de suite.",
+      },
+      toPay: {
+        title: "Plus qu'une étape : payez votre commande",
+        text: "Votre commande ne sera envoyée à la friterie qu'une fois payée.",
+      },
+      confirmed: {
+        title: "Commande confirmée !",
+        text: "Excellente nouvelle ! La commande groupée a été confirmée et envoyée !",
+      },
+      paidInClosedSession: {
+        title: "Commande payée !",
+        text: "Les commandes sont clôturées. {{ownerName}} passe la commande.",
+      },
+      paidTitle: "Commande payée !",
+      addedTitle: "Commande ajoutée !",
+      registeredText: "Merci d'avoir commandé sur OnlyFries ! Votre commande a été ajoutée à la session.",
+    },
+    ownerInstructions: {
+      title: "Instructions pour l'administrateur",
+      text: "Quand tout le monde a commandé et payé, clôturez les commandes en bas de page. Le lien Fritzy apparaît ensuite.",
+    },
+    groupOrder: {
+      placedTitle: "Commande finalisée",
+      awaitedTitle: "En attente de confirmation",
+      awaitedText: "L'administrateur de la session doit confirmer que la commande groupée a été passée.",
+      automaticCheck: "Vérification automatique toutes les 5 secondes...",
+      placedText: "Votre commande a été envoyée avec succès ! Vous devriez recevoir votre délicieuse commande bientôt.",
+    },
+    done: {
+      title: "Parfait !",
+      amountPaid: "Vous avez confirmé avoir payé {{amount}}",
+      locked: "Votre commande n'est plus modifiable. Pour un changement, contactez l'administrateur de la session.",
+      thanks: "Merci d'avoir utilisé OnlyFries !",
+    },
+    request: {
+      instructions:
+        "Scannez ce QR Code avec votre application bancaire pour payer <bold>{{amount}}</bold> à <bold>{{beneficiaryName}}</bold> sur le compte suivant : <bold>{{iban}}</bold>",
+      markAsPaid: "J'ai payé",
+      confirming: "Confirmation en cours...",
+      onlyAfterPaying: "Cliquez uniquement après avoir effectué le paiement",
+      failed: "Le paiement n'a pas pu être enregistré. Réessayez.",
+    },
+    markAsPaidDialog: {
+      question: "Vous avez bien payé ?",
+      detail: "Après ce clic, votre commande n'est plus modifiable.",
+    },
+    receipt: {
+      unitPrice: "{{price}} pièce",
+      comment: "Note : {{comment}}",
+    },
+    qrCode: {
+      alt: "QR Code SEPA",
+      generating: "Génération du QR…",
+    },
   },
 
   // profile
