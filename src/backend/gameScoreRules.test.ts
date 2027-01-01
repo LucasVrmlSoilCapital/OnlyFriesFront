@@ -53,11 +53,11 @@ describe("the end of a game", () => {
     expect(storedScoreOf(runningGame, { ...oneHourLater, score: 57_600 })).toEqual({ score: 57_600, isCheated: false });
   });
 
-  test("a game left open for more than two hours counts for two hours", () => {
+  test("a game left open for more than one hour counts for one hour", () => {
     const tenHoursLater = { ...endOfGame, nowMs: secondsAfterStart(36_000) };
 
-    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 180_000 })).toEqual({ score: 180_000, isCheated: false });
-    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 180_005 })).toEqual({ score: 180_005, isCheated: true });
+    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 90_000 })).toEqual({ score: 90_000, isCheated: false });
+    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 90_005 })).toEqual({ score: 90_005, isCheated: true });
   });
 
   test("a score that is not a multiple of 5 is cheated", () => {
