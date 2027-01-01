@@ -1,8 +1,69 @@
 import { HIGHEST_POINTS_PER_SECOND } from "../../supabase/functions/_shared/gameScoreRules";
-import { SCORE_LIMIT } from "./config";
+import { SCORE_LIMIT, TICKS_PER_SECOND } from "./config";
+import { createGame } from "./createGame";
+import { distanceBetween } from "./geometry";
+import { stepGame } from "./stepGame";
+import { GameState, MoveDirection, Point, TickInput } from "./state";
+import { IDLE } from "./testGames";
+import { canChooseUpgrade, UPGRADE_KINDS } from "./upgrades";
+
+const SQUARE_WALK: MoveDirection[] = [
+  { x: 1, y: 0 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0 },
+  { x: 0, y: -1 },
+];
+const TICKS_PER_SIDE = 45;
+
+// Si le bot dépasse cette part de la limite, le test échoue : une partie honnête risquerait alors d'être refusée.
+const SAFE_SHARE_OF_LIMIT = 0.9;
+// La durée d'une longue partie réelle, assez courte pour que le test reste rapide.
+const BOT_GAME_SECONDS = 10 * 60;
+
+const nearestEnemyPosition = ({ enemies, player }: GameState): Point | null => {
+  let nearest: Point | null = null;
+  let shortestDistance = Infinity;
+
+  for (const { position } of enemies) {
+    const distance = distanceBetween(player.position, position);
+    if (distance < shortestDistance) {
+      nearest = position;
+      shortestDistance = distance;
+    }
+  }
+
+  return nearest;
+};
+
+/** Tourne en carré, tire et lance sur l'ennemi le plus proche, prend la première amélioration encore offerte. */
+const botInput = (game: GameState): TickInput => {
+  const target = nearestEnemyPosition(game);
+  const move = SQUARE_WALK[Math.floor(game.tick / TICKS_PER_SIDE) % SQUARE_WALK.length];
+  const chosenUpgrade = UPGRADE_KINDS.find((kind) => canChooseUpgrade(game.upgrades, kind));
+
+  return { ...IDLE, move, shootAt: target, throwAt: target, chosenUpgrade };
+};
+
+const withoutDeath = (game: GameState): GameState => ({ ...game, isOver: false, player: { ...game.player, vitamins: 0 } });
+
+const playBot = (seed: number, seconds: number): GameState => {
+  let game = createGame(seed);
+
+  for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++) {
+    game = withoutDeath(stepGame(game, botInput(game)).state);
+  }
+
+  return game;
+};
 
 describe("score limit", () => {
   test("the backend allows as many points per second as the settings of the game", () => {
     expect(HIGHEST_POINTS_PER_SECOND).toBe(SCORE_LIMIT.highestPointsPerSecond);
+  });
+
+  test("a bot that cannot die stays more than 10% under the limit over ten minutes", () => {
+    const { cholesterolScore } = playBot(1, BOT_GAME_SECONDS);
+
+    expect(cholesterolScore / BOT_GAME_SECONDS).toBeLessThan(SAFE_SHARE_OF_LIMIT * SCORE_LIMIT.highestPointsPerSecond);
   });
 });
