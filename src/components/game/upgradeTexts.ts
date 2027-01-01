@@ -1,4 +1,4 @@
-import { BOOSTS, GameState, KETCHUP, ketchupPotSize, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
+import { BOOSTS, GameState, KETCHUP, ketchupPotSize, SPRINT, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
 import { GameStats } from "./stats";
 
 const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
@@ -10,6 +10,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   doubleSauce: ["Double sauce"],
   pickle: ["Cornichon"],
   tartare: ["Tartare"],
+  piliPili: ["Pili-pili"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -40,6 +41,8 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `Il encaisse un coup à votre place, mais il met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
     case "tartare":
       return `Chaque légume battu laisse pendant ${secondsText(UPGRADES.tartare.puddleTicks)} s une flaque qui ralentit les légumes, mais pas les boss`;
+    case "piliPili":
+      return `Le sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s au lieu de ${secondsText(SPRINT.refillTicks)} s`;
   }
 };
 
@@ -61,6 +64,8 @@ export const heldUpgradeSummary = (
         : `encaisse un coup, mais met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
     case "tartare":
       return `flaques de ${secondsText(UPGRADES.tartare.puddleTicks)} s qui ralentissent les légumes`;
+    case "piliPili":
+      return `le sprint brûle les légumes, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s`;
     case "multiShot":
     case "blast":
     case "sprint":

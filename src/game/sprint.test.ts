@@ -1,6 +1,6 @@
-import { PLAYER, TICKS_PER_SECOND } from "./config";
+import { PLAYER, SPRINT, TICKS_PER_SECOND } from "./config";
 import { GameState, TickInput } from "./state";
-import { gameWithPlayerAt, IDLE, play } from "./testGames";
+import { gameWithPlayerAt, gameWithUpgrades, IDLE, play } from "./testGames";
 
 const start = { x: 100, y: 880 };
 const walking: TickInput = { ...IDLE, move: { x: 1, y: 0 } };
@@ -38,6 +38,18 @@ describe("the sprint", () => {
 
     expect(covered).toBeCloseTo(2 * TICKS_PER_SECOND * 1.8 * PLAYER.speed);
     expect(almostFull.player.sprintGauge).toBeLessThan(full.player.sprintGauge);
+  });
+
+  test("with the pili-pili, an empty gauge takes nine seconds to refill", () => {
+    const exhausted = gameWithUpgrades(exhaustedGame(), { piliPili: 1 });
+
+    const afterSixSeconds = play(exhausted, 6 * TICKS_PER_SECOND, walking).state;
+    const almostFull = play(exhausted, 9 * TICKS_PER_SECOND - 1, walking).state;
+    const full = play(almostFull, 1, walking).state;
+
+    expect(afterSixSeconds.player.sprintGauge).toBeCloseTo((6 / 9) * SPRINT.refillTicks);
+    expect(almostFull.player.sprintGauge).toBeLessThan(SPRINT.refillTicks - 0.5);
+    expect(full.player.sprintGauge).toBeCloseTo(SPRINT.refillTicks);
   });
 
   test("the gauge does not refill while the key stays held", () => {

@@ -9,6 +9,7 @@ import { pickUpDrops, removeDefeatedEnemies } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
 import { moveOnionClouds, releaseOnionClouds } from "./onionClouds";
+import { burnInPiliPiliFlames, dissipatePiliPiliFlames, layPiliPiliFlames } from "./piliPili";
 import { movePlayer } from "./player";
 import { reloadPot } from "./reload";
 import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades";
@@ -37,6 +38,9 @@ const TICK_PHASES: TickPhase[] = [
   dissipateFireTrails,
   // Après les bousculades : le feu est posé là où le piment se trouve vraiment.
   layFireTrails,
+  // Comme pour la traînée du piment, les vieux feux s'en vont avant le nouveau.
+  dissipatePiliPiliFlames,
+  layPiliPiliFlames,
   throwFireBalls,
   fireGuns,
   // Avant les nouvelles plaques : une plaque semée pendant ce tick garde toute sa durée pour les ticks suivants.
@@ -46,6 +50,8 @@ const TICK_PHASES: TickPhase[] = [
   flyBurgers,
   moveEnemyShots,
   moveBigLeaves,
+  // Avant la garde, les feuilles perdues et les pouvoirs : ils voient aussi les dégâts du feu.
+  burnInPiliPiliFlames,
   callGuard,
   shedLeaves,
   unleashDefeatPowers,

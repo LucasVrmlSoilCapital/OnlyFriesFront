@@ -3,7 +3,7 @@ import { nextRandom } from "./random";
 import { GameState, StepResult, UpgradeKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili"];
 
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
@@ -50,6 +50,10 @@ export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRad
 
 /** Le temps de course que tient une jauge pleine. */
 export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks + sprintLevel * UPGRADES.sprint.addedRunTicks;
+
+/** Le temps de repos qui remplit une jauge vide. */
+export const sprintRefillTicks = (piliPiliLevel: number): number =>
+  piliPiliLevel > 0 ? UPGRADES.piliPili.sprintRefillTicks : SPRINT.refillTicks;
 
 export const ketchupPotSize = ({ bigPot, salt }: GameState["upgrades"]): number => {
   const potSize = bigPot > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize;

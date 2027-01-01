@@ -32,12 +32,14 @@ export interface TickInput {
 }
 
 /** Une amélioration proposée après un boss battu. */
-export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare";
+export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili";
 
 export interface Player {
   position: Point;
   /** Le chemin fait pendant le dernier tick, sprint compris : nul quand la mascotte est arrêtée. */
   lastStep: Point;
+  /** Vrai quand elle a couru au dernier tick, la jauge de sprint en train de baisser. */
+  isSprinting: boolean;
   ketchupCooldownTicks: number;
   /** Les tirs qui restent dans le pot. */
   shotsLeft: number;
@@ -234,6 +236,8 @@ export interface Enemy {
   jump: Jump | null;
   /** Vrai quand un oignon a déjà lâché son nuage. */
   hasReleasedCloud: boolean;
+  /** Les ticks avant que le feu du pili-pili puisse le brûler de nouveau. */
+  burnCooldownTicks: number;
 }
 
 /** Un ennemi d'une vague qui attend une place pour arriver. */
@@ -325,6 +329,9 @@ export type TrailFlame = GroundZone;
 /** La flaque qu'un légume battu laisse derrière lui. */
 export type TartarePuddle = GroundZone;
 
+/** Un des feux que le pili-pili fait laisser à la mascotte. */
+export type PiliPiliFlame = GroundZone;
+
 /** Un bonus dont l'effet dure un temps. */
 export type BoostKind = "mayo" | "samurai";
 
@@ -367,6 +374,7 @@ export interface GameState {
   sporePatches: SporePatch[];
   trailFlames: TrailFlame[];
   tartarePuddles: TartarePuddle[];
+  piliPiliFlames: PiliPiliFlame[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
   /** Le nombre de fois que chaque amélioration a été choisie. */

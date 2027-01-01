@@ -1,9 +1,10 @@
-import { CHILI_DASH, CORN_KERNEL, ENDIVE_CHARGE, FIRE_TRAIL, PLAYER, TICKS_PER_SECOND } from "./config";
-import { GameState, Point, StepResult } from "./state";
-import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
+import { CHILI_DASH, CORN_KERNEL, ENDIVE_CHARGE, ENEMIES, FIRE_TRAIL, PLAYER, TICKS_PER_SECOND, UPGRADES } from "./config";
+import { EnemyKind, GameState, Point, StepResult } from "./state";
+import { addEnemy, gameWithPlayerAt, gameWithUpgrades, IDLE, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const inRange = { x: 500 + CHILI_DASH.range - 20, y: 500 };
+const east = { x: 800, y: 500 };
 const { windupTicks, dashTicks, dashSpeed } = CHILI_DASH;
 const twoSeconds = 2 * TICKS_PER_SECOND;
 
@@ -128,4 +129,140 @@ test("a trail changes nothing for the vegetables, their shots, Bintje's shots or
   const stateWithoutFlamesAndVitamins = ({ state }: StepResult) => ({ ...state, trailFlames: [], player: { ...state.player, vitamins: 0 } });
   expect(stateWithoutFlamesAndVitamins(playedWithFlames)).toEqual(stateWithoutFlamesAndVitamins(playedWithoutFlame));
   expect(playedWithFlames.events).toEqual(playedWithoutFlame.events);
+});
+
+const sprintingEast = { ...IDLE, move: { x: 1 as const, y: 0 as const }, isSprintKeyHeld: true };
+
+/** La mascotte au centre avec le pili-pili, sans vague à venir avant longtemps. */
+const gameWithPiliPili = (): GameState => gameWithUpgrades({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, { piliPili: 1 });
+
+describe("the trail of fire of the pili-pili", () => {
+  test("is laid along the way Bintje sprinted", () => {
+    const { state } = play(gameWithPiliPili(), TICKS_PER_SECOND, sprintingEast);
+
+    const flameXs = state.piliPiliFlames.map((flame) => flame.position.x);
+    const gapsBetweenFlames = flameXs.slice(1).map((x, index) => x - flameXs[index]);
+    expect(flameXs[0]).toBeLessThan(center.x + 2 * UPGRADES.piliPili.radius);
+    expect(flameXs[flameXs.length - 1]).toBeGreaterThan(state.player.position.x - 2 * UPGRADES.piliPili.radius);
+    expect(Math.max(...gapsBetweenFlames)).toBeLessThanOrEqual(2 * UPGRADES.piliPili.radius);
+    expect(state.piliPiliFlames.map((flame) => flame.position.y)).toEqual(flameXs.map(() => center.y));
+  });
+
+  test("is not laid while she walks", () => {
+    const walkingEast = { ...sprintingEast, isSprintKeyHeld: false };
+
+    const { state } = play(gameWithPiliPili(), TICKS_PER_SECOND, walkingEast);
+
+    expect(state.piliPiliFlames).toEqual([]);
+  });
+
+  test("is not laid without the upgrade", () => {
+    const withoutPiliPili = gameWithUpgrades(gameWithPiliPili(), { piliPili: 0 });
+
+    const { state } = play(withoutPiliPili, TICKS_PER_SECOND, sprintingEast);
+
+    expect(state.piliPiliFlames).toEqual([]);
+  });
+
+  test("keeps each flame 1.5 s", () => {
+    const flame = { id: 100, position: east, ticksLeft: UPGRADES.piliPili.burnTicks };
+    const game = { ...gameWithPiliPili(), piliPiliFlames: [flame] };
+
+    const stillBurning = play(game, 1.5 * TICKS_PER_SECOND - 1).state;
+    const { state } = play(stillBurning, 1);
+
+    expect(stillBurning.piliPiliFlames).toHaveLength(1);
+    expect(state.piliPiliFlames).toEqual([]);
+  });
+});
+
+/** La partie avec un feu neuf du pili-pili à l'est de la mascotte, et un légume de cette sorte dessus. */
+const gameWithEnemyInPiliPiliFire = (kind: EnemyKind): GameState => {
+  const game = addEnemy(gameWithPiliPili(), kind, east);
+
+  return { ...game, piliPiliFlames: [{ id: 100, position: east, ticksLeft: UPGRADES.piliPili.burnTicks }] };
+};
+
+/** La partie après ces ticks, une flamme neuve à chaque tick sous le premier légume, où qu'il ait marché. */
+const stayInFire = (start: GameState, ticks: number): GameState => {
+  let state = start;
+
+  for (let tick = 0; tick < ticks; tick++) {
+    const flame = { id: 100, position: state.enemies[0].position, ticksLeft: TICKS_PER_SECOND };
+    state = play({ ...state, piliPiliFlames: [flame] }, 1).state;
+  }
+
+  return state;
+};
+
+describe("a vegetable in the fire of the pili-pili", () => {
+  test("is burnt as soon as it touches a flame", () => {
+    const game = gameWithEnemyInPiliPiliFire("onion");
+
+    const { state, events } = play(game, 1);
+
+    expect(state.enemies[0].health).toBe(ENEMIES.onion.health - 1);
+    expect(events.map((event) => event.type)).toEqual(["enemyHit"]);
+  });
+
+  test("loses 1 health every half second it stays", () => {
+    const start = gameWithEnemyInPiliPiliFire("onion");
+    const gameWithToughOnion = { ...start, enemies: [{ ...start.enemies[0], health: 100 }] };
+
+    const halfASecondLater = stayInFire(gameWithToughOnion, TICKS_PER_SECOND / 2);
+    const oneTickLater = stayInFire(halfASecondLater, 1);
+
+    expect(halfASecondLater.enemies[0].health).toBe(99);
+    expect(oneTickLater.enemies[0].health).toBe(98);
+  });
+
+  test("loses no more on several flames than on one", () => {
+    const game = gameWithEnemyInPiliPiliFire("onion");
+    const onThreeFlames = { ...game, piliPiliFlames: [100, 101, 102].map((id) => ({ id, position: east, ticksLeft: TICKS_PER_SECOND })) };
+
+    const { state } = play(onThreeFlames, 1);
+
+    expect(state.enemies[0].health).toBe(ENEMIES.onion.health - 1);
+  });
+
+  test("gives its points and its drop when the fire beats it", () => {
+    const game = gameWithEnemyInPiliPiliFire("sprout");
+    const almostBeaten = { ...game, enemies: [{ ...game.enemies[0], health: 1, jump: null, hasCalledGuard: true }] };
+
+    const { state } = play(almostBeaten, 1);
+
+    expect(state.enemies).toEqual([]);
+    expect(state.cholesterolScore).toBe(ENEMIES.sprout.points);
+    // Un boss lâche toujours un objet.
+    expect(state.drops).toHaveLength(1);
+  });
+
+  test("is not burnt beside a flame", () => {
+    const game = gameWithEnemyInPiliPiliFire("onion");
+    const beside = { x: east.x, y: east.y + UPGRADES.piliPili.radius + ENEMIES.onion.radius + 5 };
+    const gameBesideFlame = { ...game, piliPiliFlames: [{ id: 100, position: beside, ticksLeft: TICKS_PER_SECOND }] };
+
+    const { state } = play(gameBesideFlame, 1);
+
+    expect(state.enemies[0].health).toBe(ENEMIES.onion.health);
+  });
+
+  test("is not burnt while it is in the air", () => {
+    const game = gameWithEnemyInPiliPiliFire("sprout");
+    const airborne = { phase: "airborne" as const, ticksLeft: 20, from: east, target: east };
+    const jumping = { ...game, enemies: [{ ...game.enemies[0], jump: airborne }] };
+
+    const { state } = play(jumping, 1);
+
+    expect(state.enemies[0].health).toBe(ENEMIES.sprout.health);
+  });
+});
+
+test("the fire of the pili-pili does nothing to Bintje", () => {
+  const game = { ...gameWithPiliPili(), piliPiliFlames: [{ id: 100, position: center, ticksLeft: UPGRADES.piliPili.burnTicks }] };
+
+  const { state, events } = play(game, TICKS_PER_SECOND);
+
+  expect(state.player.vitamins).toBe(0);
+  expect(events).toEqual([]);
 });

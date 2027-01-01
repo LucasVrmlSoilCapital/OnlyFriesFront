@@ -10,6 +10,7 @@ export const createGame = (seed: number): GameState => ({
   player: {
     position: { x: MAP.width / 2, y: MAP.height / 2 },
     lastStep: { x: 0, y: 0 },
+    isSprinting: false,
     ketchupCooldownTicks: 0,
     shotsLeft: KETCHUP.potSize,
     reloadTicksLeft: 0,
@@ -33,8 +34,9 @@ export const createGame = (seed: number): GameState => ({
   sporePatches: [],
   trailFlames: [],
   tartarePuddles: [],
+  piliPiliFlames: [],
   boostTicks: { mayo: 0, samurai: 0 },
-  upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0 },
+  upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0 },
   upgradeOfferTicks: null,
   upgradeOffer: [],
   cholesterolScore: 0,
