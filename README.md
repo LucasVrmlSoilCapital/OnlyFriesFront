@@ -21,6 +21,79 @@ npm start
 
 The front reads `REACT_APP_SUPABASE_URL` and `REACT_APP_SUPABASE_PUBLISHABLE_KEY` from `.env`.
 
+## Texts and languages
+
+The app speaks English and French, with [i18next](https://www.i18next.com) and [react-i18next](https://react.i18next.com). The first visit takes the browser's language: French for a French browser, English for any other. A switch in the profile window changes it, and the browser keeps the choice.
+
+- `src/locales/en.ts` is the reference. `src/locales/fr.ts` is typed against it: a key missing or extra in French fails the type check, and so does a key the code asks for that `en.ts` does not hold.
+- Both files have one section per area: `common` (shared design components, and the words several areas use), `signIn`, `start`, `session`, `order`, `payment`, `profile`, `errors`, `design`, `game`. Write inside your area's section and keep the blank line and the comment between sections, so that branches merge.
+- A key says what the text is for, not what it says: `order.cart.open`, not `order.seeTheCart`.
+- A whole sentence is one entry. Never glue a sentence from pieces.
+
+### Get a text
+
+In a component, and in a hook:
+
+```tsx
+const { t } = useTranslation();
+
+<p>{t("signIn.signInForm.intro")}</p>;
+```
+
+A component that shows a text calls `useTranslation`. The whole app renders again when the language changes, because `App` calls `useTranslation` too. So a price written with `formatPrice` also changes, even in a component that does not call `useTranslation`.
+
+In a util, and in the drawing code of the game's canvas, read the text at the moment it is shown or drawn:
+
+```ts
+import { i18n } from "../i18n";
+
+context.fillText(i18n.t("game.banner"), x, y);
+```
+
+Do not keep a translated text in a constant, a state or a `useMemo`: it would stay in the old language. Keep the key, and translate when rendering. A table of texts at the top of a module holds keys, typed with `ParseKeys`:
+
+```ts
+const BANNER_TEXT_KEYS: Record<Failure, ParseKeys> = { closing: "session.failure.closing" };
+```
+
+### Values, plurals, bold parts
+
+A value sits inside its sentence: `"add": "Add {{name}}"`, then `t("common.tile.add", { name })`.
+
+A count takes the two plural forms `_one` and `_other`, and the value is named `count`. French counts 0 as `_one`.
+
+```ts
+// en.ts: items_one: "{{count}} item", items_other: "{{count}} items"
+t("order.cart.items", { count: totalQuantity });
+```
+
+A sentence with a bold or styled part stays one entry, with a named tag, and goes through `Trans`:
+
+```tsx
+// en.ts: transfer: "Send <bold>{{amount}}</bold> to <bold>{{name}}</bold>"
+<Trans
+  t={t}
+  i18nKey="payment.transfer"
+  values={{ amount, name }}
+  components={{ bold: <span className="font-bold" /> }}
+  tOptions={{ interpolation: { escapeValue: true } }}
+  shouldUnescape
+/>
+```
+
+The last two props stop a value typed by a person from being read as a tag.
+
+### Prices, distances, the language itself
+
+`formatPrice` and `formatDistance` follow the language. For another `Intl` format, use `FORMAT_LOCALES[getLanguage()]` from `src/i18n.ts`.
+
+### Tests
+
+Tests run in English by default. A test asserts the English text written out, never the key nor a value read from `en.ts`. `src/testLanguage.ts` has the two ways to ask for French:
+
+- `renderIn("fr", <Page />)` for one test.
+- `runTestsInFrench()` at the top of a file, for a page whose texts are not in the language files yet. Remove it when you translate the page.
+
 ## Check before a merge
 
 ```sh
