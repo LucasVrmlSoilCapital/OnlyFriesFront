@@ -12,7 +12,7 @@ export const UpgradesHeld: React.FC<{ upgrades: GameState["upgrades"] }> = ({ up
   return (
     <ul aria-label="Améliorations" className="pointer-events-none absolute bottom-between left-between flex flex-col items-start gap-tight font-display">
       {heldKinds.map((kind) => {
-        const summary = heldUpgradeSummary(kind);
+        const summary = heldUpgradeSummary(kind, upgrades);
 
         return (
           <li key={kind} className="rounded-sticker border-line border-ink bg-paper px-inside shadow-hard-sm">

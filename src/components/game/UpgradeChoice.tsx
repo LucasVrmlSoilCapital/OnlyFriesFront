@@ -31,7 +31,7 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, o
       <ul className="flex flex-wrap items-stretch justify-center gap-between">
         {offer.map((kind, index) => (
           <li key={kind} className="flex w-52">
-            <UpgradeCard kind={kind} level={upgrades[kind] + 1} digit={index + 1} isArmed={isArmed} onChoose={onChoose} />
+            <UpgradeCard kind={kind} upgrades={upgrades} digit={index + 1} isArmed={isArmed} onChoose={onChoose} />
           </li>
         ))}
       </ul>
@@ -41,22 +41,22 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, o
 
 interface UpgradeCardProps {
   kind: UpgradeKind;
-  /** Le niveau que la carte donne. */
-  level: number;
+  /** Les améliorations que la mascotte a déjà. */
+  upgrades: GameState["upgrades"];
   digit: number;
   isArmed: boolean;
   onChoose: (kind: UpgradeKind) => void;
 }
 
-const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, level, digit, isArmed, onChoose }) => (
+const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, upgrades, digit, isArmed, onChoose }) => (
   <button
     type="button"
     disabled={!isArmed}
     onClick={() => onChoose(kind)}
     className={`flex w-full flex-col items-center gap-tight p-between text-center hover:bg-page ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
   >
-    <span className="font-display text-heading">{upgradeName(kind, level)}</span>
-    <span>{upgradeEffect(kind, level)}</span>
+    <span className="font-display text-heading">{upgradeName(kind, upgrades[kind] + 1)}</span>
+    <span>{upgradeEffect(kind, upgrades)}</span>
     <span aria-hidden="true" className="mt-auto rounded-sticker border-line border-ink bg-paper px-inside font-display">
       {digit}
     </span>

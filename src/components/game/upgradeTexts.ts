@@ -1,4 +1,4 @@
-import { KETCHUP, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
+import { GameState, KETCHUP, ketchupPotSize, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
 
 const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   multiShot: ["Double tir", "Triple tir"],
@@ -10,8 +10,10 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
 export const upgradeName = (kind: UpgradeKind, level: number): string => UPGRADE_NAMES[kind][level - 1];
 
-/** Ce qu'apporte une amélioration quand elle passe au niveau `level`. */
-export const upgradeEffect = (kind: UpgradeKind, level: number): string => {
+/** Ce qu'apporte le niveau suivant d'une amélioration, compte tenu de celles que la mascotte a déjà. */
+export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]): string => {
+  const level = upgrades[kind] + 1;
+
   switch (kind) {
     case "multiShot":
       return `${level + 1} giclées de ketchup à chaque tir, mais moins souvent`;
@@ -23,15 +25,15 @@ export const upgradeEffect = (kind: UpgradeKind, level: number): string => {
       return `La jauge tient ${seconds} secondes de course`;
     }
     case "bigPot":
-      return `${UPGRADES.bigPot.potSize} tirs par pot au lieu de ${KETCHUP.potSize}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
+      return `${ketchupPotSize({ ...upgrades, bigPot: level })} tirs par pot au lieu de ${ketchupPotSize(upgrades)}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
   }
 };
 
-/** Ce qu'une amélioration tenue donne et coûte, en peu de mots. `null` pour celles que leur nom suffit à dire. */
-export const heldUpgradeSummary = (kind: UpgradeKind): string | null => {
+/** Ce qu'une amélioration tenue donne et coûte, en peu de mots. */
+export const heldUpgradeSummary = (kind: UpgradeKind, upgrades: GameState["upgrades"]): string | null => {
   switch (kind) {
     case "bigPot":
-      return `${UPGRADES.bigPot.potSize} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
+      return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
     case "multiShot":
     case "blast":
     case "sprint":
