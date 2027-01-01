@@ -84,10 +84,8 @@ const findConfirmButton = () => screen.findByRole("button", { name: confirmButto
 
 const helpLinkName = "First order on Fritzy?";
 
-// The start page's section owns the help's texts. The help's tests render in French, because the French texts
-// stay the same when that section is translated.
-const openFrenchFritzySetupHelp = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: "Première commande sur Fritzy ?" }));
+const openFritzySetupHelp = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: helpLinkName }));
 
   return screen.getByRole("dialog");
 };
@@ -208,7 +206,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByText(/Chez Moustache$/)).toBeInTheDocument();
+    expect(await screen.findByText("Friterie: Chez Moustache")).toBeInTheDocument();
     expect(getRestaurant).toHaveBeenCalledWith("moustache-id");
   });
 
@@ -241,10 +239,10 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    renderIn("fr", <SessionDetailsPage userId="owner" />);
+    render(<SessionDetailsPage userId="owner" />);
 
-    const help = await openFrenchFritzySetupHelp();
-    fireEvent.click(within(help).getByRole("button", { name: "Fermer" }));
+    const help = await openFritzySetupHelp();
+    fireEvent.click(within(help).getByRole("button", { name: "Close" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -265,13 +263,13 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    renderIn("fr", <SessionDetailsPage userId="owner" />);
+    render(<SessionDetailsPage userId="owner" />);
 
-    const help = await openFrenchFritzySetupHelp();
+    const help = await openFritzySetupHelp();
 
     expect(
       within(help).getByText(
-        "Pour que le panier Fritzy se remplisse tout seul avec la commande, faites ces étapes une seule fois, sur un ordinateur."
+        "To make the Fritzy cart fill itself with the order, do these steps once, on a computer."
       )
     ).toBeInTheDocument();
   });
@@ -280,22 +278,22 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    renderIn("fr", <SessionDetailsPage userId="owner" />);
+    render(<SessionDetailsPage userId="owner" />);
 
-    const help = await openFrenchFritzySetupHelp();
+    const help = await openFritzySetupHelp();
 
     const [installTampermonkey] = helpSteps(help);
     expect(installTampermonkey).toHaveTextContent(
-      "Installez Tampermonkey : ouvrez le lien de votre navigateur, cliquez sur « Ajouter à Google Chrome » ou « Ajouter à Firefox », puis confirmez dans la fenêtre qui s'affiche."
+      "Install Tampermonkey: open the link for your browser, click “Add to Chrome” or “Add to Firefox”, then confirm in the window that appears."
     );
-    const chromeLink = within(installTampermonkey).getByRole("link", { name: "Tampermonkey pour Chrome" });
+    const chromeLink = within(installTampermonkey).getByRole("link", { name: "Tampermonkey for Chrome" });
     expect(chromeLink).toHaveAttribute(
       "href",
       "https://chromewebstore.google.com/detail/dhdgffkkebhmkfjojejmpbldmpobfkfo"
     );
     expect(chromeLink).toHaveAttribute("target", "_blank");
-    const firefoxLink = within(installTampermonkey).getByRole("link", { name: "Tampermonkey pour Firefox" });
-    expect(firefoxLink).toHaveAttribute("href", "https://addons.mozilla.org/fr/firefox/addon/tampermonkey/");
+    const firefoxLink = within(installTampermonkey).getByRole("link", { name: "Tampermonkey for Firefox" });
+    expect(firefoxLink).toHaveAttribute("href", "https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/");
     expect(firefoxLink).toHaveAttribute("target", "_blank");
   });
 
@@ -303,12 +301,12 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    renderIn("fr", <SessionDetailsPage userId="owner" />);
+    render(<SessionDetailsPage userId="owner" />);
 
-    const help = await openFrenchFritzySetupHelp();
+    const help = await openFritzySetupHelp();
 
     expect(helpSteps(help)[1]).toHaveTextContent(
-      "Sur Chrome seulement (avec Firefox, passez à l'étape 3) : cliquez sur la pièce de puzzle en haut à droite, faites un clic droit sur Tampermonkey, choisissez « Gérer l'extension », puis activez « Autoriser les scripts utilisateur »."
+      "On Chrome only (with Firefox, go to step 3): click the puzzle piece at the top right, right-click Tampermonkey, choose “Manage extension”, then turn on “Allow User Scripts”."
     );
   });
 
@@ -316,27 +314,28 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    renderIn("fr", <SessionDetailsPage userId="owner" />);
+    render(<SessionDetailsPage userId="owner" />);
 
-    const help = await openFrenchFritzySetupHelp();
+    const help = await openFritzySetupHelp();
 
     expect(helpSteps(help)).toHaveLength(3);
     const installScript = helpSteps(help)[2];
     expect(installScript).toHaveTextContent(
-      "Ouvrez le lien ci-dessous, puis cliquez sur « Installer » dans l'onglet qui s'ouvre."
+      "Open the link below, then click “Install” in the tab that opens."
     );
-    const scriptLink = within(installScript).getByRole("link", { name: "Installer le script Fritzy" });
+    const scriptLink = within(installScript).getByRole("link", { name: "Install the Fritzy script" });
     expect(scriptLink).toHaveAttribute("href", "/fritzy-prefill.user.js");
     expect(scriptLink).toHaveAttribute("target", "_blank");
   });
 
-  test("no quotation mark of the help can stand alone at the end or the start of a line", async () => {
+  test("in French, no quotation mark of the help can stand alone at the end or the start of a line", async () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFrenchFritzySetupHelp();
+    fireEvent.click(await screen.findByRole("button", { name: "Première commande sur Fritzy ?" }));
+    const help = screen.getByRole("dialog");
 
     // Only a non-breaking space prevents the line break: toHaveTextContent would not tell it from a plain space.
     expect(help.textContent).toContain("«\u00a0Autoriser les scripts utilisateur\u00a0»");
@@ -553,7 +552,7 @@ describe("SessionDetailsPage", () => {
     const line = within(receipt).getByRole("listitem");
     expect(line).toHaveTextContent("2×Chicken burger");
     expect(within(line).getByText("Fromage (Suppléments) +€1.00")).toBeInTheDocument();
-    expect(within(line).getByText(/Bien cuit$/)).toBeInTheDocument();
+    expect(within(line).getByText("Note: Bien cuit")).toBeInTheDocument();
     expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("€0.10");
     expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("€9.10");
   });
