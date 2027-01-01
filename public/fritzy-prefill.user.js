@@ -2,7 +2,7 @@
 // @name         Fritzy – préremplir le panier
 // @namespace    https://app.fritzy.be/
 // @version      1.0
-// @description  Injecte un panier dans le localStorage si l'URL contient ?prefill=<Base64>.
+// @description  Puts a cart in localStorage when the URL holds ?prefill=<Base64>.
 // @author       Vous
 // @match        https://app.fritzy.be/*
 // @run-at       document-start
@@ -10,32 +10,32 @@
 // ==/UserScript==
 
 (function () {
-  /** Clé exacte utilisée par Fritzy pour stocker le panier. */
+  /** The exact key Fritzy uses to store the cart. */
   const STORAGE_KEY = 'bags';
 
-  /* ---------- 1. Lire ?prefill=<payload> dans l'URL ---------- */
+  /* ---------- 1. Read ?prefill=<payload> from the URL ---------- */
   const params = new URLSearchParams(location.search);
   const raw    = params.get('prefill');
-  if (!raw) return;                       // Pas de payload → on sort
+  if (!raw) return;                       // No payload: nothing to do
 
-  /* ---------- 2. Décoder Base64 → objet JS ---------- */
+  /* ---------- 2. Decode Base64 into a JS object ---------- */
   let orderObj;
   try {
     orderObj = JSON.parse(atob(raw));
   } catch (e) {
-    console.error('[Fritzy Prefill] Payload invalide :', e);
+    console.error('[Fritzy Prefill] Invalid payload:', e);
     return;
   }
 
-  /* ---------- 3. Stocker dans localStorage ---------- */
+  /* ---------- 3. Store it in localStorage ---------- */
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(orderObj));
-    console.info('[Fritzy Prefill] Panier injecté →', orderObj);
+    console.info('[Fritzy Prefill] Cart filled:', orderObj);
   } catch (e) {
-    console.error('[Fritzy Prefill] Impossible d\'écrire dans localStorage :', e);
+    console.error('[Fritzy Prefill] Could not write to localStorage:', e);
   }
 
-  /* ---------- 4. (Optionnel) nettoyer l'URL ---------- */
+  /* ---------- 4. (Optional) clean the URL ---------- */
   params.delete('prefill');
   const clean = location.pathname + (params.toString() ? '?' + params : '');
   history.replaceState({}, '', clean);
