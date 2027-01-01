@@ -16,7 +16,8 @@ export const LazyGameWindow: React.FC<LazyGameWindowProps> = (props) => {
   const loadingWindowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    import("./GameWindow").then(setGameWindowModule);
+    // La préparation de la carte occupe le navigateur : le jeu n'est monté qu'une fois l'indicateur de chargement affiché.
+    Promise.all([import("./GameWindow"), nextPaint()]).then(([loadedModule]) => setGameWindowModule(loadedModule));
   }, []);
 
   // Le focus va à la fenêtre pendant le chargement, et revient où il était à sa fermeture.
@@ -29,6 +30,13 @@ export const LazyGameWindow: React.FC<LazyGameWindowProps> = (props) => {
 
   return gameWindowModule ? <gameWindowModule.GameWindow {...props} /> : <LoadingGameWindow windowRef={loadingWindowRef} onClose={props.onClose} />;
 };
+
+/** Tient sa promesse une fois que le navigateur a peint ce qui est à l'écran. */
+const nextPaint = (): Promise<void> =>
+  new Promise((resolve) => {
+    // Une demande d'image passe juste avant la peinture : la tâche qu'elle programme passe après.
+    requestAnimationFrame(() => setTimeout(resolve));
+  });
 
 interface LoadingGameWindowProps {
   windowRef: React.RefObject<HTMLDivElement | null>;

@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { requestGameToken } from "../../api/gameScores";
 import { MessageModal } from "../design";
 import { GameLauncher } from "./GameLauncher";
 import { HiddenGameLauncher } from "./HiddenGameLauncher";
 import { createFakeAudio } from "./sound/fakeAudio";
+import { waitForGameCode } from "./testGameCode";
 
 vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
 vi.mock("../../api/gameScores", () => ({
@@ -294,6 +295,25 @@ describe("a click inside the window", () => {
     const isPressLeftToBrowser = fireEvent.mouseDown(commandField());
 
     expect(isPressLeftToBrowser).toBe(true);
+  });
+});
+
+describe("during the loading", () => {
+  test("the game waits for the loader to have been painted", async () => {
+    // Le navigateur n'a pas encore peint : il n'appelle pas les demandes d'image.
+    const frameRequests: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameRequests.push(callback));
+    render(<HiddenGameLauncher />);
+    pressSlash();
+    enterCommand("bintje");
+    await waitForGameCode();
+    expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
+
+    await act(async () => frameRequests.forEach((callback) => callback(0)));
+    // La demande d'image passe avant la peinture : le jeu attend encore.
+    expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
+
+    expect(await screen.findByRole("button", { name: "Jouer" })).toBeInTheDocument();
   });
 });
 
