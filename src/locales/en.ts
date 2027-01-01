@@ -335,6 +335,13 @@ export const en = {
   // profile
   profile: {
     language: "Language",
+    window: {
+      title: "My profile",
+      picture: "Your picture",
+      nickname: "Nickname",
+      save: "Save",
+      saveFailed: "Your profile could not be saved. Try again.",
+    },
   },
 
   // errors

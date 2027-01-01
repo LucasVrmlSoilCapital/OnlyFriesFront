@@ -337,6 +337,13 @@ export const fr: typeof en = {
   // profile
   profile: {
     language: "Langue",
+    window: {
+      title: "Mon profil",
+      picture: "Votre image",
+      nickname: "Pseudo",
+      save: "Enregistrer",
+      saveFailed: "Le profil n'a pas pu être enregistré. Réessayez.",
+    },
   },
 
   // errors

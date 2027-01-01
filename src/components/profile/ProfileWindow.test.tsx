@@ -7,7 +7,6 @@ import { NICKNAME_MAX_LENGTH as backendNicknameMaxLength } from "../../../supaba
 import { drawnLayersOf } from "../design/testPictureLayers";
 import { AppTopBar } from "../layout";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../../testLanguage";
 
 vi.mock("../../api/supabase", () => ({
   supabase: { auth: { getSession: vi.fn(), onAuthStateChange: vi.fn(), updateUser: vi.fn() } },
@@ -48,12 +47,12 @@ const renderTopBar = () =>
 
 const openProfile = async (accountButtonName: string) => {
   fireEvent.click(await screen.findByRole("button", { name: accountButtonName }));
-  fireEvent.click(screen.getByRole("button", { name: "Mon profil" }));
+  fireEvent.click(screen.getByRole("button", { name: "My profile" }));
 };
 
-const nicknameField = () => screen.getByRole("textbox", { name: "Pseudo" });
+const nicknameField = () => screen.getByRole("textbox", { name: "Nickname" });
 
-const largePicture = () => screen.getByRole("img", { name: "Votre image" });
+const largePicture = () => screen.getByRole("img", { name: "Your picture" });
 
 const choice = (groupName: string, choiceName: string) =>
   within(screen.getByRole("group", { name: groupName })).getByRole("radio", { name: choiceName });
@@ -65,12 +64,10 @@ const radioNameAttributesOf = (groupName: string) => {
 
 const typeAndSaveNickname = (nickname: string) => {
   fireEvent.change(nicknameField(), { target: { value: nickname } });
-  fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
 };
 
 const waitForWindowToClose = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-
-runTestsInFrench();
 
 describe("the picture in the top bar", () => {
   test("the account button shows the picture saved in the account", async () => {
@@ -103,16 +100,16 @@ describe("the picture in the top bar", () => {
 });
 
 describe("the profile window", () => {
-  test("Mon profil in the account block opens the window, with the current nickname in its field", async () => {
+  test("My profile in the account block opens the window, with the current nickname in its field", async () => {
     signIn({ full_name: "Camille" });
     renderTopBar();
 
     await openProfile("Camille");
 
-    expect(screen.getByRole("dialog", { name: "Mon profil" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "My profile" })).toBeInTheDocument();
     expect(nicknameField()).toHaveValue("Camille");
     expect(nicknameField()).toHaveFocus();
-    expect(screen.queryByRole("group", { name: "Mon compte" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "My account" })).not.toBeInTheDocument();
   });
 
   test("the window holds the switch of the app's language", async () => {
@@ -121,7 +118,7 @@ describe("the profile window", () => {
 
     await openProfile("Camille");
 
-    expect(within(screen.getByRole("dialog")).getByRole("group", { name: "Langue" })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByRole("group", { name: "Language" })).toBeInTheDocument();
   });
 
   test("for a person with no nickname, the field is empty", async () => {
@@ -133,19 +130,19 @@ describe("the profile window", () => {
     expect(nicknameField()).toHaveValue("");
   });
 
-  test("Annuler closes the window, writes nothing and puts the focus back on the account button", async () => {
+  test("Cancel closes the window, writes nothing and puts the focus back on the account button", async () => {
     signIn({ full_name: "Camille" });
     renderTopBar();
     await openProfile("Camille");
 
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(auth.updateUser).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Camille" })).toHaveFocus();
   });
 
-  test("Enregistrer writes the nickname trimmed, closes the window and the bar shows it at once", async () => {
+  test("Save writes the nickname trimmed, closes the window and the bar shows it at once", async () => {
     signIn({ full_name: "Camille" });
     renderTopBar();
     await openProfile("Camille");
@@ -188,13 +185,13 @@ describe("the profile window", () => {
 
     typeAndSaveNickname("Cam");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Le profil n'a pas pu être enregistré. Réessayez.");
-    expect(screen.getByRole("dialog", { name: "Mon profil" })).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your profile could not be saved. Try again.");
+    expect(screen.getByRole("dialog", { name: "My profile" })).toBeInTheDocument();
     expect(nicknameField()).toHaveValue("Cam");
     expect(screen.getByRole("button", { name: "Camille" })).toBeInTheDocument();
   });
 
-  test("while the profile is being saved, Enregistrer takes no second click", async () => {
+  test("while the profile is being saved, Save takes no second click", async () => {
     signIn({ full_name: "Camille" });
     auth.updateUser.mockReturnValue(new Promise(() => {}));
     renderTopBar();
@@ -202,7 +199,7 @@ describe("the profile window", () => {
 
     typeAndSaveNickname("Cam");
 
-    expect(screen.getByRole("button", { name: /Enregistrer/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Save/ })).toBeDisabled();
   });
 
   test("the field takes 24 characters at most", async () => {
@@ -220,7 +217,7 @@ describe("the profile window", () => {
     renderTopBar();
     await openProfile("Augusta Ada King, Countess of Lovelace");
 
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitForWindowToClose();
     expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "Augusta Ada King, Counte", picture_accessories: [] } });
@@ -231,7 +228,7 @@ describe("the profile window", () => {
     renderTopBar();
     await openProfile("abcdefghijklmnopqrstuvw🍟");
 
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitForWindowToClose();
     expect(auth.updateUser).toHaveBeenCalledWith({ data: { full_name: "abcdefghijklmnopqrstuvw🍟", picture_accessories: [] } });
@@ -243,13 +240,13 @@ describe("the profile window", () => {
 });
 
 describe("saving the picture", () => {
-  test("Enregistrer writes the nickname and the accessories in one save, and the bar shows the picture at once", async () => {
+  test("Save writes the nickname and the accessories in one save, and the bar shows the picture at once", async () => {
     signIn({ full_name: "Camille", picture_accessories: ["sunglasses"] });
     renderTopBar();
     await openProfile("Camille");
 
     fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitForWindowToClose();
     expect(auth.updateUser).toHaveBeenCalledTimes(1);
@@ -266,7 +263,7 @@ describe("saving the picture", () => {
     await openProfile("Camille");
 
     fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(auth.updateUser).not.toHaveBeenCalled();
     const accountButton = screen.getByRole("button", { name: "Camille" });

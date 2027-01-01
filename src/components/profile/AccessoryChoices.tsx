@@ -8,14 +8,14 @@ interface AccessoryChoicesProps {
   onChoose: (accessoryId?: AccessoryId) => void;
 }
 
-/** Les choix d'un groupe d'accessoires, « aucun » compris : chacun est montré par son image, et un seul est pris. */
+/** The choices of one accessory group, "none" included: each one is shown by its picture, and only one is taken. */
 export const AccessoryChoices: React.FC<AccessoryChoicesProps> = ({ group, chosenId, onChoose }) => {
   const choices: { id?: AccessoryId; name: string }[] = [{ name: group.noneName }, ...group.accessories];
 
   return (
     <fieldset>
       <legend className="font-medium">{group.name}</legend>
-      {/* Cinq colonnes : un groupe tient sur une ligne, et les images rétrécissent sur un petit téléphone. */}
+      {/* Five columns: a group fits on one line, and the pictures shrink on a small phone. */}
       <div className="grid max-w-[23rem] grid-cols-5 gap-inside p-1">
         {choices.map(({ id, name }) => (
           <Choice key={name} groupId={group.id} accessoryId={id} name={name} isChosen={id === chosenId} onChoose={() => onChoose(id)} />
@@ -33,7 +33,7 @@ interface ChoiceProps {
   onChoose: () => void;
 }
 
-// Le bouton radio est caché à l'écran, pas au clavier : l'image prend son anneau et son contour de focus.
+// The radio button is hidden from the screen, not from the keyboard: the ring of the chosen one and the focus outline are drawn around the picture instead.
 const Choice: React.FC<ChoiceProps> = ({ groupId, accessoryId, name, isChosen, onChoose }) => (
   <label className="relative cursor-pointer">
     <input type="radio" name={groupId} aria-label={name} checked={isChosen} onChange={onChoose} className="peer sr-only" />
