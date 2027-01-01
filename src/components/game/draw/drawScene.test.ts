@@ -1,4 +1,4 @@
-import { AmmunitionKind, BossKind, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND } from "../../../game";
+import { AmmunitionKind, BossKind, Enemy, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND, UPGRADES } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -868,5 +868,47 @@ describe("the mark of the automatic shooting", () => {
     const crosshairMarkCount = crosshairMarkCountIn(scene);
 
     expect(crosshairMarkCount).toBe(0);
+  });
+});
+
+const sceneWithTartarePuddles = (positions: Point[], { ticksLeft = UPGRADES.tartare.puddleTicks, enemies = [] as Enemy[] } = {}): Scene => {
+  const tartarePuddles = positions.map((position, index) => ({ id: index + 100, position, ticksLeft }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies, tartarePuddles } };
+};
+
+describe("a tartare puddle", () => {
+  test("is drawn as far as it slows the vegetables", () => {
+    const [puddlePicture] = picturesOf(sceneWithTartarePuddles([center]), "tartare puddle");
+
+    expect(puddlePicture.drawing.box.right).toBeGreaterThanOrEqual(drawnHalfWidthOf(UPGRADES.tartare.radius));
+    expect(puddlePicture.drawing.box.right).toBeLessThan(drawnHalfWidthOf(UPGRADES.tartare.radius) + MAX_MARGIN_AROUND_PATCH);
+  });
+
+  test("lies under the vegetable that walks in it", () => {
+    const carrot = createEnemy({ id: 1, kind: "carrot", position: center });
+
+    const keys = picturesOf(sceneWithTartarePuddles([center], { enemies: [carrot] }), "").map(({ drawing }) => drawing.key);
+
+    const puddleRank = keys.findIndex((key) => key.startsWith("tartare puddle"));
+
+    expect(puddleRank).toBeGreaterThanOrEqual(0);
+    expect(puddleRank).toBeLessThan(keys.findIndex((key) => key.startsWith("carrot")));
+  });
+
+  test("costs one paint, however many puddles there are", () => {
+    const fortyPositions = Array.from({ length: 40 }, (_, index) => ({ x: center.x + 5 * index, y: center.y }));
+
+    const paintCountOfForty = countPaints(sceneWithTartarePuddles(fortyPositions), sceneWithTartarePuddles(fortyPositions));
+    const paintCountOfNone = countPaints(sceneWithTartarePuddles([]), sceneWithTartarePuddles([]));
+
+    expect(paintCountOfForty - paintCountOfNone).toBe(1);
+  });
+
+  test("fades as its time runs out", () => {
+    const newPuddleOpacities = pasteOpacitiesOf(sceneWithTartarePuddles([center]));
+    const endingPuddleOpacities = pasteOpacitiesOf(sceneWithTartarePuddles([center], { ticksLeft: 3 }));
+
+    expect(Math.min(...endingPuddleOpacities)).toBeLessThan(Math.min(...newPuddleOpacities) / 2);
   });
 });

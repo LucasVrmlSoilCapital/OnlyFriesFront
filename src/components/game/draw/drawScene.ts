@@ -12,6 +12,7 @@ import { drawMascot } from "./mascot";
 import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
 import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
 import { drawSporeDamageLevel, drawSporePatch } from "./sporePatch";
+import { drawTartarePuddle } from "./tartarePuddle";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
 import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
 import { drawKeptVegetable, drawVegetable, headHeightOf, VegetablePose } from "./vegetables";
@@ -104,6 +105,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       ctx.drawImage(backdrop, BACKDROP_AREA.x, BACKDROP_AREA.y, BACKDROP_AREA.width, BACKDROP_AREA.height);
       drawLiveDecor(ctx, spriteCache, frame);
       scene.stains.filter(isOnScreen).forEach((stain) => drawStain(ctx, stain));
+      game.tartarePuddles.filter(isOnScreen).forEach((puddle) => drawTartarePuddle(ctx, spriteCache, puddle));
       if (game.boostTicks.mayo > 0) {
         enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, spriteCache, enemy, frame));
       }

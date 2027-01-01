@@ -25,6 +25,7 @@ export const PALETTE = {
   chiconTip: "#BFD65A",
   mayo: "#FFF1A8",
   mayoShade: "#EBD267",
+  tartare: "#EEF4CF",
   samurai: "#FF8A1F",
   flame: "#FFC21A",
   ketchupLight: "#FF7A5C",
