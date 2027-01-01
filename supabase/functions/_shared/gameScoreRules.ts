@@ -74,6 +74,7 @@ export const readSessionOfNewGame = async <Session>(
 export interface PlayerScore {
   userId: string;
   score: number;
+  isCheated: boolean;
 }
 
 export interface GameScore extends PlayerScore {
@@ -81,31 +82,35 @@ export interface GameScore extends PlayerScore {
   sessionId: number | null;
 }
 
-export interface RankedScore extends PlayerScore {
+interface RankedScore {
+  userId: string;
+  score: number;
   rank: number;
   isMe: boolean;
 }
 
+export interface ScoreboardLine extends Omit<RankedScore, "rank"> {
+  // `null` pour une partie trichée montrée à une autre personne : elle ne prend aucune place.
+  rank: number | null;
+}
+
 /**
  * Le meilleur score de chaque personne, du plus haut au plus bas : les cinq premiers, puis la ligne du joueur
- * quand elle est plus loin. Les scores arrivent dans l'ordre où ils ont été faits.
+ * quand elle est plus loin, puis le meilleur score triché de chaque autre personne, sans place. Les parties trichées
+ * du joueur comptent comme les honnêtes. Les scores arrivent dans l'ordre où ils ont été faits.
  */
-export const rankScores = (scores: PlayerScore[], playerId: string): RankedScore[] => {
-  const ranked = bestOfEach(scores).map(({ userId, score }, index) => ({
-    userId,
-    score,
-    rank: index + 1,
-    isMe: userId === playerId,
-  }));
+export const rankScores = (scores: PlayerScore[], playerId: string): ScoreboardLine[] => {
+  const allRankedLines = rankedLines(scores, playerId);
+  const shownRankedLines = allRankedLines.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
 
-  return ranked.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
+  return [...shownRankedLines, ...unrankedCheatedLines(scores, playerId)];
 };
 
 /** Les classements de fin de partie. Une partie hors session n'a que le classement de toujours. */
 export const rankScoreboards = (
   scores: GameScore[],
   { sessionId, playerId }: { sessionId: number | null; playerId: string },
-): { sessionTop: RankedScore[] | null; allTimeTop: RankedScore[] } => {
+): { sessionTop: ScoreboardLine[] | null; allTimeTop: ScoreboardLine[] } => {
   const allTimeTop = rankScores(scores, playerId);
   if (sessionId === null) {
     return { sessionTop: null, allTimeTop };
@@ -116,14 +121,14 @@ export const rankScoreboards = (
   return { sessionTop: rankScores(sessionScores, playerId), allTimeTop };
 };
 
-/** Les trois premiers d'une session : la ligne du joueur n'y est pas ajoutée quand elle est plus loin. */
+/** Les trois premiers d'une session : ni la ligne du joueur plus loin ni les scores trichés des autres n'y sont ajoutés. */
 export const rankPodium = (
   scores: GameScore[],
   { sessionId, playerId }: { sessionId: number; playerId: string },
 ): RankedScore[] => {
   const sessionScores = scores.filter((score) => score.sessionId === sessionId);
 
-  return rankScores(sessionScores, playerId).filter((line) => line.rank <= PLACES_ON_PODIUM);
+  return rankedLines(sessionScores, playerId).slice(0, PLACES_ON_PODIUM);
 };
 
 /** Ce qu'un classement montre d'une personne. `name` vaut `null` quand son compte ne donne aucun nom. */
@@ -133,14 +138,14 @@ export interface ShownPerson {
 }
 
 interface PersonScoreLine {
-  rank: number;
+  rank: number | null;
   score: number;
   name: string | null;
   accessory_ids: string[];
   is_me: boolean;
 }
 
-export function withPeople(lines: RankedScore[], people: Map<string, ShownPerson>): PersonScoreLine[] {
+export function withPeople(lines: ScoreboardLine[], people: Map<string, ShownPerson>): PersonScoreLine[] {
   return lines.map(({ userId, rank, score, isMe }) => {
     // readPeople lit chaque personne des lignes, mais le type d'une Map ne le dit pas : les valeurs par défaut ne servent pas.
     const person = people.get(userId);
@@ -157,6 +162,27 @@ const highestScoreAfter = (elapsedMs: number): number => {
 
   return Math.floor(countedSeconds * HIGHEST_POINTS_PER_SECOND);
 };
+
+/** Les lignes qui ont une place, vues par ce joueur : les parties trichées des autres n'en font pas partie. */
+const rankedLines = (scores: PlayerScore[], playerId: string): RankedScore[] => {
+  const rankableScores = scores.filter((score) => !isCheatedByAnotherPerson(score, playerId));
+
+  return bestOfEach(rankableScores).map(({ userId, score }, index) => ({
+    userId,
+    score,
+    rank: index + 1,
+    isMe: userId === playerId,
+  }));
+};
+
+const unrankedCheatedLines = (scores: PlayerScore[], playerId: string): ScoreboardLine[] => {
+  const cheatedScores = scores.filter((score) => isCheatedByAnotherPerson(score, playerId));
+
+  return bestOfEach(cheatedScores).map(({ userId, score }) => ({ userId, score, rank: null, isMe: false }));
+};
+
+const isCheatedByAnotherPerson = ({ userId, isCheated }: PlayerScore, playerId: string): boolean =>
+  isCheated && userId !== playerId;
 
 // Le tri garde l'ordre d'arrivée entre deux scores égaux : le premier fait reste devant.
 const bestOfEach = (scores: PlayerScore[]): PlayerScore[] => {

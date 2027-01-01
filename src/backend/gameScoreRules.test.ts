@@ -88,9 +88,9 @@ describe("the session of a game being started", () => {
 describe("a scoreboard", () => {
   test("each person shows once, with their best score, the highest first", () => {
     const scores = [
-      { userId: "ada", score: 100 },
-      { userId: "grace", score: 300 },
-      { userId: "ada", score: 500 },
+      { userId: "ada", score: 100, isCheated: false },
+      { userId: "grace", score: 300, isCheated: false },
+      { userId: "ada", score: 500, isCheated: false },
     ];
 
     expect(rankScores(scores, "grace")).toEqual([
@@ -100,7 +100,7 @@ describe("a scoreboard", () => {
   });
 
   test("only the five best show, then the player's own line when it is further down", () => {
-    const scores = ["a", "b", "c", "d", "e", "f", "me"].map((userId, index) => ({ userId, score: 700 - index * 100 }));
+    const scores = ["a", "b", "c", "d", "e", "f", "me"].map((userId, index) => ({ userId, score: 700 - index * 100, isCheated: false }));
 
     const lines = rankScores(scores, "me");
 
@@ -110,8 +110,8 @@ describe("a scoreboard", () => {
 
   test("between two equal scores, the one made first ranks higher", () => {
     const scoresInTheOrderTheyWereMade = [
-      { userId: "grace", score: 300 },
-      { userId: "ada", score: 300 },
+      { userId: "grace", score: 300, isCheated: false },
+      { userId: "ada", score: 300, isCheated: false },
     ];
 
     expect(rankScores(scoresInTheOrderTheyWereMade, "ada").map((line) => line.userId)).toEqual(["grace", "ada"]);
@@ -121,13 +121,13 @@ describe("a scoreboard", () => {
 describe("the podium of a session", () => {
   test("only the three best persons of the session show, each with their best score in it", () => {
     const scores = [
-      { userId: "ada", sessionId: 7, score: 500 },
-      { userId: "ada", sessionId: 7, score: 900 },
-      { userId: "grace", sessionId: 7, score: 700 },
-      { userId: "grace", sessionId: 8, score: 2000 },
-      { userId: "linus", sessionId: 8, score: 5000 },
-      { userId: "alan", sessionId: 7, score: 600 },
-      { userId: "me", sessionId: 7, score: 100 },
+      { userId: "ada", sessionId: 7, score: 500, isCheated: false },
+      { userId: "ada", sessionId: 7, score: 900, isCheated: false },
+      { userId: "grace", sessionId: 7, score: 700, isCheated: false },
+      { userId: "grace", sessionId: 8, score: 2000, isCheated: false },
+      { userId: "linus", sessionId: 8, score: 5000, isCheated: false },
+      { userId: "alan", sessionId: 7, score: 600, isCheated: false },
+      { userId: "me", sessionId: 7, score: 100, isCheated: false },
     ];
 
     expect(rankPodium(scores, { sessionId: 7, playerId: "me" })).toEqual([
@@ -140,9 +140,9 @@ describe("the podium of a session", () => {
 
 describe("the scoreboards at the end of a game", () => {
   const scores = [
-    { userId: "ada", sessionId: 7, score: 500 },
-    { userId: "grace", sessionId: 8, score: 900 },
-    { userId: "linus", sessionId: null, score: 700 },
+    { userId: "ada", sessionId: 7, score: 500, isCheated: false },
+    { userId: "grace", sessionId: 8, score: 900, isCheated: false },
+    { userId: "linus", sessionId: null, score: 700, isCheated: false },
   ];
 
   test("a game of a session gets the scoreboard of that session and the all-time scoreboard", () => {
@@ -157,6 +157,56 @@ describe("the scoreboards at the end of a game", () => {
 
     expect(sessionTop).toBeNull();
     expect(allTimeTop[1]).toEqual({ userId: "linus", score: 700, rank: 2, isMe: true });
+  });
+});
+
+describe("a cheated game", () => {
+  const scores = [
+    { userId: "ada", sessionId: 7, score: 500, isCheated: false },
+    { userId: "grace", sessionId: 7, score: 700, isCheated: false },
+    { userId: "linus", sessionId: 7, score: 300, isCheated: false },
+    { userId: "ada", sessionId: 7, score: 9000, isCheated: true },
+  ];
+
+  test("takes no rank for another person, and shows after the ranked lines", () => {
+    expect(rankScores(scores, "linus")).toEqual([
+      { userId: "grace", score: 700, rank: 1, isMe: false },
+      { userId: "ada", score: 500, rank: 2, isMe: false },
+      { userId: "linus", score: 300, rank: 3, isMe: true },
+      { userId: "ada", score: 9000, rank: null, isMe: false },
+    ]);
+  });
+
+  test("shows one line per person, their highest cheated score", () => {
+    const twoCheatedGames = [
+      { userId: "ada", sessionId: 7, score: 4000, isCheated: true },
+      { userId: "ada", sessionId: 7, score: 9000, isCheated: true },
+    ];
+
+    expect(rankScores(twoCheatedGames, "linus")).toEqual([{ userId: "ada", score: 9000, rank: null, isMe: false }]);
+  });
+
+  test("does not show to another person on the podium of the session, even with places left", () => {
+    const oneHonestAndOneCheatedGame = [
+      { userId: "grace", sessionId: 7, score: 700, isCheated: false },
+      { userId: "ada", sessionId: 7, score: 9000, isCheated: true },
+    ];
+
+    expect(rankPodium(oneHonestAndOneCheatedGame, { sessionId: 7, playerId: "linus" })).toEqual([
+      { userId: "grace", score: 700, rank: 1, isMe: false },
+    ]);
+  });
+
+  test("takes its place on the podium of the session for its own player", () => {
+    expect(rankPodium(scores, { sessionId: 7, playerId: "ada" })[0]).toEqual({ userId: "ada", score: 9000, rank: 1, isMe: true });
+  });
+
+  test("ranks for its own player as if it were honest", () => {
+    expect(rankScores(scores, "ada")).toEqual([
+      { userId: "ada", score: 9000, rank: 1, isMe: true },
+      { userId: "grace", score: 700, rank: 2, isMe: false },
+      { userId: "linus", score: 300, rank: 3, isMe: false },
+    ]);
   });
 });
 

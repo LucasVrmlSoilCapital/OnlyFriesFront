@@ -109,7 +109,8 @@ CREATE TABLE IF NOT EXISTS "public"."game_score" (
     "wave" integer,
     "duration_seconds" integer,
     "started_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "ended_at" timestamp with time zone
+    "ended_at" timestamp with time zone,
+    "is_cheated" boolean DEFAULT false NOT NULL
 );
 
 
