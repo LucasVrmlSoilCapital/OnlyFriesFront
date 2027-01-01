@@ -4,6 +4,7 @@ import { chooseLanguage, getLanguage, LANGUAGES, type Language } from "../../i18
 import { Button } from "../design";
 
 // A person looks for their language under its own name, whatever the language of the app.
+// eslint-disable-next-line local/no-untranslated-text -- each language's name is written in that language
 const LANGUAGE_NAMES: Record<Language, string> = { en: "English", fr: "Français" };
 
 export const LanguageSwitch: React.FC = () => {

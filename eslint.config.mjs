@@ -3,6 +3,10 @@ import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { noUntranslatedText } from "./eslint-rules/noUntranslatedText.mjs";
+
+// The folders whose code does not read its texts from the language files yet. Empty this list once the game does.
+const NOT_YET_TRANSLATED_FOLDERS = ["src/game/**", "src/components/game/**"];
 
 export default defineConfig(
   js.configs.recommended,
@@ -22,5 +26,11 @@ export default defineConfig(
       "preserve-caught-error": "off",
       "@typescript-eslint/no-require-imports": "off",
     },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [...NOT_YET_TRANSLATED_FOLDERS, "src/locales/**", "src/**/*.test.{ts,tsx}"],
+    plugins: { local: { rules: { "no-untranslated-text": noUntranslatedText } } },
+    rules: { "local/no-untranslated-text": "error" },
   }
 );

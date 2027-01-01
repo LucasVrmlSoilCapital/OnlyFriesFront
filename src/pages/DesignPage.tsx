@@ -60,12 +60,14 @@ const FONT_TOKENS: {
 }[] = [
   {
     name: "display",
+    // eslint-disable-next-line local/no-untranslated-text -- a font's own name
     familyAndWeights: "Lilita One 400",
     roleKey: "design.fonts.role.display",
     samples: [{ textKey: "design.fonts.sample.display", sampleClass: "font-display text-title" }],
   },
   {
     name: "body",
+    // eslint-disable-next-line local/no-untranslated-text -- a font's own name
     familyAndWeights: "Rubik 400, 500, 700",
     roleKey: "design.fonts.role.body",
     samples: [
@@ -147,6 +149,7 @@ const CATEGORY_SAMPLES: { id: string; nameKey: ParseKeys }[] = [
 ];
 
 const PERSON_WITHOUT_NAME = { email: "camille.dupont@example.com", accessoryIds: [], onOpenProfile: () => {}, onSignOut: () => {} };
+// eslint-disable-next-line local/no-untranslated-text -- a made-up person's name
 const NAMED_PERSON = { ...PERSON_WITHOUT_NAME, fullName: "Camille Dupont", accessoryIds: ["paper-hat", "moustache", "awning-background"] };
 
 const VERTICAL_ALIGNMENT_CLASSES = {
@@ -347,6 +350,7 @@ const TextSizeList: React.FC = () => {
   return (
     <ul className={`space-y-between p-inside ${BLOCK_CLASSES}`}>
       {TEXT_SIZE_TOKENS.map(({ name, roleKey, sampleClass }) => (
+        // eslint-disable-next-line local/no-untranslated-text -- the code name of the text size
         <li key={name} aria-label={`text-${name}`} className="space-y-tight">
           <p className="text-note">
             <Trans
@@ -371,6 +375,7 @@ const MascotSection: React.FC = () => {
       <p className="mb-between">{t("design.mascot.neverOnInk")}</p>
       <ul className="grid grid-cols-2 gap-between sm:grid-cols-3">
         {MASCOT_VERSIONS.map(({ name, situationKey }) => (
+          // eslint-disable-next-line local/no-untranslated-text -- the file name of the mascot
           <li key={name} aria-label={`mascot-${name}`}>
             <img src={`/mascot/${name}.svg`} alt={t("design.mascot.imageAlt", { name })} className="mx-auto h-40" />
             <div className="mt-tight space-y-tight">
