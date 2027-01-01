@@ -557,7 +557,7 @@ describe("GameWindow", () => {
     const meter = screen.getByRole("meter", { name: "Ketchup" });
     expect(meter).toHaveAttribute("aria-valuenow", "18");
     expect(meter).toHaveAttribute("aria-valuemax", "24");
-    expect(screen.getByTestId("ketchup-pot")).toHaveTextContent("18");
+    expect(screen.getByTestId("magazine")).toHaveTextContent("18");
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.75)" });
   });
 
@@ -577,7 +577,7 @@ describe("GameWindow", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
 
-    expect(screen.getByTestId("ketchup-pot")).toHaveTextContent("Recharge…");
+    expect(screen.getByTestId("magazine")).toHaveTextContent("Recharge…");
     expect(screen.getByRole("meter", { name: "Ketchup" })).toHaveAttribute("aria-valuetext", "Recharge en cours");
     // De 6 tirs sur 24, la moitié du chemin vers le pot plein.
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.625)" });
@@ -586,15 +586,15 @@ describe("GameWindow", () => {
   test("the pot pulses from 6 shots left, and not before", () => {
     render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
-    const pulse = "motion-safe:animate-ketchup-low";
+    const pulse = "motion-safe:animate-magazine-low";
 
     fireEvent.click(screen.getByRole("button", { name: "garder sept tirs" }));
 
-    expect(screen.getByTestId("ketchup-pot")).not.toHaveClass(pulse);
+    expect(screen.getByTestId("magazine")).not.toHaveClass(pulse);
 
     fireEvent.click(screen.getByRole("button", { name: "garder six tirs" }));
 
-    expect(screen.getByTestId("ketchup-pot")).toHaveClass(pulse);
+    expect(screen.getByTestId("magazine")).toHaveClass(pulse);
   });
 
   test("a pot that reloads does not pulse, even with few shots left", () => {
@@ -603,7 +603,7 @@ describe("GameWindow", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
 
-    expect(screen.getByTestId("ketchup-pot")).not.toHaveClass("motion-safe:animate-ketchup-low");
+    expect(screen.getByTestId("magazine")).not.toHaveClass("motion-safe:animate-magazine-low");
   });
 
   test("the pot of ketchup is laid on the drawing", () => {
@@ -611,7 +611,7 @@ describe("GameWindow", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
-    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByTestId("ketchup-pot"));
+    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByTestId("magazine"));
   });
 
   test("the pot of ketchup holds 36 shots with the big pot", () => {
@@ -732,7 +732,7 @@ describe("GameWindow", () => {
     fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle" }));
 
     expect(screen.getByRole("img", { name: "Fricadelle" })).toBeInTheDocument();
-    expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("magazine")).not.toBeInTheDocument();
   });
 
   test("the Fricadelle held says what it gives and what it costs", () => {
@@ -810,11 +810,11 @@ describe("GameWindow", () => {
 
   test("no pot of ketchup shows outside a game", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("magazine")).not.toBeInTheDocument();
 
     loseAt840();
 
-    expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("magazine")).not.toBeInTheDocument();
   });
 
   test("the boss has its own life bar while it stands", () => {

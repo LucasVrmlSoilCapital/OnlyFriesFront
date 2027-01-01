@@ -166,15 +166,15 @@ const shakeAnimations = {
   shake: `shake ${SHAKE_DURATION} ease-in-out`,
 };
 
-// Le pot de ketchup presque vide grossit et revient, sans fin, à un battement par seconde.
-const LOW_KETCHUP_PULSE_DURATION = '1s';
-const ketchupKeyframes = {
-  'ketchup-low': {
+// Le chargeur presque vide grossit et revient, sans fin, à un battement par seconde.
+const LOW_MAGAZINE_PULSE_DURATION = '1s';
+const magazineKeyframes = {
+  'magazine-low': {
     '50%': { scale: '1.12' },
   },
 };
-const ketchupAnimations = {
-  'ketchup-low': `ketchup-low ${LOW_KETCHUP_PULSE_DURATION} ease-in-out infinite`,
+const magazineAnimations = {
+  'magazine-low': `magazine-low ${LOW_MAGAZINE_PULSE_DURATION} ease-in-out infinite`,
 };
 
 // Les frites du chargement sautent l'une après l'autre, sans fin : le délai de chacune est dans le composant.
@@ -311,8 +311,8 @@ module.exports = {
         till: ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize,
-      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes, ...ketchupKeyframes, ...rainKeyframes },
-      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations, ...ketchupAnimations, ...rainAnimations },
+      keyframes: { ...copyKeyframes, ...cartKeyframes, ...mascotKeyframes, ...paymentKeyframes, ...shakeKeyframes, ...loaderKeyframes, ...magazineKeyframes, ...rainKeyframes },
+      animation: { ...copyAnimations, ...cartAnimations, ...mascotAnimations, ...paymentAnimations, ...shakeAnimations, ...loaderAnimations, ...magazineAnimations, ...rainAnimations },
       backgroundImage: {
         'awning': awning,
         'awning-trim': awningTrim,

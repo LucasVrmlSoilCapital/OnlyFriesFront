@@ -1,7 +1,7 @@
 import React from "react";
 import { heldWeapon, ketchupPotSize } from "../../game";
 import { HeldFricadelle } from "./HeldFricadelle";
-import { KetchupPot } from "./KetchupPot";
+import { Magazine } from "./Magazine";
 import { GameStats } from "./stats";
 
 /** Au coin de la place, ce avec quoi la mascotte tire : son pot et ce qu'il reste dedans, ou sa fricadelle. */
@@ -11,5 +11,5 @@ export const WeaponCorner: React.FC<Pick<GameStats, "shotsLeft" | "reloadPercent
     return <HeldFricadelle />;
   }
 
-  return <KetchupPot shotsLeft={shotsLeft} reloadPercent={reloadPercent} potSize={ketchupPotSize(upgrades)} weapon={weapon} />;
+  return <Magazine shotsLeft={shotsLeft} reloadPercent={reloadPercent} magazineSize={ketchupPotSize(upgrades)} weapon={weapon} />;
 };
