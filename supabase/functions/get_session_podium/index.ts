@@ -13,7 +13,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-/** Rend les trois meilleurs scores d'une session, à montrer avant de jouer. */
+/** Returns the three best scores of a session, to show before playing. */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("OK", { headers: corsHeaders });
 

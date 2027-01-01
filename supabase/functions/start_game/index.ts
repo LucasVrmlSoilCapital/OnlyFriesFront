@@ -12,7 +12,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-/** Note le début d'une partie et rend le jeton à présenter avec son score. */
+/** Records the start of a game and returns the token to present with its score. */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("OK", { headers: corsHeaders });
 
@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
   const session = await readSessionOfNewGame(body?.code, (code) => readMemberSession(supabase, code, requesterId));
   if ("refusal" in session) return json({ message: session.refusal.message }, session.refusal.status);
 
-  // L'heure de la fonction, comme à la fin de la partie : la durée ne dépend que d'une horloge.
+  // The function's time, as at the end of the game: the duration depends on one clock only.
   const { data: game, error: gameError } = await supabase
     .from("game_score")
     .insert({ user_id: requesterId, session_id: session.id, started_at: new Date().toISOString() })

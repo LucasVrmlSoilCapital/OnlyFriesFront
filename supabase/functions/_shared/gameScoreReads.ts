@@ -3,10 +3,10 @@ import { scoreboardNameOf } from "./accountName.ts";
 import { accountAccessoryIdsOf } from "./accountPicture.ts";
 import { ScoreboardLine, GameScore, ShownPerson } from "./gameScoreRules.ts";
 
-// L'API ne rend pas plus de lignes que cela par requête.
+// The API returns no more rows than this per request.
 const ROWS_PER_PAGE = 1000;
 
-/** Tous les scores des parties finies, dans l'ordre où ils ont été faits. */
+/** All the scores of finished games, in the order they were made. */
 export async function readEndedScores(supabase: SupabaseClient): Promise<GameScore[]> {
   const scores: GameScore[] = [];
 
@@ -31,7 +31,7 @@ export async function readEndedScores(supabase: SupabaseClient): Promise<GameSco
   }
 }
 
-/** Le nom et les accessoires de chaque personne au classement. */
+/** The name and accessories of each person on the scoreboard. */
 export async function readPeople(supabase: SupabaseClient, lines: ScoreboardLine[]): Promise<Map<string, ShownPerson>> {
   const userIds = [...new Set(lines.map((line) => line.userId))];
   const profiles = await Promise.all(userIds.map((userId) => supabase.auth.admin.getUserById(userId)));

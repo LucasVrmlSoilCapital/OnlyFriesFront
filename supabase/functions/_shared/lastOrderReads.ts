@@ -8,7 +8,7 @@ export interface PastItem {
   extras: { group_uuid: string; selection_id: number; choice_name: { fr?: string } }[];
 }
 
-/** Les articles de la dernière commande passée par la personne à cette friterie, sans leurs prix. */
+/** The items of the last order the person placed at this friterie, without their prices. */
 export async function readLastOrderItems(
   supabase: SupabaseClient,
   currentOrder: CurrentOrder,
@@ -23,7 +23,7 @@ export async function readLastOrderItems(
     .order("id");
   if (error) throw new Error(error.message);
 
-  // Une commande peut ne plus avoir d'article : la précédente la remplace.
+  // An order can have no item left: the previous one replaces it.
   const commandIdsWithItems = new Set(items.map((item) => item.command_id));
   const lastCommand = commands.find((command) => commandIdsWithItems.has(command.id));
   const lastItems = items.filter((item) => item.command_id === lastCommand?.id);

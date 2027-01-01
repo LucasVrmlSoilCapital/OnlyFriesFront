@@ -1,7 +1,7 @@
-// Même id que src/config/friterie.ts : la friterie des sessions qui n'en ont pas.
+// Same id as in src/config/friterie.ts: the friterie of sessions that have none.
 const USUAL_FRITERIE_ID = "b5ce1d14-b4b4-493c-846b-eaab8a464240";
 
-// Même limite que src/config/oldSessionPayment.ts.
+// Same limit as in src/config/oldSessionPayment.ts.
 const OLD_SESSIONS_CREATED_BEFORE = new Date("2026-12-19T00:00:00+01:00");
 
 export interface PastSession {
@@ -19,7 +19,7 @@ export interface PastCommand {
   has_refund: boolean;
 }
 
-/** La commande que la personne prépare : sa session, la friterie de cette session et la personne. */
+/** The order the person is preparing: its session, the friterie of that session and the person. */
 export interface CurrentOrder {
   sessionId: number;
   friterieId: string;
@@ -28,7 +28,7 @@ export interface CurrentOrder {
 
 export const friterieIdOf = (session: { friterie_id: string | null }): string => session.friterie_id ?? USUAL_FRITERIE_ID;
 
-/** Les commandes passées à cette friterie, hors de la session en cours, de la plus récente à la plus ancienne. */
+/** The orders placed at this friterie, outside the current session, from newest to oldest. */
 export function rankPlacedCommands(
   commands: PastCommand[],
   sessions: PastSession[],
@@ -47,8 +47,8 @@ export function rankPlacedCommands(
     .sort((first, second) => createdAt(second) - createdAt(first));
 }
 
-// Une commande non payée ne compte que si la friterie l'a quand même reçue : sa session a été commandée, et cette
-// session appartient à la personne, est payée par la société ou date d'avant pay-first.
+// An unpaid order only counts if the friterie received it anyway: its session was ordered, and that
+// session belongs to the person, is paid by the company or dates from before pay-first.
 function wasPlaced(command: PastCommand, session: PastSession, userId: string): boolean {
   if (command.has_refund) return true;
   if (!session.is_ordered) return false;

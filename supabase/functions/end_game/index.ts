@@ -12,10 +12,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Le front reconnaît un score refusé à ce statut, quel que soit le motif.
+// The front recognizes a refused score by this status, whatever the reason.
 const REFUSED_STATUS = 422;
 
-/** Enregistre le score d'une partie commencée et rend les classements de toujours et de sa session, s'il y en a une. */
+/** Records the score of a started game and returns the all-time scoreboard and that of its session, if it has one. */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("OK", { headers: corsHeaders });
 
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   const playedGame = verdict.game;
   const durationSeconds = Math.round((now.getTime() - playedGame.startedAtMs) / 1000);
 
-  // Deux envois simultanés du même jeton : seul le premier trouve la partie encore ouverte.
+  // Two simultaneous sends of the same token: only the first finds the game still open.
   const { data: ended, error: endError } = await supabase
     .from("game_score")
     .update({

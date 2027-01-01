@@ -1,6 +1,6 @@
-// Règles de l'image d'un compte, en fonctions simples : les tests du front les lancent aussi.
+// Rules of an account's picture, as plain functions: the front's tests run them too.
 
-// Doit suivre les identifiants de ACCESSORY_GROUPS du front, dans le même ordre : un test compare les deux.
+// Must match the ids of the front's ACCESSORY_GROUPS, in the same order: a test compares the two.
 export const ACCESSORY_IDS: readonly string[] = [
   "paper-hat",
   "crown",
@@ -24,9 +24,9 @@ interface PictureMetadata {
   picture_accessories?: unknown;
 }
 
-/** Les accessoires du compte : ceux de ACCESSORY_IDS, chacun une fois, dans l'ordre de la liste. */
+/** The account's accessories: those of ACCESSORY_IDS, each one once, in the order of the list. */
 export const accountAccessoryIdsOf = (metadata: PictureMetadata | undefined): string[] => {
-  // Une personne écrit ce qu'elle veut dans son compte : la valeur se vérifie à chaque lecture.
+  // A person writes what they want in their account: the value is checked at each read.
   const savedAccessoryIds = metadata?.picture_accessories;
   if (!Array.isArray(savedAccessoryIds)) return [];
 

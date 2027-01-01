@@ -1,2 +1,2 @@
--- La friterie de Fritzy de la session. NULL : la friterie habituelle.
+-- The Fritzy friterie of the session. NULL: the usual friterie.
 ALTER TABLE "public"."session" ADD COLUMN "friterie_id" "uuid";

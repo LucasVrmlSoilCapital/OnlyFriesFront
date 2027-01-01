@@ -1,2 +1,2 @@
--- Marque une partie dont le score prouve une triche. Les parties déjà enregistrées ne sont pas marquées.
+-- Marks a game whose score proves cheating. The games already recorded are not marked.
 ALTER TABLE "public"."game_score" ADD COLUMN "is_cheated" boolean NOT NULL DEFAULT false;

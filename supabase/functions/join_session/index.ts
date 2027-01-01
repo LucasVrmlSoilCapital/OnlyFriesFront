@@ -12,19 +12,19 @@ Deno.serve(async (req)=>{
   if (req.method === "OPTIONS") return new Response("OK", {
     headers: corsHeaders
   });
-  /* 1) Lecture & validation du body ---------------------------- */ const body = await safeJson(req);
+  const body = await safeJson(req);
   if (!body?.code) {
     return json({
       message: "'code' is required"
     }, 400);
   }
-  /* Utilisateur issu du JWT */ const { data: auth, error: authErr } = await createCallerClient(req).auth.getUser();
+  const { data: auth, error: authErr } = await createCallerClient(req).auth.getUser();
   if (authErr || !auth.user) return json({
     message: "Unauthorized"
   }, 401);
   const requesterId = auth.user.id;
-  /* 2) Client Supabase ---------------------------------------- */ const supabase = createAdminClient();
-  /* 3) Récupération de la session via le code ----------------- */ const { data: session, error: sErr } = await supabase.from("session").select("id, user_id").eq("code", body.code).single();
+  const supabase = createAdminClient();
+  const { data: session, error: sErr } = await supabase.from("session").select("id, user_id").eq("code", body.code).single();
   if (sErr) return json({
     message: sErr.message
   }, 404);
@@ -33,7 +33,7 @@ Deno.serve(async (req)=>{
   //     message: "Code not valid for this user"
   //   }, 403);
   // }
-  /* 4) Création de la commande si elle n'existe pas ----------- */ // Deux appels simultanés de la même personne ne doivent pas échouer : la base ignore le doublon.
+  // Two simultaneous calls of the same person must not fail: the database ignores the duplicate.
   const { error: upsertErr } = await supabase.from("command").upsert({
     user_id: requesterId,
     session_id: session.id,
@@ -45,11 +45,11 @@ Deno.serve(async (req)=>{
   if (upsertErr) return json({
     message: upsertErr.message
   }, 500);
-  /* 5) Lecture de la commande ---------------------------------- */ const { data: order, error: oErr } = await supabase.from("command").select("*").eq("session_id", session.id).eq("user_id", requesterId).single();
+  const { data: order, error: oErr } = await supabase.from("command").select("*").eq("session_id", session.id).eq("user_id", requesterId).single();
   if (oErr) return json({
     message: oErr.message
   }, 500);
-  /* 6) Succès -------------------------------------------------- */ return json({
+  return json({
     data: order
   }, 200);
 });

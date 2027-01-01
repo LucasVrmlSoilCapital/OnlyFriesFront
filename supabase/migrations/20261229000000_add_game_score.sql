@@ -14,5 +14,5 @@ CREATE TABLE "public"."game_score" (
 
 CREATE INDEX "idx_game_score_session" ON "public"."game_score" USING "btree" ("session_id");
 
--- Aucune politique : seules les Edge Functions, avec le rôle de service, lisent et écrivent les scores.
+-- No policy: only the Edge Functions, with the service role, read and write the scores.
 ALTER TABLE "public"."game_score" ENABLE ROW LEVEL SECURITY;

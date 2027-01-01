@@ -12,7 +12,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-/** Rend les articles de la dernière commande passée par l'appelant à la friterie de la session. */
+/** Returns the items of the last order the caller placed at the session's friterie. */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("OK", { headers: corsHeaders });
 

@@ -1,15 +1,15 @@
-// Règles des scores du jeu, en fonctions simples : les tests du front les lancent aussi.
+// Rules of the game's scores, as plain functions: the front's tests run them too.
 
-// Doit suivre le réglage du jeu (SCORE_LIMIT) : un test du front compare les deux.
+// Must match the game's setting (SCORE_LIMIT): a front test compares the two.
 export const HIGHEST_POINTS_PER_SECOND = 34;
 
-// Un jeton gardé des heures n'ouvre pas un score sans limite.
+// A token kept for hours does not allow an unlimited score.
 const LONGEST_COUNTED_SECONDS = 60 * 60;
 
-// Chaque ennemi battu rapporte un multiple de ce nombre : un autre score ne vient pas du jeu.
+// Each enemy beaten gives a multiple of this number: another score does not come from the game.
 export const POINTS_STEP = 5;
 
-// La colonne `score` est un entier de 4 octets : un score plus grand ferait échouer l'enregistrement, et le tricheur le verrait.
+// The `score` column is a 4-byte integer: a bigger score would make the save fail, and the cheater would see it.
 const LARGEST_STORABLE_SCORE = 2_147_483_647;
 
 const LINES_PER_SCOREBOARD = 5;
@@ -22,7 +22,7 @@ export interface StartedGame {
   isEnded: boolean;
 }
 
-/** La fin de partie annoncée par le navigateur : le score et la vague ne sont pas encore vérifiés. */
+/** The end of a game as the browser announces it: the score and the wave are not checked yet. */
 export interface EndOfGame {
   userId: string;
   score: unknown;
@@ -32,7 +32,7 @@ export interface EndOfGame {
 
 export type Refusal = "unknown_game" | "other_player" | "already_ended" | "invalid_score";
 
-/** Une fin de partie acceptée dit aussi le score à enregistrer et s'il prouve une triche. */
+/** An accepted end of game also gives the score to save and whether it proves cheating. */
 export type Verdict<Game extends StartedGame> =
   | { refusal: Refusal }
   | { refusal: null; game: Game; score: number; isCheated: boolean };
@@ -67,7 +67,7 @@ interface Membership {
 
 export const isInSession = ({ userId, ownerId, hasOrder }: Membership): boolean => userId === ownerId || hasOrder;
 
-/** La session de la partie, lue par `readSession` quand un code est donné. Sans code, la partie n'en a aucune. */
+/** The game's session, read by `readSession` when a code is given. Without a code, the game has none. */
 export const readSessionOfNewGame = async <Session>(
   code: string | undefined,
   readSession: (code: string) => Promise<Session>,
@@ -80,7 +80,7 @@ export interface PlayerScore {
 }
 
 export interface GameScore extends PlayerScore {
-  // `null` pour une partie jouée hors session.
+  // `null` for a game played outside a session.
   sessionId: number | null;
 }
 
@@ -92,29 +92,29 @@ interface RankedScore {
 }
 
 export interface ScoreboardLine extends Omit<RankedScore, "rank"> {
-  // `null` pour une partie trichée montrée à une autre personne : elle ne prend aucune place.
+  // `null` for a cheated game shown to another person: it takes no rank.
   rank: number | null;
 }
 
 /**
- * Le meilleur score de chaque personne, du plus haut au plus bas : les cinq premiers, puis la ligne du joueur
- * quand elle est plus loin, puis le meilleur score triché de chaque autre personne, sans place. Les parties trichées
- * du joueur comptent comme les honnêtes. Les scores arrivent dans l'ordre où ils ont été faits.
+ * The best score of each person, from highest to lowest: the top five, then the player's line
+ * when it is further down, then the best cheated score of each other person, without a rank. The player's own
+ * cheated games count like honest ones. The scores arrive in the order they were made.
  */
 export const rankScores = (scores: PlayerScore[], playerId: string): ScoreboardLine[] =>
   rankFullScoreboard(scores, playerId).filter(isShownAtEndOfGame);
 
 /**
- * Le classement complet des scores reçus, vu par ce joueur : le meilleur score honnête de chaque personne avec sa place,
- * puis le meilleur score triché de chaque autre personne, sans place. Les parties trichées du joueur comptent comme les
- * honnêtes.
+ * The full scoreboard of the scores received, as seen by this player: each person's best honest score with its rank,
+ * then the best cheated score of each other person, without a rank. The player's own cheated games count like
+ * honest ones.
  */
 export const rankFullScoreboard = (scores: PlayerScore[], playerId: string): ScoreboardLine[] => [
   ...rankedLines(scores, playerId),
   ...unrankedCheatedLines(scores, playerId),
 ];
 
-/** Les classements de fin de partie. Une partie hors session n'a que le classement de toujours. */
+/** The scoreboards of the end of a game. A game outside a session only has the all-time one. */
 export const rankScoreboards = (
   scores: GameScore[],
   { sessionId, playerId }: { sessionId: number | null; playerId: string },
@@ -129,7 +129,7 @@ export const rankScoreboards = (
   return { sessionTop: rankScores(sessionScores, playerId), allTimeTop };
 };
 
-/** Les trois premiers d'une session : ni la ligne du joueur plus loin ni les scores trichés des autres n'y sont ajoutés. */
+/** The top three of a session: neither the player's line further down nor the others' cheated scores are added. */
 export const rankPodium = (
   scores: GameScore[],
   { sessionId, playerId }: { sessionId: number; playerId: string },
@@ -139,7 +139,7 @@ export const rankPodium = (
   return rankedLines(sessionScores, playerId).slice(0, PLACES_ON_PODIUM);
 };
 
-/** Ce qu'un classement montre d'une personne. `name` vaut `null` quand son compte ne donne aucun nom. */
+/** What a scoreboard shows of a person. `name` is `null` when their account gives no name. */
 export interface ShownPerson {
   name: string | null;
   accessoryIds: string[];
@@ -155,7 +155,7 @@ interface PersonScoreLine {
 
 export function withPeople(lines: ScoreboardLine[], people: Map<string, ShownPerson>): PersonScoreLine[] {
   return lines.map(({ userId, rank, score, isMe }) => {
-    // readPeople lit chaque personne des lignes, mais le type d'une Map ne le dit pas : les valeurs par défaut ne servent pas.
+    // readPeople reads every person of the lines, but the type of a Map does not say so: the default values are never used.
     const person = people.get(userId);
 
     return { rank, score, name: person?.name ?? null, accessory_ids: person?.accessoryIds ?? [], is_me: isMe };
@@ -177,7 +177,7 @@ const highestScoreAfter = (elapsedMs: number): number => {
 const isShownAtEndOfGame = ({ rank, isMe }: ScoreboardLine): boolean =>
   rank === null || rank <= LINES_PER_SCOREBOARD || isMe;
 
-/** Les lignes qui ont une place, vues par ce joueur : les parties trichées des autres n'en font pas partie. */
+/** The lines that have a rank, as seen by this player: the cheated games of others are not among them. */
 const rankedLines = (scores: PlayerScore[], playerId: string): RankedScore[] => {
   const rankableScores = scores.filter((score) => !isCheatedByAnotherPerson(score, playerId));
 
@@ -198,7 +198,7 @@ const unrankedCheatedLines = (scores: PlayerScore[], playerId: string): Scoreboa
 const isCheatedByAnotherPerson = ({ userId, isCheated }: PlayerScore, playerId: string): boolean =>
   isCheated && userId !== playerId;
 
-// Le tri garde l'ordre d'arrivée entre deux scores égaux : le premier fait reste devant.
+// The sort keeps the order of arrival between two equal scores: the first one made stays ahead.
 const bestOfEach = (scores: PlayerScore[]): PlayerScore[] => {
   const highestFirst = [...scores].sort((first, second) => second.score - first.score);
 

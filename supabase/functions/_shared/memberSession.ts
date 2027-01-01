@@ -1,7 +1,7 @@
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { isInSession } from "./gameScoreRules.ts";
 
-/** La session d'un de ses membres, ou la réponse à rendre à qui ne peut pas y jouer. */
+/** The session of one of its members, or the response to give to someone who cannot play in it. */
 export type MemberSession = { id: number } | { refusal: { status: 403 | 404 | 500; message: string } };
 
 export async function readMemberSession(supabase: SupabaseClient, code: string, userId: string): Promise<MemberSession> {

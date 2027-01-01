@@ -27,7 +27,7 @@ CREATE OR REPLACE FUNCTION "public"."init_item_total"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     AS $$
 BEGIN
-  -- total de base = qty × prix unitaire (sans suppléments)
+  -- base total = qty × unit price (without extras)
   NEW.price_total := COALESCE(NEW.number,1) * COALESCE(NEW.price,0);
   RETURN NEW;
 END;
@@ -43,7 +43,6 @@ CREATE OR REPLACE FUNCTION "public"."refresh_item_total"() RETURNS "trigger"
 DECLARE
   v_item_id bigint;
 BEGIN
-  /* 1) Déterminer l’item concerné, selon la table et l’opération */
   IF TG_TABLE_NAME = 'item_extra' THEN
     v_item_id := CASE
                    WHEN TG_OP = 'DELETE' THEN OLD.item_id
@@ -56,7 +55,6 @@ BEGIN
                  END;
   END IF;
 
-  /* 2) Recalculer le total */
   UPDATE public.item i
      SET price_total = (i.number * i.price) +
                        COALESCE(
@@ -65,7 +63,7 @@ BEGIN
                           WHERE e.item_id = v_item_id), 0)
    WHERE i.id = v_item_id;
 
-  RETURN NULL;           -- AFTER triggers peuvent retourner NULL
+  RETURN NULL;           -- AFTER triggers may return NULL
 END;
 $$;
 

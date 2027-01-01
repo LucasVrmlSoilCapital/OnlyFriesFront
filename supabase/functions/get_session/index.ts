@@ -5,7 +5,7 @@ import { accountNameOf } from "../_shared/accountName.ts";
 import { accountAccessoryIdsOf } from "../_shared/accountPicture.ts";
 const publishableKey = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")!)["default"];
 const secretKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
-/* ---------- Helpers génériques ----------------------------------- */ const STD_ALLOWED = "authorization, x-client-info, apikey, content-type";
+/* ---------- Generic helpers -------------------------------------- */ const STD_ALLOWED = "authorization, x-client-info, apikey, content-type";
 const cors = (req)=>({
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -34,47 +34,47 @@ const callerClient = (req)=>createClient(Deno.env.get("SUPABASE_URL"), publishab
   });
 const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
 /* ---------- Endpoint --------------------------------------------- */ Deno.serve(async (req)=>{
-  /* Pré-vol CORS */ if (req.method === "OPTIONS") return new Response(null, {
+  if (req.method === "OPTIONS") return new Response(null, {
     status: 204,
     headers: cors(req)
   });
-  /* 1) Lecture & validation du body -------------------------------- */ const body = await safeJson(req);
+  const body = await safeJson(req);
   if (!body?.code) {
     return json(req, {
       message: "'code' is required"
     }, 400);
   }
-  /* Utilisateur issu du JWT */ const { data: auth, error: authErr } = await callerClient(req).auth.getUser();
+  const { data: auth, error: authErr } = await callerClient(req).auth.getUser();
   if (authErr || !auth.user) return json(req, {
     message: "Unauthorized"
   }, 401);
   const requesterId = auth.user.id;
   const admin = adminClient();
-  /* 2) Récupération de la session ---------------------------------- */ const { data: session, error: sErr } = await admin.from("session").select("id, code, created_at, is_closed, is_ordered, is_paid_by_company, friterie_id, iban, beneficiary_name, user_id, slack_user_id").eq("code", body.code).single();
+  const { data: session, error: sErr } = await admin.from("session").select("id, code, created_at, is_closed, is_ordered, is_paid_by_company, friterie_id, iban, beneficiary_name, user_id, slack_user_id").eq("code", body.code).single();
   if (sErr || !session) return json(req, {
     message: "Session not found"
   }, 404);
   const isOwner = session.user_id === requesterId;
-  /* 3) Chargement commandes ---------------------------------------- */ let { data: commands, error: cErr } = await admin.from("command").select("id, user_id, has_refund").eq("session_id", session.id);
+  let { data: commands, error: cErr } = await admin.from("command").select("id, user_id, has_refund").eq("session_id", session.id);
   if (cErr) return json(req, {
     message: cErr.message
   }, 500);
   if (!isOwner) commands = commands?.filter((c)=>c.user_id === requesterId);
-  /* 4) Items -------------------------------------------------------- */ const cmdIds = (commands ?? []).map((c)=>c.id);
+  const cmdIds = (commands ?? []).map((c)=>c.id);
   const { data: items, error: iErr } = await admin.from("item").select("id, command_id, uuid_fritzy, name, price, number, comment, price_total").in("command_id", cmdIds.length ? cmdIds : [
     -1
   ]);
   if (iErr) return json(req, {
     message: iErr.message
   }, 500);
-  /* 5) Extras ------------------------------------------------------- */ const itemIds = (items ?? []).map((it)=>it.id);
+  const itemIds = (items ?? []).map((it)=>it.id);
   const { data: extras, error: eErr } = await admin.from("item_extra").select("item_id, group_uuid, group_name, option_uuid, selection_id, choice_name, qty, price_unit, price_total").in("item_id", itemIds.length ? itemIds : [
     -1
   ]);
   if (eErr) return json(req, {
     message: eErr.message
   }, 500);
-  /* 6) Indexation extras → items ----------------------------------- */ const extrasByItem = {};
+  const extrasByItem = {};
   (extras ?? []).forEach((ex)=>{
     (extrasByItem[ex.item_id] ??= []).push({
       group_uuid: ex.group_uuid,
@@ -94,7 +94,7 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
       extras: extrasByItem[it.id] ?? []
     });
   });
-  /* 7) Profils Auth ------------------------------------------------- */ const uniqueUserIds = [
+  const uniqueUserIds = [
     ...new Set((commands ?? []).map((c)=>c.user_id)),
     session.user_id
   ];
@@ -109,7 +109,7 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
       accessoryIds: accountAccessoryIdsOf(u.user_metadata)
     };
   });
-  /* 8) Builders ----------------------------------------------------- */ const buildCmdObj = (cmd)=>({
+  const buildCmdObj = (cmd)=>({
       user_id: cmd.user_id,
       user_email: profileById[cmd.user_id]?.email ?? null,
       user_name: profileById[cmd.user_id]?.name ?? null,
@@ -120,11 +120,11 @@ const adminClient = ()=>createClient(Deno.env.get("SUPABASE_URL"), secretKey);
   const requesterCommand = commands?.find((c)=>c.user_id === requesterId);
   const userCommand = requesterCommand ? buildCmdObj(requesterCommand) : null;
   const usersCommand = isOwner ? commands.map(buildCmdObj) : [];
-  /* 9) Infos owner -------------------------------------------------- */ const ownerProfile = profileById[session.user_id] ?? {
+  const ownerProfile = profileById[session.user_id] ?? {
     email: null,
     name: session.slack_user_id ?? null
   };
-  /* 10) Réponse ----------------------------------------------------- */ return json(req, {
+  return json(req, {
     session: {
       code: session.code,
       created_at: session.created_at,
