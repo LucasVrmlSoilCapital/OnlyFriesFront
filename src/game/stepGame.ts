@@ -16,7 +16,7 @@ import { applyChosenUpgrade, isAwaitingUpgrade, offerUpgrade } from "./upgrades"
 import { endGameWhenFull, hurtPlayer } from "./playerHits";
 import { separateEnemies } from "./separation";
 import { shedLeaves } from "./shedding";
-import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
+import { moveEnemyShots, moveShots, fireWeapon } from "./shots";
 import { breatheSpores, dissipateSporePatches, sowSporePatches } from "./sporePatches";
 import { dissipateTartarePuddles, leaveTartarePuddles } from "./tartare";
 import { admitWaitingEnemies, advanceWaves } from "./waves";
@@ -27,7 +27,7 @@ type TickPhase = (state: GameState, input: TickInput) => StepResult;
 // L'ordre compte : une phase voit ce que les précédentes ont fait pendant le même tick.
 const TICK_PHASES: TickPhase[] = [
   movePlayer,
-  shootKetchup,
+  fireWeapon,
   // Après le tir : le pot vidé pendant ce tick commence à se recharger aussitôt.
   reloadPot,
   throwBurger,

@@ -6,7 +6,7 @@ import { burstsOf } from "./shotBurst";
 import { Enemy, EnemyShot, GameEvent, GameState, PlayerShot, Point, Shot, StepResult, TickInput } from "./state";
 import { heldWeapon, ketchupPerShot, ketchupShotDamage, shotCooldownFactor } from "./upgrades";
 
-export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
+export const fireWeapon = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
   const ticksUntilNextShot = player.ketchupCooldownTicks - 1;
   const cooldown = Math.max(0, ticksUntilNextShot);
