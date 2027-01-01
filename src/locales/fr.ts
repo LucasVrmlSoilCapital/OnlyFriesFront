@@ -93,6 +93,7 @@ export const fr: typeof en = {
 
   // profile
   profile: {
+    language: "Langue",
   },
 
   // errors

@@ -92,6 +92,7 @@ export const en = {
 
   // profile
   profile: {
+    language: "Language",
   },
 
   // errors

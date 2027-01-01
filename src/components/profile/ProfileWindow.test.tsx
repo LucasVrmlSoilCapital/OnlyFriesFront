@@ -115,6 +115,15 @@ describe("the profile window", () => {
     expect(screen.queryByRole("group", { name: "Mon compte" })).not.toBeInTheDocument();
   });
 
+  test("the window holds the switch of the app's language", async () => {
+    signIn({ full_name: "Camille" });
+    renderTopBar();
+
+    await openProfile("Camille");
+
+    expect(within(screen.getByRole("dialog")).getByRole("group", { name: "Langue" })).toBeInTheDocument();
+  });
+
   test("for a person with no nickname, the field is empty", async () => {
     signIn({});
     renderTopBar();

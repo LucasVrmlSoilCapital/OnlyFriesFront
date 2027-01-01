@@ -4,6 +4,7 @@ import { NICKNAME_MAX_LENGTH } from "../../config/nickname";
 import { useProfileWindowLogic } from "../../hooks";
 import { Banner, Button, Field, ModalWindow, ProfilePicture } from "../design";
 import { AccessoryChoices } from "./AccessoryChoices";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 interface ProfileWindowProps {
   currentNickname: string;
@@ -36,14 +37,14 @@ export const ProfileWindow: React.FC<ProfileWindowProps> = ({ currentNickname, c
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
-          {/* Le bouton est hors du formulaire : l'attribut form l'y rattache, et Entrée dans le champ enregistre. */}
+          {/* The button is outside the form: the form attribute links the button to the form, and Enter in the field saves. */}
           <Button type="submit" form={formId} busy={isSaving}>
             Enregistrer
           </Button>
         </>
       }
     >
-      {/* À partir de 640px, l'image et le pseudo sont à gauche des choix : la fenêtre tient sur un écran d'ordinateur portable. */}
+      {/* From 640px, the picture and the nickname are left of the choices: the window fits on a laptop screen. */}
       <div className="grid items-start gap-between sm:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex flex-col items-center gap-between">
           <ProfilePicture accessoryIds={chosenAccessoryIds} label="Votre image" className="h-32 w-32 sm:h-40 sm:w-40" />
@@ -55,6 +56,7 @@ export const ProfileWindow: React.FC<ProfileWindowProps> = ({ currentNickname, c
               maxLength={NICKNAME_MAX_LENGTH}
             />
           </form>
+          <LanguageSwitch />
         </div>
         <div className="space-y-tight">
           {ACCESSORY_GROUPS.map((group) => (
