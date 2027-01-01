@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StartPage } from "./StartPage";
 import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
@@ -6,7 +6,8 @@ import { useFriterie } from "../hooks/useFriterie";
 import { getFriteriesNear } from "../api/friteries";
 import { getBrowserPosition } from "../utils/browserPosition";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../testLanguage";
+import { i18n } from "../i18n";
+import { renderIn } from "../testLanguage";
 
 vi.mock("../api/auth");
 vi.mock("../api/sessions");
@@ -32,17 +33,17 @@ const closedWithUnknownReopening = { isOrderableToday: false, reopensAt: null };
 
 const fillInNewSession = ({ iban, beneficiaryName }: { iban: string; beneficiaryName: string }) => {
   fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: iban } });
-  fireEvent.change(screen.getByLabelText("Nom du bénéficiaire"), { target: { value: beneficiaryName } });
+  fireEvent.change(screen.getByLabelText("Beneficiary name"), { target: { value: beneficiaryName } });
 };
 
 const noAnswer = () => new Promise(() => {});
 
-const createBlock = () => within(screen.getByRole("region", { name: "Créer une session" }));
+const createBlock = () => within(screen.getByRole("region", { name: "Create a session" }));
 
-const joinBlock = () => within(screen.getByRole("region", { name: "Rejoindre une session" }));
+const joinBlock = () => within(screen.getByRole("region", { name: "Join a session" }));
 
 const typeSessionCode = (code: string) => {
-  fireEvent.change(screen.getByLabelText("Code de session"), { target: { value: code } });
+  fireEvent.change(screen.getByLabelText("Session code"), { target: { value: code } });
 };
 
 const usual = {
@@ -57,9 +58,7 @@ const moustache = { id: "moustache-id", name: "Chez Moustache", city: "Ottignies
 
 const passion = { id: "passion-id", name: "Passion Frites", city: "Walhain", distanceKm: 7.06, isOrderableToday: false };
 
-const openFriteriePicker = () => fireEvent.click(screen.getByRole("button", { name: "Choisir une autre friterie" }));
-
-runTestsInFrench();
+const openFriteriePicker = () => fireEvent.click(screen.getByRole("button", { name: "Choose another friterie" }));
 
 describe("StartPage", () => {
   beforeEach(() => {
@@ -76,9 +75,9 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
-    fireEvent.change(screen.getByLabelText("Nom du bénéficiaire"), { target: { value: "Ada Lovelace" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: "C'est la maison qui offre" }));
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.change(screen.getByLabelText("Beneficiary name"), { target: { value: "Ada Lovelace" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "The company pays" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
     await waitFor(() =>
       expect(createSession).toHaveBeenCalledWith({
@@ -96,9 +95,9 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
-    expect(createBlock().getByText("Friterie : Friterie de la gare")).toBeInTheDocument();
+    expect(createBlock().getByText("Friterie: Friterie de la gare")).toBeInTheDocument();
     await waitFor(() =>
       expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ friterieId: USUAL_FRITERIE_ID }))
     );
@@ -112,16 +111,16 @@ describe("StartPage", () => {
 
     openFriteriePicker();
 
-    const picker = within(screen.getByRole("dialog", { name: "Choisir une friterie" }));
+    const picker = within(screen.getByRole("dialog", { name: "Choose a friterie" }));
     const lines = (await picker.findAllByRole("listitem")).map((line) => line.textContent);
     expect(lines).toEqual([
-      "Chez MoustacheOttignies · 0,4 kmOuverte aujourd'hui",
-      "Friterie de la gareMont-Saint-Guibert · 3,0 kmOuverte aujourd'huiChoisie",
-      "Passion FritesWalhain · 7,1 kmFermée aujourd'hui",
+      "Chez MoustacheOttignies · 0.4 kmOpen today",
+      "Friterie de la gareMont-Saint-Guibert · 3.0 kmOpen todayChosen",
+      "Passion FritesWalhain · 7.1 kmClosed today",
     ]);
     expect(picker.getByRole("button", { name: /Friterie de la gare/ })).toHaveAttribute("aria-pressed", "true");
     expect(getFriteriesNear).toHaveBeenCalledWith({ latitude: 50.67, longitude: 4.61 });
-    expect(picker.queryByText(/position n'est pas disponible/)).not.toBeInTheDocument();
+    expect(picker.queryByText(/position is not available/)).not.toBeInTheDocument();
   });
 
   test("the friterie picked is named in the create block, is the one checked for opening, and goes in the session", async () => {
@@ -134,10 +133,10 @@ describe("StartPage", () => {
     openFriteriePicker();
 
     fireEvent.click(await screen.findByRole("button", { name: /Chez Moustache/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(createBlock().getByText("Friterie : Chez Moustache")).toBeInTheDocument();
+    expect(createBlock().getByText("Friterie: Chez Moustache")).toBeInTheDocument();
     expect(useFriterie).toHaveBeenLastCalledWith("moustache-id");
     await waitFor(() =>
       expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ friterieId: "moustache-id" }))
@@ -154,7 +153,7 @@ describe("StartPage", () => {
     expect(await screen.findByRole("button", { name: /Chez Moustache/ })).toBeInTheDocument();
     expect(getFriteriesNear).toHaveBeenCalledWith({ latitude: 50.6375544, longitude: 4.6134811 });
     expect(screen.getByRole("dialog")).toHaveTextContent(
-      "Votre position n'est pas disponible. Voici les friteries autour de la Friterie de la gare, avec leur distance depuis celle-ci."
+      "Your position is not available. Here are the friteries around Friterie de la gare, with their distance from it."
     );
   });
 
@@ -170,16 +169,16 @@ describe("StartPage", () => {
   test("when Fritzy does not list the friteries, the picker says so and a session can still be created", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     (getBrowserPosition as Mock).mockResolvedValue(null);
-    (getFriteriesNear as Mock).mockRejectedValue(new Error("Erreur HTTP: 503"));
+    (getFriteriesNear as Mock).mockRejectedValue(new Error("HTTP error: 503"));
     (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
     (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     openFriteriePicker();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Fritzy ne donne pas la liste des friteries.");
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Fritzy does not give the list of friteries. Try again later.");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
     await waitFor(() =>
       expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ friterieId: USUAL_FRITERIE_ID }))
@@ -191,14 +190,14 @@ describe("StartPage", () => {
     (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     const { unmount } = render(<StartPage userId="owner" />);
     fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
-    fireEvent.change(screen.getByLabelText("Nom du bénéficiaire"), { target: { value: "Ada Lovelace" } });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.change(screen.getByLabelText("Beneficiary name"), { target: { value: "Ada Lovelace" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
     await waitFor(() => expect(createSession).toHaveBeenCalled());
     unmount();
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByLabelText("Nom du bénéficiaire")).toHaveValue("Ada Lovelace");
+    expect(screen.getByLabelText("Beneficiary name")).toHaveValue("Ada Lovelace");
   });
 
   test("a wrong IBAN shows its error under the field and no session can be created", () => {
@@ -206,8 +205,51 @@ describe("StartPage", () => {
 
     fillInNewSession({ iban: "BE68539007547035", beneficiaryName: "Ada Lovelace" });
 
+    expect(screen.getByLabelText("IBAN")).toHaveAccessibleDescription("The IBAN is invalid (wrong checksum)");
+    expect(screen.getByRole("button", { name: "Create the session" })).toBeDisabled();
+  });
+
+  test("an IBAN from outside Belgium and France shows its error under the field", () => {
+    render(<StartPage userId="owner" />);
+
+    fillInNewSession({ iban: "NL91ABNA0417164300", beneficiaryName: "Ada Lovelace" });
+
+    expect(screen.getByLabelText("IBAN")).toHaveAccessibleDescription("Only Belgian (BE) and French (FR) IBANs are accepted");
+  });
+
+  test("a Belgian IBAN of the wrong length shows its error under the field", () => {
+    render(<StartPage userId="owner" />);
+
+    fillInNewSession({ iban: "BE6853900754703", beneficiaryName: "Ada Lovelace" });
+
+    expect(screen.getByLabelText("IBAN")).toHaveAccessibleDescription("A Belgian IBAN must have 16 characters");
+  });
+
+  test("a French IBAN of the wrong length shows its error under the field", () => {
+    render(<StartPage userId="owner" />);
+
+    fillInNewSession({ iban: "FR142004101005", beneficiaryName: "Ada Lovelace" });
+
+    expect(screen.getByLabelText("IBAN")).toHaveAccessibleDescription("A French IBAN must have 27 characters");
+  });
+
+  test("an IBAN with a character other than a letter or a digit shows its error under the field", () => {
+    render(<StartPage userId="owner" />);
+
+    fillInNewSession({ iban: "BE68-39007547034", beneficiaryName: "Ada Lovelace" });
+
+    expect(screen.getByLabelText("IBAN")).toHaveAccessibleDescription("The IBAN contains invalid characters");
+  });
+
+  test("an IBAN error already shown is rewritten when the language changes", () => {
+    render(<StartPage userId="owner" />);
+    fillInNewSession({ iban: "BE68539007547035", beneficiaryName: "Ada Lovelace" });
+
+    act(() => {
+      i18n.changeLanguage("fr");
+    });
+
     expect(screen.getByLabelText("IBAN")).toHaveAccessibleDescription("L'IBAN est invalide (somme de contrôle incorrecte)");
-    expect(screen.getByRole("button", { name: "Créer la session" })).toBeDisabled();
   });
 
   test("a session cannot be created without a beneficiary name", () => {
@@ -215,7 +257,7 @@ describe("StartPage", () => {
 
     fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
 
-    expect(screen.getByRole("button", { name: "Créer la session" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Create the session" })).toBeDisabled();
   });
 
   test("the welcome mascot greets beside the title, with no closed banner, when the friterie is open", () => {
@@ -223,9 +265,9 @@ describe("StartPage", () => {
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bienvenue sur OnlyFries !");
-    expect(screen.getByRole("img", { name: "Bintje salue de la main" })).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "Bintje dort" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Welcome to OnlyFries!");
+    expect(screen.getByRole("img", { name: "Bintje is waving" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Bintje is sleeping" })).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -234,7 +276,7 @@ describe("StartPage", () => {
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bienvenue sur OnlyFries !");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Welcome to OnlyFries!");
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
@@ -243,7 +285,7 @@ describe("StartPage", () => {
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("img", { name: "Bintje salue de la main" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje is waving" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -252,11 +294,11 @@ describe("StartPage", () => {
 
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("img", { name: "Bintje dort" })).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "Bintje salue de la main" })).not.toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("FERMÉ");
+    expect(screen.getByRole("img", { name: "Bintje is sleeping" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Bintje is waving" })).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("CLOSED");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30."
+      "The friterie is closed. It reopens on Wednesday, 6 January at 11:30."
     );
   });
 
@@ -265,12 +307,12 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
-    const dialog = screen.getByRole("dialog", { name: "La friterie est fermée" });
-    expect(within(dialog).getByText("Elle rouvre mercredi 6 janvier à 11h30. Créer la session quand même ?")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Annuler" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Créer la session" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "The friterie is closed" });
+    expect(within(dialog).getByText("It reopens on Wednesday, 6 January at 11:30. Create the session anyway?")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Create the session" })).toBeInTheDocument();
     expect(createSession).not.toHaveBeenCalled();
   });
 
@@ -279,19 +321,19 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
-    const dialog = screen.getByRole("dialog", { name: "La friterie est fermée" });
-    expect(within(dialog).getByText("Créer la session quand même ?")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "The friterie is closed" });
+    expect(within(dialog).getByText("Create the session anyway?")).toBeInTheDocument();
   });
 
-  test("Annuler closes the confirmation and creates nothing", () => {
+  test("Cancel closes the confirmation and creates nothing", () => {
     (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(getUser).not.toHaveBeenCalled();
@@ -302,7 +344,7 @@ describe("StartPage", () => {
     (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
@@ -317,9 +359,9 @@ describe("StartPage", () => {
     (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Create the session" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() =>
@@ -339,10 +381,10 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
     const banner = await createBlock().findByRole("alert");
-    expect(banner).toHaveTextContent("La session n'a pas pu être créée. Réessayez.");
+    expect(banner).toHaveTextContent("The session could not be created. Try again.");
     expect(joinBlock().queryByRole("alert")).not.toBeInTheDocument();
     expect(browserAlert).not.toHaveBeenCalled();
   });
@@ -353,9 +395,9 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
-    expect(await createBlock().findByRole("alert")).toHaveTextContent("La session n'a pas pu être créée. Réessayez.");
+    expect(await createBlock().findByRole("alert")).toHaveTextContent("The session could not be created. Try again.");
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -364,25 +406,55 @@ describe("StartPage", () => {
     (createSession as Mock).mockRejectedValueOnce(new Error("Error creating session")).mockImplementation(noAnswer);
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
     await createBlock().findByRole("alert");
 
-    fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create the session" }));
 
     expect(createBlock().queryByRole("alert")).not.toBeInTheDocument();
   });
 
   test("before creating a session, the person can open the help for a first order on Fritzy", () => {
     render(<StartPage userId="owner" />);
-    const createButton = createBlock().getByRole("button", { name: "Créer la session" });
-    const helpLink = createBlock().getByRole("button", { name: "Comment passer la commande sur Fritzy ?" });
+    const createButton = createBlock().getByRole("button", { name: "Create the session" });
+    const helpLink = createBlock().getByRole("button", { name: "How do I place the order on Fritzy?" });
 
     fireEvent.click(helpLink);
 
     expect(createButton.compareDocumentPosition(helpLink)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    const help = within(screen.getByRole("dialog", { name: "Première commande sur Fritzy" }));
+    const help = within(screen.getByRole("dialog", { name: "First order on Fritzy" }));
     expect(help.getAllByRole("listitem")).toHaveLength(3);
-    expect(help.getByRole("link", { name: "Installer le script Fritzy" })).toBeInTheDocument();
+    expect(help.getByRole("link", { name: "Install the Fritzy script" })).toBeInTheDocument();
+  });
+
+  test("the help names the buttons of an English browser and links the English add-on page", () => {
+    render(<StartPage userId="owner" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "How do I place the order on Fritzy?" }));
+
+    const help = within(screen.getByRole("dialog"));
+    const [installTampermonkeyStep, allowScriptsStep, installScriptStep] = help.getAllByRole("listitem");
+    expect(installTampermonkeyStep).toHaveTextContent("click “Add to Chrome” or “Add to Firefox”");
+    expect(allowScriptsStep).toHaveTextContent("choose “Manage extension”, then turn on “Allow User Scripts”.");
+    expect(installScriptStep).toHaveTextContent("click “Install” in the tab that opens.");
+    expect(help.getByRole("link", { name: "Tampermonkey for Firefox" })).toHaveAttribute(
+      "href",
+      "https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/"
+    );
+  });
+
+  test("in French, the help names the buttons of a French browser and links the French add-on page", () => {
+    renderIn("fr", <StartPage userId="owner" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Comment passer la commande sur Fritzy ?" }));
+
+    const help = within(screen.getByRole("dialog"));
+    const [installTampermonkeyStep] = help.getAllByRole("listitem");
+    expect(installTampermonkeyStep).toHaveTextContent("cliquez sur « Ajouter à Google Chrome » ou « Ajouter à Firefox »");
+    expect(help.getByRole("link", { name: "Tampermonkey pour Firefox" })).toHaveAttribute(
+      "href",
+      "https://addons.mozilla.org/fr/firefox/addon/tampermonkey/"
+    );
   });
 
   test("a person can join a session with its code", async () => {
@@ -390,7 +462,7 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     typeSessionCode("FRITE7");
-    fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join the session" }));
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
     expect(joinSession).toHaveBeenCalledWith("FRITE7");
@@ -399,7 +471,7 @@ describe("StartPage", () => {
   test("a session cannot be joined while the code field is empty", () => {
     render(<StartPage userId="owner" />);
 
-    expect(screen.getByRole("button", { name: "Rejoindre la session" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Join the session" })).toBeDisabled();
   });
 
   test("a failed join shows a banner in the join block, not a browser dialog", async () => {
@@ -408,11 +480,11 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     typeSessionCode("FRITE0");
-    fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join the session" }));
 
     const banner = await joinBlock().findByRole("alert");
     expect(banner).toHaveTextContent(
-      "Impossible de rejoindre cette session. Vérifiez le code, puis réessayez."
+      "This session cannot be joined. Check the code, then try again."
     );
     expect(createBlock().queryByRole("alert")).not.toBeInTheDocument();
     expect(browserAlert).not.toHaveBeenCalled();
@@ -423,9 +495,9 @@ describe("StartPage", () => {
     render(<StartPage userId="owner" />);
 
     typeSessionCode("FRITE0");
-    fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join the session" }));
 
-    expect(await joinBlock().findByRole("alert")).toHaveTextContent("Impossible de rejoindre cette session.");
+    expect(await joinBlock().findByRole("alert")).toHaveTextContent("This session cannot be joined.");
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -433,10 +505,10 @@ describe("StartPage", () => {
     (joinSession as Mock).mockRejectedValueOnce(new Error("Error joining session")).mockImplementation(noAnswer);
     render(<StartPage userId="owner" />);
     typeSessionCode("FRITE0");
-    fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join the session" }));
     await joinBlock().findByRole("alert");
 
-    fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join the session" }));
 
     expect(joinBlock().queryByRole("alert")).not.toBeInTheDocument();
   });

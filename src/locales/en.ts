@@ -76,11 +76,74 @@ export const en = {
 
   // start
   start: {
+    header: {
+      title: "Welcome to OnlyFries!",
+      subtitle: "Create or join a session to order together",
+    },
+    createSession: {
+      title: "Create a session",
+      intro: "Start a new order session",
+      submit: "Create the session",
+      submitting: "Creating...",
+      failed: "The session could not be created. Try again.",
+    },
+    joinSession: {
+      title: "Join a session",
+      intro: "Enter the code to take part",
+      codeLabel: "Session code",
+      codePlaceholder: "Enter the shared code",
+      submit: "Join the session",
+      submitting: "Joining...",
+      failed: "This session cannot be joined. Check the code, then try again.",
+    },
+    iban: {
+      label: "IBAN",
+      placeholder: "Your Belgian (BE) or French (FR) IBAN",
+      required: "The IBAN is required",
+      unsupportedCountry: "Only Belgian (BE) and French (FR) IBANs are accepted",
+      belgianLength: "A Belgian IBAN must have 16 characters",
+      frenchLength: "A French IBAN must have 27 characters",
+      invalidCharacters: "The IBAN contains invalid characters",
+      wrongChecksum: "The IBAN is invalid (wrong checksum)",
+    },
+    beneficiaryName: {
+      label: "Beneficiary name",
+      placeholder: "The name of the account holder",
+    },
+    paidByCompany: "The company pays",
+    friterie: {
+      name: "Friterie: {{name}}",
+      chooseAnother: "Choose another friterie",
+    },
+    picker: {
+      title: "Choose a friterie",
+      failed: "Fritzy does not give the list of friteries. Try again later.",
+      positionUnavailable:
+        "Your position is not available. Here are the friteries around {{name}}, with their distance from it.",
+      openToday: "Open today",
+      closedToday: "Closed today",
+      chosen: "Chosen",
+    },
+    fritzyHelp: {
+      link: "How do I place the order on Fritzy?",
+      title: "First order on Fritzy",
+      intro: "To make the Fritzy cart fill itself with the order, do these steps once, on a computer.",
+      installTampermonkeyStep:
+        "Install Tampermonkey: open the link for your browser, click “Add to Chrome” or “Add to Firefox”, then confirm in the window that appears.",
+      chromeLink: "Tampermonkey for Chrome",
+      firefoxLink: "Tampermonkey for Firefox",
+      firefoxUrl: "https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/",
+      allowScriptsStep:
+        "On Chrome only (with Firefox, go to step 3): click the puzzle piece at the top right, right-click Tampermonkey, choose “Manage extension”, then turn on “Allow User Scripts”.",
+      installScriptStep: "Open the link below, then click “Install” in the tab that opens.",
+      installScriptLink: "Install the Fritzy script",
+    },
     closed: {
       forNow: "The friterie is closed for now.",
       reopening: "The friterie is closed. It reopens on {{day}} at {{hours}}:{{minutes}}.",
     },
     closedConfirmation: {
+      title: "The friterie is closed",
       question: "Create the session anyway?",
       questionWithReopening: "It reopens on {{day}} at {{hours}}:{{minutes}}. Create the session anyway?",
     },

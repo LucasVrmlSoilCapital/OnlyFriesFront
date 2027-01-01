@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { AsleepMascot, Banner, Button, Checkbox, ConfirmationModal, Field, WelcomeMascot } from "../components/design";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import { FriteriePicker } from "../components/session/FriteriePicker";
@@ -33,9 +34,10 @@ type JoinSessionBlockProps = Pick<
 >;
 
 export const StartPage = (userId: any) => {
+  const { t } = useTranslation();
   const startPageLogic = useStartPageLogic(userId);
 
-  // La marge négative fait passer le fond jaune derrière le bord festonné de la barre du haut.
+  // The negative margin takes the yellow background behind the scalloped edge of the top bar.
   return (
     <div className="-mt-6 flex-1 bg-page pt-6 text-left font-body text-body text-ink">
       <div className="mx-auto max-w-4xl space-y-between px-edge pb-section pt-between">
@@ -75,10 +77,10 @@ export const StartPage = (userId: any) => {
         )}
         {startPageLogic.createWhileClosedQuestion && (
           <ConfirmationModal
-            question="La friterie est fermée"
+            question={t("start.closedConfirmation.title")}
             detail={startPageLogic.createWhileClosedQuestion}
-            confirmLabel="Créer la session"
-            cancelLabel="Annuler"
+            confirmLabel={t("start.createSession.submit")}
+            cancelLabel={t("common.cancel")}
             onConfirm={startPageLogic.confirmCreateWhileClosed}
             onCancel={startPageLogic.cancelCreateWhileClosed}
           />
@@ -96,21 +98,22 @@ interface StartPageHeaderProps {
 const MASCOT_SIZE_CLASSES = "aspect-[320/300] h-28 shrink-0 sm:h-40";
 
 const StartPageHeader: React.FC<StartPageHeaderProps> = ({ friterieStatus, isFriterieStatusLoading }) => {
+  const { t } = useTranslation();
   const closedStatus = friterieStatus?.isOrderableToday === false ? friterieStatus : null;
   const Mascot = closedStatus ? AsleepMascot : WelcomeMascot;
 
   return (
     <header className="space-y-between">
       <div className="flex items-center justify-center gap-between">
-        {/* Tant que le statut charge, la place de la mascotte reste vide : l'accueil ne s'affiche pas avant l'endormie. */}
+        {/* While the status loads, the mascot's place stays empty: the waving one does not show before the sleeping one. */}
         {isFriterieStatusLoading ? <div className={MASCOT_SIZE_CLASSES} /> : <Mascot className={MASCOT_SIZE_CLASSES} />}
         <div className="space-y-tight">
-          <h1 className="font-display text-title">Bienvenue sur OnlyFries !</h1>
-          <p>Créez ou rejoignez une session pour commander ensemble</p>
+          <h1 className="font-display text-title">{t("start.header.title")}</h1>
+          <p>{t("start.header.subtitle")}</p>
         </div>
       </div>
       {closedStatus && (
-        <Banner variant="alert" tag="FERMÉ">
+        <Banner variant="alert" tag={t("common.closedTag")}>
           {formatFriterieClosedMessage(closedStatus.reopensAt)}
         </Banner>
       )}
@@ -131,44 +134,48 @@ const CreateSessionBlock: React.FC<CreateSessionBlockProps> = ({
   handleCreateSession,
   chosenFriterie,
   openFriteriePicker,
-}) => (
-  <SessionBlock title="Créer une session" detail="Démarrez une nouvelle session de commande">
-    <Field
-      label="IBAN"
-      placeholder="Votre IBAN belge (BE) ou français (FR)"
-      value={iban}
-      onChange={(event) => setIban(event.target.value)}
-      error={ibanError}
-    />
-    <Field
-      label="Nom du bénéficiaire"
-      placeholder="Le nom du titulaire du compte"
-      value={beneficiaryName}
-      onChange={(event) => setBeneficiaryName(event.target.value)}
-      maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
-    />
-    <div className="flex flex-wrap items-center justify-between gap-inside">
-      <FriterieName name={chosenFriterie.name} />
-      <Button variant="secondary" onClick={openFriteriePicker}>
-        Choisir une autre friterie
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <SessionBlock title={t("start.createSession.title")} detail={t("start.createSession.intro")}>
+      <Field
+        label={t("start.iban.label")}
+        placeholder={t("start.iban.placeholder")}
+        value={iban}
+        onChange={(event) => setIban(event.target.value)}
+        error={ibanError}
+      />
+      <Field
+        label={t("start.beneficiaryName.label")}
+        placeholder={t("start.beneficiaryName.placeholder")}
+        value={beneficiaryName}
+        onChange={(event) => setBeneficiaryName(event.target.value)}
+        maxLength={SEPA_BENEFICIARY_NAME_MAX_LENGTH}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-inside">
+        <FriterieName name={chosenFriterie.name} />
+        <Button variant="secondary" onClick={openFriteriePicker}>
+          {t("start.friterie.chooseAnother")}
+        </Button>
+      </div>
+      <Checkbox
+        label={t("start.paidByCompany")}
+        checked={isPaidByCompany}
+        onChange={(event) => setIsPaidByCompany(event.target.checked)}
+      />
+      <Button
+        onClick={handleCreateSession}
+        busy={isCreatingSession}
+        disabled={!!ibanError || !iban.trim() || !beneficiaryName.trim()}
+      >
+        {isCreatingSession ? t("start.createSession.submitting") : t("start.createSession.submit")}
       </Button>
-    </div>
-    <Checkbox
-      label="C'est la maison qui offre"
-      checked={isPaidByCompany}
-      onChange={(event) => setIsPaidByCompany(event.target.checked)}
-    />
-    <Button
-      onClick={handleCreateSession}
-      busy={isCreatingSession}
-      disabled={!!ibanError || !iban.trim() || !beneficiaryName.trim()}
-    >
-      {isCreatingSession ? "Création en cours..." : "Créer la session"}
-    </Button>
-    {hasCreationFailed && <ErrorBanner>La session n'a pas pu être créée. Réessayez.</ErrorBanner>}
-    <FritzySetupHelp linkLabel="Comment passer la commande sur Fritzy ?" />
-  </SessionBlock>
-);
+      {hasCreationFailed && <ErrorBanner>{t("start.createSession.failed")}</ErrorBanner>}
+      <FritzySetupHelp linkLabel={t("start.fritzyHelp.link")} />
+    </SessionBlock>
+  );
+};
 
 const JoinSessionBlock: React.FC<JoinSessionBlockProps> = ({
   sessionCode,
@@ -176,22 +183,24 @@ const JoinSessionBlock: React.FC<JoinSessionBlockProps> = ({
   isJoiningSession,
   hasJoinFailed,
   handleJoinSession,
-}) => (
-  <SessionBlock title="Rejoindre une session" detail="Entrez le code pour participer">
-    <Field
-      label="Code de session"
-      placeholder="Entrez le code partagé"
-      value={sessionCode}
-      onChange={(event) => setSessionCode(event.target.value)}
-    />
-    <Button variant="secondary" onClick={handleJoinSession} busy={isJoiningSession} disabled={!sessionCode}>
-      {isJoiningSession ? "Connexion en cours..." : "Rejoindre la session"}
-    </Button>
-    {hasJoinFailed && (
-      <ErrorBanner>Impossible de rejoindre cette session. Vérifiez le code, puis réessayez.</ErrorBanner>
-    )}
-  </SessionBlock>
-);
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <SessionBlock title={t("start.joinSession.title")} detail={t("start.joinSession.intro")}>
+      <Field
+        label={t("start.joinSession.codeLabel")}
+        placeholder={t("start.joinSession.codePlaceholder")}
+        value={sessionCode}
+        onChange={(event) => setSessionCode(event.target.value)}
+      />
+      <Button variant="secondary" onClick={handleJoinSession} busy={isJoiningSession} disabled={!sessionCode}>
+        {isJoiningSession ? t("start.joinSession.submitting") : t("start.joinSession.submit")}
+      </Button>
+      {hasJoinFailed && <ErrorBanner>{t("start.joinSession.failed")}</ErrorBanner>}
+    </SessionBlock>
+  );
+};
 
 const SessionBlock: React.FC<{ title: string; detail: string; children: React.ReactNode }> = ({
   title,
@@ -207,8 +216,12 @@ const SessionBlock: React.FC<{ title: string; detail: string; children: React.Re
   </section>
 );
 
-const ErrorBanner: React.FC<{ children: string }> = ({ children }) => (
-  <Banner variant="alert" tag="ERREUR">
-    {children}
-  </Banner>
-);
+const ErrorBanner: React.FC<{ children: string }> = ({ children }) => {
+  const { t } = useTranslation();
+
+  return (
+    <Banner variant="alert" tag={t("common.errorTag")}>
+      {children}
+    </Banner>
+  );
+};

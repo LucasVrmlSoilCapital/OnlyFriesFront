@@ -1,4 +1,6 @@
 import React from "react";
+import type { ParseKeys } from "i18next";
+import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n";
 import { useNavigate } from "react-router-dom";
 import { getUser } from "../api/auth";
@@ -8,51 +10,51 @@ import { USUAL_FRITERIE } from "../config/friterie";
 import { NearbyFriterie } from "../types/restaurant";
 import { getReopeningDayAndTime } from "../utils/friterieStatus";
 
-// Fonction pour valider un IBAN belge ou français
-const validateIban = (iban: string): { isValid: boolean; error?: string } => {
+// Validates a Belgian or French IBAN. Gives the key of its error, or null for a valid IBAN.
+const findIbanErrorKey = (iban: string): ParseKeys | null => {
   if (!iban || iban.trim() === '') {
-    return { isValid: false, error: "L'IBAN est requis" };
+    return "start.iban.required";
   }
 
-  // Supprimer les espaces et convertir en majuscules
+  // Remove the spaces and turn to upper case
   const cleanIban = iban.replace(/\s/g, '').toUpperCase();
 
-  // Vérifier si c'est un IBAN belge ou français
+  // Check that it is a Belgian or French IBAN
   if (!cleanIban.startsWith('BE') && !cleanIban.startsWith('FR')) {
-    return { isValid: false, error: "Seuls les IBAN belges (BE) et français (FR) sont acceptés" };
+    return "start.iban.unsupportedCountry";
   }
 
-  // Vérifier la longueur
+  // Check the length
   if (cleanIban.startsWith('BE') && cleanIban.length !== 16) {
-    return { isValid: false, error: "Un IBAN belge doit contenir 16 caractères" };
+    return "start.iban.belgianLength";
   }
   if (cleanIban.startsWith('FR') && cleanIban.length !== 27) {
-    return { isValid: false, error: "Un IBAN français doit contenir 27 caractères" };
+    return "start.iban.frenchLength";
   }
 
-  // Vérifier que les caractères après le code pays sont alphanumériques
+  // Check that the characters after the country code are alphanumeric
   const ibanBody = cleanIban.slice(2);
   if (!/^[A-Z0-9]+$/.test(ibanBody)) {
-    return { isValid: false, error: "L'IBAN contient des caractères invalides" };
+    return "start.iban.invalidCharacters";
   }
 
-  // Vérification de la somme de contrôle (algorithme IBAN mod-97)
+  // Check the checksum (IBAN mod-97 algorithm)
   const rearrangedIban = cleanIban.slice(4) + cleanIban.slice(0, 4);
   const numericString = rearrangedIban.replace(/[A-Z]/g, (letter) => {
     return (letter.charCodeAt(0) - 55).toString();
   });
 
-  // Calcul mod 97 pour les grands nombres
+  // Mod 97 for large numbers
   let remainder = 0;
   for (let i = 0; i < numericString.length; i++) {
     remainder = (remainder * 10 + parseInt(numericString[i])) % 97;
   }
 
   if (remainder !== 1) {
-    return { isValid: false, error: "L'IBAN est invalide (somme de contrôle incorrecte)" };
+    return "start.iban.wrongChecksum";
   }
 
-  return { isValid: true };
+  return null;
 };
 
 const formatCreateWhileClosedQuestion = (reopensAt: Date | null): string => {
@@ -69,17 +71,18 @@ const IBAN_STORAGE_KEY = "onlyfries.iban";
 const BENEFICIARY_NAME_STORAGE_KEY = "onlyfries.beneficiary_name";
 
 export const useStartPageLogic = (userId: any) => {
+  const { t } = useTranslation();
   const [sessionCode, setSessionCode] = React.useState<string>("");
   const [iban, setIban] = React.useState<string>(() => localStorage.getItem(IBAN_STORAGE_KEY) ?? "");
-  const [ibanError, setIbanError] = React.useState<string>("");
+  const [ibanErrorKey, setIbanErrorKey] = React.useState<ParseKeys | null>(null);
   const [beneficiaryName, setBeneficiaryName] = React.useState<string>(
     () => localStorage.getItem(BENEFICIARY_NAME_STORAGE_KEY) ?? ""
   );
   const [isPaidByCompany, setIsPaidByCompany] = React.useState<boolean>(false);
   const [isCreatingSession, setIsCreatingSession] = React.useState<boolean>(false);
   const [isJoiningSession, setIsJoiningSession] = React.useState<boolean>(false);
-  // null quand rien n'est demandé.
-  const [createWhileClosedQuestion, setCreateWhileClosedQuestion] = React.useState<string | null>(null);
+  // null when there is nothing to confirm.
+  const [creationToConfirm, setCreationToConfirm] = React.useState<{ reopensAt: Date | null } | null>(null);
 
   const [hasCreationFailed, setHasCreationFailed] = React.useState<boolean>(false);
   const [hasJoinFailed, setHasJoinFailed] = React.useState<boolean>(false);
@@ -99,30 +102,29 @@ export const useStartPageLogic = (userId: any) => {
     closeFriteriePicker();
   };
 
-  // Valider l'IBAN en temps réel
+  // Validate the IBAN as it is typed
   const handleIbanChange = (value: string) => {
     setIban(value);
     if (value.trim() === '') {
-      setIbanError('');
+      setIbanErrorKey(null);
       return;
     }
     
-    const validation = validateIban(value);
-    setIbanError(validation.isValid ? '' : validation.error || '');
+    setIbanErrorKey(findIbanErrorKey(value));
   };
 
   const handleCreateSession = async () => {
     setHasCreationFailed(false);
 
-    // Valider l'IBAN avant de créer la session
-    const validation = validateIban(iban);
-    if (!validation.isValid) {
-      setIbanError(validation.error || "IBAN invalide");
+    // Validate the IBAN before creating the session
+    const errorKey = findIbanErrorKey(iban);
+    if (errorKey !== null) {
+      setIbanErrorKey(errorKey);
       return;
     }
 
     if (friterieStatus !== null && !friterieStatus.isOrderableToday) {
-      setCreateWhileClosedQuestion(formatCreateWhileClosedQuestion(friterieStatus.reopensAt));
+      setCreationToConfirm({ reopensAt: friterieStatus.reopensAt });
       return;
     }
 
@@ -130,11 +132,11 @@ export const useStartPageLogic = (userId: any) => {
   };
 
   const confirmCreateWhileClosed = async () => {
-    setCreateWhileClosedQuestion(null);
+    setCreationToConfirm(null);
     await createAndOpenSession();
   };
 
-  const cancelCreateWhileClosed = () => setCreateWhileClosedQuestion(null);
+  const cancelCreateWhileClosed = () => setCreationToConfirm(null);
 
   const createAndOpenSession = async () => {
     setIsCreatingSession(true);
@@ -175,6 +177,11 @@ export const useStartPageLogic = (userId: any) => {
       setIsJoiningSession(false);
     }
   };
+
+  // The texts are written at each render, so that they follow the language.
+  const ibanError = ibanErrorKey === null ? "" : t(ibanErrorKey);
+  const createWhileClosedQuestion =
+    creationToConfirm === null ? null : formatCreateWhileClosedQuestion(creationToConfirm.reopensAt);
 
   return {
     // State

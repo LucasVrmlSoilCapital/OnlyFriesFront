@@ -1,13 +1,14 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, ModalWindow, TextLink } from "../design";
 import { FOCUS_CLASSES } from "../design/focusClasses";
 
 const TAMPERMONKEY_CHROME_URL = "https://chromewebstore.google.com/detail/dhdgffkkebhmkfjojejmpbldmpobfkfo";
-const TAMPERMONKEY_FIREFOX_URL = "https://addons.mozilla.org/fr/firefox/addon/tampermonkey/";
-// Le script est dans public/. Tampermonkey propose de l'installer parce que l'adresse finit par .user.js.
+// The script is in public/. Tampermonkey offers to install it because the address ends with .user.js.
 const FRITZY_USERSCRIPT_PATH = "/fritzy-prefill.user.js";
 
 export const FritzySetupHelp: React.FC<{ linkLabel: string }> = ({ linkLabel }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
@@ -16,33 +17,25 @@ export const FritzySetupHelp: React.FC<{ linkLabel: string }> = ({ linkLabel }) 
       <TextLink onClick={() => setIsOpen(true)}>{linkLabel}</TextLink>
       {isOpen && (
         <ModalWindow
-          title="Première commande sur Fritzy"
+          title={t("start.fritzyHelp.title")}
           width="wide"
           onCancel={close}
-          actions={<Button onClick={close}>Fermer</Button>}
+          actions={<Button onClick={close}>{t("common.close")}</Button>}
         >
-          <p>
-            Pour que le panier Fritzy se remplisse tout seul avec la commande, faites ces étapes une seule fois, sur un
-            ordinateur.
-          </p>
+          <p>{t("start.fritzyHelp.intro")}</p>
           <ol className="mt-between list-decimal space-y-between pl-section">
             <li>
-              Installez Tampermonkey : ouvrez le lien de votre navigateur, cliquez sur «&nbsp;Ajouter à Google Chrome&nbsp;» ou
-              «&nbsp;Ajouter à Firefox&nbsp;», puis confirmez dans la fenêtre qui s'affiche.
+              {t("start.fritzyHelp.installTampermonkeyStep")}
               <span className="flex flex-wrap gap-x-between">
-                <NewTabLink href={TAMPERMONKEY_CHROME_URL}>Tampermonkey pour Chrome</NewTabLink>
-                <NewTabLink href={TAMPERMONKEY_FIREFOX_URL}>Tampermonkey pour Firefox</NewTabLink>
+                <NewTabLink href={TAMPERMONKEY_CHROME_URL}>{t("start.fritzyHelp.chromeLink")}</NewTabLink>
+                <NewTabLink href={t("start.fritzyHelp.firefoxUrl")}>{t("start.fritzyHelp.firefoxLink")}</NewTabLink>
               </span>
             </li>
+            <li>{t("start.fritzyHelp.allowScriptsStep")}</li>
             <li>
-              Sur Chrome seulement (avec Firefox, passez à l'étape 3) : cliquez sur la pièce de puzzle en haut à droite,
-              faites un clic droit sur Tampermonkey, choisissez «&nbsp;Gérer l'extension&nbsp;», puis activez «&nbsp;Autoriser les
-              scripts utilisateur&nbsp;».
-            </li>
-            <li>
-              Ouvrez le lien ci-dessous, puis cliquez sur «&nbsp;Installer&nbsp;» dans l'onglet qui s'ouvre.
+              {t("start.fritzyHelp.installScriptStep")}
               <span className="block">
-                <NewTabLink href={FRITZY_USERSCRIPT_PATH}>Installer le script Fritzy</NewTabLink>
+                <NewTabLink href={FRITZY_USERSCRIPT_PATH}>{t("start.fritzyHelp.installScriptLink")}</NewTabLink>
               </span>
             </li>
           </ol>

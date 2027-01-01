@@ -77,11 +77,75 @@ export const fr: typeof en = {
 
   // start
   start: {
+    header: {
+      title: "Bienvenue sur OnlyFries !",
+      subtitle: "Créez ou rejoignez une session pour commander ensemble",
+    },
+    createSession: {
+      title: "Créer une session",
+      intro: "Démarrez une nouvelle session de commande",
+      submit: "Créer la session",
+      submitting: "Création en cours...",
+      failed: "La session n'a pas pu être créée. Réessayez.",
+    },
+    joinSession: {
+      title: "Rejoindre une session",
+      intro: "Entrez le code pour participer",
+      codeLabel: "Code de session",
+      codePlaceholder: "Entrez le code partagé",
+      submit: "Rejoindre la session",
+      submitting: "Connexion en cours...",
+      failed: "Impossible de rejoindre cette session. Vérifiez le code, puis réessayez.",
+    },
+    iban: {
+      label: "IBAN",
+      placeholder: "Votre IBAN belge (BE) ou français (FR)",
+      required: "L'IBAN est requis",
+      unsupportedCountry: "Seuls les IBAN belges (BE) et français (FR) sont acceptés",
+      belgianLength: "Un IBAN belge doit contenir 16 caractères",
+      frenchLength: "Un IBAN français doit contenir 27 caractères",
+      invalidCharacters: "L'IBAN contient des caractères invalides",
+      wrongChecksum: "L'IBAN est invalide (somme de contrôle incorrecte)",
+    },
+    beneficiaryName: {
+      label: "Nom du bénéficiaire",
+      placeholder: "Le nom du titulaire du compte",
+    },
+    paidByCompany: "C'est la maison qui offre",
+    friterie: {
+      name: "Friterie : {{name}}",
+      chooseAnother: "Choisir une autre friterie",
+    },
+    picker: {
+      title: "Choisir une friterie",
+      failed: "Fritzy ne donne pas la liste des friteries. Réessayez plus tard.",
+      positionUnavailable:
+        "Votre position n'est pas disponible. Voici les friteries autour de la {{name}}, avec leur distance depuis celle-ci.",
+      openToday: "Ouverte aujourd'hui",
+      closedToday: "Fermée aujourd'hui",
+      chosen: "Choisie",
+    },
+    fritzyHelp: {
+      link: "Comment passer la commande sur Fritzy ?",
+      title: "Première commande sur Fritzy",
+      intro:
+        "Pour que le panier Fritzy se remplisse tout seul avec la commande, faites ces étapes une seule fois, sur un ordinateur.",
+      installTampermonkeyStep:
+        "Installez Tampermonkey : ouvrez le lien de votre navigateur, cliquez sur «\u00a0Ajouter à Google Chrome\u00a0» ou «\u00a0Ajouter à Firefox\u00a0», puis confirmez dans la fenêtre qui s'affiche.",
+      chromeLink: "Tampermonkey pour Chrome",
+      firefoxLink: "Tampermonkey pour Firefox",
+      firefoxUrl: "https://addons.mozilla.org/fr/firefox/addon/tampermonkey/",
+      allowScriptsStep:
+        "Sur Chrome seulement (avec Firefox, passez à l'étape 3) : cliquez sur la pièce de puzzle en haut à droite, faites un clic droit sur Tampermonkey, choisissez «\u00a0Gérer l'extension\u00a0», puis activez «\u00a0Autoriser les scripts utilisateur\u00a0».",
+      installScriptStep: "Ouvrez le lien ci-dessous, puis cliquez sur «\u00a0Installer\u00a0» dans l'onglet qui s'ouvre.",
+      installScriptLink: "Installer le script Fritzy",
+    },
     closed: {
       forNow: "La friterie est fermée pour le moment.",
       reopening: "La friterie est fermée. Elle rouvre {{day}} à {{hours}}h{{minutes}}.",
     },
     closedConfirmation: {
+      title: "La friterie est fermée",
       question: "Créer la session quand même ?",
       questionWithReopening: "Elle rouvre {{day}} à {{hours}}h{{minutes}}. Créer la session quand même ?",
     },
