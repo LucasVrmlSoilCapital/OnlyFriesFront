@@ -2,6 +2,7 @@ import {
   checkEndOfGame,
   isInSession,
   rankScoreboards,
+  rankFullScoreboard,
   rankPodium,
   rankScores,
   readSessionOfNewGame,
@@ -222,6 +223,52 @@ describe("a cheated game", () => {
       { userId: "grace", score: 700, rank: 2, isMe: false },
       { userId: "linus", score: 300, rank: 3, isMe: false },
     ]);
+  });
+});
+
+describe("the full scoreboard", () => {
+  const eightPlayersWithOneCheatedGame = [
+    { userId: "ada", score: 800, isCheated: false },
+    { userId: "grace", score: 700, isCheated: false },
+    { userId: "linus", score: 600, isCheated: false },
+    { userId: "alan", score: 500, isCheated: false },
+    { userId: "barbara", score: 400, isCheated: false },
+    { userId: "edsger", score: 300, isCheated: false },
+    { userId: "donald", score: 200, isCheated: false },
+    { userId: "tony", score: 100, isCheated: false },
+    { userId: "tony", score: 9000, isCheated: true },
+  ];
+
+  const rankedNamesOf = (lines: ReturnType<typeof rankFullScoreboard>) =>
+    lines.filter((line) => line.rank !== null).map((line) => `${line.rank}. ${line.userId} ${line.score}`);
+
+  test("ranks every person with their best score, past the fifth", () => {
+    const lines = rankFullScoreboard(eightPlayersWithOneCheatedGame, "ada");
+
+    expect(rankedNamesOf(lines)).toEqual([
+      "1. ada 800",
+      "2. grace 700",
+      "3. linus 600",
+      "4. alan 500",
+      "5. barbara 400",
+      "6. edsger 300",
+      "7. donald 200",
+      "8. tony 100",
+    ]);
+  });
+
+  test("puts a cheated game last, with no rank, for another person", () => {
+    const lines = rankFullScoreboard(eightPlayersWithOneCheatedGame, "ada");
+
+    expect(lines).toHaveLength(9);
+    expect(lines[8]).toEqual({ userId: "tony", score: 9000, rank: null, isMe: false });
+  });
+
+  test("ranks a cheated game for its own player", () => {
+    const lines = rankFullScoreboard(eightPlayersWithOneCheatedGame, "tony");
+
+    expect(lines).toHaveLength(8);
+    expect(lines[0]).toEqual({ userId: "tony", score: 9000, rank: 1, isMe: true });
   });
 });
 

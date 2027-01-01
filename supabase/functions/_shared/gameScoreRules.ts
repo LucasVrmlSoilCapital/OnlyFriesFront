@@ -108,6 +108,16 @@ export const rankScores = (scores: PlayerScore[], playerId: string): ScoreboardL
   return [...shownRankedLines, ...unrankedCheatedLines(scores, playerId)];
 };
 
+/**
+ * Le classement complet des scores reçus, vu par ce joueur : le meilleur score honnête de chaque personne avec sa place,
+ * puis le meilleur score triché de chaque autre personne, sans place. Les parties trichées du joueur comptent comme les
+ * honnêtes.
+ */
+export const rankFullScoreboard = (scores: PlayerScore[], playerId: string): ScoreboardLine[] => [
+  ...rankedLines(scores, playerId),
+  ...unrankedCheatedLines(scores, playerId),
+];
+
 /** Les classements de fin de partie. Une partie hors session n'a que le classement de toujours. */
 export const rankScoreboards = (
   scores: GameScore[],
