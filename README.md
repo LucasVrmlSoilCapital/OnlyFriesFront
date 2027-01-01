@@ -29,6 +29,7 @@ The app speaks English and French, with [i18next](https://www.i18next.com) and [
 - Both files have one section per area: `common` (shared design components, and the words several areas use), `signIn`, `start`, `session`, `order`, `payment`, `profile`, `errors`, `design`, `game`. Write inside your area's section and keep the blank line and the comment between sections, so that branches merge.
 - A key says what the text is for, not what it says: `order.cart.open`, not `order.seeTheCart`.
 - A whole sentence is one entry. Never glue a sentence from pieces.
+- `npm run lint` fails on a text written in the code (`eslint-rules/noUntranslatedText.mjs`). It reads every string between tags and in an attribute a person reads. Elsewhere it only sees a string written like a text: it starts with a capital followed by lower case letters, holds an accent, or is a sentence with final punctuation. A lower case text with none of these, kept outside the tags, passes. It skips log lines and the message of an `Error` the code creates, because nobody reads them on the screen. The folders of `NOT_YET_TRANSLATED_FOLDERS` in `eslint.config.mjs` are skipped. For a text that is the same in every language, such as a font's name, disable the rule on its line and say why.
 
 ### Get a text
 
