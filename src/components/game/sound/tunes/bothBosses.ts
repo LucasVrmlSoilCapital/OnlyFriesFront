@@ -1,4 +1,4 @@
-import { ALARM, GALLOP } from "./arrangements";
+import { ALARM_WITH_DRUM_ON_EVERY_BEAT, GALLOP } from "./arrangements";
 import { BARON_THEME } from "./baron";
 import { A3, A4, A5, AS4, AS5, CS4, CS5, CS6, D3, D5, D6, DS3, DS5, E5, F5, G5, GS3, GS4, REST } from "./notes";
 import { SPROUT_KING_THEME } from "./sproutKing";
@@ -7,7 +7,7 @@ import { Bar, Tune } from "./tune";
 const BOTH_BOSSES_ALARM: Bar[] = [
   {
     chord: "Dm",
-    arrangement: ALARM,
+    arrangement: ALARM_WITH_DRUM_ON_EVERY_BEAT,
     melody: [
       D3, REST, REST, REST, GS3, REST, REST, REST,
       D3, REST, REST, REST, GS3, REST, REST, REST,
@@ -15,7 +15,7 @@ const BOTH_BOSSES_ALARM: Bar[] = [
   },
   {
     chord: "Eb",
-    arrangement: ALARM,
+    arrangement: ALARM_WITH_DRUM_ON_EVERY_BEAT,
     melody: [
       DS3, REST, REST, REST, A3, REST, REST, REST,
       DS3, REST, REST, REST, A3, REST, REST, REST,
@@ -23,7 +23,7 @@ const BOTH_BOSSES_ALARM: Bar[] = [
   },
   {
     chord: "Dm",
-    arrangement: ALARM,
+    arrangement: ALARM_WITH_DRUM_ON_EVERY_BEAT,
     melody: [
       D3, REST, D3, REST, DS3, REST, DS3, REST,
       D3, REST, D3, REST, DS3, REST, DS3, REST,
@@ -31,7 +31,7 @@ const BOTH_BOSSES_ALARM: Bar[] = [
   },
   {
     chord: "A",
-    arrangement: ALARM,
+    arrangement: ALARM_WITH_DRUM_ON_EVERY_BEAT,
     melody: [
       GS3, REST, A3, REST, GS3, REST, A3, REST,
       CS4, REST, REST, REST, GS3, REST, REST, REST,
@@ -39,7 +39,7 @@ const BOTH_BOSSES_ALARM: Bar[] = [
   },
 ];
 
-/** Le galop des deux boss, en ré mineur, à 150 temps par minute : une longue alarme, puis la fanfare du Roi et la première phrase du menuet du Baron. */
+/** L'air des deux boss, en ré mineur, à 150 temps par minute : une longue alarme, puis un galop qui reprend la fanfare du Roi et la première phrase du menuet du Baron. */
 export const BOTH_BOSSES_TUNE: Tune = {
   stepSeconds: 0.1,
   arrangement: GALLOP,

@@ -19,9 +19,9 @@ const noteNameOf = (hertz: number) => {
 
 const notesOutside = (key: string[], bars: Tune["bars"]) => {
   const pitches = bars.flatMap(({ chord, melody }) => {
-    const { root, fifth, octave, chord: chordPitches } = CHORDS[chord];
+    const { root, fifth, chord: chordPitches } = CHORDS[chord];
 
-    return [...melody.filter((pitch) => pitch !== REST), root, fifth, octave, ...chordPitches];
+    return [...melody.filter((pitch) => pitch !== REST), root, fifth, ...chordPitches];
   });
 
   return pitches.map(noteNameOf).filter((name) => !key.includes(name));
@@ -128,9 +128,9 @@ describe("the tunes", () => {
   });
 
   test("every boss tune opens with its alarm", () => {
-    const openings = BOSS_TUNES.map(({ bars }) => bars[0].arrangement !== undefined);
+    const opensWithAlarm = BOSS_TUNES.map(({ bars }) => bars[0].arrangement !== undefined);
 
-    expect(openings).toEqual([true, true, true]);
+    expect(opensWithAlarm).toEqual([true, true, true]);
   });
 
   test("every alarm stays under the lowest note of the wave tunes", () => {
@@ -154,7 +154,11 @@ describe("the tunes", () => {
   });
 
   test("the alarm of both bosses lasts the longest", () => {
-    const [kingSeconds, baronSeconds, bothSeconds] = BOSS_TUNES.map((tune) => loopSeconds({ ...tune, bars: alarmOf(tune) }));
+    const alarmSeconds = (tune: Tune) => loopSeconds({ ...tune, bars: alarmOf(tune) });
+
+    const kingSeconds = alarmSeconds(TUNES.sproutKing);
+    const baronSeconds = alarmSeconds(TUNES.baron);
+    const bothSeconds = alarmSeconds(TUNES.bothBosses);
 
     expect(bothSeconds).toBeGreaterThan(Math.max(kingSeconds, baronSeconds));
   });
@@ -171,11 +175,19 @@ describe("the tunes", () => {
     expect(noteNamesOf(themeOf(TUNES.bothBosses))).toEqual(expect.arrayContaining(["D#", "C#", "G#"]));
   });
 
-  test("the bass of the boss tunes stays under 100 Hz, where the bass of the wave tunes climbs higher", () => {
+  test("the bass of the boss tunes stays under 100 Hz, while the bass of each wave tune goes above it", () => {
     const highestBossPitch = Math.max(...BOSS_TUNES.flatMap(bassPitchesOf));
     const highestWavePitches = [TUNES.firstWaves, TUNES.laterWaves].map((tune) => Math.max(...bassPitchesOf(tune)));
 
     expect(highestBossPitch).toBeLessThan(100);
     highestWavePitches.forEach((pitch) => expect(pitch).toBeGreaterThan(100));
+  });
+
+  test("the tune of both bosses is the fastest of the boss tunes", () => {
+    const kingStepSeconds = TUNES.sproutKing.stepSeconds;
+    const baronStepSeconds = TUNES.baron.stepSeconds;
+    const bothStepSeconds = TUNES.bothBosses.stepSeconds;
+
+    expect(bothStepSeconds).toBeLessThan(Math.min(kingStepSeconds, baronStepSeconds));
   });
 });

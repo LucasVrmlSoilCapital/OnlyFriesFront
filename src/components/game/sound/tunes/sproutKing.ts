@@ -2,7 +2,7 @@ import { ALARM, MARCH } from "./arrangements";
 import { A3, A4, A5, AS5, C6, CS5, CS6, D3, D5, D6, DS3, DS5, E5, F5, G5, GS3, GS5, REST } from "./notes";
 import { Bar, Tune } from "./tune";
 
-/** La fanfare du Roi, tombée dans le grave. */
+/** L'alarme du Roi : le rythme de sa fanfare, dans le grave. */
 const SPROUT_KING_ALARM: Bar[] = [
   {
     chord: "Dm",

@@ -2,7 +2,7 @@ import { ALARM, MINUET } from "./arrangements";
 import { A4, A5, AS4, AS5, C5, C6, CS4, CS5, D5, D6, DS5, F5, FS4, FS5, G3, G4, G5, GS3, GS4, REST } from "./notes";
 import { Bar, Tune } from "./tune";
 
-/** L'avertissement du Baron, à trois temps comme sa danse. */
+/** L'alarme du Baron, à trois temps comme sa danse. */
 const BARON_ALARM: Bar[] = [
   {
     chord: "Gm",

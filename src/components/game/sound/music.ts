@@ -9,6 +9,8 @@ import { MUSIC_VOLUME } from "./volumes";
 const SCHEDULE_EVERY_MS = 60;
 const SCHEDULE_AHEAD_SECONDS = 0.3;
 const CHORD_INSTRUMENT: Instrument = { wave: "triangle", pitchRatio: 1, level: 0.45 };
+// Un coup de tambour : un souffle grave et bref.
+const DRUM_BEAT = { wave: "noise", delay: 0, duration: 0.12, startHertz: 600, endHertz: 60, level: 1.5 } as const;
 
 /**
  * Joue en boucle l'air choisi jusqu'à ce que la fonction renvoyée soit appelée. Un nouveau choix prend la suite sur la
@@ -63,8 +65,9 @@ const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, 
     playVoice(context, output, { wave, delay: 0, duration: tune.stepSeconds * steps, startHertz: hertz, endHertz: hertz, level }, startAt, 1);
   };
 
-  const { bass, bassInstrument, bassDurationInSteps, stepsWithChord, chordDurationInSteps, melodyInstruments, melodyDurationInSteps } =
-    bar.arrangement ?? tune.arrangement;
+  const arrangement = bar.arrangement ?? tune.arrangement;
+  const { bass, bassInstrument, bassDurationInSteps, stepsWithChord, chordDurationInSteps } = arrangement;
+  const { stepsWithDrum, melodyInstruments, melodyDurationInSteps } = arrangement;
   const { chord, ...bassPitches } = CHORDS[bar.chord];
   const bassNote = bass[stepInBar];
   if (bassNote !== undefined) {
@@ -72,6 +75,9 @@ const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, 
   }
   if (stepsWithChord.includes(stepInBar)) {
     chord.forEach((pitch) => play(CHORD_INSTRUMENT, pitch, chordDurationInSteps));
+  }
+  if (stepsWithDrum.includes(stepInBar)) {
+    playVoice(context, output, DRUM_BEAT, startAt, 1);
   }
   const pitch = bar.melody[stepInBar];
   if (pitch !== REST) {

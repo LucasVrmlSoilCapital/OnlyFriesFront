@@ -24,6 +24,7 @@ export const STRUM: Arrangement = {
   bassDurationInSteps: 4,
   stepsWithChord: [4, 12],
   chordDurationInSteps: 2,
+  stepsWithDrum: [],
   ...PLUCKED_MELODY,
 };
 
@@ -34,6 +35,7 @@ export const MARCH: Arrangement = {
   bassDurationInSteps: 2,
   stepsWithChord: [4, 12],
   chordDurationInSteps: 2,
+  stepsWithDrum: [0, 8],
   ...HEAVY_MELODY,
 };
 
@@ -44,6 +46,7 @@ export const MINUET: Arrangement = {
   bassDurationInSteps: 2,
   stepsWithChord: [4, 8],
   chordDurationInSteps: 2,
+  stepsWithDrum: [0],
   ...HEAVY_MELODY,
 };
 
@@ -54,6 +57,7 @@ export const GALLOP: Arrangement = {
   bassDurationInSteps: 2,
   stepsWithChord: [2, 6, 10, 14],
   chordDurationInSteps: 2,
+  stepsWithDrum: [0, 4, 6, 8, 12, 14],
   ...HEAVY_MELODY,
 };
 
@@ -72,5 +76,9 @@ export const ALARM: Arrangement = {
   bassDurationInSteps: 2,
   stepsWithChord: [],
   chordDurationInSteps: 2,
+  stepsWithDrum: [0, 8],
   ...ALARM_MELODY,
 };
+
+/** L'alarme des deux boss : le tambour y frappe chaque temps. */
+export const ALARM_WITH_DRUM_ON_EVERY_BEAT: Arrangement = { ...ALARM, stepsWithDrum: [0, 4, 8, 12] };
