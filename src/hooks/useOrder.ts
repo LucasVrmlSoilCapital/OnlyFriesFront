@@ -7,7 +7,6 @@ import { SessionClosedError } from '../api/sessionClosedError';
 
 export const useOrder = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [isOrderLocked, setIsOrderLocked] = useState(false);
   const navigate = useNavigate();
 
@@ -18,7 +17,6 @@ export const useOrder = () => {
   ) => {
     try {
       setIsLoading(true);
-      setError(null);
 
       const items = cart.map((cartItem) => {
         const extras = cartItem.selectedOptions?.flatMap(option => 
@@ -53,7 +51,6 @@ export const useOrder = () => {
       }
 
       setIsOrderLocked(err instanceof PaidOrderLockedError);
-      setError(err instanceof Error ? err.message : 'Erreur lors de la validation de la commande');
       console.error('Error while submitting the order:', err);
     } finally {
       setIsLoading(false);
@@ -63,8 +60,6 @@ export const useOrder = () => {
   return {
     submitOrder,
     isLoading,
-    error,
-    isOrderLocked,
-    clearError: () => setError(null)
+    isOrderLocked
   };
 }; 
