@@ -403,11 +403,11 @@ export const en = {
     close: "Close the game",
     launcher: {
       title: "While your fries cook",
-      intro: "The vegetables are attacking the chip shop. Bintje needs you.",
+      intro: "The vegetables are attacking the friterie. Bintje needs you.",
       play: "Play while you wait",
     },
     startScreen: {
-      title: "The vegetables are attacking the chip shop!",
+      title: "The vegetables are attacking the friterie!",
       goal: "Their hits fill up your vitamin bar. When it is full, you are healthy: game over.",
       play: "Play",
     },
@@ -542,7 +542,7 @@ export const en = {
     },
     // A new line in a board's entry is a new line on the board.
     signs: {
-      stand: "ONLYFRIES CHIPPY",
+      stand: "ONLYFRIES FRITERIE",
       station: "STATION",
       sack: "SPUDS",
       ketchupBarrel: "KETCHUP",
