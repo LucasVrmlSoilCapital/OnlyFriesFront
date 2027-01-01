@@ -1,14 +1,14 @@
 import React from "react";
 import colors from "../../config/colors.json";
 
-/** Les couleurs du reflet des frites, du cornet et des joues de Bintje, absentes de colors.json. */
+/** The colors of the highlight on the fries, of the cone and of Bintje's cheeks, absent from colors.json. */
 export const BINTJE_COLORS = {
   fryLight: "#FFDB80",
   cone: "#E8BE86",
   cheek: "#F2866B",
 };
 
-/** Les frites de la pose au repos. À dessiner avant le cornet, parce qu'il cache leur pied. */
+/** The fries of the resting pose. Draw them before the cone, because it hides their base. */
 export const RestPoseFries: React.FC = () => (
   <g>
     <g transform="translate(70 150) rotate(-30)"><rect x="-14.0" y="-82" width="28" height="102" rx="9" fill={colors.fry}/><path d="M-6 -67v21" stroke={BINTJE_COLORS.fryLight} strokeWidth="5"/></g>
@@ -23,7 +23,6 @@ export const RestPoseFries: React.FC = () => (
   </g>
 );
 
-/** Le cornet et son pli. */
 export const Cone: React.FC = () => (
   <>
     <path d="M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z" fill={BINTJE_COLORS.cone}/>

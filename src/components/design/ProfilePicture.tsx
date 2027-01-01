@@ -6,15 +6,15 @@ import { BINTJE_COLORS, Cone, RestPoseFries } from "./bintjeParts";
 
 export interface ProfilePictureProps {
   accessoryIds: readonly string[];
-  // Sans libellé, l'image est un décor, caché aux lecteurs d'écran : le texte à côté d'elle nomme la personne.
+  // Without a label, the picture is decoration, hidden from screen readers: the text next to it names the person.
   label?: string;
   className?: string;
 }
 
-/** La tête de Bintje dans un rond, avec un accessoire au plus par groupe ; un identifiant inconnu est ignoré. */
+/** Bintje's head in a circle, with at most one accessory per group; an unknown id is ignored. */
 export const ProfilePicture: React.FC<ProfilePictureProps> = ({ accessoryIds, label, className = "" }) => {
   const { background, face, eyewear, headwear } = wornAccessoriesOf(accessoryIds);
-  // Les accessoires du visage passent par-dessus les lunettes : une bulle ou une barbe couvre le bas du masque de plongée.
+  // The face accessories go over the glasses: a bubble or a beard covers the bottom of the diving mask.
   const layersOverHead = [eyewear, face, headwear];
 
   return (
@@ -49,7 +49,7 @@ export const ProfilePicture: React.FC<ProfilePictureProps> = ({ accessoryIds, la
   );
 };
 
-// Les frites, le cornet et le visage de public/mascot/rest.svg.
+// The fries, the cone and the face of public/mascot/rest.svg.
 const Head: React.FC = () => (
   <g data-testid="layer-head">
     <RestPoseFries />

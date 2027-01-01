@@ -6,7 +6,7 @@ interface TextLinkProps {
   children: React.ReactNode;
 }
 
-// Un bouton dessiné comme un lien : il agit dans la page et ne mène à aucune adresse.
+// A button drawn like a link: it acts in the page and leads to no address.
 export const TextLink: React.FC<TextLinkProps> = ({ onClick, children }) => (
   <button type="button" onClick={onClick} className={`underline ${FOCUS_CLASSES}`}>
     {children}

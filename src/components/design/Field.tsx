@@ -43,7 +43,7 @@ export const Field: React.FC<FieldProps> = ({ label, hint, error, ...props }) =>
         </p>
       )}
       {error && (
-        // Le message est en blanc sur un fond alert, car alert ne sert jamais de couleur de texte sur page.
+        // The message is white on an alert background, because alert is never used as a text color on a page.
         <p id={errorId} role="alert" className="rounded-sticker bg-alert px-tight text-note text-white">
           {error}
         </p>

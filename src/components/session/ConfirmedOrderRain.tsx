@@ -7,8 +7,8 @@ interface ConfirmedOrderRainProps {
 }
 
 /**
- * La pluie de frites d'une commande confirmée, une seule fois par session et par personne dans ce navigateur.
- * Dans un onglet caché, elle attend que la personne le regarde.
+ * The fry rain of a confirmed order, only once per session and per person in this browser.
+ * In a hidden tab, it waits until the person looks at it.
  */
 export const ConfirmedOrderRain: React.FC<ConfirmedOrderRainProps> = ({ sessionCode, userId }) => {
   const [isRaining, setIsRaining] = useState(false);

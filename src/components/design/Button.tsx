@@ -20,7 +20,7 @@ const buttonVariants = cva(
   }
 );
 
-// L'appelant désactive le bouton avec l'attribut disabled, jamais avec variant.
+// The caller disables the button with the disabled attribute, never with variant.
 type ButtonKind = Exclude<VariantProps<typeof buttonVariants>["variant"], "disabled" | null>;
 
 interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
@@ -49,7 +49,7 @@ export const Button: React.FC<ButtonProps> = ({
 
 type ButtonLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "className">;
 
-// Un lien dessiné comme le bouton principal : il mène à une adresse.
+// A link drawn like the main button: it leads to an address.
 export const ButtonLink: React.FC<ButtonLinkProps> = ({ children, ...props }) => (
   <a {...props} className={buttonVariants({ variant: "main", shape: "block" })}>
     {children}

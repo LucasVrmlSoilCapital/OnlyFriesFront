@@ -9,15 +9,15 @@ const SHORTEST_FALL_MS = 1200;
 const MAX_TILT_DEG = 45;
 const MAX_SPIN_DEG = 270;
 
-// La partie décimale des multiples d'un irrationnel s'étale entre 0 et 1 sans former de paquets.
-// Rien n'est tiré au hasard : la pluie est la même pour tout le monde.
+// The fractional parts of the multiples of an irrational number spread between 0 and 1 without clumping.
+// Nothing is random: the rain is the same for everyone.
 const INVERSE_GOLDEN_RATIO = 0.618034;
 const SQUARE_ROOT_OF_TWO = 1.414214;
 const SQUARE_ROOT_OF_THREE = 1.732051;
 
 const spreadBetween0And1 = (index: number, irrational: number) => (index * irrational) % 1;
 
-// Une part de 0 donne l'angle -maxDeg, une part de 1 l'angle maxDeg.
+// A share of 0 gives the angle -maxDeg, a share of 1 the angle maxDeg.
 const angleWithin = (share: number, maxDeg: number) => Math.round((share - 0.5) * 2 * maxDeg);
 
 const getFall = (index: number) => {
@@ -41,7 +41,7 @@ const getFall = (index: number) => {
 
 const FALLS = Array.from({ length: FRY_COUNT }, (_, index) => getFall(index));
 
-/** Des frites tombent sur tout l'écran, une seule fois, puis la pluie se retire d'elle-même. */
+/** Fries fall over the whole screen, once, then the rain removes itself. */
 export const FryRain: React.FC = () => {
   const [isOver, setIsOver] = useState(false);
 

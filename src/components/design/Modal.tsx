@@ -61,7 +61,7 @@ interface ModalWindowProps {
 
 const WIDTH_CLASSES = { narrow: "max-w-sm", wide: "max-w-2xl" };
 
-/** Une fenêtre claire, avec un titre, un contenu et des boutons. */
+/** A light window, with a title, a content and buttons. */
 export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, actions, children, width = "narrow", onCancel }) => {
   const titleId = useId();
 
@@ -74,7 +74,7 @@ export const ModalWindow: React.FC<ModalWindowProps> = ({ title, summary, action
       <h2 id={titleId} className="mb-between font-display text-heading">
         {title}
       </h2>
-      {/* La marge intérieure laisse voir le contour du focus, que le défilement couperait. */}
+      {/* The padding keeps the focus outline visible: the scrolling would cut it. */}
       <div data-testid="modal-content" className="-m-1 min-h-0 overflow-y-auto p-1">
         {children}
       </div>
@@ -93,7 +93,7 @@ type ModalFrameProps = AccessibleNameProps & {
   onCancel: () => void;
 };
 
-/** Le cadre d'une fenêtre : la page est assombrie, le focus reste dedans, Échap et un clic sur le fond annulent. */
+/** The frame of a window: the page is dimmed, the focus stays inside, Escape and a click on the backdrop cancel. */
 export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onMouseDown, onCancel, ...accessibleNameProps }) => {
   const windowRef = useRef<HTMLDivElement>(null);
 
@@ -103,7 +103,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onM
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
-      // Échap ne ferme que cette fenêtre : une fenêtre ouverte derrière ne l'entend pas.
+      // Escape closes this window only: a window open behind it does not hear the key.
       event.stopPropagation();
       onCancel();
     } else if (event.key === "Tab") {
@@ -111,8 +111,8 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onM
     }
   };
 
-  // Quand un geste commence dans la fenêtre et finit sur le fond, ou l'inverse, le navigateur envoie aussi un clic au fond.
-  // Seul un geste qui commence et finit sur le fond annule.
+  // When a gesture starts in the window and ends on the backdrop, or the reverse, the browser also sends a click to the backdrop.
+  // Only a gesture that starts and ends on the backdrop cancels.
   const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
     isPressOnBackdrop.current = event.target === event.currentTarget;
   };
@@ -121,14 +121,14 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onM
     isPressOnBackdrop.current = isPressOnBackdrop.current && event.target === event.currentTarget;
   };
 
-  // Un clic dans la fenêtre remonte aussi jusqu'au fond : seul un clic sur le fond annule.
+  // A click in the window also bubbles up to the backdrop: only a click on the backdrop cancels.
   const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && isPressOnBackdrop.current) {
       onCancel();
     }
   };
 
-  // La fenêtre est rendue dans body : un parent avec un filtre, une transformation ou un espacement ne la déplace pas.
+  // The window is rendered in body: a parent with a filter, a transform or a spacing does not move it.
   return createPortal(
     <div
       data-testid="modal-backdrop"
@@ -141,7 +141,7 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onM
         {...accessibleNameProps}
         ref={windowRef}
         role="dialog"
-        // Un clic sur le texte donne le focus à la fenêtre : le focus ne va pas à la page derrière.
+        // A click on the text gives the focus to the window: the focus does not go to the page behind.
         tabIndex={-1}
         aria-modal="true"
         onKeyDown={handleKeyDown}

@@ -16,7 +16,7 @@ const missingCodeMessageTexts = {
   closeLabel: "Fermer",
 };
 
-// Comme une page : un bouton ouvre la confirmation, et la réponse la ferme.
+// Like a page: a button opens the confirmation, and the answer closes it.
 const PageWithConfirmation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -226,7 +226,7 @@ describe("ConfirmationModal", () => {
 
     fireEvent.mouseDown(screen.getByText("Après ce clic, votre commande n'est plus modifiable."));
     fireEvent.mouseUp(backdrop);
-    // Le navigateur envoie le clic à l'élément qui contient le début et la fin du geste : ici le fond.
+    // The browser sends the click to the element that holds both the start and the end of the gesture: here the backdrop.
     fireEvent.click(backdrop);
 
     expect(onCancel).not.toHaveBeenCalled();
@@ -328,7 +328,7 @@ describe("ModalWindow", () => {
       </ModalWindow>
     );
 
-    // Les tests ne chargent pas Tailwind : les classes sont le seul signe de la mise en page.
+    // The tests do not load Tailwind: the classes are the only sign of the layout.
     const content = screen.getByTestId("modal-content");
     expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col", "max-h-full");
     expect(content).toHaveClass("min-h-0", "overflow-y-auto");

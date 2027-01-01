@@ -4,8 +4,8 @@ const FOCUSABLE_SELECTOR =
   "button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
 
 /**
- * À l'ouverture, le focus va au premier contrôle de la fenêtre. À la fermeture, il revient où il était.
- * Tant que `isOpen` est faux, la fenêtre est encore cachée et le focus ne bouge pas.
+ * On opening, the focus goes to the first control of the window. On closing, it goes back to where it was.
+ * While `isOpen` is false, the window is still hidden and the focus does not move.
  */
 export const useFocusOnOpen = (windowRef: React.RefObject<HTMLElement | null>, isOpen = true) => {
   useEffect(() => {
@@ -20,7 +20,7 @@ export const useFocusOnOpen = (windowRef: React.RefObject<HTMLElement | null>, i
   }, [windowRef, isOpen]);
 };
 
-// Aux deux bouts de la fenêtre, Tab passe à l'autre bout : le focus ne va pas à la page derrière.
+// At both ends of the window, Tab goes to the other end: the focus does not go to the page behind.
 export const wrapTabInside = (event: React.KeyboardEvent<HTMLElement>) => {
   const controls = event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
   const firstControl = controls[0];

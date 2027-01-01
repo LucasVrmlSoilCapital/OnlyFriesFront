@@ -5,8 +5,8 @@ import { ProfileWindow } from "../profile/ProfileWindow";
 export const AppTopBar = () => {
   const { session, person, isProfileOpen, closeProfile, goToStartPage } = useAppTopBarLogic();
 
-  // Collée en haut et non fixe : elle garde sa place dans la page, et le contenu commence dessous sans marge.
-  // L'espacement top-bar donne la hauteur de la barre aux éléments fixes.
+  // Sticky, not fixed: it keeps its place in the page, and the content starts below it without a margin.
+  // The top-bar spacing gives the height of the bar to the fixed elements.
   return (
     <div data-testid="app-top-bar" className="sticky top-0 z-40">
       <TopBar session={session} person={person} onGoToStartPage={goToStartPage} />

@@ -3,13 +3,13 @@ import type { AccessoryId } from "../../config/accessories";
 import colors from "../../config/colors.json";
 import { BINTJE_COLORS } from "./bintjeParts";
 
-/** Le carré du dessin de Bintje montré dans le rond : le haut du cornet, le visage et les frites. */
+/** The square of Bintje's drawing shown in the circle: the top of the cone, the face and the fries. */
 export const DRAWING_FRAME = { x: 24, y: 50, size: 204 };
 
 const BEARD_BROWN = "#9A5B2C";
 const BUBBLE_PINK = "#F58FB0";
 const ONION_GOLD = "#F2941C";
-// Un nombre impair : une bande rouge à chaque bord.
+// An odd number: a red stripe at each edge.
 const AWNING_STRIPE_COUNT = 9;
 const AWNING_STRIPE_WIDTH = DRAWING_FRAME.size / AWNING_STRIPE_COUNT;
 
@@ -17,7 +17,7 @@ const Background: React.FC<{ color: string }> = ({ color }) => (
   <rect x={DRAWING_FRAME.x} y={DRAWING_FRAME.y} width={DRAWING_FRAME.size} height={DRAWING_FRAME.size} fill={color} stroke="none" />
 );
 
-// Les rayures rouges de l'auvent de la barre du haut, sur le fond crème.
+// The red stripes of the top bar's awning, on the cream background.
 const Awning: React.FC = () => (
   <>
     <Background color={colors.block} />
@@ -35,7 +35,7 @@ const Awning: React.FC = () => (
   </>
 );
 
-// Chaque accessoire est dessiné dans le repère de la tête : les yeux sont en (99, 190) et (149, 190), la bouche en (124, 204).
+// Each accessory is drawn in the coordinates of the head: the eyes are at (99, 190) and (149, 190), the mouth at (124, 204).
 export const ACCESSORY_DRAWINGS: Record<AccessoryId, React.ReactNode> = {
   "paper-hat": (
     <g transform="rotate(-7 126 118)">
@@ -109,7 +109,7 @@ export const ACCESSORY_DRAWINGS: Record<AccessoryId, React.ReactNode> = {
       <rect x="72" y="171" width="104" height="34" rx="17" fill="#fff" fillOpacity=".3" strokeWidth="17" />
       <rect x="72" y="171" width="104" height="34" rx="17" stroke={colors.ok} strokeWidth="8" />
       <path d="M84 180L94 176" stroke="#fff" strokeWidth="5" />
-      {/* Le masque couvre la bouche : Bintje sourit juste dessous. */}
+      {/* The mask covers the mouth: Bintje smiles just below it. */}
       <path d="M115 219q9 10 18 0" strokeWidth="5.5" />
     </>
   ),
