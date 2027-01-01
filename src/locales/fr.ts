@@ -127,6 +127,7 @@ export const fr: typeof en = {
     },
     fritzyHelp: {
       link: "Comment passer la commande sur Fritzy ?",
+      linkOnSessionPage: "Première commande sur Fritzy ?",
       title: "Première commande sur Fritzy",
       intro:
         "Pour que le panier Fritzy se remplisse tout seul avec la commande, faites ces étapes une seule fois, sur un ordinateur.",
@@ -160,7 +161,6 @@ export const fr: typeof en = {
       orderCount_other: "{{count}} commandes",
       collectedServiceFees: "+ {{amount}} de frais de service Fritzy collectés",
       orderOnFritzy: "Commander sur Fritzy",
-      fritzySetupHelp: "Première commande sur Fritzy ?",
       orderConfirmed: "Commande confirmée ! Les participants le voient sur leur page.",
       closeOrders: "Clôturer les commandes",
       reopenOrders: "Rouvrir les commandes",
@@ -185,8 +185,6 @@ export const fr: typeof en = {
     },
     orders: {
       empty: "Aucune commande pour le moment",
-      ownerReceiptTitle: "Votre commande",
-      participantReceiptTitle: "Commande",
     },
     loadFailure: "La session n'a pas pu être chargée. Rechargez la page.",
     openFailure: {
@@ -325,6 +323,8 @@ export const fr: typeof en = {
       detail: "Après ce clic, votre commande n'est plus modifiable.",
     },
     receipt: {
+      ownerTitle: "Votre commande",
+      participantTitle: "Commande",
       unitPrice: "{{price}} pièce",
       comment: "Note : {{comment}}",
     },

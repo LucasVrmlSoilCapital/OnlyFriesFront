@@ -84,7 +84,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
           <ButtonLink href={fritzyLink} target="_blank" rel="noopener noreferrer">
             {t("session.summary.orderOnFritzy")}
           </ButtonLink>
-          {isMainUser && <FritzySetupHelp linkLabel={t("session.summary.fritzySetupHelp")} />}
+          {isMainUser && <FritzySetupHelp linkLabel={t("start.fritzyHelp.linkOnSessionPage")} />}
         </>
       )
     );

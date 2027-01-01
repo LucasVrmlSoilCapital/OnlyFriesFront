@@ -53,7 +53,7 @@ const SessionOrder: React.FC<SessionOrderProps> = ({ order: { user, items, hasPa
   return (
     <div data-testid="session-order">
       <OrderReceipt
-        title={isOwnerOrder ? t("session.orders.ownerReceiptTitle") : t("session.orders.participantReceiptTitle")}
+        title={isOwnerOrder ? t("payment.receipt.ownerTitle") : t("payment.receipt.participantTitle")}
         personName={user.name || user.email}
         items={items}
         serviceFee={serviceFee}

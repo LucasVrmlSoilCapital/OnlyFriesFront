@@ -126,6 +126,7 @@ export const en = {
     },
     fritzyHelp: {
       link: "How do I place the order on Fritzy?",
+      linkOnSessionPage: "First order on Fritzy?",
       title: "First order on Fritzy",
       intro: "To make the Fritzy cart fill itself with the order, do these steps once, on a computer.",
       installTampermonkeyStep:
@@ -158,7 +159,6 @@ export const en = {
       orderCount_other: "{{count}} orders",
       collectedServiceFees: "+ {{amount}} in Fritzy service fees collected",
       orderOnFritzy: "Order on Fritzy",
-      fritzySetupHelp: "First order on Fritzy?",
       orderConfirmed: "Order confirmed! The participants see the confirmation on their page.",
       closeOrders: "Close orders",
       reopenOrders: "Reopen orders",
@@ -183,8 +183,6 @@ export const en = {
     },
     orders: {
       empty: "No orders yet",
-      ownerReceiptTitle: "Your order",
-      participantReceiptTitle: "Order",
     },
     loadFailure: "The session could not be loaded. Reload the page.",
     openFailure: {
@@ -323,6 +321,8 @@ export const en = {
       detail: "After this click, your order can no longer be changed.",
     },
     receipt: {
+      ownerTitle: "Your order",
+      participantTitle: "Order",
       unitPrice: "{{price}} each",
       comment: "Note: {{comment}}",
     },
