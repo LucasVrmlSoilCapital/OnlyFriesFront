@@ -34,7 +34,9 @@ export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefin
   const offeredBurgers = kind === "blast" ? UPGRADES.blast.offeredBurgers : 0;
   // Un pot qui rapetisse verse ce qu'il ne peut plus contenir.
   const shotsLeft = Math.min(state.player.shotsLeft, ketchupPotSize(upgrades));
-  const player = { ...state.player, shotsLeft, burgerCount: state.player.burgerCount + offeredBurgers };
+  // La fricadelle prise en plein rechargement l'arrête : sans pot, rien ne se recharge.
+  const reloadTicksLeft = hasPot(upgrades) ? state.player.reloadTicksLeft : 0;
+  const player = { ...state.player, shotsLeft, reloadTicksLeft, burgerCount: state.player.burgerCount + offeredBurgers };
 
   return { ...state, player, upgrades, upgradeOfferTicks: null, upgradeOffer: [] };
 };

@@ -1,12 +1,53 @@
 import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
+import { advancedFricadelle, isBackInHand, isFricadelleInHand, thrownFricadelle } from "./fricadelle";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, turnedTowards, vectorTowards } from "./geometry";
 import { isCrying, scatterVelocity } from "./onionClouds";
 import { burstsOf } from "./shotBurst";
 import { Enemy, EnemyShot, GameEvent, GameState, PlayerShot, Point, Shot, StepResult, TickInput } from "./state";
-import { heldWeapon, ketchupPerShot, ketchupShotDamage, shotCooldownFactor } from "./upgrades";
+import { hasPot, heldWeapon, ketchupPerShot, ketchupShotDamage, shotCooldownFactor } from "./upgrades";
 
-export const fireWeapon = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
+export const fireWeapon = (state: GameState, input: TickInput): StepResult =>
+  hasPot(state.upgrades) ? fireFromPot(state, input) : throwFricadelle(state, input);
+
+export const isFryFork = ({ kind }: PlayerShot): boolean => kind === "fryFork";
+
+export const moveShots = (state: GameState): StepResult => {
+  let enemies = state.enemies;
+  const shots: PlayerShot[] = [];
+  const events: GameEvent[] = [];
+
+  for (const shot of state.shots) {
+    const moved = advancedShot(shot, state.player.position);
+    // La fricadelle vole par-dessus les décors et revient même du bord de la carte.
+    if (moved.kind !== "fricadelle" && isStopped(moved, KETCHUP.radius)) {
+      continue;
+    }
+
+    const hitEnemies = enemiesHitBy(moved, enemies);
+    const hitResult = hurtEnemies(enemies, hitEnemies, damageOf(moved, state.upgrades));
+    enemies = hitResult.enemies;
+    events.push(...hitResult.events);
+    shots.push(...shotsStillFlyingAfterHits(moved, hitEnemies, state.player.position));
+  }
+
+  return { state: { ...state, enemies, shots }, events };
+};
+
+export const moveEnemyShots = (state: GameState): StepResult => {
+  const unstoppedShots = state.enemyShots
+    .map(advancedEnemyShot)
+    .filter((shot) => !isStopped(shot, AMMUNITION[shot.kind].radius));
+  const shotsStillFlying = unstoppedShots.filter((shot) => shot.ticksLeft !== 0);
+  const bursts = unstoppedShots.flatMap(burstsOf);
+  const pieces = bursts.flatMap((burst) => burst.pieces).map((piece, index) => ({ id: state.nextId + index, ...piece }));
+  const events: GameEvent[] = bursts.map(({ position }) => ({ type: "shotBurst", position }));
+
+  return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events };
+};
+
+// Le pot tire la giclée de ketchup et la fourchette, au même rythme.
+const fireFromPot = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
   const ticksUntilNextShot = player.ketchupCooldownTicks - 1;
   const cooldown = Math.max(0, ticksUntilNextShot);
@@ -43,44 +84,32 @@ export const fireWeapon = (state: GameState, { shootAt, isAutoShot }: TickInput)
   };
 };
 
-export const isFryFork = ({ kind }: PlayerShot): boolean => kind === "fryFork";
-
-export const moveShots = (state: GameState): StepResult => {
-  let enemies = state.enemies;
-  const shots: PlayerShot[] = [];
-  const events: GameEvent[] = [];
-
-  for (const shot of state.shots) {
-    const moved = { ...shot, position: addPoints(shot.position, shot.velocity) };
-    if (isStopped(moved, KETCHUP.radius)) {
-      continue;
-    }
-
-    const hitEnemies = enemiesHitBy(moved, enemies);
-    const hitResult = hurtEnemies(enemies, hitEnemies, ketchupShotDamage(state.upgrades.salt));
-    enemies = hitResult.enemies;
-    events.push(...hitResult.events);
-    shots.push(...shotsStillFlyingAfterHits(moved, hitEnemies));
+const throwFricadelle = (state: GameState, { shootAt }: TickInput): StepResult => {
+  const { player } = state;
+  if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || !isFricadelleInHand(state)) {
+    return { state, events: [] };
   }
 
-  return { state: { ...state, enemies, shots }, events };
+  const aimedVelocity = vectorTowards(player.position, shootAt, UPGRADES.fricadelle.speed);
+  const { velocities, randomState } = jetVelocitiesOf(state, aimedVelocity, 1);
+  const fricadelle = thrownFricadelle(state.nextId, player.position, velocities[0]);
+
+  return {
+    state: { ...state, randomState, nextId: state.nextId + 1, shots: [...state.shots, fricadelle] },
+    events: [{ type: "shotFired", shooter: "player", position: player.position }],
+  };
 };
 
-export const moveEnemyShots = (state: GameState): StepResult => {
-  const unstoppedShots = state.enemyShots
-    .map(advancedEnemyShot)
-    .filter((shot) => !isStopped(shot, AMMUNITION[shot.kind].radius));
-  const shotsStillFlying = unstoppedShots.filter((shot) => shot.ticksLeft !== 0);
-  const bursts = unstoppedShots.flatMap(burstsOf);
-  const pieces = bursts.flatMap((burst) => burst.pieces).map((piece, index) => ({ id: state.nextId + index, ...piece }));
-  const events: GameEvent[] = bursts.map(({ position }) => ({ type: "shotBurst", position }));
+const advancedShot = (shot: PlayerShot, playerPosition: Point): PlayerShot =>
+  shot.kind === "fricadelle" ? advancedFricadelle(shot, playerPosition) : { ...shot, position: addPoints(shot.position, shot.velocity) };
 
-  return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events };
-};
+const damageOf = (shot: PlayerShot, upgrades: GameState["upgrades"]): number =>
+  shot.kind === "fricadelle" ? UPGRADES.fricadelle.damage : ketchupShotDamage(upgrades.salt);
 
-// La giclée ne touche qu'un légume. La fourchette touche tous ceux qu'elle n'a pas encore traversés.
+// La giclée ne touche qu'un légume. La fourchette et la fricadelle touchent tous ceux qu'elles n'ont pas encore traversés.
 const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
-  const touchedEnemies = enemies.filter((enemy) => isHitBy(enemy, { position: shot.position, radius: KETCHUP.radius }));
+  const radius = shot.kind === "fricadelle" ? UPGRADES.fricadelle.radius : KETCHUP.radius;
+  const touchedEnemies = enemies.filter((enemy) => isHitBy(enemy, { position: shot.position, radius }));
   if (shot.kind === "ketchup") {
     return touchedEnemies.slice(0, 1);
   }
@@ -88,13 +117,17 @@ const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
   return touchedEnemies.filter(({ id }) => !shot.piercedEnemyIds.includes(id));
 };
 
-// La fourchette poursuit sa route et retient ce qu'elle a traversé. La giclée qui a touché s'arrête.
-const shotsStillFlyingAfterHits = (shot: PlayerShot, hitEnemies: Enemy[]): PlayerShot[] => {
-  if (shot.kind === "fryFork") {
-    return [{ ...shot, piercedEnemyIds: [...shot.piercedEnemyIds, ...hitEnemies.map(({ id }) => id)] }];
+// La fourchette et la fricadelle poursuivent leur route et retiennent ce qu'elles ont traversé. La fricadelle revenue
+// quitte les tirs : la mascotte l'a en main. La giclée qui a touché s'arrête.
+const shotsStillFlyingAfterHits = (shot: PlayerShot, hitEnemies: Enemy[], playerPosition: Point): PlayerShot[] => {
+  if (shot.kind === "ketchup") {
+    return hitEnemies.length > 0 ? [] : [shot];
+  }
+  if (shot.kind === "fricadelle" && isBackInHand(shot, playerPosition)) {
+    return [];
   }
 
-  return hitEnemies.length > 0 ? [] : [shot];
+  return [{ ...shot, piercedEnemyIds: [...shot.piercedEnemyIds, ...hitEnemies.map(({ id }) => id)] }];
 };
 
 // Les départs de giclées côte à côte, de part et d'autre du joueur, en travers de leur direction.

@@ -264,8 +264,18 @@ export interface FryForkShot extends Shot {
   piercedEnemyIds: number[];
 }
 
+/** La fricadelle lancée, qui revient dans la main de la mascotte. */
+export interface FricadelleShot extends Shot {
+  kind: "fricadelle";
+  /** Ce qu'il reste à voler avant le demi-tour. */
+  reachLeft: number;
+  isReturning: boolean;
+  /** Les légumes déjà traversés depuis le lancer, ou depuis le demi-tour. */
+  piercedEnemyIds: number[];
+}
+
 /** Un tir de la mascotte. */
-export type PlayerShot = KetchupShot | FryForkShot;
+export type PlayerShot = KetchupShot | FryForkShot | FricadelleShot;
 
 /** Le grain du maïs et son pop-corn, le fleuron du brocoli, sa couronne et ses petits fleurons, la feuille du chou, la feuille amère du chicon, le pépin de la tomate ou la boule de feu du piment. */
 export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "crown" | "smallFloret" | "leaf" | "bitterLeaf" | "seed" | "fireBall";
