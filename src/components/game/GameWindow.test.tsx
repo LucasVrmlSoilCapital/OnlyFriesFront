@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { getSessionPodium, requestGameToken, sendGameScore } from "../../api/gameScores";
+import { getFullScoreboard, getSessionPodium, requestGameToken, sendGameScore } from "../../api/gameScores";
 import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
@@ -9,6 +9,7 @@ import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
 let mockAudio: FakeAudio;
 jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
 jest.mock("../../api/gameScores", () => ({
+  getFullScoreboard: jest.fn(),
   getSessionPodium: jest.fn(),
   requestGameToken: jest.fn(),
   sendGameScore: jest.fn(),
@@ -30,6 +31,8 @@ beforeEach(() => {
   jest.mocked(getSessionPodium).mockReset().mockResolvedValue([]);
   jest.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
   jest.mocked(sendGameScore).mockReset().mockResolvedValue(scoreboards);
+  // Sans réponse : seuls les tests du classement complet en donnent une.
+  jest.mocked(getFullScoreboard).mockReset().mockReturnValue(new Promise(() => {}));
 });
 
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
@@ -893,6 +896,103 @@ describe("the scoreboards of the game window", () => {
 
     expect(screen.getByText("Envoi du score…")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
+  });
+});
+
+describe("the full scoreboard of the end screen", () => {
+  beforeEach(() => localStorage.clear());
+
+  const eightPlayersWithOneCheatedGame = [
+    { rank: 1, name: "Grace Hopper", accessoryIds: ["crown"], score: 800, isMe: false },
+    { rank: 2, name: "Linus Torvalds", accessoryIds: [], score: 700, isMe: false },
+    { rank: 3, name: "Alan Turing", accessoryIds: [], score: 600, isMe: false },
+    { rank: 4, name: "Barbara Liskov", accessoryIds: [], score: 500, isMe: false },
+    { rank: 5, name: "Edsger Dijkstra", accessoryIds: [], score: 400, isMe: false },
+    { rank: 6, name: "Ada Lovelace", accessoryIds: [], score: 300, isMe: true },
+    { rank: 7, name: "Donald Knuth", accessoryIds: [], score: 200, isMe: false },
+    { rank: 8, name: "Tony Hoare", accessoryIds: [], score: 100, isMe: false },
+    { rank: null, name: "Tony Hoare", accessoryIds: [], score: 9000, isMe: false },
+  ];
+
+  const openFullScoreboard = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Tout le classement" }));
+
+    return screen.getByRole("dialog", { name: "Tout le classement" });
+  };
+
+  test("lists every player with rank, picture, name and score, the player's line marked", async () => {
+    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+
+    const fullScoreboard = await openFullScoreboard();
+
+    const lines = within(fullScoreboard).getAllByRole("listitem");
+    expect(lines).toHaveLength(9);
+    expect(lines[0]).toHaveTextContent("1. Grace Hopper800");
+    expect(drawnLayersOf(lines[0])).toEqual(["layer-head", "layer-crown"]);
+    expect(lines[5]).toHaveTextContent("6. Ada Lovelace (vous)300");
+    expect(lines[5]).toHaveAttribute("aria-current", "true");
+    expect(lines[8]).toHaveTextContent("Tony HoareTricheur9000");
+  });
+
+  test("its button closes the full scoreboard, and the end screen stays", async () => {
+    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+    const fullScoreboard = await openFullScoreboard();
+
+    fireEvent.click(within(fullScoreboard).getByRole("button", { name: "Fermer" }));
+
+    expect(screen.queryByRole("dialog", { name: "Tout le classement" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("game-end-screen")).toBeInTheDocument();
+  });
+
+  test("Escape closes the full scoreboard and leaves the game window open", async () => {
+    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    const onClose = jest.fn();
+    render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
+    loseAt840();
+    const fullScoreboard = await openFullScoreboard();
+
+    fireEvent.keyDown(fullScoreboard, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog", { name: "Tout le classement" })).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("when the full scoreboard cannot be read, the end screen has no button for it and keeps its scoreboards", async () => {
+    jest.mocked(getFullScoreboard).mockRejectedValue(new Error("not found"));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Depuis toujours" });
+    await act(async () => {
+      await jest.mocked(getFullScoreboard).mock.results[0].value.catch(() => {});
+    });
+
+    expect(screen.queryByRole("button", { name: "Tout le classement" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Cette session" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rejouer" })).toBeInTheDocument();
+  });
+
+  test("a refused score still gets the button of the full scoreboard", async () => {
+    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(await screen.findByRole("button", { name: "Tout le classement" })).toBeInTheDocument();
+  });
+
+  test("the full scoreboard is not read while the score is being sent", async () => {
+    jest.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+
+    expect(getFullScoreboard).not.toHaveBeenCalled();
   });
 });
 

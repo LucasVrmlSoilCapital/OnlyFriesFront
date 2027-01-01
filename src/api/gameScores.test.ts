@@ -1,4 +1,4 @@
-import { getSessionPodium, requestGameToken, sendGameScore } from "./gameScores";
+import { getFullScoreboard, getSessionPodium, requestGameToken, sendGameScore } from "./gameScores";
 import { ScoreRefusedError } from "./scoreRefusedError";
 import { supabase } from "./supabase";
 
@@ -117,5 +117,33 @@ describe("the accessories of a score line", () => {
     const [line] = await getSessionPodium("OPEN01");
 
     expect(line.accessoryIds).toEqual([]);
+  });
+});
+
+describe("getFullScoreboard", () => {
+  test("the backend gives the line of every player, ranked or not", async () => {
+    invoke.mockResolvedValue({
+      data: {
+        scoreboard: [
+          { rank: 1, name: "Grace Hopper", accessory_ids: ["crown"], score: 900, is_me: false },
+          { rank: null, name: "Alan Turing", accessory_ids: [], score: 9000, is_me: false },
+        ],
+      },
+      error: null,
+    });
+
+    const lines = await getFullScoreboard();
+
+    expect(invoke).toHaveBeenCalledWith("get_full_scoreboard");
+    expect(lines).toEqual([
+      { rank: 1, name: "Grace Hopper", accessoryIds: ["crown"], score: 900, isMe: false },
+      { rank: null, name: "Alan Turing", accessoryIds: [], score: 9000, isMe: false },
+    ]);
+  });
+
+  test("an answer with an error, as from a backend without the function, is a failure", async () => {
+    invoke.mockResolvedValue({ data: null, error: { message: "not found" } });
+
+    await expect(getFullScoreboard()).rejects.toThrow("Error reading the full scoreboard: not found");
   });
 });

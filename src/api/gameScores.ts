@@ -67,6 +67,19 @@ export const getSessionPodium = async (sessionCode: string): Promise<ScoreLine[]
   return data.podium.map(toScoreLine);
 };
 
+/**
+ * Rend le classement de toujours avec chaque personne
+ */
+export const getFullScoreboard = async (): Promise<ScoreLine[]> => {
+  const { data, error } = await supabase.functions.invoke("get_full_scoreboard");
+
+  if (error) {
+    throw new Error(`Error reading the full scoreboard: ${error.message}`);
+  }
+
+  return data.scoreboard.map(toScoreLine);
+};
+
 const toScoreLine = ({ rank, name, accessory_ids, score, is_me }: ReceivedScoreLine): ScoreLine => ({
   rank,
   name,

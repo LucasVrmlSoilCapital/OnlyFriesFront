@@ -103,6 +103,8 @@ export const ModalFrame: React.FC<ModalFrameProps> = ({ className, children, onM
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
+      // Échap ne ferme que cette fenêtre : une fenêtre ouverte derrière ne l'entend pas.
+      event.stopPropagation();
       onCancel();
     } else if (event.key === "Tab") {
       wrapTabInside(event);

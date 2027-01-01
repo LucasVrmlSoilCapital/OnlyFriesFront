@@ -6,6 +6,7 @@ import { STICKER_CLASSES } from "../design/stickerClasses";
 import { ScoreboardState } from "../../hooks/useGameScoreboard";
 import { beatsPlayerBest, GameResult } from "./bestScore";
 import { EndScoreboard } from "./EndScoreboard";
+import { FullScoreboard } from "./FullScoreboard";
 
 const CARD_CLASSES = `m-auto max-h-full space-y-tight overflow-y-auto p-between text-center ${BLOCK_CLASSES}`;
 const OVERLAY_CLASSES = "absolute inset-0 flex p-inside";
@@ -65,7 +66,9 @@ export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...r
         <div className="min-h-0 overflow-y-auto pt-tight">
           <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
         </div>
-        <div>
+        <div className="flex justify-center gap-tight">
+          {/* Demandé après l'envoi du score : le classement complet compte la partie qui finit. */}
+          {scoreboard.status !== "sending" && <FullScoreboard />}
           <Button onClick={onReplay} autoFocus>
             Rejouer
           </Button>
