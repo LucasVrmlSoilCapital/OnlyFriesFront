@@ -75,13 +75,14 @@ const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "G
 
 const closedOwnerSession = { ...ownerSession, is_closed: true };
 
-// Texts of the session page and the game, which are not in the language files yet.
+// The game does not read its texts from the language files yet, so this button stays in French.
 const PLAY_WHILE_WAITING_BUTTON = "Jouer en attendant";
-const SESSION_HEADING = "La session";
-const CLOSE_ORDERS_BUTTON = "Clôturer les commandes";
-const REOPEN_ORDERS_BUTTON = "Rouvrir les commandes";
-const CONFIRM_GROUP_ORDER_BUTTON = "Confirmer que la commande est passée";
-const TOTAL_SUMMARY_REGION = "Résumé total";
+
+const SESSION_HEADING = "The session";
+const CLOSE_ORDERS_BUTTON = "Close orders";
+const REOPEN_ORDERS_BUTTON = "Reopen orders";
+const CONFIRM_GROUP_ORDER_BUTTON = "Confirm the order is placed";
+const TOTAL_SUMMARY_REGION = "Summary";
 
 // jsdom has no matchMedia: the screen answers the query about the pointer and the minimum width.
 const givenScreen = ({ hasFinePointer, width }: { hasFinePointer: boolean; width: number }) => {
