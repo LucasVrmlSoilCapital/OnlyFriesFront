@@ -6,6 +6,9 @@ export const HIGHEST_POINTS_PER_SECOND = 25;
 // Un jeton gardé des heures n'ouvre pas un score sans limite.
 const LONGEST_COUNTED_SECONDS = 2 * 60 * 60;
 
+// Chaque ennemi battu rapporte un multiple de ce nombre : un autre score ne vient pas du jeu.
+const POINTS_STEP = 5;
+
 const LINES_PER_SCOREBOARD = 5;
 
 const PLACES_ON_PODIUM = 3;
@@ -24,7 +27,7 @@ export interface EndOfGame {
   nowMs: number;
 }
 
-export type Refusal = "unknown_game" | "other_player" | "already_ended" | "invalid_score" | "score_too_high";
+export type Refusal = "unknown_game" | "other_player" | "already_ended" | "invalid_score" | "score_not_multiple_of_5" | "score_too_high";
 
 export type Verdict<Game extends StartedGame> = { refusal: Refusal } | { refusal: null; game: Game };
 
@@ -43,6 +46,9 @@ export const checkEndOfGame = <Game extends StartedGame>(
   }
   if (!isCount(score) || !isCount(wave)) {
     return { refusal: "invalid_score" };
+  }
+  if (score % POINTS_STEP !== 0) {
+    return { refusal: "score_not_multiple_of_5" };
   }
   if (score > highestScoreAfter(nowMs - game.startedAtMs)) {
     return { refusal: "score_too_high" };

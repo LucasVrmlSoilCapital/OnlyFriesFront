@@ -53,6 +53,10 @@ describe("the end of a game", () => {
     expect(refusalOf(runningGame, { ...tenHoursLater, score: 180_005 })).toBe("score_too_high");
   });
 
+  test("a score that is not a multiple of 5 is refused", () => {
+    expect(refusalOf(runningGame, { ...endOfGame, score: 501 })).toBe("score_not_multiple_of_5");
+  });
+
   test("a score or a wave that is not a whole number from zero is refused", () => {
     expect(refusalOf(runningGame, { ...endOfGame, score: -10 })).toBe("invalid_score");
     expect(refusalOf(runningGame, { ...endOfGame, score: 1.5 })).toBe("invalid_score");
