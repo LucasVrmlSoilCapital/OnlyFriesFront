@@ -44,19 +44,19 @@ describe("the Fricadelle thrown", () => {
 });
 
 describe("the vegetables the Fricadelle goes through", () => {
-  const onions = addEnemy(addEnemy(gameWithFricadelle, "onion", { x: 650, y: 500 }), "onion", { x: 750, y: 500 });
+  const gameWithTwoOnions = addEnemy(addEnemy(gameWithFricadelle, "onion", { x: 650, y: 500 }), "onion", { x: 750, y: 500 });
   // Le temps de l'aller et du retour.
   const wholeFlightTicks = 2 * OUTWARD_TICKS;
 
   test("are each hurt on the way out", () => {
-    const { state } = play(throwEast(onions), OUTWARD_TICKS - 1);
+    const { state } = play(throwEast(gameWithTwoOnions), OUTWARD_TICKS - 1);
 
     const hurtOnce = ENEMIES.onion.health - UPGRADES.fricadelle.damage;
     expect(state.enemies.map((enemy) => enemy.health)).toEqual([hurtOnce, hurtOnce]);
   });
 
   test("are each hurt again on the way back", () => {
-    const { state } = play(throwEast(onions), wholeFlightTicks);
+    const { state } = play(throwEast(gameWithTwoOnions), wholeFlightTicks);
 
     const hurtTwice = ENEMIES.onion.health - 2 * UPGRADES.fricadelle.damage;
     expect(state.enemies.map((enemy) => enemy.health)).toEqual([hurtTwice, hurtTwice]);
@@ -91,12 +91,19 @@ describe("the mascot that holds the Fricadelle", () => {
     play(game, ticks, holdingTheTrigger).events.filter((event) => event.type === "shotFired").length;
 
   test("throws again only once the fricadelle is back in her hand", () => {
-    // Le retour est plus court que l'aller : elle l'attrape avant qu'il revienne à son point de départ.
+    // Le retour est plus court que l'aller : la mascotte attrape la fricadelle dès qu'elle la touche, avant que la
+    // fricadelle revienne à son point de départ.
     const shotsBeforeItIsBack = shotsFiredIn(2 * OUTWARD_TICKS - 5, gameWithFricadelle);
     const shotsOnceItIsBack = shotsFiredIn(2 * OUTWARD_TICKS, gameWithFricadelle);
 
     expect(shotsBeforeItIsBack).toBe(1);
     expect(shotsOnceItIsBack).toBe(2);
+  });
+
+  test("under automatic shooting, throws it again as soon as it is back", () => {
+    const { events } = play(gameWithFricadelle, 2 * OUTWARD_TICKS, { ...holdingTheTrigger, isAutoShot: true });
+
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(2);
   });
 
   test("has no pot: throwing takes nothing from it and starts no reload", () => {

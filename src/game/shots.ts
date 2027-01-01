@@ -46,7 +46,7 @@ export const moveEnemyShots = (state: GameState): StepResult => {
   return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events };
 };
 
-// Le pot tire la giclée de ketchup et la fourchette, au même rythme.
+// La mascotte tire de son pot une giclée de ketchup ou, avec le pic à frites, une fourchette.
 const fireFromPot = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
   const ticksUntilNextShot = player.ketchupCooldownTicks - 1;
@@ -103,9 +103,6 @@ const throwFricadelle = (state: GameState, { shootAt }: TickInput): StepResult =
 const advancedShot = (shot: PlayerShot, state: GameState): PlayerShot =>
   shot.kind === "fricadelle" ? advancedFricadelle(shot, state) : { ...shot, position: addPoints(shot.position, shot.velocity) };
 
-const damageOf = (shot: PlayerShot, upgrades: GameState["upgrades"]): number =>
-  shot.kind === "fricadelle" ? UPGRADES.fricadelle.damage : ketchupShotDamage(upgrades.salt);
-
 // La giclée ne touche qu'un légume. La fourchette et la fricadelle touchent tous ceux qu'elles n'ont pas encore traversés.
 const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
   const radius = shot.kind === "fricadelle" ? UPGRADES.fricadelle.radius : KETCHUP.radius;
@@ -116,6 +113,9 @@ const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
 
   return touchedEnemies.filter(({ id }) => !shot.piercedEnemyIds.includes(id));
 };
+
+const damageOf = (shot: PlayerShot, upgrades: GameState["upgrades"]): number =>
+  shot.kind === "fricadelle" ? UPGRADES.fricadelle.damage : ketchupShotDamage(upgrades.salt);
 
 // La fourchette et la fricadelle poursuivent leur route et retiennent ce qu'elles ont traversé. La fricadelle revenue
 // quitte les tirs : la mascotte l'a en main. La giclée qui a touché s'arrête.

@@ -29,16 +29,16 @@ export const advancedFricadelle = (fricadelle: FricadelleShot, { player, boostTi
 export const isBackInHand = ({ isReturning, position }: FricadelleShot, playerPosition: Point): boolean =>
   isReturning && circlesTouch({ position, radius: UPGRADES.fricadelle.radius }, { position: playerPosition, radius: PLAYER.radius });
 
-const flownOut = (fricadelle: FricadelleShot, speed: number): FricadelleShot => {
-  const stepLength = Math.min(speed, fricadelle.reachLeft);
-  const velocity = vectorTowards({ x: 0, y: 0 }, fricadelle.velocity, stepLength);
-
-  return { ...fricadelle, position: addPoints(fricadelle.position, velocity), velocity, reachLeft: fricadelle.reachLeft - stepLength };
-};
-
 const flownBack = (fricadelle: FricadelleShot, playerPosition: Point, speed: number): FricadelleShot => {
   const stepLength = Math.min(speed, distanceBetween(fricadelle.position, playerPosition));
   const velocity = vectorTowards(fricadelle.position, playerPosition, stepLength);
 
   return { ...fricadelle, position: addPoints(fricadelle.position, velocity), velocity };
+};
+
+const flownOut = (fricadelle: FricadelleShot, speed: number): FricadelleShot => {
+  const stepLength = Math.min(speed, fricadelle.reachLeft);
+  const velocity = vectorTowards({ x: 0, y: 0 }, fricadelle.velocity, stepLength);
+
+  return { ...fricadelle, position: addPoints(fricadelle.position, velocity), velocity, reachLeft: fricadelle.reachLeft - stepLength };
 };

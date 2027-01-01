@@ -12,14 +12,15 @@ import {
   EnemyKind,
   GameEvent,
   GameState,
+  hasPot,
   isAirborne,
-  isFryFork,
   lostLayersOf,
   Point,
   Shot,
   sightCenter,
   stepGame,
   TickInput,
+  UPGRADES,
 } from "../../game";
 import { distanceBetween } from "../../game/geometry";
 import { cameraOrigin, followMascot } from "./camera";
@@ -147,8 +148,8 @@ export const advanceIdleScene = (scene: Scene): Scene => ({ ...scene, frame: sce
 export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const { state: game, events } = stepGame(scene.game, input);
   const stoppedShots = [
-    // Une fourchette arrêtée n'éclabousse pas de ketchup.
-    ...stoppedShotsOf(scene.game.shots.filter((shot) => !isFryFork(shot)), game.shots, "ketchup"),
+    // Seule une giclée arrêtée éclabousse de ketchup : ni la fourchette, ni la fricadelle revenue en main.
+    ...stoppedShotsOf(scene.game.shots.filter((shot) => shot.kind === "ketchup"), game.shots, "ketchup"),
     ...AMMUNITION_KINDS.flatMap((kind) => stoppedShotsOf(shotsOfKind(scene.game, kind), game.enemyShots, kind)),
   ];
   const ongoingEffects = scene.effects
@@ -188,7 +189,8 @@ export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scen
 
 export const autoAimOf = (game: GameState): AutoAim => {
   const nearest = nearestEnemyPosition(game);
-  const isInReach = nearest !== null && distanceBetween(game.player.position, nearest) <= AUTO_SHOOTING.reach;
+  const reach = hasPot(game.upgrades) ? AUTO_SHOOTING.reach : UPGRADES.fricadelle.reach;
+  const isInReach = nearest !== null && distanceBetween(game.player.position, nearest) <= reach;
 
   return { shootAt: isInReach ? nearest : null, throwAt: nearest };
 };

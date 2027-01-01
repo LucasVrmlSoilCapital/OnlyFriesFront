@@ -1,5 +1,5 @@
 import { createEnemy } from "../../game/enemies";
-import { CORN_GUN, DROPS, ENEMIES, GameState, Jump, KETCHUP, sightCenter, TickInput } from "../../game";
+import { CORN_GUN, DROPS, ENEMIES, GameState, Jump, KETCHUP, sightCenter, TickInput, UPGRADES } from "../../game";
 import { addDrop, addEnemy, gameWithPlayerAt, gameWithWeapon, IDLE } from "../../game/testGames";
 import { cameraOrigin } from "./camera";
 import { createControls } from "./controls";
@@ -185,6 +185,18 @@ describe("the boss's jump on screen", () => {
 
     expect(aimedPosition).toEqual(carrot.position);
   });
+
+  test("with the Fricadelle, aims only at a vegetable within the fricadelle's reach", () => {
+    const withFricadelle = gameWithWeapon(gameWithPlayerAt(center), "fricadelle");
+    const gameWithCarrotWithinReach = addEnemy(withFricadelle, "carrot", { x: center.x + UPGRADES.fricadelle.reach, y: 500 });
+    const gameWithCarrotBeyondReach = addEnemy(withFricadelle, "carrot", { x: center.x + UPGRADES.fricadelle.reach + 1, y: 500 });
+
+    const aimedWithin = autoAimOf(gameWithCarrotWithinReach).shootAt;
+    const aimedBeyond = autoAimOf(gameWithCarrotBeyondReach).shootAt;
+
+    expect(aimedWithin).toEqual(gameWithCarrotWithinReach.enemies[0].position);
+    expect(aimedBeyond).toBeNull();
+  });
 });
 
 describe("the camera of a scene", () => {
@@ -322,6 +334,17 @@ describe("the traces of the fight", () => {
     const fired = play(sceneOf(game), 1, { ...IDLE, shootAt: { x: 0, y: 500 } });
     const scene = play(fired, 10);
 
+    expect(scene.stains).toEqual([]);
+    expect(scene.effects.map((effect) => effect.type)).not.toContain("splash");
+  });
+
+  test("a fricadelle back in her hand leaves no ketchup behind", () => {
+    const game = gameWithWeapon(gameWithPlayerAt(center), "fricadelle");
+
+    const fired = play(sceneOf(game), 1, { ...IDLE, shootAt: east });
+    const scene = play(fired, 100);
+
+    expect(scene.game.shots).toEqual([]);
     expect(scene.stains).toEqual([]);
     expect(scene.effects.map((effect) => effect.type)).not.toContain("splash");
   });
