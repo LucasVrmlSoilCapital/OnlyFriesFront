@@ -99,7 +99,7 @@ export const fr: typeof en = {
     },
     iban: {
       label: "IBAN",
-      placeholder: "Votre IBAN belge (BE) ou français (FR)",
+      placeholder: "IBAN belge (BE) ou français (FR)",
       required: "L'IBAN est requis",
       unsupportedCountry: "Seuls les IBAN belges (BE) et français (FR) sont acceptés",
       belgianLength: "Un IBAN belge doit contenir 16 caractères",

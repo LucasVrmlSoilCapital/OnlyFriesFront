@@ -457,6 +457,12 @@ describe("StartPage", () => {
     );
   });
 
+  test("in French, the IBAN field hints at a Belgian or a French IBAN", () => {
+    renderIn("fr", <StartPage userId="owner" />);
+
+    expect(screen.getByRole("textbox", { name: "IBAN" })).toHaveAttribute("placeholder", "IBAN belge (BE) ou français (FR)");
+  });
+
   test("a person can join a session with its code", async () => {
     (joinSession as Mock).mockResolvedValue({ data: {} });
     render(<StartPage userId="owner" />);
