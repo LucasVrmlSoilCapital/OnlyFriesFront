@@ -76,6 +76,14 @@ export const en = {
 
   // start
   start: {
+    closed: {
+      forNow: "The friterie is closed for now.",
+      reopening: "The friterie is closed. It reopens on {{day}} at {{hours}}:{{minutes}}.",
+    },
+    closedConfirmation: {
+      question: "Create the session anyway?",
+      questionWithReopening: "It reopens on {{day}} at {{hours}}:{{minutes}}. Create the session anyway?",
+    },
   },
 
   // session

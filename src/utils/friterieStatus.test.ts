@@ -1,3 +1,4 @@
+import { i18n } from '../i18n';
 import { RestaurantOpeningT } from '../types/restaurant';
 import { formatFriterieClosedMessage, getFriterieStatus } from './friterieStatus';
 
@@ -6,7 +7,7 @@ const WEDNESDAY = 3;
 const LUNCH = { from: 11.5, until: 13.5 };
 const EVENING = { from: 18, until: 20.75 };
 
-// Le 5 janvier 2027 est un mardi
+// 5 January 2027 is a Tuesday.
 const tuesdayAt = (hours: number, minutes: number) => new Date(2027, 0, 5, hours, minutes);
 const wednesdayAt = (hours: number, minutes: number) => new Date(2027, 0, 6, hours, minutes);
 
@@ -120,12 +121,20 @@ describe("formatFriterieClosedMessage", () => {
   test("the message gives the day and time of the reopening", () => {
     const message = formatFriterieClosedMessage(wednesdayAt(11, 30));
 
-    expect(message).toBe("La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30.");
+    expect(message).toBe("The friterie is closed. It reopens on Wednesday, 6 January at 11:30.");
   });
 
   test("the message gives no date when the reopening is unknown", () => {
     const message = formatFriterieClosedMessage(null);
 
-    expect(message).toBe("La friterie est fermée pour le moment.");
+    expect(message).toBe("The friterie is closed for now.");
+  });
+
+  test("in French, the day and the time of the reopening are written the French way", () => {
+    i18n.changeLanguage("fr");
+
+    const message = formatFriterieClosedMessage(wednesdayAt(11, 30));
+
+    expect(message).toBe("La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30.");
   });
 });

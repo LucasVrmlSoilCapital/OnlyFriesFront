@@ -1,11 +1,12 @@
 import React from "react";
+import { i18n } from "../i18n";
 import { useNavigate } from "react-router-dom";
 import { getUser } from "../api/auth";
 import { createSession, joinSession } from "../api/sessions";
 import { useFriterie } from "./useFriterie";
 import { USUAL_FRITERIE } from "../config/friterie";
 import { NearbyFriterie } from "../types/restaurant";
-import { formatReopening } from "../utils/friterieStatus";
+import { getReopeningDayAndTime } from "../utils/friterieStatus";
 
 // Fonction pour valider un IBAN belge ou français
 const validateIban = (iban: string): { isValid: boolean; error?: string } => {
@@ -55,9 +56,11 @@ const validateIban = (iban: string): { isValid: boolean; error?: string } => {
 };
 
 const formatCreateWhileClosedQuestion = (reopensAt: Date | null): string => {
-  const question = "Créer la session quand même ?";
+  if (reopensAt === null) {
+    return i18n.t("start.closedConfirmation.question");
+  }
 
-  return reopensAt === null ? question : `${formatReopening(reopensAt)} ${question}`;
+  return i18n.t("start.closedConfirmation.questionWithReopening", getReopeningDayAndTime(reopensAt));
 };
 
 type ChosenFriterie = Pick<NearbyFriterie, "id" | "name">;

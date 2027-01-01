@@ -77,6 +77,14 @@ export const fr: typeof en = {
 
   // start
   start: {
+    closed: {
+      forNow: "La friterie est fermée pour le moment.",
+      reopening: "La friterie est fermée. Elle rouvre {{day}} à {{hours}}h{{minutes}}.",
+    },
+    closedConfirmation: {
+      question: "Créer la session quand même ?",
+      questionWithReopening: "Elle rouvre {{day}} à {{hours}}h{{minutes}}. Créer la session quand même ?",
+    },
   },
 
   // session

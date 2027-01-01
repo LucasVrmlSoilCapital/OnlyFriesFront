@@ -1,11 +1,12 @@
+import { FORMAT_LOCALES, getLanguage, i18n } from '../i18n';
 import { FriterieStatus, OffTimeT, RestaurantOpeningT } from '../types/restaurant';
 
 const DAYS_SEARCHED_FOR_REOPENING = 31;
 const MINUTES_PER_HOUR = 60;
 
 /**
- * Dit si une commande peut encore être passée aujourd'hui, même avant l'ouverture.
- * Les heures de l'API sont lues dans le fuseau du navigateur.
+ * Says whether an order can still be placed today, even before the opening.
+ * The hours of the API are read in the browser's time zone.
  */
 export const getFriterieStatus = (restaurant: RestaurantOpeningT, now: Date): FriterieStatus => {
   const nextPeriodStart = findNextOrderablePeriodStart(restaurant, now);
@@ -24,18 +25,18 @@ export const getFriterieStatus = (restaurant: RestaurantOpeningT, now: Date): Fr
 
 export const formatFriterieClosedMessage = (reopensAt: Date | null): string => {
   if (reopensAt === null) {
-    return "La friterie est fermée pour le moment.";
+    return i18n.t("start.closed.forNow");
   }
 
-  return `La friterie est fermée. ${formatReopening(reopensAt)}`;
+  return i18n.t("start.closed.reopening", getReopeningDayAndTime(reopensAt));
 };
 
-export const formatReopening = (reopensAt: Date): string => {
-  const day = reopensAt.toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long" });
-  const minutes = String(reopensAt.getMinutes()).padStart(2, "0");
-
-  return `Elle rouvre ${day} à ${reopensAt.getHours()}h${minutes}.`;
-};
+/** Only the day is written in the chosen language. */
+export const getReopeningDayAndTime = (reopensAt: Date): { day: string; hours: number; minutes: string } => ({
+  day: reopensAt.toLocaleDateString(FORMAT_LOCALES[getLanguage()], { weekday: "long", day: "numeric", month: "long" }),
+  hours: reopensAt.getHours(),
+  minutes: String(reopensAt.getMinutes()).padStart(2, "0"),
+});
 
 const findNextOrderablePeriodStart = (restaurant: RestaurantOpeningT, now: Date): Date | null => {
   for (let daysAhead = 0; daysAhead < DAYS_SEARCHED_FOR_REOPENING; daysAhead++) {
