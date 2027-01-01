@@ -398,5 +398,161 @@ export const en = {
 
   // game
   game: {
+    title: "Fries versus vegetables",
+    canvasLabel: "The playing field",
+    close: "Close the game",
+    launcher: {
+      title: "While your fries cook",
+      intro: "The vegetables are attacking the chip shop. Bintje needs you.",
+      play: "Play while you wait",
+    },
+    startScreen: {
+      title: "The vegetables are attacking the chip shop!",
+      goal: "Their hits fill up your vitamin bar. When it is full, you are healthy: game over.",
+      play: "Play",
+    },
+    controls: {
+      move: "Arrows or WASD: move",
+      sprint: "Hold Shift: sprint",
+      aim: "Mouse: aim",
+      shoot: "Click: shoot ketchup",
+      reload: "R: refill the ketchup pot",
+      burger: "Right click or space bar: throw a burger",
+      autoShoot: "E: auto-fire, to play without a mouse",
+      pause: "Esc: pause",
+    },
+    hud: {
+      vitamins: "Vitamins",
+      sprint: "Sprint",
+      score: "Cholesterol <value>{{score}}</value>",
+      wave: "Wave <value>{{wave}}</value>",
+      burgers: "Burgers <value>{{burgers}}</value>",
+      autoShooting: "Auto-fire (E)",
+    },
+    pauseScreen: {
+      title: "Game paused",
+      resume: "Resume",
+      quit: "Quit the game",
+    },
+    sound: {
+      mute: "Mute the sound",
+      unmute: "Turn the sound back on",
+    },
+    ketchupPot: {
+      label: "Ketchup",
+      reloading: "Refilling…",
+      reloadingForScreenReader: "Refilling",
+    },
+    boosts: {
+      mayo: "Mayonnaise: veggies slowed",
+      samurai: "Samurai: rapid fire",
+      secondsLeft: "{{seconds}} s",
+    },
+    commandLine: {
+      label: "Command line",
+      fieldLabel: "Command",
+      unknownCommand: "command not found: {{command}}",
+    },
+    upgradeChoice: {
+      title: "Boss beaten!",
+      instruction: "Choose an upgrade",
+      atHighestLevel: "Already maxed",
+    },
+    upgradesHeld: {
+      label: "Upgrades",
+    },
+    upgrades: {
+      multiShot: {
+        name: { level1: "Double shot", level2: "Triple shot" },
+        effect_one: "{{count}} squirt of ketchup per shot, but less often",
+        effect_other: "{{count}} squirts of ketchup per shot, but less often",
+      },
+      blast: {
+        name: { level1: "Mega burger", level2: "Mega burger ×2" },
+        effect_one: "Bigger blast, and {{count}} free burger",
+        effect_other: "Bigger blast, and {{count}} free burgers",
+      },
+      sprint: {
+        name: { level1: "Long sprint", level2: "Long sprint ×2" },
+        effect_one: "A full sprint gauge lasts {{count}} second",
+        effect_other: "A full sprint gauge lasts {{count}} seconds",
+      },
+    },
+    endScreen: {
+      title: "Vitamin overdose!",
+      score: "Cholesterol",
+      newRecord: "New record!",
+      replay: "Replay",
+    },
+    // From the lowest score to the highest.
+    diagnoses: {
+      tier1: "Spotless arteries",
+      tier2: "Bit of fat, under watch",
+      tier3: "Slightly mayonnaise blood",
+      tier4: "Well-buttered arteries",
+      tier5: "Call a cardiologist",
+    },
+    scoreboard: {
+      sending: "Sending the score…",
+      refused: "The server refused this score: it does not go on the scoreboard.",
+      unavailable: "The scoreboard is not available at the moment.",
+      bestScore: "Best score: {{score}}",
+      sessionTitle: "This session",
+      allTimeTitle: "All time",
+      podiumTitle: "Session podium",
+      namelessPlayer: "Anonymous",
+      ownLineMark: " (you)",
+      cheaterTag: "Cheater",
+    },
+    fullScoreboard: {
+      title: "Full scoreboard",
+      unavailable: "The scoreboard is not available at the moment. Try again later.",
+    },
+    bosses: {
+      sprout: {
+        name: "King Sprout",
+        arrival: "King Sprout is here!",
+        fall: "THE KING IS DOWN!",
+      },
+      endive: {
+        name: "Baron Chicory",
+        arrival: "Baron Chicory is here!",
+        fall: "THE BARON IS DOWN!",
+      },
+      duoArrival: "King and Baron are here!",
+    },
+    waveBanner: "Wave {{wave}}",
+    newcomers: {
+      carrot: "New: the carrot!",
+      broccoli: "New: the broccoli!",
+      corn: "New: the corn!",
+      tomato: "New: the tomato!",
+      peapod: "New: the peas!",
+      chili: "New: the chili!",
+      onion: "New: the onion!",
+      mushroom: "New: the mushroom!",
+      garlic: "New: the garlic!",
+    },
+    shouts: {
+      bossSlam: "BOOM!",
+      burgerBlast: "SPLAT!",
+      mayoPickup: "MAYO!",
+      samuraiPickup: "SAMURAI!",
+      shedding: "HE'S SHEDDING!",
+    },
+    // A new line in a board's entry is a new line on the board.
+    signs: {
+      stand: "ONLYFRIES CHIPPY",
+      station: "STATION",
+      sack: "SPUDS",
+      ketchupBarrel: "KETCHUP",
+      mayoBarrel: "MAYO",
+      menuBoard: "FRIES 3.00\nSAUCE 0.90\nSALAD 0.00",
+      vegetableOfTheDayBoard: "VEG OF THE DAY:\nTHE\nPOTATO",
+      noVitaminsBoard: "GUARANTEED\nVITAMIN-FREE\nSINCE 1987",
+      fiveADayBoard: "5 FRUIT AND VEG\nA DAY?\nNOT HERE.",
+      livingSoilBoard: "LIVING SOIL,\nHAPPY FRIES",
+      saladBoard: "SALAD:\nSOLD OUT SINCE\nOPENING DAY",
+    },
   },
 };

@@ -400,5 +400,161 @@ export const fr: typeof en = {
 
   // game
   game: {
+    title: "Frites contre légumes",
+    canvasLabel: "Le terrain de jeu",
+    close: "Fermer le jeu",
+    launcher: {
+      title: "En attendant vos frites",
+      intro: "Les légumes attaquent la friterie. Bintje a besoin de vous.",
+      play: "Jouer en attendant",
+    },
+    startScreen: {
+      title: "Les légumes attaquent la friterie !",
+      goal: "Leurs coups remplissent votre barre de vitamines. Quand elle est pleine, vous êtes en bonne santé : c'est perdu.",
+      play: "Jouer",
+    },
+    controls: {
+      move: "Flèches ou ZQSD : se déplacer",
+      sprint: "Maj (Shift) tenue : sprinter",
+      aim: "Souris : viser",
+      shoot: "Clic : tirer du ketchup",
+      reload: "R : recharger le pot de ketchup",
+      burger: "Clic droit ou barre d'espace : lancer un burger",
+      autoShoot: "E : tir automatique, pour jouer sans souris",
+      pause: "Échap : mettre en pause",
+    },
+    hud: {
+      vitamins: "Vitamines",
+      sprint: "Sprint",
+      score: "Cholestérol <value>{{score}}</value>",
+      wave: "Vague <value>{{wave}}</value>",
+      burgers: "Burgers <value>{{burgers}}</value>",
+      autoShooting: "Tir auto (E)",
+    },
+    pauseScreen: {
+      title: "Jeu en pause",
+      resume: "Reprendre",
+      quit: "Quitter le jeu",
+    },
+    sound: {
+      mute: "Couper le son",
+      unmute: "Remettre le son",
+    },
+    ketchupPot: {
+      label: "Ketchup",
+      reloading: "Recharge…",
+      reloadingForScreenReader: "Recharge en cours",
+    },
+    boosts: {
+      mayo: "Mayonnaise : légumes ralentis",
+      samurai: "Samouraï : tir en rafale",
+      secondsLeft: "{{seconds}} s",
+    },
+    commandLine: {
+      label: "Ligne de commande",
+      fieldLabel: "Commande",
+      unknownCommand: "commande introuvable : {{command}}",
+    },
+    upgradeChoice: {
+      title: "Boss battu !",
+      instruction: "Choisissez une amélioration",
+      atHighestLevel: "Déjà au maximum",
+    },
+    upgradesHeld: {
+      label: "Améliorations",
+    },
+    upgrades: {
+      multiShot: {
+        name: { level1: "Double tir", level2: "Triple tir" },
+        effect_one: "{{count}} giclée de ketchup à chaque tir, mais moins souvent",
+        effect_other: "{{count}} giclées de ketchup à chaque tir, mais moins souvent",
+      },
+      blast: {
+        name: { level1: "Méga burger", level2: "Méga burger ×2" },
+        effect_one: "Explosion plus large, et {{count}} burger offert",
+        effect_other: "Explosion plus large, et {{count}} burgers offerts",
+      },
+      sprint: {
+        name: { level1: "Long sprint", level2: "Long sprint ×2" },
+        effect_one: "La jauge tient {{count}} seconde de course",
+        effect_other: "La jauge tient {{count}} secondes de course",
+      },
+    },
+    endScreen: {
+      title: "Overdose de vitamines !",
+      score: "Cholestérol",
+      newRecord: "Nouveau record !",
+      replay: "Rejouer",
+    },
+    // From the lowest score to the highest.
+    diagnoses: {
+      tier1: "Artères impeccables",
+      tier2: "Petit gras sous surveillance",
+      tier3: "Sang légèrement mayonnaise",
+      tier4: "Artères bien tartinées",
+      tier5: "Appelez un cardiologue",
+    },
+    scoreboard: {
+      sending: "Envoi du score…",
+      refused: "Le serveur a refusé ce score : il n'entre pas au classement.",
+      unavailable: "Le classement n'est pas disponible pour le moment.",
+      bestScore: "Meilleur score : {{score}}",
+      sessionTitle: "Cette session",
+      allTimeTitle: "Depuis toujours",
+      podiumTitle: "Podium de la session",
+      namelessPlayer: "Anonyme",
+      ownLineMark: " (vous)",
+      cheaterTag: "Tricheur",
+    },
+    fullScoreboard: {
+      title: "Tout le classement",
+      unavailable: "Le classement n'est pas disponible pour le moment. Réessayez plus tard.",
+    },
+    bosses: {
+      sprout: {
+        name: "Le Roi Chou",
+        arrival: "Le Roi Chou arrive !",
+        fall: "LE ROI EST TOMBÉ !",
+      },
+      endive: {
+        name: "Le Baron Chicon",
+        arrival: "Le Baron Chicon arrive !",
+        fall: "LE BARON EST TOMBÉ !",
+      },
+      duoArrival: "Le Roi et le Baron arrivent !",
+    },
+    waveBanner: "Vague {{wave}}",
+    newcomers: {
+      carrot: "Nouveau : la carotte !",
+      broccoli: "Nouveau : le brocoli !",
+      corn: "Nouveau : le maïs !",
+      tomato: "Nouveau : la tomate !",
+      peapod: "Nouveau : les petits pois !",
+      chili: "Nouveau : le piment !",
+      onion: "Nouveau : l'oignon !",
+      mushroom: "Nouveau : le champignon !",
+      garlic: "Nouveau : l'ail !",
+    },
+    shouts: {
+      bossSlam: "BOUM !",
+      burgerBlast: "SPLOTCH !",
+      mayoPickup: "MAYO !",
+      samuraiPickup: "SAMOURAÏ !",
+      shedding: "IL SE DÉPOUILLE !",
+    },
+    // A new line in a board's entry is a new line on the board.
+    signs: {
+      stand: "FRITERIE ONLYFRIES",
+      station: "GARE",
+      sack: "PATATES",
+      ketchupBarrel: "KETCHUP",
+      mayoBarrel: "MAYO",
+      menuBoard: "FRITES 3,00\nSAUCE 0,90\nSALADE 0,00",
+      vegetableOfTheDayBoard: "LÉGUME DU JOUR :\nLA POMME\nDE TERRE",
+      noVitaminsBoard: "GARANTI\nSANS VITAMINES\nDEPUIS 1987",
+      fiveADayBoard: "5 FRUITS ET LÉGUMES\nPAR JOUR ?\nPAS ICI.",
+      livingSoilBoard: "SOL VIVANT,\nFRITES HEUREUSES",
+      saladBoard: "SALADE :\nEN RUPTURE DEPUIS\nL'OUVERTURE",
+    },
   },
 };
