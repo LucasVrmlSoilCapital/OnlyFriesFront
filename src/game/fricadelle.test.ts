@@ -1,6 +1,6 @@
 import { ENEMIES, MAP, UPGRADES } from "./config";
 import { distanceBetween } from "./geometry";
-import { addEnemy, gameAwaitingOffer, gameWithPlayerAt, gameWithWeapon, IDLE, movePlayerTo, play } from "./testGames";
+import { addEnemy, gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades, gameWithWeapon, IDLE, movePlayerTo, play } from "./testGames";
 import { GameState } from "./state";
 
 const center = { x: 500, y: 500 };
@@ -40,6 +40,14 @@ describe("the Fricadelle thrown", () => {
     const [fricadelle] = state.shots;
     const distanceBefore = distanceBetween(atReach.shots[0].position, newPlace);
     expect(distanceBetween(fricadelle.position, newPlace)).toBeCloseTo(distanceBefore - 20 * UPGRADES.fricadelle.speed);
+  });
+
+  test("does not burst at the far end of its flight without the Fricadelle spéciale", () => {
+    const game = addEnemy(gameWithFricadelle, "onion", { x: center.x + UPGRADES.fricadelle.reach, y: center.y + 60 });
+
+    const { state } = play(throwEast(game), 3 * OUTWARD_TICKS);
+
+    expect(state.enemies[0].health).toBe(ENEMIES.onion.health);
   });
 });
 
@@ -141,5 +149,41 @@ describe("the Fricadelle under the samurai sauce", () => {
     const { state } = play(game, 10, { ...IDLE, shootAt: east });
 
     expect(state.shots[0].position.x).toBe(center.x + 10 * UPGRADES.fricadelle.samuraiSpeed);
+  });
+});
+
+describe("the Fricadelle spéciale", () => {
+  const gameWithFricadelleSpeciale = gameWithUpgrades(gameWithFricadelle, { fricadelleSpeciale: 1 });
+  const farEnd = { x: center.x + UPGRADES.fricadelle.reach, y: center.y };
+  // À côté du bout du vol : la fricadelle n'y touche pas, son éclat oui.
+  const besideFarEnd = { x: farEnd.x, y: farEnd.y + 60 };
+  const beyondTheBurst = { x: farEnd.x, y: farEnd.y + 150 };
+
+  test("bursts at the far end of its flight, which hurts the vegetables around once", () => {
+    const game = addEnemy(addEnemy(gameWithFricadelleSpeciale, "onion", besideFarEnd), "onion", beyondTheBurst);
+
+    const { state } = play(throwEast(game), 3 * OUTWARD_TICKS);
+
+    const healths = state.enemies.map((enemy) => enemy.health);
+    expect(healths).toEqual([ENEMIES.onion.health - UPGRADES.fricadelleSpeciale.burstDamage, ENEMIES.onion.health]);
+  });
+
+  test("flies back slower", () => {
+    const atReach = play(throwEast(gameWithFricadelleSpeciale), OUTWARD_TICKS - 1).state;
+
+    const { state } = play(atReach, 10);
+
+    const returnSpeed = UPGRADES.fricadelle.speed * UPGRADES.fricadelleSpeciale.returnSpeedFactor;
+    expect(state.shots[0].position.x).toBe(farEnd.x - 10 * returnSpeed);
+  });
+
+  test("flies back slower under the samurai sauce too", () => {
+    const samurai = { ...gameWithFricadelleSpeciale, boostTicks: { ...gameWithFricadelleSpeciale.boostTicks, samurai: 1000 } };
+    const atReach = play(throwEast(samurai), UPGRADES.fricadelle.reach / UPGRADES.fricadelle.samuraiSpeed - 1).state;
+
+    const { state } = play(atReach, 10);
+
+    const returnSpeed = UPGRADES.fricadelle.samuraiSpeed * UPGRADES.fricadelleSpeciale.returnSpeedFactor;
+    expect(state.shots[0].position.x).toBeCloseTo(farEnd.x - 10 * returnSpeed);
   });
 });

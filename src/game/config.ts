@@ -307,7 +307,7 @@ export const WAVES = {
 
 // Le niveau le plus haut de chaque amélioration. Celles qui en ont plusieurs deviennent plus fortes quand le joueur les
 // reprend.
-const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 1 };
+const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 1, fricadelleSpeciale: 1, forkPush: 1 };
 
 // Après un boss battu, le joueur choisit une amélioration ou une arme, gardée jusqu'à la fin de la partie.
 export const UPGRADES = {
@@ -342,6 +342,12 @@ export const UPGRADES = {
   picAFrites: { cooldownFactor: 2 },
   // La fricadelle fait ces dégâts à chaque légume qu'elle traverse, à l'aller puis au retour.
   fricadelle: { damage: 4, reach: 400, speed: 10, samuraiSpeed: 16, radius: 12 },
+  // La fricadelle spéciale éclate au bout de son vol : les légumes que touche son éclat, de rayon `burstRadius`, perdent
+  // `burstDamage` de vie. Elle revient `returnSpeedFactor` fois aussi vite.
+  fricadelleSpeciale: { burstRadius: 70, burstDamage: 2, returnSpeedFactor: 0.75 },
+  // Le coup de fourchette fait reculer de `distance` chaque légume traversé par une fourchette, sauf un boss. Il allonge
+  // l'attente entre deux tirs de `addedCooldownShare`.
+  forkPush: { distance: 40, addedCooldownShare: 0.2 },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

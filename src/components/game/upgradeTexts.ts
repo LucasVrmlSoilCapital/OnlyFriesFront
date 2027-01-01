@@ -13,6 +13,8 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   piliPili: ["Pili-pili"],
   picAFrites: ["Pic à frites"],
   fricadelle: ["Fricadelle"],
+  fricadelleSpeciale: ["Fricadelle spéciale"],
+  forkPush: ["Coup de fourchette"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -49,6 +51,10 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `Remplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
     case "fricadelle":
       return `Remplace le ketchup : la fricadelle fait ${UPGRADES.fricadelle.damage} dégâts à l'aller et ${UPGRADES.fricadelle.damage} au retour, mais vous la relancez seulement quand elle est revenue`;
+    case "fricadelleSpeciale":
+      return `Au bout de son vol, la fricadelle éclate et fait ${UPGRADES.fricadelleSpeciale.burstDamage} dégâts tout autour, mais elle revient plus lentement`;
+    case "forkPush":
+      return "Chaque légume traversé recule, sauf les boss, mais les fourchettes partent moins souvent";
   }
 };
 
@@ -80,6 +86,10 @@ export const heldUpgradeSummary = (
       return `traverse les légumes, mais tire ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
     case "fricadelle":
       return `${UPGRADES.fricadelle.damage} dégâts à l'aller et ${UPGRADES.fricadelle.damage} au retour, mais un seul lancer à la fois`;
+    case "fricadelleSpeciale":
+      return "éclate au bout de son vol, mais revient plus lentement";
+    case "forkPush":
+      return "repousse les légumes, mais tire encore moins souvent";
     case "multiShot":
     case "blast":
     case "sprint":

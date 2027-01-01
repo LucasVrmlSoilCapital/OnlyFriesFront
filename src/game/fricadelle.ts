@@ -1,6 +1,7 @@
 import { PLAYER, UPGRADES } from "./config";
+import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, circlesTouch, distanceBetween, vectorTowards } from "./geometry";
-import { FricadelleShot, GameState, Point } from "./state";
+import { Enemy, FricadelleShot, GameEvent, GameState, Point } from "./state";
 
 /** La fricadelle qui quitte la main de la mascotte, lancée dans la direction de `velocity`. */
 export const thrownFricadelle = (id: number, position: Point, velocity: Point): FricadelleShot => ({
@@ -16,14 +17,32 @@ export const thrownFricadelle = (id: number, position: Point, velocity: Point): 
 /** Vrai quand aucune fricadelle lancée ne vole. Sans objet pour la mascotte qui tient une autre arme. */
 export const isFricadelleInHand = ({ shots }: Pick<GameState, "shots">): boolean => !shots.some(({ kind }) => kind === "fricadelle");
 
-/** La fricadelle après un tick de vol : tout droit jusqu'à sa portée, puis vers la mascotte, où qu'elle soit. */
-export const advancedFricadelle = (fricadelle: FricadelleShot, { player, boostTicks }: Pick<GameState, "player" | "boostTicks">): FricadelleShot => {
-  const speed = boostTicks.samurai > 0 ? UPGRADES.fricadelle.samuraiSpeed : UPGRADES.fricadelle.speed;
-  const isTurningBack = !fricadelle.isReturning && fricadelle.reachLeft === 0;
-  // Au retour, elle peut de nouveau toucher les légumes déjà traversés.
-  const turnedFricadelle = isTurningBack ? { ...fricadelle, isReturning: true, piercedEnemyIds: [] } : fricadelle;
+/** Vrai quand la fricadelle, au bout de sa portée, va repartir vers la mascotte. */
+export const isTurningBack = ({ isReturning, reachLeft }: FricadelleShot): boolean => !isReturning && reachLeft === 0;
 
-  return turnedFricadelle.isReturning ? flownBack(turnedFricadelle, player.position, speed) : flownOut(turnedFricadelle, speed);
+/** L'éclat de la fricadelle spéciale, qui blesse les légumes autour de `position`. */
+export const burstAround = (position: Point, enemies: Enemy[]): { enemies: Enemy[]; events: GameEvent[] } => {
+  const { burstRadius, burstDamage } = UPGRADES.fricadelleSpeciale;
+  const hitEnemies = enemies.filter((enemy) => isHitBy(enemy, { position, radius: burstRadius }));
+
+  const hitResult = hurtEnemies(enemies, hitEnemies, burstDamage);
+  const burst: GameEvent = { type: "fricadelleBurst", position, radius: burstRadius };
+
+  return { enemies: hitResult.enemies, events: [burst, ...hitResult.events] };
+};
+
+/** La fricadelle après un tick de vol : tout droit jusqu'à sa portée, puis vers la mascotte, où qu'elle soit. */
+export const advancedFricadelle = (
+  fricadelle: FricadelleShot,
+  { player, boostTicks, upgrades }: Pick<GameState, "player" | "boostTicks" | "upgrades">,
+): FricadelleShot => {
+  const speed = boostTicks.samurai > 0 ? UPGRADES.fricadelle.samuraiSpeed : UPGRADES.fricadelle.speed;
+  // Au retour, elle peut de nouveau toucher les légumes déjà traversés.
+  const turnedFricadelle = isTurningBack(fricadelle) ? { ...fricadelle, isReturning: true, piercedEnemyIds: [] } : fricadelle;
+
+  const returnSpeed = upgrades.fricadelleSpeciale > 0 ? speed * UPGRADES.fricadelleSpeciale.returnSpeedFactor : speed;
+
+  return turnedFricadelle.isReturning ? flownBack(turnedFricadelle, player.position, returnSpeed) : flownOut(turnedFricadelle, speed);
 };
 
 export const isBackInHand = ({ isReturning, position }: FricadelleShot, playerPosition: Point): boolean =>

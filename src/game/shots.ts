@@ -1,6 +1,7 @@
 import { AMMUNITION, AUTO_SHOOTING, BOOSTS, KETCHUP, UPGRADES } from "./config";
 import { hurtEnemies, isHitBy } from "./enemyHits";
-import { advancedFricadelle, isBackInHand, isFricadelleInHand, thrownFricadelle } from "./fricadelle";
+import { pushedBack } from "./forkPush";
+import { advancedFricadelle, burstAround, isBackInHand, isFricadelleInHand, isTurningBack, thrownFricadelle } from "./fricadelle";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, turnedTowards, vectorTowards } from "./geometry";
 import { isCrying, scatterVelocity } from "./onionClouds";
 import { burstsOf } from "./shotBurst";
@@ -16,6 +17,10 @@ export const moveShots = (state: GameState): StepResult => {
   const events: GameEvent[] = [];
 
   for (const shot of state.shots) {
+    const burst = burstOfShot(shot, enemies, state.upgrades);
+    enemies = burst.enemies;
+    events.push(...burst.events);
+
     const moved = advancedShot(shot, state);
     // La fricadelle vole par-dessus les décors et revient même du bord de la carte.
     if (moved.kind !== "fricadelle" && isStopped(moved, KETCHUP.radius)) {
@@ -23,7 +28,7 @@ export const moveShots = (state: GameState): StepResult => {
     }
 
     const hitEnemies = enemiesHitBy(moved, enemies);
-    const hitResult = hurtEnemies(enemies, hitEnemies, damageOf(moved, state.upgrades));
+    const hitResult = applyHits(moved, hitEnemies, enemies, state.upgrades);
     enemies = hitResult.enemies;
     events.push(...hitResult.events);
     shots.push(...shotsStillFlyingAfterHits(moved, hitEnemies, state.player.position));
@@ -98,6 +103,13 @@ const throwFricadelle = (state: GameState, { shootAt }: TickInput): StepResult =
   };
 };
 
+// La fricadelle spéciale éclate au tick où elle fait demi-tour, depuis le bout de son vol.
+const burstOfShot = (shot: PlayerShot, enemies: Enemy[], upgrades: GameState["upgrades"]): { enemies: Enemy[]; events: GameEvent[] } => {
+  const isBursting = shot.kind === "fricadelle" && upgrades.fricadelleSpeciale > 0 && isTurningBack(shot);
+
+  return isBursting ? burstAround(shot.position, enemies) : { enemies, events: [] };
+};
+
 const advancedShot = (shot: PlayerShot, state: GameState): PlayerShot =>
   shot.kind === "fricadelle" ? advancedFricadelle(shot, state) : { ...shot, position: addPoints(shot.position, shot.velocity) };
 
@@ -114,6 +126,23 @@ const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
 
 const damageOf = (shot: PlayerShot, upgrades: GameState["upgrades"]): number =>
   shot.kind === "fricadelle" ? UPGRADES.fricadelle.damage : ketchupShotDamage(upgrades.salt);
+
+// Les légumes blessés par le tir et, avec le coup de fourchette, reculés par la fourchette.
+const applyHits = (
+  shot: PlayerShot,
+  hitEnemies: Enemy[],
+  enemies: Enemy[],
+  upgrades: GameState["upgrades"],
+): { enemies: Enemy[]; events: GameEvent[] } => {
+  const hurt = hurtEnemies(enemies, hitEnemies, damageOf(shot, upgrades));
+  if (shot.kind !== "fryFork" || upgrades.forkPush === 0) {
+    return hurt;
+  }
+
+  const pushed = pushedBack(hurt.enemies, hitEnemies, shot.velocity);
+
+  return { enemies: pushed.enemies, events: [...hurt.events, ...pushed.events] };
+};
 
 // La fourchette et la fricadelle poursuivent leur route et retiennent ce qu'elles ont traversé. La fricadelle revenue
 // quitte les tirs : la mascotte l'a en main. La giclée qui a touché s'arrête.

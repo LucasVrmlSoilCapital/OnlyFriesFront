@@ -34,8 +34,11 @@ export interface TickInput {
 /** Une arme qui remplace la giclée de ketchup jusqu'à la fin de la partie. */
 export type WeaponKind = "picAFrites" | "fricadelle";
 
+/** L'amélioration d'une seule arme, proposée tant que la mascotte tient cette arme. */
+export type WeaponUpgradeKind = "fricadelleSpeciale" | "forkPush";
+
 /** Une carte proposée après un boss battu : une amélioration ou une arme. */
-export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili" | WeaponKind;
+export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili" | WeaponKind | WeaponUpgradeKind;
 
 export interface Player {
   position: Point;
@@ -433,6 +436,8 @@ export type GameEvent =
   | { type: "fireTrailLit"; position: Point }
   | { type: "fireBallsThrown"; position: Point }
   | { type: "shotBurst"; position: Point }
+  | { type: "fricadelleBurst"; position: Point; radius: number }
+  | { type: "enemyPushed"; positionBeforePush: Point; position: Point }
   | { type: "enemyHit"; enemyId: number; position: Point }
   | { type: "enemyDefeated"; enemyId: number; kind: EnemyKind; position: Point; points: number }
   | { type: "pickup"; kind: DropKind; position: Point }

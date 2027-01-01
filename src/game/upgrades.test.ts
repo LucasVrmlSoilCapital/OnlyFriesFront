@@ -18,6 +18,9 @@ const bossAboutToFall = (): GameState => {
 
 const beatTheBoss = () => play(bossAboutToFall(), 30, { ...IDLE, shootAt: east }).state;
 
+const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const offerAfterBoss = (game: GameState, seed: number) => play({ ...game, randomState: seed }, 30, { ...IDLE, shootAt: east }).state.upgradeOffer;
+
 describe("after a boss is beaten", () => {
   test("the game goes on for a moment, then waits for the player to pick an upgrade", () => {
     const justFallen = beatTheBoss();
@@ -38,7 +41,7 @@ describe("after a boss is beaten", () => {
   });
 
   test("the offer holds fewer than three cards when fewer remain", () => {
-    const game = gameWithUpgrades(bossAboutToFall(), { multiShot: 2, blast: 2, sprint: 2, salt: 1, doubleSauce: 1, pickle: 1, piliPili: 1, picAFrites: 1, fricadelle: 0 });
+    const game = gameWithUpgrades(bossAboutToFall(), { multiShot: 2, blast: 2, sprint: 2, salt: 1, doubleSauce: 1, pickle: 1, piliPili: 1, picAFrites: 1, fricadelle: 0, forkPush: 1 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
 
@@ -46,7 +49,6 @@ describe("after a boss is beaten", () => {
   });
 
   const offerWithSeed = (seed: number) => play({ ...bossAboutToFall(), randomState: seed }, 30, { ...IDLE, shootAt: east }).state.upgradeOffer;
-  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
   test("the same seed and the same inputs give the same offers", () => {
     const offers = SEEDS.map(offerWithSeed);
@@ -65,7 +67,7 @@ describe("after a boss is beaten", () => {
   });
 
   test("the offer holds only the cards the player can still take", () => {
-    const game = gameWithUpgrades(bossAboutToFall(), { sprint: 2, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0 });
+    const game = gameWithUpgrades(bossAboutToFall(), { sprint: 2, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0, forkPush: 1 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
 
@@ -73,7 +75,7 @@ describe("after a boss is beaten", () => {
   });
 
   test("the offer leaves out the big pot once the mascot has it, because it has only one level", () => {
-    const game = gameWithUpgrades(bossAboutToFall(), { bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0 });
+    const game = gameWithUpgrades(bossAboutToFall(), { bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0, forkPush: 1 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
 
@@ -86,7 +88,7 @@ describe("after a boss is beaten", () => {
     const picked = play(waiting, 1, { ...IDLE, chosenUpgrade: "sprint" }).state;
     const { state } = play(picked, 1);
 
-    expect(picked.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0 });
+    expect(picked.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 });
     expect(state.tick).toBe(waiting.tick + 1);
     expect(state.upgradeOfferTicks).toBeNull();
   });
@@ -123,13 +125,11 @@ describe("after a boss is beaten", () => {
   test("a choice made while no upgrade is offered changes nothing", () => {
     const { state } = play(gameWithPlayerAt(center), 1, { ...IDLE, chosenUpgrade: "blast" });
 
-    expect(state.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0 });
+    expect(state.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 });
   });
 });
 
 describe("the weapon cards", () => {
-  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-  const offerAfterBoss = (game: GameState, seed: number) => play({ ...game, randomState: seed }, 30, { ...IDLE, shootAt: east }).state.upgradeOffer;
   const firstBossAboutToFall = (): GameState => ({ ...bossAboutToFall(), waveNumber: WAVES.boss.everyWaves });
   const laterBossAboutToFall = (): GameState => ({ ...bossAboutToFall(), waveNumber: 2 * WAVES.boss.everyWaves });
 
@@ -186,6 +186,44 @@ describe("the weapon cards", () => {
 
     const drawnPotCards = offers.flat().filter((kind) => kind === "bigPot" || kind === "salt" || kind === "multiShot");
     expect(drawnPotCards).toEqual([]);
+  });
+});
+
+describe("the card of a weapon's own upgrade", () => {
+  const offeredCards = (game: GameState) => SEEDS.flatMap((seed) => offerAfterBoss(game, seed));
+
+  test("the Fricadelle spéciale is drawn while she holds the Fricadelle", () => {
+    const cards = offeredCards(gameWithWeapon(bossAboutToFall(), "fricadelle"));
+
+    expect(cards).toContain("fricadelleSpeciale");
+  });
+
+  test("the Fricadelle spéciale is never drawn while she holds the ketchup or the Pic à frites", () => {
+    const cardsWithKetchup = offeredCards(bossAboutToFall());
+    const cardsWithPicAFrites = offeredCards(gameWithWeapon(bossAboutToFall(), "picAFrites"));
+
+    expect([...cardsWithKetchup, ...cardsWithPicAFrites]).not.toContain("fricadelleSpeciale");
+  });
+
+  test("the Fricadelle spéciale is not drawn again once she has it", () => {
+    const game = gameWithUpgrades(bossAboutToFall(), { fricadelle: 1, fricadelleSpeciale: 1 });
+
+    const cards = offeredCards(game);
+
+    expect(cards).not.toContain("fricadelleSpeciale");
+  });
+
+  test("the Coup de fourchette is drawn while she holds the Pic à frites", () => {
+    const cards = offeredCards(gameWithWeapon(bossAboutToFall(), "picAFrites"));
+
+    expect(cards).toContain("forkPush");
+  });
+
+  test("the Coup de fourchette is never drawn while she holds the ketchup or the Fricadelle", () => {
+    const cardsWithKetchup = offeredCards(bossAboutToFall());
+    const cardsWithFricadelle = offeredCards(gameWithWeapon(bossAboutToFall(), "fricadelle"));
+
+    expect([...cardsWithKetchup, ...cardsWithFricadelle]).not.toContain("forkPush");
   });
 });
 
@@ -289,7 +327,7 @@ describe("the highest level of an upgrade", () => {
   });
 
   test("no choice is offered once every upgrade is at its highest level", () => {
-    const game = gameWithUpgrades(bossAboutToFall(), { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0 });
+    const game = gameWithUpgrades(bossAboutToFall(), { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0, forkPush: 1 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
 

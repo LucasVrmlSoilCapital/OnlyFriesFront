@@ -1,16 +1,20 @@
 import { BURGER, ENEMIES, KETCHUP, SPRINT, UPGRADES, WAVES } from "./config";
 import { nextRandom } from "./random";
-import { GameState, StepResult, UpgradeKind, WeaponKind } from "./state";
+import { GameState, StepResult, UpgradeKind, WeaponKind, WeaponUpgradeKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili", "picAFrites", "fricadelle"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili", "picAFrites", "fricadelle", "fricadelleSpeciale", "forkPush"];
 
 const WEAPON_KINDS: WeaponKind[] = ["picAFrites", "fricadelle"];
+
+const WEAPON_OF_UPGRADE: Record<WeaponUpgradeKind, WeaponKind> = { fricadelleSpeciale: "fricadelle", forkPush: "picAFrites" };
 
 // Les cartes qui agissent sur le pot de ketchup ou sur ses giclées.
 const POT_UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "bigPot", "salt"];
 
 export const isWeapon = (kind: UpgradeKind): kind is WeaponKind => (WEAPON_KINDS as UpgradeKind[]).includes(kind);
+
+const isWeaponUpgrade = (kind: UpgradeKind): kind is WeaponUpgradeKind => kind in WEAPON_OF_UPGRADE;
 
 /** `null` tant que la mascotte tire le ketchup. */
 export const heldWeapon = (upgrades: GameState["upgrades"]): WeaponKind | null =>
@@ -68,7 +72,9 @@ export const shotCooldownFactor = (upgrades: GameState["upgrades"]): number => {
   const multiShotFactor = 1 + upgrades.multiShot * UPGRADES.multiShot.addedCooldownShare;
   const weaponFactor = heldWeapon(upgrades) === "picAFrites" ? UPGRADES.picAFrites.cooldownFactor : 1;
 
-  return multiShotFactor * weaponFactor;
+  const forkPushFactor = 1 + upgrades.forkPush * UPGRADES.forkPush.addedCooldownShare;
+
+  return multiShotFactor * weaponFactor * forkPushFactor;
 };
 
 export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRadius + blastLevel * UPGRADES.blast.addedRadius;
@@ -137,6 +143,10 @@ const drawCards = (pool: UpgradeKind[], count: number, randomState: number): { c
 const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => {
   // Une arme prise reste : aucune autre n'est proposée.
   if (isWeapon(kind) && heldWeapon(upgrades) !== null) {
+    return false;
+  }
+
+  if (isWeaponUpgrade(kind) && heldWeapon(upgrades) !== WEAPON_OF_UPGRADE[kind]) {
     return false;
   }
 

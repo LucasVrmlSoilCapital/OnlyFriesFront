@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades } from "../../game/testGames";
+import { gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades, gameWithWeapon } from "../../game/testGames";
 import { createBackdrop } from "./draw/drawScene";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
@@ -357,6 +357,26 @@ describe("a running GameStage that waits for an upgrade", () => {
     expect(screen.getByRole("button").textContent).toBe("ArmeFricadelleRemplace le ketchup : la fricadelle fait 4 dégâts à l'aller et 4 au retour, mais vous la relancez seulement quand elle est revenue1");
   });
 
+  test("the card of the Fricadelle spéciale says what it gives and what it costs", () => {
+    const gameWithFricadelle = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "fricadelle");
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithFricadelle, ["fricadelleSpeciale"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("Fricadelle spécialeAu bout de son vol, la fricadelle éclate et fait 2 dégâts tout autour, mais elle revient plus lentement1");
+  });
+
+  test("the card of the Coup de fourchette says what it gives and what it costs", () => {
+    const gameWithPicAFrites = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithPicAFrites, ["forkPush"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("Coup de fourchetteChaque légume traversé recule, sauf les boss, mais les fourchettes partent moins souvent1");
+  });
+
   test("the card of an upgrade is not marked as a weapon", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
 
@@ -420,7 +440,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 } }));
     expect(screen.queryByRole("button", { name: /Long sprint/ })).not.toBeInTheDocument();
   });
 
@@ -445,7 +465,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 } }));
   });
 
   test("a click in the first moment picks nothing, so that a player who was shooting does not choose by accident", () => {

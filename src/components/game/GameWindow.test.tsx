@@ -42,7 +42,7 @@ let mockStageCount = 0;
 const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
 const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
-const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0 };
+const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 };
 const mockBigPotOnly = { ...mockNoUpgrades, bigPot: 1 };
 const mockSaltOnly = { ...mockNoUpgrades, salt: 1 };
 const mockBigPotAndSalt = { ...mockBigPotOnly, salt: 1 };
@@ -52,6 +52,8 @@ const mockTartareOnly = { ...mockNoUpgrades, tartare: 1 };
 const mockPiliPiliOnly = { ...mockNoUpgrades, piliPili: 1 };
 const mockPicAFritesOnly = { ...mockNoUpgrades, picAFrites: 1, fricadelle: 0 };
 const mockFricadelleAndPotUpgrades = { ...mockNoUpgrades, fricadelle: 1, multiShot: 1, bigPot: 1, salt: 1 };
+const mockFricadelleSpeciale = { ...mockNoUpgrades, fricadelle: 1, fricadelleSpeciale: 1 };
+const mockForkPush = { ...mockNoUpgrades, picAFrites: 1, forkPush: 1 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
   { kind: "samurai", secondsLeft: 4 },
@@ -104,7 +106,7 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
       <button onClick={onQuit}>quitter depuis la pause</button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0 } })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 } })}>
         améliorer la mascotte
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 24, reloadPercent: null, upgrades: mockPickleOnly, pickleReturnSeconds: 0 })}>
@@ -124,6 +126,12 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 6, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockFricadelleAndPotUpgrades, pickleReturnSeconds: 0 })}>
         prendre la fricadelle
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockFricadelleSpeciale, pickleReturnSeconds: 0 })}>
+        prendre la fricadelle spéciale
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockForkPush, pickleReturnSeconds: 0 })}>
+        prendre le coup de fourchette
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
         tirer six fois
@@ -684,6 +692,26 @@ describe("GameWindow", () => {
       "Sel : sans effet avec la Fricadelle",
       "Fricadelle : 4 dégâts à l'aller et 4 au retour, mais un seul lancer à la fois",
     ]);
+  });
+
+  test("the Fricadelle spéciale held says what it gives and what it costs", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle spéciale" }));
+
+    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toContain("Fricadelle spéciale : éclate au bout de son vol, mais revient plus lentement");
+  });
+
+  test("the Coup de fourchette held says what it gives and what it costs", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "prendre le coup de fourchette" }));
+
+    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toContain("Coup de fourchette : repousse les légumes, mais tire encore moins souvent");
   });
 
   test("a used pickle shows when it comes back", () => {
