@@ -43,6 +43,8 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
   };
 };
 
+export const isFryFork = ({ kind }: PlayerShot): boolean => kind === "fryFork";
+
 export const moveShots = (state: GameState): StepResult => {
   let enemies = state.enemies;
   const shots: PlayerShot[] = [];

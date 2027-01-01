@@ -965,6 +965,18 @@ describe("the trail of fire of the pili-pili", () => {
   });
 });
 
+describe("a fork of the Pic à frites in flight", () => {
+  test("is drawn unlike a squirt of ketchup", () => {
+    const fork = { ...flyingShot, kind: "fryFork" as const, piercedEnemyIds: [] };
+    const sceneWithAFork: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [fork] } };
+
+    const pictureWithFork = pictureAfter(sceneWithAFork);
+
+    expect(pictureWithFork).not.toEqual(pictureAfter(sceneWithAShot));
+    expect(pictureWithFork).not.toEqual(pictureAfter(sceneWithoutShot));
+  });
+});
+
 describe("a drop about to vanish", () => {
   const sceneWithDrop = (kind: DropKind, ticksLeft: number): Scene => {
     const drop = { id: 1, kind, position: { x: center.x + 200, y: center.y }, ticksLeft };

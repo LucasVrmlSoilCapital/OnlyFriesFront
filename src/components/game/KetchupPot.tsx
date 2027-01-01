@@ -1,7 +1,9 @@
 import React, { useId } from "react";
+import { WeaponKind } from "../../game";
 import { STICKER_CLASSES } from "../design/stickerClasses";
 import { PALETTE } from "./draw/pen";
 import { GameStats } from "./stats";
+import { upgradeName } from "./upgradeTexts";
 
 // À partir de ce nombre de tirs, le pot attire l'œil.
 const FEW_SHOTS = 6;
@@ -14,13 +16,20 @@ const COUNT_MIN_WIDTH_CLASSES = "min-w-[calc(var(--pot-height)*2/3)]";
 // Le corps du pot, sous son bec : son niveau y monte et y descend.
 const BODY = "M30 40H70Q94 44 94 68V126Q94 146 74 146H26Q6 146 6 126V68Q6 44 30 40Z";
 
-type KetchupPotProps = Pick<GameStats, "shotsLeft" | "reloadPercent"> & { potSize: number };
+// La fourchette à frites, debout sur l'étiquette du pot.
+const FRY_FORK = "M46 124L43 98L40 74H47L49 92H51L53 74H60L57 98L54 124Z";
+
+type KetchupPotProps = Pick<GameStats, "shotsLeft" | "reloadPercent"> & {
+  potSize: number;
+  /** `null` tant que la mascotte tire le ketchup. */
+  weapon: WeaponKind | null;
+};
 
 /**
  * Le ketchup qui reste, en grand pot au coin de la place : les jauges de l'en-tête sont trop discrètes pour lui.
  * Le nombre est au-dessus du pot : à côté, le bloc couvrirait la barre d'un boss sur un petit écran.
  */
-export const KetchupPot: React.FC<KetchupPotProps> = ({ shotsLeft, reloadPercent, potSize }) => {
+export const KetchupPot: React.FC<KetchupPotProps> = ({ shotsLeft, reloadPercent, potSize, weapon }) => {
   const bodyId = useId();
   const isReloading = reloadPercent !== null;
   // Le rechargement remplit le pot à partir de ce qu'il restait.
@@ -40,7 +49,7 @@ export const KetchupPot: React.FC<KetchupPotProps> = ({ shotsLeft, reloadPercent
       </p>
       <span
         role="meter"
-        aria-label="Ketchup"
+        aria-label={weapon ? upgradeName(weapon, 1) : "Ketchup"}
         aria-valuemin={0}
         aria-valuemax={potSize}
         aria-valuenow={shotsLeft}
@@ -68,8 +77,14 @@ export const KetchupPot: React.FC<KetchupPotProps> = ({ shotsLeft, reloadPercent
           </g>
           <path d={BODY} fill="none" />
           <circle cx="50" cy="100" r="21" fill={PALETTE.block} />
-          <circle cx="50" cy="103" r="11" fill={PALETTE.ketchup} strokeWidth="3" />
-          <path d="M43 92l7 4l7 -4M50 96v-7" fill="none" stroke={PALETTE.leaf} strokeWidth="4" strokeLinecap="round" />
+          {weapon === "picAFrites" ? (
+            <path data-testid="pot-label-fork" d={FRY_FORK} fill={PALETTE.cone} strokeWidth="3" transform="rotate(25 50 99)" />
+          ) : (
+            <>
+              <circle cx="50" cy="103" r="11" fill={PALETTE.ketchup} strokeWidth="3" />
+              <path d="M43 92l7 4l7 -4M50 96v-7" fill="none" stroke={PALETTE.leaf} strokeWidth="4" strokeLinecap="round" />
+            </>
+          )}
         </svg>
       </span>
     </div>

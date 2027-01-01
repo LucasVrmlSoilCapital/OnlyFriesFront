@@ -1,6 +1,6 @@
 import { createEnemy } from "../../game/enemies";
 import { CORN_GUN, DROPS, ENEMIES, GameState, Jump, KETCHUP, sightCenter, TickInput } from "../../game";
-import { addDrop, addEnemy, gameWithPlayerAt, IDLE } from "../../game/testGames";
+import { addDrop, addEnemy, gameWithPlayerAt, gameWithWeapon, IDLE } from "../../game/testGames";
 import { cameraOrigin } from "./camera";
 import { createControls } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
@@ -314,6 +314,16 @@ describe("the traces of the fight", () => {
     const scene = play(fired, 10);
 
     expect(scene.stains).toHaveLength(1);
+  });
+
+  test("a fork of the Pic à frites that leaves the map leaves no ketchup behind", () => {
+    const game = gameWithWeapon(gameWithPlayerAt({ x: 40, y: 500 }), "picAFrites");
+
+    const fired = play(sceneOf(game), 1, { ...IDLE, shootAt: { x: 0, y: 500 } });
+    const scene = play(fired, 10);
+
+    expect(scene.stains).toEqual([]);
+    expect(scene.effects.map((effect) => effect.type)).not.toContain("splash");
   });
 
   test("a beaten enemy vanishes with an effect that then goes away", () => {

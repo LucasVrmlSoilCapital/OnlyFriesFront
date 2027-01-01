@@ -13,6 +13,7 @@ import {
   GameEvent,
   GameState,
   isAirborne,
+  isFryFork,
   lostLayersOf,
   Point,
   Shot,
@@ -146,7 +147,8 @@ export const advanceIdleScene = (scene: Scene): Scene => ({ ...scene, frame: sce
 export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const { state: game, events } = stepGame(scene.game, input);
   const stoppedShots = [
-    ...stoppedShotsOf(scene.game.shots, game.shots, "ketchup"),
+    // Une fourchette arrêtée n'éclabousse pas de ketchup.
+    ...stoppedShotsOf(scene.game.shots.filter((shot) => !isFryFork(shot)), game.shots, "ketchup"),
     ...AMMUNITION_KINDS.flatMap((kind) => stoppedShotsOf(shotsOfKind(scene.game, kind), game.enemyShots, kind)),
   ];
   const ongoingEffects = scene.effects

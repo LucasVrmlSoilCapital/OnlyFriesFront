@@ -1,4 +1,4 @@
-import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, hasPickle, isCrying, lostLayersOf, MAP, Point, speedUpReceivedBy, PiliPiliFlame, TrailFlame } from "../../../game";
+import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, hasPickle, isCrying, isFryFork, lostLayersOf, MAP, Point, speedUpReceivedBy, PiliPiliFlame, TrailFlame } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -7,7 +7,7 @@ import { autoAimOf, Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToTh
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
 import { drawFlame, drawPiliPiliFlame, drawPiliPiliScorch, drawTrailScorch } from "./fire";
-import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawFryFork, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot } from "./mascot";
 import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
 import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
@@ -131,7 +131,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
-        .forEach((shot) => drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
+        .forEach((shot) => (isFryFork(shot) ? drawFryFork(ctx, shot) : drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 })));
       game.enemyShots.forEach((shot) => drawEnemyShot(ctx, spriteCache, shot, frame));
       game.bigLeaves.forEach((leaf) => drawBigLeaf(ctx, leaf, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));

@@ -483,6 +483,16 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.75)" });
   });
 
+  test("the pot shows the Pic à frites once it is held", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "prendre le pic à frites" }));
+
+    expect(screen.getByRole("meter", { name: "Pic à frites" })).toHaveAttribute("aria-valuenow", "18");
+    expect(screen.getByTestId("pot-label-fork")).toBeInTheDocument();
+  });
+
   test("during a reload the pot fills up from the shots left, and says it reloads", () => {
     render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));

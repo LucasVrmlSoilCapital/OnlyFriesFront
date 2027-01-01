@@ -74,6 +74,27 @@ export const drawStain = (ctx: Ctx, { id, position, splat, size }: Stain) => {
   );
 };
 
+// La fourchette à frites, vue de dessus, pointes vers l'avant.
+const FRY_FORK = [
+  { x: -30, y: -5 }, { x: -6, y: -9 }, { x: 28, y: -10 }, { x: 28, y: -4 }, { x: 5, y: -2.5 },
+  { x: 5, y: 2.5 }, { x: 28, y: 4 }, { x: 28, y: 10 }, { x: -6, y: 9 }, { x: -30, y: 5 },
+];
+
+/** La petite fourchette du pic à frites, qui file les pointes en avant. */
+export const drawFryFork = (ctx: Ctx, shot: Shot) => {
+  const { floor, angle } = headingOf(shot);
+  fillShape(ctx, ellipse(floor.x, floor.y, 15, 5), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(angle);
+    },
+    () => drawShape(ctx, polygon(FRY_FORK), PALETTE.cone, LINE),
+  );
+};
+
 /** Une giclée de ketchup allongée dans le sens du tir, avec ses gouttes. */
 export const drawKetchupShot = (ctx: Ctx, shot: Shot, { frame, isSpicy }: { frame: number; isSpicy: boolean }) => {
   const { floor, angle } = headingOf(shot);
