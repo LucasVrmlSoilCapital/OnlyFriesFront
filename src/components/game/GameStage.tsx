@@ -34,7 +34,8 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
         aria-label="Le terrain de jeu"
         className={`h-full w-full object-contain ${props.isStarted && !isPaused && !gameAtChoice ? "cursor-none" : ""}`}
       />
-      <div className="pointer-events-none absolute" style={DRAWING_BOX_STYLE}>
+      {/* `data-choice` dit aux blocs posés sur le dessin que le choix d'une amélioration est ouvert. */}
+      <div className="group pointer-events-none absolute" data-choice={gameAtChoice ? "" : undefined} style={DRAWING_BOX_STYLE}>
         {props.children}
       </div>
       {gameAtChoice && !isPaused && (

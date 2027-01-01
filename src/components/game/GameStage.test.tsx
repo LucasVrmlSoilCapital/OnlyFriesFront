@@ -4,6 +4,7 @@ import { gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades } from "../../gam
 import { createBackdrop } from "./draw/drawScene";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
+import { KetchupPot } from "./KetchupPot";
 import * as scene from "./scene";
 
 const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {}, onPauseChange: () => {}, onQuit: () => {} };
@@ -167,6 +168,18 @@ describe("a running GameStage", () => {
     nextFrame();
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: false }));
+  });
+
+  test("the ketchup pot stays shown while no upgrade choice is open", () => {
+    render(
+      <GameStage isStarted isEndScreenShown={false} {...callbacks}>
+        <KetchupPot shotsLeft={24} reloadPercent={null} potSize={24} weapon={null} />
+      </GameStage>,
+    );
+
+    nextFrame();
+
+    expect(screen.getByTestId("ketchup-pot").parentElement).not.toHaveAttribute("data-choice");
   });
 });
 
@@ -364,6 +377,21 @@ describe("a running GameStage that waits for an upgrade", () => {
     // Ce qui suit dans la page est peint par-dessus.
     const block = screen.getByText("bloc posé");
     expect(block.compareDocumentPosition(screen.getByText("Boss battu !"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("on a phone, the ketchup pot is hidden during the upgrade choice", () => {
+    render(
+      <GameStage isStarted isEndScreenShown={false} {...callbacks}>
+        <KetchupPot shotsLeft={24} reloadPercent={null} potSize={24} weapon={null} />
+      </GameStage>,
+    );
+
+    nextFrame();
+
+    const pot = screen.getByTestId("ketchup-pot");
+    expect(pot.parentElement).toHaveClass("group");
+    expect(pot.parentElement).toHaveAttribute("data-choice");
+    expect(pot).toHaveClass("max-sm:group-data-[choice]:invisible");
   });
 
   test("the title of the choice says that the friterie serves", () => {

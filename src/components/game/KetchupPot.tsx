@@ -38,9 +38,10 @@ export const KetchupPot: React.FC<KetchupPotProps> = ({ shotsLeft, reloadPercent
   const isLow = !isReloading && shotsLeft <= FEW_SHOTS;
 
   return (
+    // Sur téléphone, le titre du choix est sur le dessin : le nombre de tirs se verrait à travers lui.
     <div
       data-testid="ketchup-pot"
-      className={`${POT_HEIGHT_VARIABLE_CLASSES} pointer-events-none absolute bottom-between right-between flex origin-bottom-right flex-col items-end gap-tight font-display ${isLow ? "motion-safe:animate-ketchup-low" : ""}`}
+      className={`${POT_HEIGHT_VARIABLE_CLASSES} max-sm:group-data-[choice]:invisible pointer-events-none absolute bottom-between right-between flex origin-bottom-right flex-col items-end gap-tight font-display ${isLow ? "motion-safe:animate-ketchup-low" : ""}`}
     >
       {/* Le niveau dit déjà le nombre de tirs à un lecteur d'écran. */}
       {/* La pastille penchée et le grand chiffre préviennent aussi qui a coupé les animations. */}
