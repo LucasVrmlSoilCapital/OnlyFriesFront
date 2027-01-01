@@ -2,6 +2,11 @@
 export const en = {
   // common
   common: {
+    errorTag: "ERROR",
+    infoTag: "INFO",
+    closedTag: "CLOSED",
+    cancel: "Cancel",
+    close: "Close",
     loading: "Loading",
     backToStartPage: "Back to the start page",
     topBar: {
@@ -38,6 +43,35 @@ export const en = {
 
   // signIn
   signIn: {
+    signInForm: {
+      title: "Sign in",
+      intro: "Sign in to order.",
+      submit: "Sign in",
+      switchToSignUp: "No account? Sign up",
+    },
+    signUpForm: {
+      title: "Create an account",
+      intro: "Create your account to order.",
+      submit: "Sign up",
+      switchToSignIn: "Already have an account? Sign in",
+    },
+    submitting: "Loading...",
+    email: {
+      label: "Email address",
+      placeholder: "your@email.com",
+      alreadyUsed: "An account with this email already exists.",
+    },
+    password: {
+      label: "Password",
+      placeholder: "Your password",
+      tooShort_one: "The password must have at least {{count}} character.",
+      tooShort_other: "The password must have at least {{count}} characters.",
+    },
+    failure: {
+      signInFailed: "Wrong email or password.",
+      signUpFailed: "The account could not be created. Try again.",
+      emailToConfirm: "Account created. Confirm your address from the email you received, then sign in.",
+    },
   },
 
   // start

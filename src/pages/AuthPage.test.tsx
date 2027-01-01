@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AuthApiError, AuthWeakPasswordError } from "@supabase/supabase-js";
 import { AuthPage } from "./AuthPage";
+import { renderIn } from "../testLanguage";
 
 const mockSignIn = vi.fn();
 const mockSignUp = vi.fn();
@@ -22,7 +23,7 @@ vi.mock(
 
 const authBlock = (title: string) => within(screen.getByRole("region", { name: title }));
 
-const switchToSignUp = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte ? S'inscrire" }));
+const switchToSignUp = () => fireEvent.click(screen.getByRole("button", { name: "No account? Sign up" }));
 
 const camille = { email: "camille@example.com", password: "frites" };
 
@@ -30,7 +31,15 @@ const wrongCredentialsError = new AuthApiError("Invalid login credentials", 400,
 
 const emailAlreadyUsedError = new AuthApiError("User already registered", 422, "user_already_exists");
 
-const submitAs = (buttonName: "Se connecter" | "S'inscrire", { email, password }: typeof camille) => {
+const submitAs = (buttonName: "Sign in" | "Sign up", { email, password }: typeof camille) => {
+  fireEvent.change(screen.getByLabelText("Email address"), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } });
+  fireEvent.click(screen.getByRole("button", { name: buttonName }));
+};
+
+const switchToSignUpInFrench = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte ? S'inscrire" }));
+
+const submitInFrench = (buttonName: "Se connecter" | "S'inscrire", { email, password }: typeof camille) => {
   fireEvent.change(screen.getByLabelText("Adresse email"), { target: { value: email } });
   fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: buttonName }));
@@ -38,7 +47,7 @@ const submitAs = (buttonName: "Se connecter" | "S'inscrire", { email, password }
 
 const noAnswer = () => new Promise(() => {});
 
-const emailToConfirmMessage = "Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.";
+const emailToConfirmMessage = "Account created. Confirm your address from the email you received, then sign in.";
 
 describe("AuthPage", () => {
   beforeEach(() => {
@@ -48,15 +57,123 @@ describe("AuthPage", () => {
   test("the sign-in block holds the hungry mascot, the title, its text, the fields, the button and the link to sign up", () => {
     render(<AuthPage />);
 
-    const block = within(screen.getByRole("region", { name: "Connexion" }));
+    const block = within(screen.getByRole("region", { name: "Sign in" }));
     expect(block.getByTestId("auth-mascot")).toHaveAttribute("src", "/mascot/hungry.svg");
-    expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Connexion");
+    expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in");
+    expect(block.getByText("Sign in to order.")).toBeInTheDocument();
+    expect(block.getByLabelText("Email address")).toHaveAttribute("type", "email");
+    expect(block.getByLabelText("Password")).toHaveAttribute("type", "password");
+    expect(block.getByRole("button", { name: "Sign in" })).toHaveAttribute("type", "submit");
+    expect(block.getByRole("button", { name: "No account? Sign up" })).toHaveAttribute("type", "button");
+    expect(screen.queryByText("or")).not.toBeInTheDocument();
+  });
+
+  test("the fields ask for an email address and a password", () => {
+    render(<AuthPage />);
+
+    expect(screen.getByLabelText("Email address")).toHaveAttribute("placeholder", "your@email.com");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("placeholder", "Your password");
+  });
+
+  test("while the answer is awaited, the button says it is loading", () => {
+    mockSignIn.mockImplementation(noAnswer);
+    render(<AuthPage />);
+
+    submitAs("Sign in", camille);
+
+    // The spinner inside the button is named Loading too.
+    expect(screen.getByRole("button", { name: /Loading\.\.\./ })).toBeDisabled();
+  });
+
+  test("a failed sign-in is tagged ERROR", async () => {
+    mockSignIn.mockResolvedValue({ error: wrongCredentialsError });
+    render(<AuthPage />);
+
+    submitAs("Sign in", camille);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("ERROR");
+  });
+
+  test("an account to confirm is tagged INFO", async () => {
+    mockSignUp.mockResolvedValue({ error: null });
+    mockSignIn.mockResolvedValue({ error: new AuthApiError("Email not confirmed", 400, "email_not_confirmed") });
+    render(<AuthPage />);
+    switchToSignUp();
+
+    submitAs("Sign up", camille);
+
+    expect(await authBlock("Create an account").findByText("INFO")).toBeInTheDocument();
+  });
+
+  test("in French, the button says it is loading in French", () => {
+    mockSignIn.mockImplementation(noAnswer);
+    renderIn("fr", <AuthPage />);
+
+    submitInFrench("Se connecter", camille);
+
+    expect(screen.getByRole("button", { name: /Chargement\.\.\./ })).toBeDisabled();
+  });
+
+  test("in French, an email already used is explained in French", async () => {
+    mockSignUp.mockResolvedValue({ error: emailAlreadyUsedError });
+    renderIn("fr", <AuthPage />);
+    switchToSignUpInFrench();
+
+    submitInFrench("S'inscrire", camille);
+
+    expect(await screen.findByText("Un compte existe déjà avec cet email.")).toBeInTheDocument();
+  });
+
+  test("in French, a refused account is explained in French", async () => {
+    mockSignUp.mockResolvedValue({ error: new AuthApiError("Signups not allowed for this instance", 422, "signup_disabled") });
+    renderIn("fr", <AuthPage />);
+    switchToSignUpInFrench();
+
+    submitInFrench("S'inscrire", camille);
+
+    expect(await screen.findByText("Le compte n'a pas pu être créé. Réessayez.")).toBeInTheDocument();
+  });
+
+  test("in French, an account to confirm is explained in French", async () => {
+    mockSignUp.mockResolvedValue({ error: null });
+    mockSignIn.mockResolvedValue({ error: new AuthApiError("Email not confirmed", 400, "email_not_confirmed") });
+    renderIn("fr", <AuthPage />);
+    switchToSignUpInFrench();
+
+    submitInFrench("S'inscrire", camille);
+
+    expect(
+      await screen.findByText("Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.")
+    ).toBeInTheDocument();
+  });
+
+  test("in French, the sign-in block shows its texts in French", async () => {
+    mockSignIn.mockResolvedValue({ error: wrongCredentialsError });
+    renderIn("fr", <AuthPage />);
+
+    submitInFrench("Se connecter", camille);
+
+    const block = authBlock("Connexion");
+    expect(await block.findByRole("alert")).toHaveTextContent("ERREUREmail ou mot de passe incorrect.");
     expect(block.getByText("Connectez-vous pour commander.")).toBeInTheDocument();
-    expect(block.getByLabelText("Adresse email")).toHaveAttribute("type", "email");
-    expect(block.getByLabelText("Mot de passe")).toHaveAttribute("type", "password");
-    expect(block.getByRole("button", { name: "Se connecter" })).toHaveAttribute("type", "submit");
-    expect(block.getByRole("button", { name: "Pas de compte ? S'inscrire" })).toHaveAttribute("type", "button");
-    expect(screen.queryByText("ou")).not.toBeInTheDocument();
+    expect(block.getByLabelText("Adresse email")).toHaveAttribute("placeholder", "votre@email.com");
+    expect(block.getByLabelText("Mot de passe")).toHaveAttribute("placeholder", "Votre mot de passe");
+    expect(block.getByRole("button", { name: "Pas de compte ? S'inscrire" })).toBeInTheDocument();
+  });
+
+  test("in French, the sign-up block shows its texts in French", async () => {
+    mockSignUp.mockResolvedValue({
+      error: new AuthWeakPasswordError("Password should be at least 6 characters.", 422, ["length"]),
+    });
+    renderIn("fr", <AuthPage />);
+    switchToSignUpInFrench();
+
+    submitInFrench("S'inscrire", camille);
+
+    const block = authBlock("Créer un compte");
+    expect(await block.findByRole("alert")).toHaveTextContent("Le mot de passe doit compter au moins 6 caractères.");
+    expect(block.getByText("Créez votre compte pour commander.")).toBeInTheDocument();
+    expect(block.getByRole("button", { name: "Déjà un compte ? Se connecter" })).toBeInTheDocument();
   });
 
   test("the page is yellow, also under the awning trim of the top bar", () => {
@@ -70,11 +187,11 @@ describe("AuthPage", () => {
 
     switchToSignUp();
 
-    const block = within(screen.getByRole("region", { name: "Créer un compte" }));
-    expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Créer un compte");
-    expect(block.getByText("Créez votre compte pour commander.")).toBeInTheDocument();
-    expect(block.getByRole("button", { name: "S'inscrire" })).toHaveAttribute("type", "submit");
-    expect(block.getByRole("button", { name: "Déjà un compte ? Se connecter" })).toHaveAttribute("type", "button");
+    const block = within(screen.getByRole("region", { name: "Create an account" }));
+    expect(block.getByRole("heading", { level: 1 })).toHaveTextContent("Create an account");
+    expect(block.getByText("Create your account to order.")).toBeInTheDocument();
+    expect(block.getByRole("button", { name: "Sign up" })).toHaveAttribute("type", "submit");
+    expect(block.getByRole("button", { name: "Already have an account? Sign in" })).toHaveAttribute("type", "button");
   });
 
   test("a person who signs in lands on the page first asked for", async () => {
@@ -82,7 +199,7 @@ describe("AuthPage", () => {
     mockSignIn.mockResolvedValue({ error: null });
     render(<AuthPage />);
 
-    submitAs("Se connecter", camille);
+    submitAs("Sign in", camille);
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
     expect(mockSignIn).toHaveBeenCalledWith(camille.email, camille.password);
@@ -95,7 +212,7 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/session/FRITE7"));
     expect(mockSignUp).toHaveBeenCalledWith(camille.email, camille.password);
@@ -106,10 +223,10 @@ describe("AuthPage", () => {
     mockSignIn.mockResolvedValue({ error: wrongCredentialsError });
     render(<AuthPage />);
 
-    submitAs("Se connecter", camille);
+    submitAs("Sign in", camille);
 
-    const banner = await authBlock("Connexion").findByRole("alert");
-    expect(banner).toHaveTextContent("Email ou mot de passe incorrect.");
+    const banner = await authBlock("Sign in").findByRole("alert");
+    expect(banner).toHaveTextContent("Wrong email or password.");
     expect(screen.queryByText(wrongCredentialsError.message)).not.toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -119,12 +236,12 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Adresse email")).toHaveAccessibleDescription("Un compte existe déjà avec cet email.")
+      expect(screen.getByLabelText("Email address")).toHaveAccessibleDescription("An account with this email already exists.")
     );
-    expect(screen.getByLabelText("Mot de passe")).not.toHaveAccessibleDescription();
+    expect(screen.getByLabelText("Password")).not.toHaveAccessibleDescription();
     expect(screen.queryByText(emailAlreadyUsedError.message)).not.toBeInTheDocument();
     expect(mockSignIn).not.toHaveBeenCalled();
   });
@@ -136,14 +253,14 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Mot de passe")).toHaveAccessibleDescription(
-        "Le mot de passe doit compter au moins 6 caractères."
+      expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(
+        "The password must have at least 6 characters."
       )
     );
-    expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
+    expect(screen.getByLabelText("Email address")).not.toHaveAccessibleDescription();
     expect(screen.queryByText("Password should be at least 6 characters.")).not.toBeInTheDocument();
   });
 
@@ -152,11 +269,11 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
-    const banner = await authBlock("Créer un compte").findByRole("alert");
-    expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
-    expect(screen.getByLabelText("Mot de passe")).not.toHaveAccessibleDescription();
+    const banner = await authBlock("Create an account").findByRole("alert");
+    expect(banner).toHaveTextContent("The account could not be created. Try again.");
+    expect(screen.getByLabelText("Password")).not.toHaveAccessibleDescription();
   });
 
   test("any other sign-up failure shows a red banner in the block, never the message of Supabase", async () => {
@@ -164,10 +281,10 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
-    const banner = await authBlock("Créer un compte").findByRole("alert");
-    expect(banner).toHaveTextContent("Le compte n'a pas pu être créé. Réessayez.");
+    const banner = await authBlock("Create an account").findByRole("alert");
+    expect(banner).toHaveTextContent("The account could not be created. Try again.");
     expect(screen.queryByText("Signups not allowed for this instance")).not.toBeInTheDocument();
   });
 
@@ -177,9 +294,9 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
-    expect(await authBlock("Créer un compte").findByText(emailToConfirmMessage)).toBeInTheDocument();
+    expect(await authBlock("Create an account").findByText(emailToConfirmMessage)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByText("Email not confirmed")).not.toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -189,10 +306,10 @@ describe("AuthPage", () => {
     mockSignIn.mockResolvedValueOnce({ error: wrongCredentialsError });
     mockSignIn.mockImplementation(noAnswer);
     render(<AuthPage />);
-    submitAs("Se connecter", camille);
+    submitAs("Sign in", camille);
     await screen.findByRole("alert");
 
-    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -202,19 +319,19 @@ describe("AuthPage", () => {
     mockSignUp.mockImplementation(noAnswer);
     render(<AuthPage />);
     switchToSignUp();
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
     await screen.findByRole("alert");
 
-    fireEvent.click(screen.getByRole("button", { name: "S'inscrire" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
+    expect(screen.getByLabelText("Email address")).not.toHaveAccessibleDescription();
   });
 
   test("a banner leaves when the person switches mode", async () => {
     mockSignIn.mockResolvedValue({ error: wrongCredentialsError });
     render(<AuthPage />);
-    submitAs("Se connecter", camille);
+    submitAs("Sign in", camille);
     await screen.findByRole("alert");
 
     switchToSignUp();
@@ -226,22 +343,22 @@ describe("AuthPage", () => {
     mockSignUp.mockResolvedValue({ error: emailAlreadyUsedError });
     render(<AuthPage />);
     switchToSignUp();
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
     await screen.findByRole("alert");
 
-    fireEvent.click(screen.getByRole("button", { name: "Déjà un compte ? Se connecter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Already have an account? Sign in" }));
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Adresse email")).not.toHaveAccessibleDescription();
+    expect(screen.getByLabelText("Email address")).not.toHaveAccessibleDescription();
   });
 
   test("the block shakes when a sign-in fails, only when motion is not reduced", async () => {
     mockSignIn.mockResolvedValue({ error: wrongCredentialsError });
     render(<AuthPage />);
-    const block = screen.getByRole("region", { name: "Connexion" });
+    const block = screen.getByRole("region", { name: "Sign in" });
     expect(block).not.toHaveClass("motion-safe:animate-shake");
 
-    submitAs("Se connecter", camille);
+    submitAs("Sign in", camille);
 
     await screen.findByRole("alert");
     expect(block).toHaveClass("motion-safe:animate-shake");
@@ -250,11 +367,11 @@ describe("AuthPage", () => {
   test("the block shakes again at each failed sign-in", async () => {
     mockSignIn.mockResolvedValue({ error: wrongCredentialsError });
     render(<AuthPage />);
-    const block = screen.getByRole("region", { name: "Connexion" });
-    submitAs("Se connecter", camille);
+    const block = screen.getByRole("region", { name: "Sign in" });
+    submitAs("Sign in", camille);
     await screen.findByRole("alert");
 
-    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(block).not.toHaveClass("motion-safe:animate-shake");
     await screen.findByRole("alert");
@@ -266,9 +383,9 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     switchToSignUp();
 
-    submitAs("S'inscrire", camille);
+    submitAs("Sign up", camille);
 
     await screen.findByRole("alert");
-    expect(screen.getByRole("region", { name: "Créer un compte" })).not.toHaveClass("motion-safe:animate-shake");
+    expect(screen.getByRole("region", { name: "Create an account" })).not.toHaveClass("motion-safe:animate-shake");
   });
 });
