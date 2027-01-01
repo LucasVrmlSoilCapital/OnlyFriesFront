@@ -8,9 +8,12 @@ import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 const HIGHEST_TONGUE = 38;
 const LINE = 2;
 const FRAMES_PER_FLICKER = 8;
+// La taille de la langue du milieu et de celle du cœur, en part de la taille de la langue extérieure.
+const MIDDLE_SHARE = 0.68;
+const HEART_SHARE = 0.38;
 
 // La marque au sol est aussi large que le rond où le feu brûle.
-const scorchOf = (radius: number) => {
+const scorchOf = (radius: number, { edge, heart }: { edge: string; heart: string }) => {
   const halfWidth = radius * FLOOR_RADIUS;
   const halfHeight = halfWidth / 2;
   const box: SpriteBox = {
@@ -20,14 +23,17 @@ const scorchOf = (radius: number) => {
     bottom: Math.ceil(halfHeight + LINE),
   };
   const paint = (ctx: Ctx) => {
-    fillShape(ctx, ellipse(0, 0, halfWidth, halfHeight), "rgba(52, 25, 10, 0.55)");
-    fillShape(ctx, ellipse(0, 0, halfWidth * 0.6, halfHeight * 0.6), "rgba(255, 74, 28, 0.55)");
+    fillShape(ctx, ellipse(0, 0, halfWidth, halfHeight), edge);
+    fillShape(ctx, ellipse(0, 0, halfWidth * 0.6, halfHeight * 0.6), heart);
   };
 
   return { box, paint };
 };
 
-const TRAIL_SCORCH: KeptDrawing = { key: "trail scorch", ...scorchOf(FIRE_TRAIL.radius) };
+const TRAIL_SCORCH: KeptDrawing = {
+  key: "trail scorch",
+  ...scorchOf(FIRE_TRAIL.radius, { edge: "rgba(52, 25, 10, 0.55)", heart: "rgba(255, 74, 28, 0.55)" }),
+};
 const FLAME_BOX: SpriteBox = { ...TRAIL_SCORCH.box, top: -Math.ceil(HIGHEST_TONGUE + LINE) };
 
 interface Tongue {
@@ -56,26 +62,46 @@ export const drawTrailScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: Trail
   drawKeptZone(ctx, spriteCache, flame, { drawing: TRAIL_SCORCH, opacity: 1, stretch: 1 });
 
 /** Les flammes pointues d'un feu, qui vacillent. */
-export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) => {
-  // Deux feux voisins ne vacillent pas ensemble.
-  const pictureIndex = Math.floor((frame + flame.id * 5) / FRAMES_PER_FLICKER) % FLAME_PICTURES.length;
-  const paint = (spriteCtx: Ctx) => FLAME_PICTURES[pictureIndex].forEach((tongue) => paintTongue(spriteCtx, tongue));
+export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) =>
+  drawFlickeringFlame(ctx, spriteCache, flame, frame, { keyPrefix: "flame", box: FLAME_BOX, pictures: FLAME_PICTURES, paintTongue: paintChiliTongue });
 
-  drawKeptZone(ctx, spriteCache, flame, { drawing: { key: `flame ${pictureIndex}`, box: FLAME_BOX, paint }, opacity: 1, stretch: 1 });
+interface FlameStyle {
+  /** Le début de la clé des images gardées. */
+  keyPrefix: string;
+  box: SpriteBox;
+  /** Les images entre lesquelles la flamme vacille, les langues du fond d'abord. */
+  pictures: Tongue[][];
+  paintTongue: (ctx: Ctx, tongue: Tongue) => void;
+}
+
+const drawFlickeringFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number, { keyPrefix, box, pictures, paintTongue }: FlameStyle) => {
+  // Deux feux voisins ne vacillent pas ensemble.
+  const pictureIndex = Math.floor((frame + flame.id * 5) / FRAMES_PER_FLICKER) % pictures.length;
+  const paint = (spriteCtx: Ctx) => pictures[pictureIndex].forEach((tongue) => paintTongue(spriteCtx, tongue));
+
+  drawKeptZone(ctx, spriteCache, flame, { drawing: { key: `${keyPrefix} ${pictureIndex}`, box, paint }, opacity: 1, stretch: 1 });
 };
 
 // Trois pointes l'une dans l'autre : le rouge, l'orange et le cœur jaune.
-const paintTongue = (ctx: Ctx, tongue: Tongue) => {
-  drawShape(ctx, tonguePath(tongue, 1), PALETTE.chiliHot, LINE);
-  fillShape(ctx, tonguePath(tongue, 0.68), PALETTE.samurai);
-  fillShape(ctx, tonguePath(tongue, 0.38), PALETTE.flame);
+const paintChiliTongue = (ctx: Ctx, tongue: Tongue) =>
+  paintNestedTongue(ctx, tongue, chiliTonguePath, { edge: PALETTE.chiliHot, middle: PALETTE.samurai, heart: PALETTE.flame });
+
+// La même forme trois fois, de plus en plus petite.
+const paintNestedTongue = (
+  ctx: Ctx,
+  tongue: Tongue,
+  tonguePathOf: (tongue: Tongue, share: number) => Path2D,
+  { edge, middle, heart }: { edge: string; middle: string; heart: string },
+) => {
+  drawShape(ctx, tonguePathOf(tongue, 1), edge, LINE);
+  fillShape(ctx, tonguePathOf(tongue, MIDDLE_SHARE), middle);
+  fillShape(ctx, tonguePathOf(tongue, HEART_SHARE), heart);
 };
 
 // Une goutte la pointe en haut, avec un crochet sur un flanc : la silhouette d'une flamme.
-const tonguePath = ({ x, y, height, lean }: Tongue, share: number): Path2D => {
-  const tall = height * share;
-  const wide = 9 * share;
-  const tip = x + lean * share;
+const chiliTonguePath = (tongue: Tongue, share: number): Path2D => {
+  const { x, y } = tongue;
+  const { tall, wide, tip } = tongueSizeOf(tongue, share);
 
   return new Path2D(
     `M${x - wide} ${y}Q${x - wide * 1.2} ${y - tall * 0.45} ${x - wide * 0.3} ${y - tall * 0.55}` +
@@ -84,3 +110,6 @@ const tonguePath = ({ x, y, height, lean }: Tongue, share: number): Path2D => {
       `Q${x + wide * 1.3} ${y - tall * 0.2} ${x + wide} ${y}Q${x} ${y + wide * 0.6} ${x - wide} ${y}Z`,
   );
 };
+
+// La hauteur, la demi-largeur et la place de la pointe d'une langue réduite à la part `share`.
+const tongueSizeOf = ({ x, height, lean }: Tongue, share: number) => ({ tall: height * share, wide: 9 * share, tip: x + lean * share });
