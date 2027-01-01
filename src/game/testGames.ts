@@ -3,7 +3,7 @@ import { createGame } from "./createGame";
 import { createDrop } from "./drops";
 import { createEnemy } from "./enemies";
 import { stepGame } from "./stepGame";
-import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput, UpgradeKind } from "./state";
+import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput, UpgradeKind, WeaponKind } from "./state";
 
 export const IDLE: TickInput = { move: { x: 0, y: 0 }, shootAt: null, isAutoShot: false, throwAt: null, isReloadKeyPressed: false, isSprintKeyHeld: false };
 
@@ -35,6 +35,9 @@ export const gameWithUpgrades = (game: GameState, upgrades: Partial<GameState["u
   ...game,
   upgrades: { ...game.upgrades, ...upgrades },
 });
+
+/** La partie avec cette arme en main. */
+export const gameWithWeapon = (game: GameState, weapon: WeaponKind): GameState => gameWithUpgrades(game, { [weapon]: 1 });
 
 /** La partie qui attend que le joueur choisisse l'une de ces cartes. */
 export const gameAwaitingOffer = (game: GameState, offer: UpgradeKind[]): GameState => ({

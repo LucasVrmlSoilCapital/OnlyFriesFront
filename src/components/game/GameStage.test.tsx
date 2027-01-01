@@ -324,6 +324,24 @@ describe("a running GameStage that waits for an upgrade", () => {
     expect(screen.getByRole("button").textContent).toBe("Pili-piliLe sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en 9 s au lieu de 6 s1");
   });
 
+  test("the card of the Pic à frites is marked as a weapon, and says what it gives and what it costs", () => {
+    const game = gameAwaitingOffer(gameWithPlayerAt({ x: 500, y: 500 }), ["picAFrites"]);
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("ArmePic à fritesRemplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part 2 fois moins souvent1");
+  });
+
+  test("the card of an upgrade is not marked as a weapon", () => {
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.queryByText("Arme")).not.toBeInTheDocument();
+  });
+
   test("what is laid on the drawing stays under the upgrade choice", () => {
     render(
       <GameStage isStarted isEndScreenShown={false} {...callbacks}>
@@ -343,7 +361,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByText("La friterie vous sert. Une seule amélioration !")).toBeInTheDocument();
+    expect(screen.getByText("La friterie vous sert. Un seul choix !")).toBeInTheDocument();
   });
 
   test("Agria is shown on the upgrade choice", () => {
@@ -364,7 +382,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0 } }));
     expect(screen.queryByRole("button", { name: /Long sprint/ })).not.toBeInTheDocument();
   });
 
@@ -389,7 +407,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0 } }));
   });
 
   test("a click in the first moment picks nothing, so that a player who was shooting does not choose by accident", () => {

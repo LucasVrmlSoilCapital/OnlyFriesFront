@@ -11,6 +11,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   pickle: ["Cornichon"],
   tartare: ["Tartare"],
   piliPili: ["Pili-pili"],
+  picAFrites: ["Pic à frites"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -43,6 +44,8 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `Chaque légume battu laisse pendant ${secondsText(UPGRADES.tartare.puddleTicks)} s une flaque qui ralentit les légumes, mais pas les boss`;
     case "piliPili":
       return `Le sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s au lieu de ${secondsText(SPRINT.refillTicks)} s`;
+    case "picAFrites":
+      return `Remplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
   }
 };
 
@@ -66,6 +69,8 @@ export const heldUpgradeSummary = (
       return `flaques de ${secondsText(UPGRADES.tartare.puddleTicks)} s qui ralentissent les légumes`;
     case "piliPili":
       return `le sprint brûle les légumes, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s`;
+    case "picAFrites":
+      return `traverse les légumes, mais tire ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
     case "multiShot":
     case "blast":
     case "sprint":
@@ -73,5 +78,7 @@ export const heldUpgradeSummary = (
   }
 };
 
+const secondsText = (ticks: number): string => frenchNumber(ticks / TICKS_PER_SECOND);
+
 // Avec la virgule des décimales françaises.
-const secondsText = (ticks: number): string => (ticks / TICKS_PER_SECOND).toLocaleString("fr-FR");
+const frenchNumber = (value: number): string => value.toLocaleString("fr-FR");

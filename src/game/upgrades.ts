@@ -1,9 +1,17 @@
-import { BURGER, ENEMIES, KETCHUP, SPRINT, UPGRADES } from "./config";
+import { BURGER, ENEMIES, KETCHUP, SPRINT, UPGRADES, WAVES } from "./config";
 import { nextRandom } from "./random";
-import { GameState, StepResult, UpgradeKind } from "./state";
+import { GameState, StepResult, UpgradeKind, WeaponKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili", "picAFrites"];
+
+const WEAPON_KINDS: WeaponKind[] = ["picAFrites"];
+
+export const isWeapon = (kind: UpgradeKind): kind is WeaponKind => (WEAPON_KINDS as UpgradeKind[]).includes(kind);
+
+/** `null` tant que la mascotte tire le ketchup. */
+export const heldWeapon = (upgrades: GameState["upgrades"]): WeaponKind | null =>
+  WEAPON_KINDS.find((kind) => upgrades[kind] > 0) ?? null;
 
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
@@ -66,20 +74,54 @@ export const potReloadTicks = (bigPotLevel: number): number => (bigPotLevel > 0 
 
 export const ketchupShotDamage = (saltLevel: number): number => (saltLevel > 0 ? UPGRADES.salt.shotDamage : KETCHUP.damage);
 
-/** Tire au sort les cartes de l'offre, sans doublon, parmi celles que le joueur peut encore prendre. */
-const drawOffer = ({ upgrades, randomState }: GameState): { offer: UpgradeKind[]; randomState: number } => {
+/**
+ * Tire au sort les cartes de l'offre, sans doublon, parmi celles que le joueur peut encore prendre. L'offre qui suit le
+ * premier boss contient toujours une carte d'arme, tant que le joueur n'a pas d'arme.
+ */
+const drawOffer = ({ upgrades, randomState, waveNumber }: GameState): { offer: UpgradeKind[]; randomState: number } => {
   const cardsLeft = UPGRADE_KINDS.filter((kind) => canChooseUpgrade(upgrades, kind));
-  const offer: UpgradeKind[] = [];
+  const isFirstBossWave = waveNumber === WAVES.boss.everyWaves;
+  if (isFirstBossWave) {
+    return drawOfferWithOneWeapon(cardsLeft, randomState);
+  }
+
+  const { cards, randomState: nextRandomState } = drawCards(cardsLeft, UPGRADES.cardsPerOffer, randomState);
+
+  return { offer: cards, randomState: nextRandomState };
+};
+
+const drawOfferWithOneWeapon = (cardsLeft: UpgradeKind[], randomState: number): { offer: UpgradeKind[]; randomState: number } => {
+  const weaponDraw = drawCards(cardsLeft.filter(isWeapon), 1, randomState);
+  const otherCards = cardsLeft.filter((kind) => !isWeapon(kind));
+  const otherCardsDraw = drawCards(otherCards, UPGRADES.cardsPerOffer - weaponDraw.cards.length, weaponDraw.randomState);
+  // La place de l'arme est tirée aussi : elle n'est pas toujours la carte 1.
+  const roll = nextRandom(otherCardsDraw.randomState);
+  const weaponPlace = Math.floor(roll.value * (otherCardsDraw.cards.length + 1));
+  const offer = [...otherCardsDraw.cards.slice(0, weaponPlace), ...weaponDraw.cards, ...otherCardsDraw.cards.slice(weaponPlace)];
+
+  return { offer, randomState: roll.randomState };
+};
+
+const drawCards = (pool: UpgradeKind[], count: number, randomState: number): { cards: UpgradeKind[]; randomState: number } => {
+  const cardsLeft = [...pool];
+  const cards: UpgradeKind[] = [];
   let nextRandomState = randomState;
 
-  while (offer.length < UPGRADES.cardsPerOffer && cardsLeft.length > 0) {
+  while (cards.length < count && cardsLeft.length > 0) {
     const roll = nextRandom(nextRandomState);
     nextRandomState = roll.randomState;
     const [card] = cardsLeft.splice(Math.floor(roll.value * cardsLeft.length), 1);
-    offer.push(card);
+    cards.push(card);
   }
 
-  return { offer, randomState: nextRandomState };
+  return { cards, randomState: nextRandomState };
 };
 
-const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevels[kind];
+const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => {
+  // Une arme prise reste : aucune autre n'est proposée.
+  if (isWeapon(kind) && heldWeapon(upgrades) !== null) {
+    return false;
+  }
+
+  return upgrades[kind] < UPGRADES.highestLevels[kind];
+};

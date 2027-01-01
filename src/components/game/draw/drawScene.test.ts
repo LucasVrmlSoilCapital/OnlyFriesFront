@@ -13,7 +13,7 @@ import { drawVegetable } from "./vegetables";
 import { createSpriteCache, KeptDrawing, SpriteCache, SpritePlace } from "./spriteCache";
 
 const center = { x: 500, y: 500 };
-const flyingShot = { id: 1, position: { x: 800, y: 500 }, velocity: { x: 12, y: 0 } };
+const flyingShot = { kind: "ketchup" as const, id: 1, position: { x: 800, y: 500 }, velocity: { x: 12, y: 0 } };
 
 const sceneWithAShot: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [flyingShot] } };
 const sceneWithoutShot: Scene = { ...createScene(1), game: gameWithPlayerAt(center) };

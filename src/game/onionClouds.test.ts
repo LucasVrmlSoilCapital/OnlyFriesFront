@@ -121,7 +121,7 @@ describe("a flying cloud", () => {
   test("flies through a jet and a burger", () => {
     const withFlyingCloud = gameWithFlyingCloud(east);
     // Après son pas, la giclée est là d'où part le nuage.
-    const jet = { id: 200, position: { x: east.x + KETCHUP.speed, y: east.y }, velocity: { x: -KETCHUP.speed, y: 0 } };
+    const jet = { kind: "ketchup" as const, id: 200, position: { x: east.x + KETCHUP.speed, y: east.y }, velocity: { x: -KETCHUP.speed, y: 0 } };
     const burger = { id: 201, thrownFrom: center, target: east, ticksLeft: 1, blastRadius: BURGER.blastRadius };
     const game = { ...withFlyingCloud, shots: [jet], thrownBurgers: [burger] };
 

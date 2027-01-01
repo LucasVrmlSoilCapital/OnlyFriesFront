@@ -307,9 +307,9 @@ export const WAVES = {
 
 // Le niveau le plus haut de chaque amélioration. Celles qui en ont plusieurs deviennent plus fortes quand le joueur les
 // reprend.
-const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1 };
+const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1 };
 
-// Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.
+// Après un boss battu, le joueur choisit une amélioration ou une arme, gardée jusqu'à la fin de la partie.
 export const UPGRADES = {
   // Le temps de voir le boss tomber avant que la partie s'arrête pour le choix.
   offerDelayTicks: 1.5 * TICKS_PER_SECOND,
@@ -338,6 +338,8 @@ export const UPGRADES = {
   // `burnDamage` de vie, puis rien de plus pendant `ticksBetweenBurns`. Avec cette amélioration, la jauge de sprint vide
   // se remplit en `sprintRefillTicks`.
   piliPili: { radius: 22, ticksBetweenFlames: 4, burnTicks: 1.5 * TICKS_PER_SECOND, burnDamage: 1, ticksBetweenBurns: 0.5 * TICKS_PER_SECOND, sprintRefillTicks: 9 * TICKS_PER_SECOND },
+  // Le pic à frites multiplie par `cooldownFactor` l'attente entre deux tirs du ketchup.
+  picAFrites: { cooldownFactor: 2 },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

@@ -54,7 +54,7 @@ test("a chili beaten during its dash throws no fire ball", () => {
   const dashing = play(facingChili, CHILI_DASH.windupTicks + 1).state;
   const [chili] = dashing.enemies;
   // Une giclée posée devant lui : il charge dessus.
-  const shotOnItsWay = { id: 90, position: { x: chili.position.x - CHILI_DASH.dashSpeed, y: chili.position.y }, velocity: { x: 0, y: 0 } };
+  const shotOnItsWay = { kind: "ketchup" as const, id: 90, position: { x: chili.position.x - CHILI_DASH.dashSpeed, y: chili.position.y }, velocity: { x: 0, y: 0 } };
   const aboutToBeBeaten = { ...dashing, enemies: [{ ...chili, health: KETCHUP.damage }], shots: [shotOnItsWay] };
 
   const { state } = play(aboutToBeBeaten, CHILI_DASH.dashTicks);

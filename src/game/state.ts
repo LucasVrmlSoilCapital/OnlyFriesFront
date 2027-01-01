@@ -31,8 +31,11 @@ export interface TickInput {
   chosenUpgrade?: UpgradeKind;
 }
 
-/** Une amélioration proposée après un boss battu. */
-export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili";
+/** Une arme qui remplace la giclée de ketchup jusqu'à la fin de la partie. */
+export type WeaponKind = "picAFrites";
+
+/** Une carte proposée après un boss battu : une amélioration ou une arme. */
+export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili" | WeaponKind;
 
 export interface Player {
   position: Point;
