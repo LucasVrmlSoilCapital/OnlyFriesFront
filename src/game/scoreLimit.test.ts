@@ -17,6 +17,8 @@ const TICKS_PER_SIDE = 45;
 
 // Si le bot dépasse cette part de la limite, le test échoue : une partie honnête risquerait alors d'être refusée.
 const SAFE_SHARE_OF_LIMIT = 0.9;
+// La moitié de ce que fait le bot aujourd'hui : sous ce rythme, il ne joue plus et le test ne prouve rien.
+const LOWEST_BOT_POINTS_PER_SECOND = 10;
 // La durée d'une longue partie réelle, assez courte pour que le test reste rapide.
 const BOT_GAME_SECONDS = 10 * 60;
 
@@ -67,9 +69,11 @@ describe("score limit", () => {
     expect(pointsOfEachEnemy.filter((points) => points % POINTS_STEP !== 0)).toEqual([]);
   });
 
-  test("a bot that cannot die stays more than 10% under the limit over ten minutes", () => {
+  test("over ten minutes, a bot that cannot die keeps scoring and stays more than 10% under the limit", () => {
     const { cholesterolScore } = playBot(1, BOT_GAME_SECONDS);
 
-    expect(cholesterolScore / BOT_GAME_SECONDS).toBeLessThan(SAFE_SHARE_OF_LIMIT * SCORE_LIMIT.highestPointsPerSecond);
+    const pointsPerSecond = cholesterolScore / BOT_GAME_SECONDS;
+    expect(pointsPerSecond).toBeGreaterThan(LOWEST_BOT_POINTS_PER_SECOND);
+    expect(pointsPerSecond).toBeLessThan(SAFE_SHARE_OF_LIMIT * SCORE_LIMIT.highestPointsPerSecond);
   });
 });
