@@ -1,4 +1,4 @@
-import { FIRE_TRAIL, GroundZone, TrailFlame } from "../../../game";
+import { FIRE_TRAIL, GroundZone, PiliPiliFlame, TrailFlame, UPGRADES } from "../../../game";
 import { drawKeptZone } from "./keptZone";
 import { Ctx, drawShape, ellipse, fillShape, PALETTE } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
@@ -36,6 +36,14 @@ const TRAIL_SCORCH: KeptDrawing = {
 };
 const FLAME_BOX: SpriteBox = { ...TRAIL_SCORCH.box, top: -Math.ceil(HIGHEST_TONGUE + LINE) };
 
+// Le feu du pili-pili ne brûle pas la mascotte : bleu et bas, il ne se confond pas avec celui du piment.
+const PILI_PILI_SCORCH: KeptDrawing = {
+  key: "pili-pili scorch",
+  ...scorchOf(UPGRADES.piliPili.radius, { edge: "rgba(30, 60, 150, 0.4)", heart: "rgba(90, 190, 255, 0.6)" }),
+};
+const HIGHEST_PILI_PILI_TONGUE = 22;
+const PILI_PILI_FLAME_BOX: SpriteBox = { ...PILI_PILI_SCORCH.box, top: -Math.ceil(HIGHEST_PILI_PILI_TONGUE + LINE) };
+
 interface Tongue {
   x: number;
   y: number;
@@ -58,12 +66,32 @@ const FLAME_PICTURES: Tongue[][] = [
   ],
 ];
 
+const PILI_PILI_FLAME_PICTURES: Tongue[][] = [
+  [
+    { x: -11, y: 0, height: 15, lean: -2 },
+    { x: 11, y: 0, height: 19, lean: 1 },
+    { x: 0, y: 5, height: 22, lean: 0 },
+  ],
+  [
+    { x: -10, y: -1, height: 20, lean: -1 },
+    { x: 12, y: 1, height: 14, lean: 2 },
+    { x: 1, y: 5, height: 18, lean: 1 },
+  ],
+];
+
 export const drawTrailScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: TrailFlame) =>
   drawKeptZone(ctx, spriteCache, flame, { drawing: TRAIL_SCORCH, opacity: 1, stretch: 1 });
+
+export const drawPiliPiliScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: PiliPiliFlame) =>
+  drawKeptZone(ctx, spriteCache, flame, { drawing: PILI_PILI_SCORCH, opacity: 1, stretch: 1 });
 
 /** Les flammes pointues d'un feu, qui vacillent. */
 export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) =>
   drawFlickeringFlame(ctx, spriteCache, flame, frame, { keyPrefix: "flame", box: FLAME_BOX, pictures: FLAME_PICTURES, paintTongue: paintChiliTongue });
+
+/** Les flammes rondes d'un feu du pili-pili, qui vacillent. */
+export const drawPiliPiliFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: PiliPiliFlame, frame: number) =>
+  drawFlickeringFlame(ctx, spriteCache, flame, frame, { keyPrefix: "pili-pili flame", box: PILI_PILI_FLAME_BOX, pictures: PILI_PILI_FLAME_PICTURES, paintTongue: paintPiliPiliTongue });
 
 interface FlameStyle {
   /** Le début de la clé des images gardées. */
@@ -113,3 +141,18 @@ const chiliTonguePath = (tongue: Tongue, share: number): Path2D => {
 
 // La hauteur, la demi-largeur et la place de la pointe d'une langue réduite à la part `share`.
 const tongueSizeOf = ({ x, height, lean }: Tongue, share: number) => ({ tall: height * share, wide: 9 * share, tip: x + lean * share });
+
+// Le bleu, le bleu clair et le cœur presque blanc.
+const paintPiliPiliTongue = (ctx: Ctx, tongue: Tongue) =>
+  paintNestedTongue(ctx, tongue, piliPiliTonguePath, { edge: PALETTE.blueFlame, middle: PALETTE.blueFlameLight, heart: PALETTE.blueFlameCore });
+
+// Une goutte ventrue à la pointe en haut, sans le crochet des flammes du piment.
+const piliPiliTonguePath = (tongue: Tongue, share: number): Path2D => {
+  const { x, y } = tongue;
+  const { tall, wide, tip } = tongueSizeOf(tongue, share);
+
+  return new Path2D(
+    `M${x - wide} ${y}Q${x - wide * 1.5} ${y - tall * 0.6} ${tip} ${y - tall}` +
+      `Q${x + wide * 1.5} ${y - tall * 0.6} ${x + wide} ${y}Q${x} ${y + wide * 0.8} ${x - wide} ${y}Z`,
+  );
+};

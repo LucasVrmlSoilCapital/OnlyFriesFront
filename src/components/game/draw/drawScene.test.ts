@@ -912,3 +912,50 @@ describe("a tartare puddle", () => {
     expect(Math.min(...endingPuddleOpacities)).toBeLessThan(Math.min(...newPuddleOpacities) / 2);
   });
 });
+
+// Des feux du pili-pili en file à l'ouest de la mascotte, assez près pour être tous à l'écran.
+const sceneWithPiliPiliFlames = (count: number, { ticksLeft = UPGRADES.piliPili.burnTicks } = {}): Scene => {
+  const piliPiliFlames = Array.from({ length: count }, (_, index) => ({ id: index + 1, position: { x: center.x - 20 * index, y: center.y }, ticksLeft }));
+
+  return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, piliPiliFlames } };
+};
+
+describe("the trail of fire of the pili-pili", () => {
+  test("shares no fill colour with the chili's", () => {
+    const coloursOf = (scene: Scene, keyStart: string) =>
+      picturesOf(scene, keyStart).flatMap(({ drawing }) => fillColorsPaintedBy(drawing.paint));
+
+    const piliPiliColours = [...coloursOf(sceneWithPiliPiliFlames(1), "pili-pili scorch"), ...coloursOf(sceneWithPiliPiliFlames(1), "pili-pili flame")];
+    const chiliColours = [...coloursOf(sceneWithFlames(1), "trail scorch"), ...coloursOf(sceneWithFlames(1), "flame")];
+
+    expect(piliPiliColours).not.toEqual([]);
+    expect(chiliColours).not.toEqual([]);
+    expect(piliPiliColours.filter((colour) => chiliColours.includes(colour))).toEqual([]);
+  });
+
+  test("is drawn as wide as it burns the vegetables", () => {
+    const [scorchPicture] = picturesOf(sceneWithPiliPiliFlames(1), "pili-pili scorch");
+
+    expect(scorchPicture.drawing.box.right).toBeGreaterThanOrEqual(drawnHalfWidthOf(UPGRADES.piliPili.radius));
+    expect(scorchPicture.drawing.box.right).toBeLessThan(drawnHalfWidthOf(UPGRADES.piliPili.radius) + MAX_MARGIN_AROUND_PATCH);
+  });
+
+  // La marque au sol et les deux images entre lesquelles la flamme vacille.
+  test("costs no more than three paints, however long it is", () => {
+    const withTrail = sceneWithPiliPiliFlames(23);
+    const withoutTrail = sceneWithPiliPiliFlames(0);
+    const paintedFrames = [0, 8, 16, 900];
+
+    const paintCountWithTrail = countPaints(...paintedFrames.map((frame) => ({ ...withTrail, frame })));
+    const paintCountWithoutTrail = countPaints(...paintedFrames.map((frame) => ({ ...withoutTrail, frame })));
+
+    expect(paintCountWithTrail - paintCountWithoutTrail).toBe(3);
+  });
+
+  test("fades as its time runs out", () => {
+    const fresh = pasteOpacitiesOf(sceneWithPiliPiliFlames(1));
+    const ending = pasteOpacitiesOf(sceneWithPiliPiliFlames(1, { ticksLeft: 3 }));
+
+    expect(Math.min(...ending)).toBeLessThan(Math.min(...fresh) / 2);
+  });
+});
