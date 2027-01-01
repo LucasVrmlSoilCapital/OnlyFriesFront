@@ -65,7 +65,7 @@ export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12, pot
 
 // Le tir automatique ne demande pas de viser : il garde la part `paceShare` de la cadence de la souris, et ne vise
 // qu'un légume à `reach` de la mascotte au plus, de centre à centre.
-export const AUTO_SHOOTING = { paceShare: 2 / 3, reach: 450 };
+export const AUTO_SHOOTING = { paceShare: 2 / 3, reach: 600 };
 
 export const BURGER = { flightTicks: 40, blastRadius: 120, damage: 4, cooldownTicks: 30 };
 

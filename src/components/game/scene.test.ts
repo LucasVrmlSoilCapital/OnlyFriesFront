@@ -236,8 +236,8 @@ describe("automatic shooting", () => {
     expect(shot.velocity.y).toBeCloseTo(0);
   });
 
-  test("shoots at a vegetable 450 away, centre to centre", () => {
-    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 950, y: 500 }));
+  test("shoots at a vegetable 600 away, centre to centre", () => {
+    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 1100, y: 500 }));
     const controls = createControls();
     controls.pressKey("e");
 
@@ -246,8 +246,8 @@ describe("automatic shooting", () => {
     expect(game.shots).toHaveLength(1);
   });
 
-  test("does not shoot when the nearest vegetable is farther than 450", () => {
-    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 951, y: 500 }));
+  test("does not shoot when the nearest vegetable is farther than 600", () => {
+    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 1101, y: 500 }));
     const controls = createControls();
     controls.pressKey("e");
 
@@ -256,8 +256,8 @@ describe("automatic shooting", () => {
     expect(game.shots).toEqual([]);
   });
 
-  test("the space bar throws the burger at the nearest vegetable, even farther than 450", () => {
-    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 951, y: 500 }));
+  test("the space bar throws the burger at the nearest vegetable, even farther than 600", () => {
+    const scene = sceneOf(addEnemy(gameWithPlayerAt(center), "carrot", { x: 1101, y: 500 }));
     const controls = createControls();
     controls.pressKey("e");
 
@@ -265,7 +265,7 @@ describe("automatic shooting", () => {
 
     const { game } = advanceSceneWithControls(scene, controls);
 
-    expect(game.thrownBurgers.map((burger) => burger.target)).toEqual([{ x: 951, y: 500 }]);
+    expect(game.thrownBurgers.map((burger) => burger.target)).toEqual([{ x: 1101, y: 500 }]);
   });
 });
 

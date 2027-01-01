@@ -854,16 +854,16 @@ const crosshairMarkCountIn = (scene: Scene) => {
 };
 
 describe("the mark of the automatic shooting", () => {
-  test("is drawn on a vegetable 450 from Bintje", () => {
-    const scene = sceneWithEnemyAt({ x: 950, y: 500 });
+  test("is drawn on a vegetable 600 from Bintje", () => {
+    const scene = sceneWithEnemyAt({ x: 1100, y: 500 });
 
     const crosshairMarkCount = crosshairMarkCountIn(scene);
 
     expect(crosshairMarkCount).toBeGreaterThan(0);
   });
 
-  test("is not drawn when the nearest vegetable is farther than 450", () => {
-    const scene = sceneWithEnemyAt({ x: 951, y: 500 });
+  test("is not drawn when the nearest vegetable is farther than 600", () => {
+    const scene = sceneWithEnemyAt({ x: 1101, y: 500 });
 
     const crosshairMarkCount = crosshairMarkCountIn(scene);
 
