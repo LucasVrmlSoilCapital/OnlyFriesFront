@@ -348,6 +348,11 @@ const drawPotArm = (ctx: Ctx, { hand, angle, recoil, isEmpty }: PotHold) => {
     () => drawSaucePot(ctx, { recoil, bodyColor: isEmpty ? PALETTE.paper : PALETTE.ketchup }),
   );
 
+  drawAimingArm(ctx, hand);
+};
+
+// Le bras qui va de l'épaule à la main levée, dessiné après ce qu'elle tient : les doigts passent devant.
+const drawAimingArm = (ctx: Ctx, hand: PotHold["hand"]) => {
   drawLimb(ctx, new Path2D(`M${POT_SHOULDER.x} ${POT_SHOULDER.y}Q${(POT_SHOULDER.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
   drawShape(ctx, ellipse(hand.x + 6, hand.y + 12, 16), PALETTE.arm);
 };
