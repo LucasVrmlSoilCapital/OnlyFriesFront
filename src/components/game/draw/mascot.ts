@@ -1,5 +1,6 @@
 import { MascotFace } from "../scene";
 import { drawFricadelle } from "./fricadelle";
+import { drawFryFork } from "./fryFork";
 import { POT_SHOULDER, PotHold, potHoldAt } from "./potHold";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, INK, OUTLINE, PALETTE, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
 
@@ -25,8 +26,8 @@ export interface MascotPose {
   isCrying: boolean;
   /** Son cornichon est là pour encaisser le prochain coup : il est dans sa main libre. */
   hasPickle: boolean;
-  /** Où est la fricadelle : dans sa main ou en vol. `null` quand la mascotte a un pot. */
-  fricadelleLocation: "inHand" | "away" | null;
+  /** Ce que tient la main qui tire, hors rechargement : rien tant que la fricadelle vole. */
+  shootingHand: "ketchupPot" | "fryFork" | "fricadelle" | "empty";
   /** Ticks écoulés depuis la fin de la partie. */
   ticksSinceOver: number;
 }
@@ -62,6 +63,10 @@ const EMPTY_POT_SQUASH = 0.62;
 const PICKLE_TILT = -0.4;
 // De la main au milieu de la fricadelle.
 const FRICADELLE_GRIP = 40;
+const HELD_FRY_FORK_SIZE = { length: 140, width: 32 };
+// De la main au milieu de la fourchette : `x` le long du manche, `y` en travers. La mascotte tient la fourchette près du
+// bout du manche.
+const FRY_FORK_GRIP = { x: 45, y: 6 };
 
 export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
   const { x, y, face, frame } = pose;
@@ -92,6 +97,8 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
   const aimAngle = facing === 1 ? pose.aimAngle : Math.PI - pose.aimAngle;
   const potHold = potHoldAt({ reloadProgress: pose.reloadProgress, aimAngle, recoil: pose.recoil });
 
+  const drawShootingArm = SHOOTING_ARMS[pose.shootingHand];
+
   ctx.scale(facing, 1);
   if (runningToward !== null) {
     drawSpeedLines(ctx, runningToward * facing, frame);
@@ -112,16 +119,14 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
       }
       // Dans le dos, le bras et le pot passent derrière le cornet.
       if (potHold.isBehindBack) {
-        drawPotArm(ctx, potHold);
+        drawShootingArm(ctx, potHold);
       }
       drawFries(ctx, frame, isWalking ? 3 : 1.2, face === "hurt" ? 10 : 0);
       drawCone(ctx);
       drawFace(ctx, face, frame);
       drawFreeArm(ctx, { face, stride, hasPickle: pose.hasPickle });
-      if (pose.fricadelleLocation !== null) {
-        drawFricadelleArm(ctx, potHold, pose.fricadelleLocation);
-      } else if (!potHold.isBehindBack) {
-        drawPotArm(ctx, potHold);
+      if (!potHold.isBehindBack) {
+        drawShootingArm(ctx, potHold);
       }
       drawMoodMarks(ctx, face, frame);
       if (pose.isCrying) {
@@ -358,27 +363,53 @@ const drawPotArm = (ctx: Ctx, { hand, angle, recoil, isEmpty }: PotHold) => {
   drawAimingArm(ctx, hand);
 };
 
-// Le bras tient la fricadelle, tournée vers le point visé. Il reste levé, la main vide, tant qu'elle vole.
-const drawFricadelleArm = (ctx: Ctx, { hand, angle }: PotHold, fricadelleLocation: "inHand" | "away") => {
-  if (fricadelleLocation === "inHand") {
+// Le bras tient une fourchette à frites, pointes vers le point visé. Pendant la première moitié d'un rechargement, la main
+// est vide : elle va en chercher.
+const drawFryForkArm = (ctx: Ctx, { hand, angle, isEmpty }: PotHold) => {
+  if (!isEmpty) {
     withTransform(
       ctx,
       () => {
         ctx.translate(hand.x, hand.y);
         ctx.rotate(angle);
-        ctx.translate(FRICADELLE_GRIP, 0);
+        ctx.translate(FRY_FORK_GRIP.x, FRY_FORK_GRIP.y);
       },
-      () => drawFricadelle(ctx),
+      () => drawFryFork(ctx, HELD_FRY_FORK_SIZE, OUTLINE),
     );
   }
 
   drawAimingArm(ctx, hand);
 };
 
+// Le bras tient la fricadelle, tournée vers le point visé.
+const drawFricadelleArm = (ctx: Ctx, { hand, angle }: PotHold) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(hand.x, hand.y);
+      ctx.rotate(angle);
+      ctx.translate(FRICADELLE_GRIP, 0);
+    },
+    () => drawFricadelle(ctx),
+  );
+
+  drawAimingArm(ctx, hand);
+};
+
+// Le bras reste levé, la main vide, tant que la fricadelle vole.
+const drawEmptyHandedArm = (ctx: Ctx, { hand }: PotHold) => drawAimingArm(ctx, hand);
+
 // Le bras qui va de l'épaule à la main levée, dessiné après ce qu'elle tient : les doigts passent devant.
 const drawAimingArm = (ctx: Ctx, hand: PotHold["hand"]) => {
   drawLimb(ctx, new Path2D(`M${POT_SHOULDER.x} ${POT_SHOULDER.y}Q${(POT_SHOULDER.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
   drawShape(ctx, ellipse(hand.x + 6, hand.y + 12, 16), PALETTE.arm);
+};
+
+const SHOOTING_ARMS: Record<MascotPose["shootingHand"], (ctx: Ctx, potHold: PotHold) => void> = {
+  ketchupPot: drawPotArm,
+  fryFork: drawFryForkArm,
+  fricadelle: drawFricadelleArm,
+  empty: drawEmptyHandedArm,
 };
 
 const drawSaucePot = (ctx: Ctx, { recoil, bodyColor }: { recoil: number; bodyColor: string }) => {

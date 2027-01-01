@@ -1,4 +1,4 @@
-import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, hasPickle, isCrying, GameState, hasPot, isFricadelleInHand, lostLayersOf, MAP, PlayerShot, Point, speedUpReceivedBy, PiliPiliFlame, TrailFlame } from "../../../game";
+import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, hasPickle, isCrying, GameState, hasPot, heldWeapon, isFricadelleInHand, lostLayersOf, MAP, PlayerShot, Point, speedUpReceivedBy, PiliPiliFlame, TrailFlame } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -301,17 +301,17 @@ const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,
     reloadProgress: reloadProgressOf(game),
-    fricadelleLocation: fricadelleLocationOf(game),
+    shootingHand: shootingHandOf(game),
     ticksSinceOver: mascot.ticksSinceOver,
   });
 };
 
-const fricadelleLocationOf = (game: GameState): MascotPose["fricadelleLocation"] => {
+const shootingHandOf = (game: GameState): MascotPose["shootingHand"] => {
   if (hasPot(game.upgrades)) {
-    return null;
+    return heldWeapon(game.upgrades) === "picAFrites" ? "fryFork" : "ketchupPot";
   }
 
-  return isFricadelleInHand(game) ? "inHand" : "away";
+  return isFricadelleInHand(game) ? "fricadelle" : "empty";
 };
 
 // Un anneau au sol et une flèche au-dessus de la tête : la mascotte se retrouve dans la mêlée.

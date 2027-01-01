@@ -470,14 +470,15 @@ const fillColorsOf = (scene: Scene) =>
     drawScene(ctx, scene, { backdrop: document.createElement("canvas"), cursor: center, showsCrosshair: false, spriteCache: createSpriteCache(1) }),
   );
 
+const ketchupFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.ketchup).length;
+
+// La mascotte n'a plus de tir, et il lui reste ce nombre de ticks de rechargement : 0 quand elle ne recharge pas.
+const sceneWithReloadTicksLeft = (reloadTicksLeft: number, game = gameWithPlayerAt(center)): Scene => ({
+  ...sceneWithoutShot,
+  game: { ...game, player: { ...game.player, shotsLeft: 0, reloadTicksLeft } },
+});
+
 describe("Bintje during a reload", () => {
-  // La mascotte au milieu d'un rechargement, ou sans rechargement, avec le même pot.
-  const sceneWithReloadTicksLeft = (reloadTicksLeft: number): Scene => {
-    const game = gameWithPlayerAt(center);
-
-    return { ...sceneWithoutShot, game: { ...game, player: { ...game.player, shotsLeft: 0, reloadTicksLeft } } };
-  };
-
   test("holds her pot another way than when she does not reload", () => {
     const idle = sceneWithReloadTicksLeft(0);
     const reloading = sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 2);
@@ -498,8 +499,6 @@ describe("Bintje during a reload", () => {
   });
 
   test("puts away a pot with no ketchup in it, and brings out one full of it", () => {
-    const ketchupFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.ketchup).length;
-
     const puttingAway = ketchupFillCount(sceneWithReloadTicksLeft((KETCHUP.reloadTicks * 3) / 4));
     const bringingOut = ketchupFillCount(sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 4));
 
@@ -968,23 +967,52 @@ describe("the trail of fire of the pili-pili", () => {
 const paleWoodFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.paleWood).length;
 
 describe("a fork of the Pic à frites in flight", () => {
-  test("is a fork of pale wood", () => {
-    const fork = { ...flyingShot, kind: "fryFork" as const, piercedEnemyIds: [] };
-    const sceneWithAFork: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [fork] } };
+  const fork = { ...flyingShot, kind: "fryFork" as const, piercedEnemyIds: [] };
+  const sceneWithAFork: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [fork] } };
 
+  test("is a fork of pale wood", () => {
     const paleWoodFills = paleWoodFillCount(sceneWithAFork);
 
     expect(paleWoodFills).toBeGreaterThan(paleWoodFillCount(sceneWithoutShot));
   });
 
   test("is drawn unlike a squirt of ketchup", () => {
-    const fork = { ...flyingShot, kind: "fryFork" as const, piercedEnemyIds: [] };
-    const sceneWithAFork: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [fork] } };
-
     const pictureWithFork = pictureAfter(sceneWithAFork);
 
     expect(pictureWithFork).not.toEqual(pictureAfter(sceneWithAShot));
     expect(pictureWithFork).not.toEqual(pictureAfter(sceneWithoutShot));
+  });
+});
+
+describe("Bintje with the Pic à frites", () => {
+  const gameWithPicAFrites = gameWithWeapon(gameWithPlayerAt(center), "picAFrites");
+
+  test("holds a fork", () => {
+    const paleWoodFills = paleWoodFillCount({ ...sceneWithoutShot, game: gameWithPicAFrites });
+
+    expect(paleWoodFills).toBeGreaterThan(paleWoodFillCount(sceneWithoutShot));
+  });
+
+  test("holds no pot of ketchup", () => {
+    const ketchupFills = ketchupFillCount({ ...sceneWithoutShot, game: gameWithPicAFrites });
+
+    expect(ketchupFills).toBeLessThan(ketchupFillCount(sceneWithoutShot));
+  });
+
+  test("reaches behind her back with an empty hand at the start of a reload", () => {
+    const startOfReload = sceneWithReloadTicksLeft(KETCHUP.reloadTicks - 1, gameWithPicAFrites);
+
+    const paleWoodFills = paleWoodFillCount(startOfReload);
+
+    expect(paleWoodFills).toBe(paleWoodFillCount(sceneWithoutShot));
+  });
+
+  test("comes back with a fork at the end of a reload", () => {
+    const endOfReload = sceneWithReloadTicksLeft(1, gameWithPicAFrites);
+
+    const paleWoodFills = paleWoodFillCount(endOfReload);
+
+    expect(paleWoodFills).toBeGreaterThan(paleWoodFillCount(sceneWithoutShot));
   });
 });
 
@@ -1019,8 +1047,6 @@ describe("the Fricadelle", () => {
   });
 
   test("takes the place of the pot in her hand", () => {
-    const ketchupFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.ketchup).length;
-
     const ketchupFillsWithFricadelleInHand = ketchupFillCount({ ...sceneWithoutShot, game: withFricadelle });
 
     expect(ketchupFillsWithFricadelleInHand).toBeLessThan(ketchupFillCount(sceneWithoutShot));
