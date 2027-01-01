@@ -126,3 +126,13 @@ describe("the mascot that holds the Fricadelle", () => {
     expect(state.player.reloadTicksLeft).toBe(0);
   });
 });
+
+describe("the Fricadelle under the samurai sauce", () => {
+  test("flies faster", () => {
+    const game = { ...gameWithFricadelle, boostTicks: { ...gameWithFricadelle.boostTicks, samurai: 1000 } };
+
+    const { state } = play(game, 10, { ...IDLE, shootAt: east });
+
+    expect(state.shots[0].position.x).toBe(center.x + 10 * UPGRADES.fricadelle.samuraiSpeed);
+  });
+});

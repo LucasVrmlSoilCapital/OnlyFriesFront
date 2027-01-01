@@ -18,7 +18,7 @@ export const moveShots = (state: GameState): StepResult => {
   const events: GameEvent[] = [];
 
   for (const shot of state.shots) {
-    const moved = advancedShot(shot, state.player.position);
+    const moved = advancedShot(shot, state);
     // La fricadelle vole par-dessus les décors et revient même du bord de la carte.
     if (moved.kind !== "fricadelle" && isStopped(moved, KETCHUP.radius)) {
       continue;
@@ -100,8 +100,8 @@ const throwFricadelle = (state: GameState, { shootAt }: TickInput): StepResult =
   };
 };
 
-const advancedShot = (shot: PlayerShot, playerPosition: Point): PlayerShot =>
-  shot.kind === "fricadelle" ? advancedFricadelle(shot, playerPosition) : { ...shot, position: addPoints(shot.position, shot.velocity) };
+const advancedShot = (shot: PlayerShot, state: GameState): PlayerShot =>
+  shot.kind === "fricadelle" ? advancedFricadelle(shot, state) : { ...shot, position: addPoints(shot.position, shot.velocity) };
 
 const damageOf = (shot: PlayerShot, upgrades: GameState["upgrades"]): number =>
   shot.kind === "fricadelle" ? UPGRADES.fricadelle.damage : ketchupShotDamage(upgrades.salt);
