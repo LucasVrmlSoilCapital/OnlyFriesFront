@@ -6,7 +6,7 @@ import { ScoreLine, Scoreboards } from "../types/gameScore";
 const SCORE_REFUSED_STATUS = 422;
 
 interface ReceivedScoreLine {
-  rank: number;
+  rank: number | null;
   name: string | null;
   score: number;
   // Absent tant que les fonctions end_game et get_session_podium du serveur ne le donnent pas

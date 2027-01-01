@@ -1,5 +1,6 @@
 export interface ScoreLine {
-  rank: number;
+  // `null` pour la partie trichée d'une autre personne : elle ne prend aucune place.
+  rank: number | null;
   name: string | null;
   accessoryIds: string[];
   score: number;

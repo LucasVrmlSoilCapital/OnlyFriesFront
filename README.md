@@ -110,3 +110,15 @@ The two functions use the column `session.friterie_id`, so they fail when they a
 A name shown to other people loses the spaces around it and is cut at 24 characters. With each name, the backend gives the accessories of the person's picture, and only those it knows: `supabase/functions/_shared/accountPicture.ts` copies the list of `src/config/accessories.ts`, and a test compares the two.
 
 The name rule and the accessories go live with three function deploys, and no migration, in any order: `get_session`, `get_session_podium` and `end_game`. The deploys and the merge of the front can happen in either order. Until the deploys, the list of people and the scoreboards show the plain head for everyone, and a name is not cut.
+
+### Cheated games
+
+A score that proves a cheat is stored as cheated. Its player sees it ranked. On the end screen, the others see it after the ranked lines, with the tag "Tricheur". The session's podium does not show it to them.
+
+Cheated games go live with one migration, the merge of the front and then two function deploys, in this order:
+
+1. Run `supabase/migrations/20270101000000_add_game_score_is_cheated.sql`.
+2. Merge the front.
+3. Deploy `end_game` and `get_session_podium`.
+
+The two functions use the column `game_score.is_cheated`, so they fail when they are deployed before the migration. A front merged after the deploys shows `null.` before a cheated score. Until the deploys, a score that proves a cheat is refused as before.

@@ -814,6 +814,25 @@ describe("the scoreboards of the game window", () => {
     expect(linesOf("Cette session")[0]).toHaveTextContent("1. Anonyme840");
   });
 
+  test("a cheated game of another person shows their picture and the tag Tricheur, and no rank", async () => {
+    jest.mocked(sendGameScore).mockResolvedValue({
+      session: [
+        { rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true },
+        { rank: null, name: "Alan Turing", accessoryIds: ["crown"], score: 9000, isMe: false },
+      ],
+      allTime: [],
+    });
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Cette session" });
+
+    const [rankedLine, cheatedLine] = linesOf("Cette session");
+    expect(cheatedLine.textContent).toBe("Alan TuringTricheur9000");
+    expect(drawnLayersOf(cheatedLine)).toEqual(["layer-head", "layer-crown"]);
+    expect(rankedLine).not.toHaveTextContent("Tricheur");
+  });
+
   test("the end screen says that the score is refused, and shows the best score of this browser", async () => {
     jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
     localStorage.setItem(BEST_SCORE_KEY, "2000");

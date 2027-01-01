@@ -1,8 +1,10 @@
 import React, { useId } from "react";
 import { ProfilePicture } from "../design";
+import { STICKER_CLASSES } from "../design/stickerClasses";
 import { ScoreLine } from "../../types/gameScore";
 
 const NAMELESS_PLAYER = "Anonyme";
+const CHEATER_TAG = "Tricheur";
 
 export type ScoreTableLocation = "sessionPodium" | "endScreen";
 
@@ -27,18 +29,20 @@ export const ScoreTable: React.FC<ScoreTableProps> = ({ title, lines, location }
         {title}
       </h3>
       <ol>
-        {lines.map((line) => (
+        {lines.map((line, index) => (
           <li
-            key={line.rank}
+            // Les lignes sans place n'ont que leur position pour se distinguer.
+            key={line.rank ?? `unranked-${index}`}
             aria-current={line.isMe ? "true" : undefined}
             className={`flex items-center justify-between gap-tight rounded-sticker px-tight py-tight ${line.isMe ? `bg-page font-bold ${CLASSES_BY_LOCATION[location].ownLine}` : ""}`}
           >
             {/* Un nom trop long est coupé, « (vous) » reste entier. */}
             <span className="flex min-w-0 items-center">
-              <span className="whitespace-pre">{`${line.rank}. `}</span>
+              {line.rank !== null && <span className="whitespace-pre">{`${line.rank}. `}</span>}
               <ProfilePicture accessoryIds={line.accessoryIds} className={`mr-tight ${CLASSES_BY_LOCATION[location].picture}`} />
               <span className="truncate">{line.name ?? NAMELESS_PLAYER}</span>
               {line.isMe && <span className="whitespace-pre"> (vous)</span>}
+              {line.rank === null && <span className={`mx-tight shrink-0 text-note ${STICKER_CLASSES}`}>{CHEATER_TAG}</span>}
             </span>
             <span>{line.score}</span>
           </li>
