@@ -651,6 +651,16 @@ describe("GameWindow", () => {
     expect(picAFritesItem).toHaveTextContent("Pic à frites : traverse les légumes, mais tire 2 fois moins souvent");
   });
 
+  test("the screen shows the Fricadelle in place of the pot once she holds it", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle" }));
+
+    expect(screen.getByRole("img", { name: "Fricadelle" })).toBeInTheDocument();
+    expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
+  });
+
   test("the Fricadelle held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));

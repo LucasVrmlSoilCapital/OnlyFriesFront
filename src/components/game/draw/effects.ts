@@ -2,6 +2,7 @@ import { BigLeaf, BossKind, BURGER, Drop, DropKind, DROPS, ENEMIES, Enemy, Enemy
 import { arrivalOf, BOSS_TEXTS } from "../bossTexts";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
+import { drawFricadelle } from "./fricadelle";
 import { FLOOR_RADIUS } from "./scenery";
 import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, INK, SHADOW } from "./pen";
 import { SpriteBox, SpriteCache } from "./spriteCache";
@@ -9,6 +10,10 @@ import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
 const BURGER_ARC_HEIGHT = 150;
+// La fricadelle en vol, par rapport à celle que la mascotte tient dans son repère.
+const FRICADELLE_FLYING_SCALE = 0.45;
+// En radians.
+const FRICADELLE_TURN_PER_FRAME = 0.4;
 // Un objet qui clignote est montré pendant ce nombre de ticks, puis caché pendant autant de ticks.
 const TICKS_PER_BLINK_STATE = 10;
 // Le nombre de formes de flaque différentes : deux légumes peuvent avoir la même.
@@ -79,6 +84,22 @@ const FRY_FORK = [
   { x: -30, y: -5 }, { x: -6, y: -9 }, { x: 28, y: -10 }, { x: 28, y: -4 }, { x: 5, y: -2.5 },
   { x: 5, y: 2.5 }, { x: 28, y: 4 }, { x: 28, y: 10 }, { x: -6, y: 9 }, { x: -30, y: 5 },
 ];
+
+/** La fricadelle lancée, qui tourne sur elle-même en volant. */
+export const drawFlyingFricadelle = (ctx: Ctx, shot: Shot, frame: number) => {
+  const { floor } = headingOf(shot);
+  fillShape(ctx, ellipse(floor.x, floor.y, 22, 7), SHADOW);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
+      ctx.rotate(frame * FRICADELLE_TURN_PER_FRAME);
+      ctx.scale(FRICADELLE_FLYING_SCALE, FRICADELLE_FLYING_SCALE);
+    },
+    () => drawFricadelle(ctx),
+  );
+};
 
 /** La petite fourchette du pic à frites, qui file les pointes en avant. */
 export const drawFryFork = (ctx: Ctx, shot: Shot) => {

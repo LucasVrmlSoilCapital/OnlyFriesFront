@@ -8,7 +8,7 @@ export { lostLayersOf } from "./layers";
 export { isCrying } from "./onionClouds";
 export { canOpenSalvo } from "./salvo";
 export { isInSight, sightCenter } from "./sight";
-export { isFryFork } from "./shots";
+export { isFricadelleInHand } from "./fricadelle";
 export { speedUpReceivedBy } from "./speedUp";
 export { isBloomed, sporeDamageLevelOf } from "./sporePatches";
 export * from "./state";

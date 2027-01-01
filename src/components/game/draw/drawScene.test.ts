@@ -2,7 +2,7 @@ import { AmmunitionKind, BossKind, DropKind, DROPS, Enemy, EnemyKind, FIRE_TRAIL
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
-import { gameWithPlayerAt } from "../../../game/testGames";
+import { gameWithPlayerAt, gameWithWeapon } from "../../../game/testGames";
 import { BACKDROP_AREA, cameraOrigin, SHAKE_REACH } from "../camera";
 import { toView, VIEW } from "../projection";
 import { createScene, Scene } from "../scene";
@@ -974,6 +974,45 @@ describe("a fork of the Pic à frites in flight", () => {
 
     expect(pictureWithFork).not.toEqual(pictureAfter(sceneWithAShot));
     expect(pictureWithFork).not.toEqual(pictureAfter(sceneWithoutShot));
+  });
+});
+
+describe("the Fricadelle", () => {
+  const withFricadelle = gameWithWeapon(gameWithPlayerAt(center), "fricadelle");
+  const flyingFricadelleAt = (position: Point) => ({ ...flyingShot, kind: "fricadelle" as const, position, reachLeft: 100, isReturning: false, piercedEnemyIds: [] });
+  const meatFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.meat).length;
+
+  test("is drawn in flight", () => {
+    // Sans l'arme en main, seul le tir en vol peut montrer une fricadelle.
+    const sceneWithAFricadelle = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), shots: [flyingFricadelleAt(flyingShot.position)] } };
+
+    const meatFills = meatFillCount(sceneWithAFricadelle);
+
+    expect(meatFills).toBeGreaterThan(meatFillCount(sceneWithoutShot));
+  });
+
+  test("is in Bintje's hand when it does not fly", () => {
+    const meatFillsWithFricadelleInHand = meatFillCount({ ...sceneWithoutShot, game: withFricadelle });
+    const meatFillsWithKetchupPot = meatFillCount(sceneWithoutShot);
+
+    expect(meatFillsWithFricadelleInHand).toBeGreaterThan(meatFillsWithKetchupPot);
+  });
+
+  test("leaves her hand empty while it flies", () => {
+    // Encore contre elle, la fricadelle lancée n'est pas dessinée : seule sa main pourrait en montrer une.
+    const justThrown = { ...withFricadelle, shots: [flyingFricadelleAt({ x: center.x + 20, y: center.y })] };
+
+    const meatFills = meatFillCount({ ...sceneWithoutShot, game: justThrown });
+
+    expect(meatFills).toBe(0);
+  });
+
+  test("takes the place of the pot in her hand", () => {
+    const ketchupFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.ketchup).length;
+
+    const ketchupFillsWithFricadelleInHand = ketchupFillCount({ ...sceneWithoutShot, game: withFricadelle });
+
+    expect(ketchupFillsWithFricadelleInHand).toBeLessThan(ketchupFillCount(sceneWithoutShot));
   });
 });
 

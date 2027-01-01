@@ -21,8 +21,8 @@ const FRY_FORK = "M46 124L43 98L40 74H47L49 92H51L53 74H60L57 98L54 124Z";
 
 type KetchupPotProps = Pick<GameStats, "shotsLeft" | "reloadPercent"> & {
   potSize: number;
-  /** `null` tant que la mascotte tire le ketchup. */
-  weapon: WeaponKind | null;
+  /** L'arme qui tire du pot, `null` tant que la mascotte tire le ketchup. */
+  weapon: Exclude<WeaponKind, "fricadelle"> | null;
 };
 
 /**

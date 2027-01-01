@@ -1,4 +1,5 @@
 import { MascotFace } from "../scene";
+import { drawFricadelle } from "./fricadelle";
 import { POT_SHOULDER, PotHold, potHoldAt } from "./potHold";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, INK, OUTLINE, PALETTE, roundedBox, star, strokeShape, withTransform, SHADOW } from "./pen";
 
@@ -24,6 +25,8 @@ export interface MascotPose {
   isCrying: boolean;
   /** Son cornichon est là pour encaisser le prochain coup : il est dans sa main libre. */
   hasPickle: boolean;
+  /** Où est la fricadelle : dans sa main ou en vol. `null` quand la mascotte a un pot. */
+  fricadelleLocation: "inHand" | "away" | null;
   /** Ticks écoulés depuis la fin de la partie. */
   ticksSinceOver: number;
 }
@@ -57,6 +60,8 @@ const EYES = [99, 149];
 const EMPTY_POT_SQUASH = 0.62;
 // En radians.
 const PICKLE_TILT = -0.4;
+// De la main au milieu de la fricadelle.
+const FRICADELLE_GRIP = 40;
 
 export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
   const { x, y, face, frame } = pose;
@@ -113,7 +118,9 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
       drawCone(ctx);
       drawFace(ctx, face, frame);
       drawFreeArm(ctx, { face, stride, hasPickle: pose.hasPickle });
-      if (!potHold.isBehindBack) {
+      if (pose.fricadelleLocation !== null) {
+        drawFricadelleArm(ctx, potHold, pose.fricadelleLocation);
+      } else if (!potHold.isBehindBack) {
         drawPotArm(ctx, potHold);
       }
       drawMoodMarks(ctx, face, frame);
@@ -347,6 +354,23 @@ const drawPotArm = (ctx: Ctx, { hand, angle, recoil, isEmpty }: PotHold) => {
     },
     () => drawSaucePot(ctx, { recoil, bodyColor: isEmpty ? PALETTE.paper : PALETTE.ketchup }),
   );
+
+  drawAimingArm(ctx, hand);
+};
+
+// Le bras tient la fricadelle, tournée vers le point visé. Il reste levé, la main vide, tant qu'elle vole.
+const drawFricadelleArm = (ctx: Ctx, { hand, angle }: PotHold, fricadelleLocation: "inHand" | "away") => {
+  if (fricadelleLocation === "inHand") {
+    withTransform(
+      ctx,
+      () => {
+        ctx.translate(hand.x, hand.y);
+        ctx.rotate(angle);
+        ctx.translate(FRICADELLE_GRIP, 0);
+      },
+      () => drawFricadelle(ctx),
+    );
+  }
 
   drawAimingArm(ctx, hand);
 };

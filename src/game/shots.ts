@@ -10,8 +10,6 @@ import { hasPot, heldWeapon, ketchupPerShot, ketchupShotDamage, shotCooldownFact
 export const fireWeapon = (state: GameState, input: TickInput): StepResult =>
   hasPot(state.upgrades) ? fireFromPot(state, input) : throwFricadelle(state, input);
 
-export const isFryFork = ({ kind }: PlayerShot): boolean => kind === "fryFork";
-
 export const moveShots = (state: GameState): StepResult => {
   let enemies = state.enemies;
   const shots: PlayerShot[] = [];

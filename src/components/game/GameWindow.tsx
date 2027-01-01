@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
-import { KETCHUP, PLAYER, heldWeapon, ketchupPotSize } from "../../game";
+import { KETCHUP, PLAYER } from "../../game";
 import { useGameScoreboard } from "../../hooks/useGameScoreboard";
 import { GameResult, saveBestScore } from "./bestScore";
 import { BossBars } from "./BossBars";
@@ -11,7 +11,7 @@ import { GameBoosts } from "./GameBoosts";
 import { GameHud } from "./GameHud";
 import { EndScreen, StartScreen } from "./GameScreens";
 import { GameStage } from "./GameStage";
-import { KetchupPot } from "./KetchupPot";
+import { WeaponCorner } from "./WeaponCorner";
 import { MuteButton } from "./MuteButton";
 import { UpgradesHeld } from "./UpgradesHeld";
 import { createGameSound } from "./sound/gameSound";
@@ -124,7 +124,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
             onGameOver={endGame}
             onQuit={onClose}
           >
-            {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} potSize={ketchupPotSize(stats.upgrades)} weapon={heldWeapon(stats.upgrades)} />}
+            {isGameInProgress && <WeaponCorner shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} upgrades={stats.upgrades} />}
             {isGameInProgress && <GameBoosts boosts={stats.boosts} doubleSauceLevel={stats.upgrades.doubleSauce} />}
             {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} pickleReturnSeconds={stats.pickleReturnSeconds} />}
             {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}

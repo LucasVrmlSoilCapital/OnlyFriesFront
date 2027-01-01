@@ -1,4 +1,4 @@
-import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, hasPickle, isCrying, isFryFork, lostLayersOf, MAP, Point, speedUpReceivedBy, PiliPiliFlame, TrailFlame } from "../../../game";
+import { ENEMIES, Enemy, EnemyKind, flownShare, isAirborne, hasPickle, isCrying, GameState, hasPot, isFricadelleInHand, lostLayersOf, MAP, PlayerShot, Point, speedUpReceivedBy, PiliPiliFlame, TrailFlame } from "../../../game";
 import { distanceBetween } from "../../../game/geometry";
 import { offScreenArrows } from "../arrows";
 import { BACKDROP_AREA, cameraOrigin, drawingPointAt, SHAKE_REACH } from "../camera";
@@ -7,8 +7,8 @@ import { autoAimOf, Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToTh
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
 import { drawFlame, drawPiliPiliFlame, drawPiliPiliScorch, drawTrailScorch } from "./fire";
-import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawFryFork, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
-import { drawMascot } from "./mascot";
+import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawFlyingFricadelle, drawFryFork, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { drawMascot, MascotPose } from "./mascot";
 import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
 import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
 import { drawSporeDamageLevel, drawSporePatch } from "./sporePatch";
@@ -131,7 +131,7 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
-        .forEach((shot) => (isFryFork(shot) ? drawFryFork(ctx, shot) : drawKetchupShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 })));
+        .forEach((shot) => drawPlayerShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
       game.enemyShots.forEach((shot) => drawEnemyShot(ctx, spriteCache, shot, frame));
       game.bigLeaves.forEach((leaf) => drawBigLeaf(ctx, leaf, frame));
       game.thrownBurgers.forEach((burger) => drawThrownBurger(ctx, burger, frame));
@@ -150,6 +150,17 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   scene.effects.filter(isBanner).forEach((effect) => drawEffect(ctx, effect, frame));
   if (showsCrosshair && (!isAutoShootingOn || target)) {
     drawCrosshair(ctx, { x: aimedPoint.x - origin.x, y: aimedPoint.y - origin.y }, frame);
+  }
+};
+
+const drawPlayerShot = (ctx: Ctx, shot: PlayerShot, { frame, isSpicy }: { frame: number; isSpicy: boolean }) => {
+  switch (shot.kind) {
+    case "ketchup":
+      return drawKetchupShot(ctx, shot, { frame, isSpicy });
+    case "fryFork":
+      return drawFryFork(ctx, shot);
+    case "fricadelle":
+      return drawFlyingFricadelle(ctx, shot, frame);
   }
 };
 
@@ -290,8 +301,17 @@ const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,
     reloadProgress: reloadProgressOf(game),
+    fricadelleLocation: fricadelleLocationOf(game),
     ticksSinceOver: mascot.ticksSinceOver,
   });
+};
+
+const fricadelleLocationOf = (game: GameState): MascotPose["fricadelleLocation"] => {
+  if (hasPot(game.upgrades)) {
+    return null;
+  }
+
+  return isFricadelleInHand(game) ? "inHand" : "away";
 };
 
 // Un anneau au sol et une flèche au-dessus de la tête : la mascotte se retrouve dans la mêlée.
