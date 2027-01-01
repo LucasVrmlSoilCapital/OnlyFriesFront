@@ -2,20 +2,20 @@ import { supabase } from "./supabase";
 import { ScoreRefusedError } from "./scoreRefusedError";
 import { ScoreLine, Scoreboards } from "../types/gameScore";
 
-// end_game répond 422 pour un score qu'il refuse
+// end_game answers 422 for a score it refuses
 const SCORE_REFUSED_STATUS = 422;
 
 interface ReceivedScoreLine {
   rank: number | null;
   name: string | null;
   score: number;
-  // Absent tant que les fonctions end_game et get_session_podium du serveur ne le donnent pas
+  // Missing until the server's end_game and get_session_podium functions return it
   accessory_ids?: string[];
   is_me: boolean;
 }
 
 /**
- * Note le début d'une partie et rend le jeton de cette partie. Sans code de session, la partie n'appartient à aucune
+ * Records the start of a game and returns the token of that game. Without a session code, the game belongs to no
  * session.
  */
 export const requestGameToken = async (sessionCode?: string): Promise<string> => {
@@ -30,9 +30,6 @@ export const requestGameToken = async (sessionCode?: string): Promise<string> =>
   return data.token;
 };
 
-/**
- * Enregistre le score d'une partie commencée et rend les classements
- */
 export const sendGameScore = async (game: { token: string; score: number; wave: number }): Promise<Scoreboards> => {
   const { data, error } = await supabase.functions.invoke("end_game", {
     body: game,
@@ -53,7 +50,7 @@ export const sendGameScore = async (game: { token: string; score: number; wave: 
 };
 
 /**
- * Rend les trois meilleurs scores d'une session
+ * Returns the three best scores of a session
  */
 export const getSessionPodium = async (sessionCode: string): Promise<ScoreLine[]> => {
   const { data, error } = await supabase.functions.invoke("get_session_podium", {
@@ -68,7 +65,7 @@ export const getSessionPodium = async (sessionCode: string): Promise<ScoreLine[]
 };
 
 /**
- * Rend le classement de toujours avec chaque personne
+ * Returns the all-time scoreboard with every person
  */
 export const getFullScoreboard = async (): Promise<ScoreLine[]> => {
   const { data, error } = await supabase.functions.invoke("get_full_scoreboard");

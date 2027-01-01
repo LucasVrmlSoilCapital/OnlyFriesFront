@@ -3,8 +3,8 @@ import { UnreadableMenuError } from "./unreadableMenuError";
 
 type Fields = Record<string, unknown>;
 
-// Ce fichier nomme les champs obligatoires de la réponse de Fritzy, et aucun autre n'est vérifié. La description,
-// que l'application affiche, n'est pas obligatoire : Fritzy l'envoie à null sur certains articles.
+// This file names the required fields of Fritzy's answer, and no other field is checked. The description,
+// which the app shows, is not required: Fritzy sends it as null on some items.
 export const parseMenu = (answer: unknown): MenuItemT[] => {
   if (!isObject(answer) || !isListOf(answer.data, isReadableItem)) {
     throw new UnreadableMenuError();
@@ -46,6 +46,6 @@ const isReadableOption = ({ id, name, required, max, options }: Fields): boolean
   (max === null || isNumber(max)) &&
   isListOf(options, isReadableChoice);
 
-// Le prix d'un choix gratuit est un objet vide.
+// The price of a free choice is an empty object.
 const isReadableChoice = ({ id, name, active, price }: Fields): boolean =>
   isNumber(id) && isFrenchName(name) && isBoolean(active) && isObject(price);

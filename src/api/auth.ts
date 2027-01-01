@@ -2,20 +2,17 @@ import { supabase } from './supabase';
 import type { AccessoryId } from '../config/accessories';
 import { NICKNAME_MAX_LENGTH } from '../config/nickname';
 
-/**
- * Récupère l'utilisateur actuellement connecté
- */
 export const getUser = async () => {
   return await supabase.auth.getUser();
 };
 
-/** Écrit dans le compte les accessoires et le pseudo. Le pseudo est écrit sans les espaces autour et coupé à 24 caractères. Un pseudo vide enlève du compte le pseudo actuel. */
+/** Writes the accessories and the nickname to the account. The nickname is saved without surrounding spaces and cut at 24 characters. An empty nickname removes the current one from the account. */
 export const saveProfile = async (nickname: string, accessoryIds: AccessoryId[]) => {
-  // Le champ limite la saisie, mais pas un pseudo plus long déjà dans le compte.
-  // Array.from sépare par point de code et non par unité UTF-16 : un emoji d'un seul point de code n'est pas coupé en deux, un drapeau peut l'être.
+  // The field limits the input, but not a longer nickname already in the account.
+  // Array.from splits by code point, not by UTF-16 unit: an emoji of a single code point is not cut in two, a flag can be.
   const keptNicknameCharacters = Array.from(nickname.trim()).slice(0, NICKNAME_MAX_LENGTH);
   const cutNickname = keptNicknameCharacters.join("").trim();
-  // Supabase enlève du compte une valeur à null.
+  // Supabase removes from the account a value set to null.
   const { error } = await supabase.auth.updateUser({
     data: { full_name: cutNickname || null, picture_accessories: accessoryIds },
   });

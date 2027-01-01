@@ -1,7 +1,7 @@
 import { getMenu } from "./menu";
 import { UnreadableMenuError } from "./unreadableMenuError";
 
-// Un article copié de la réponse de Fritzy du 29 décembre 2026, réduit à un groupe d'options et un choix.
+// An item copied from Fritzy's answer of 29 December 2026, reduced to one option group and one choice.
 const ravier = {
   id: "46c0323f-d30f-4a6a-b26e-ce0187998af1",
   allow_comment: true,
@@ -28,7 +28,7 @@ const fritzyAnswers = (body: unknown) => {
   global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => body });
 };
 
-// Copie de la réponse sans le champ au bout du chemin, par exemple "data.0.price.regular".
+// Copy of the answer without the field at the end of the path, for example "data.0.price.regular".
 const answerWithout = (path: string) => {
   const answer = JSON.parse(JSON.stringify({ data: [ravier] }));
   const keys = path.split(".");

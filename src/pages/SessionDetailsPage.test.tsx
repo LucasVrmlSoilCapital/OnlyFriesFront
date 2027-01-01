@@ -920,7 +920,7 @@ describe("SessionDetailsPage", () => {
 
   test("when the call to Fritzy fails, a closed session shows a banner in place of the Fritzy button and keeps the rest", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getMenu as Mock).mockRejectedValue(new Error("Could not load the menu"));
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
@@ -957,7 +957,7 @@ describe("SessionDetailsPage", () => {
 
   test("a failed menu shows no banner while the orders are open", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getMenu as Mock).mockRejectedValue(new Error("Could not load the menu"));
     (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
@@ -970,7 +970,7 @@ describe("SessionDetailsPage", () => {
 
   test("after the confirmation a failed menu keeps the same red banner", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getMenu as Mock).mockRejectedValue(new Error("Could not load the menu"));
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );

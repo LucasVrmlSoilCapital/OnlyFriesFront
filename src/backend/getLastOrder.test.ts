@@ -1,12 +1,12 @@
 /**
- * La fonction get_last_order, appelée comme le serveur l'appelle, sur des tables en mémoire.
+ * The get_last_order function, called the way the server calls it, on in-memory tables.
  */
 import { USUAL_FRITERIE } from "../config/friterie";
 
 type Row = Record<string, unknown>;
 
 const mockTables: Record<string, Row[]> = {};
-// La personne que porte le jeton de l'appel, ou null sans jeton valide
+// The person the call's token belongs to, or null without a valid token
 let mockCallerId: string | null = null;
 
 vi.mock("jsr:@supabase/functions-js/edge-runtime.d.ts", () => ({}));
@@ -20,7 +20,7 @@ vi.mock(
   })
 );
 
-// Les seuls filtres dont la fonction se sert
+// The only filters the function uses
 interface MockQuery {
   select: () => MockQuery;
   eq: (column: string, value: unknown) => MockQuery;
@@ -73,7 +73,7 @@ const session = (id: number, fields: Row = {}): Row => ({
 
 const currentSession = session(9, { code: "TODAY1", is_ordered: false, friterie_id: USUAL_FRITERIE.id });
 
-// Une commande avec un seul article, nommé d'après elle pour le reconnaître dans la réponse
+// An order with a single item, named after the order to recognize it in the answer
 const order = (id: number, userId: string, sessionId: number, { paid = true } = {}) => ({
   command: { id, user_id: userId, session_id: sessionId, has_refund: paid },
   item: { id, command_id: id, uuid_fritzy: `dish-${id}`, name: `Plat ${id}`, number: 1, price: 9 },

@@ -5,7 +5,7 @@ import { distanceKm } from "../utils/distanceKm";
 import { getFriterieStatus } from "../utils/friterieStatus";
 import { getRestaurant, getRestaurantsNear } from "./restaurant";
 
-/** Les friteries de Fritzy les plus proches et la friterie habituelle, de la plus proche à la plus lointaine. */
+/** The nearest Fritzy friteries and the usual one, from nearest to farthest. */
 export const getFriteriesNear = async (position: Position): Promise<NearbyFriterie[]> => {
   const restaurants = await getRestaurantsNear(position);
   const hasUsualFriterie = restaurants.some((restaurant) => restaurant.id === USUAL_FRITERIE.id);
@@ -17,7 +17,7 @@ export const getFriteriesNear = async (position: Position): Promise<NearbyFriter
     .sort((friterie, otherFriterie) => friterie.distanceKm - otherFriterie.distanceKm);
 };
 
-// Fritzy ne donne la distance que dans la liste : hors de la liste, elle est calculée ici.
+// Fritzy only gives the distance in the list: outside the list, it is computed here.
 const getUsualRestaurantWithDistance = async (position: Position): Promise<RestaurantWithDistanceT> => {
   const restaurant = await getRestaurant(USUAL_FRITERIE.id);
 

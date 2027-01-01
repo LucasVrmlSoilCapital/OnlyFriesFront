@@ -171,7 +171,7 @@ describe("OrderPage", () => {
 
   test("when the call to Fritzy fails, the page says the menu is unavailable", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getMenu as Mock).mockRejectedValue(new Error("Could not load the menu"));
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -194,7 +194,7 @@ describe("OrderPage", () => {
 
   test("when the menu cannot load, the cart stops loading", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getMenu as Mock).mockRejectedValue(new Error("Could not load the menu"));
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -780,7 +780,7 @@ describe("OrderPage", () => {
 
   test("the owner gets the link to manage the session when the menu cannot load", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getMenu as Mock).mockRejectedValue(new Error("Could not load the menu"));
     const ownerCommand = { user_id: "ada", items: [] };
     (getSession as Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
 

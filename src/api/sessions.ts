@@ -1,9 +1,6 @@
 import { supabase } from './supabase';
 import { SessionResponse } from '../types/session';
 
-/**
- * Endpoint unifié pour récupérer toutes les informations d'une session
- */
 export const getSession = async (sessionCode: string): Promise<SessionResponse> => {
   const { data, error } = await supabase.functions.invoke("get_session", {
     body: { code: sessionCode },
@@ -23,9 +20,6 @@ interface NewSession {
   friterieId: string;
 }
 
-/**
- * Crée une nouvelle session
- */
 export const createSession = async ({ iban, beneficiaryName, isPaidByCompany, friterieId }: NewSession) => {
   const { data, error } = await supabase.functions.invoke("create_session", {
     body: {
@@ -43,9 +37,6 @@ export const createSession = async ({ iban, beneficiaryName, isPaidByCompany, fr
   return data;
 };
 
-/**
- * Rejoint une session existante
- */
 export const joinSession = async (sessionCode: string) => {
   const { data, error } = await supabase.functions.invoke("join_session", {
     body: { code: sessionCode },
@@ -58,9 +49,6 @@ export const joinSession = async (sessionCode: string) => {
   return data;
 };
 
-/**
- * Marque une session comme commandée (pour les admins)
- */
 export const setSessionIsOrdered = async (sessionCode: string) => {
   const { data, error } = await supabase.functions.invoke("set_session_is_ordered", {
     body: { code: sessionCode },
@@ -74,7 +62,7 @@ export const setSessionIsOrdered = async (sessionCode: string) => {
 };
 
 /**
- * Clôture les commandes d'une session (pour son créateur)
+ * Closes the orders of a session (for its creator)
  */
 export const closeSession = async (sessionCode: string) => {
   const { data, error } = await supabase.functions.invoke("set_session_is_closed", {
@@ -89,7 +77,7 @@ export const closeSession = async (sessionCode: string) => {
 };
 
 /**
- * Rouvre les commandes d'une session clôturée (pour son créateur)
+ * Reopens the orders of a closed session (for its creator)
  */
 export const reopenSession = async (sessionCode: string) => {
   const { data, error } = await supabase.functions.invoke("set_session_is_closed", {

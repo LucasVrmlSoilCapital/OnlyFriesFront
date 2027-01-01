@@ -3,12 +3,9 @@ import { PaidOrderLockedError } from './paidOrderLockedError';
 import { SessionClosedError } from './sessionClosedError';
 import { PastItem } from '../types/session';
 
-// set_items et set_has_refund répondent 423 pour une session clôturée ou commandée
+// set_items and set_has_refund answer 423 for a closed or ordered session
 const SESSION_CLOSED_STATUS = 423;
 
-/**
- * Définit les articles d'un utilisateur dans une session
- */
 export const setItems = async (
   code: string,
   items: any,
@@ -18,7 +15,7 @@ export const setItems = async (
     body: { code: code, items: items },
   });
 
-  // set_items ne répond 409 que pour une commande déjà payée
+  // set_items only answers 409 for an order that is already paid
   if (error?.context?.status === 409) {
     throw new PaidOrderLockedError();
   }
@@ -38,9 +35,6 @@ export const setItems = async (
   return data;
 };
 
-/**
- * Marque qu'un utilisateur a payé
- */
 export const setOrderIsPaid = async (sessionCode: string) => {
   const { data, error } = await supabase.functions.invoke("set_has_refund", {
     body: { code: sessionCode },
@@ -58,7 +52,7 @@ export const setOrderIsPaid = async (sessionCode: string) => {
 };
 
 /**
- * Rend les articles de la dernière commande passée par la personne à la friterie de la session
+ * Returns the items of the last order the person placed at the session's friterie
  */
 export const getLastOrder = async (sessionCode: string): Promise<PastItem[]> => {
   const { data, error } = await supabase.functions.invoke("get_last_order", {

@@ -13,7 +13,7 @@ interface TestRestaurant {
   isOnVacation: boolean;
 }
 
-// Ouverte tous les jours de 11h30 à 13h30, sauf en vacances.
+// Open every day from 11:30 to 13:30, except during holidays.
 const restaurant = ({ id, name, city, distance, latitude, isOnVacation }: TestRestaurant) => ({
   id,
   name: { fr: name },
@@ -78,7 +78,7 @@ describe("getFriteriesNear", () => {
   test("the usual friterie is listed even when it is not among the nearest, at the place its distance gives it", async () => {
     const nearer = { ...moustache, distance: 100 };
     const farther = { ...passion, distance: 120 };
-    // À un degré de latitude au sud de la position.
+    // One degree of latitude south of the position.
     const usualOutOfList = { ...usual, distance: undefined, latitude: 50.6375544 };
     fritzyAnswers({ nearby: [nearer, farther], restaurantById: usualOutOfList });
 
