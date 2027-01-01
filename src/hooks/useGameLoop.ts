@@ -79,6 +79,11 @@ export const useGameLoop = (
     let scene = createScene(seed);
     let frameRequest = 0;
 
+    const drawCurrentScene = () => {
+      const isPlaying = latest.current.isStarted && !scene.game.isOver;
+      view.draw(scene, { cursor: controls.cursor(), isAutoShootingOn: controls.isAutoShootingOn(), showsCrosshair: isPlaying });
+    };
+
     const playFrame = (now: number) => {
       const { isStarted, isPaused: isStopped, onStats, onGameOver, onEvents } = latest.current;
       if (isStopped) {
@@ -87,8 +92,7 @@ export const useGameLoop = (
         scene = playTicks(scene, clock.ticksAt(now), { isStarted, controls, onEvents });
       }
 
-      const isPlaying = isStarted && !scene.game.isOver;
-      view.draw(scene, { cursor: controls.cursor(), isAutoShootingOn: controls.isAutoShootingOn(), showsCrosshair: isPlaying });
+      drawCurrentScene();
       report(scene, controls.isAutoShootingOn(), { onStats, onGameOver });
       setGameAtChoice(isAwaitingUpgrade(scene.game) ? scene.game : null);
       frameRequest = requestAnimationFrame(playFrame);
