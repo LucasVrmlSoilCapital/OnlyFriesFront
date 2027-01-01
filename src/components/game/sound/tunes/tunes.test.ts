@@ -39,6 +39,18 @@ const alarmOf = ({ bars }: Tune) => bars.filter(({ arrangement }) => arrangement
 /** Le thème d'un air : ses mesures sans arrangement propre. */
 const themeOf = ({ bars }: Tune) => bars.filter(({ arrangement }) => arrangement === undefined);
 
+const noteNamesOf = (bars: Tune["bars"]) => notesOf(bars).map(noteNameOf);
+
+/** La hauteur en hertz de chaque note de basse d'un air. */
+const bassPitchesOf = (tune: Tune) =>
+  tune.bars.flatMap((bar) => {
+    const { bass, bassInstrument } = bar.arrangement ?? tune.arrangement;
+
+    return Object.entries(bass)
+      .filter(([step]) => Number(step) < bar.melody.length)
+      .map(([, note]) => CHORDS[bar.chord][note!] * bassInstrument.pitchRatio);
+  });
+
 const notesOf = (bars: Tune["bars"]) => bars.flatMap(({ melody }) => melody.filter((pitch) => pitch !== REST));
 
 const intervalsOf = (pitches: number[]) => pitches.slice(1).map((pitch, index) => semitonesBetween(pitches[index], pitch));
@@ -145,5 +157,25 @@ describe("the tunes", () => {
     const [kingSeconds, baronSeconds, bothSeconds] = BOSS_TUNES.map((tune) => loopSeconds({ ...tune, bars: alarmOf(tune) }));
 
     expect(bothSeconds).toBeGreaterThan(Math.max(kingSeconds, baronSeconds));
+  });
+
+  test("the Sprout King's theme uses the lowered second, the raised seventh and the tritone of D minor", () => {
+    expect(noteNamesOf(themeOf(TUNES.sproutKing))).toEqual(expect.arrayContaining(["D#", "C#", "G#"]));
+  });
+
+  test("the Baron's theme uses the lowered second, the raised seventh and the tritone of G minor", () => {
+    expect(noteNamesOf(themeOf(TUNES.baron))).toEqual(expect.arrayContaining(["G#", "F#", "C#"]));
+  });
+
+  test("the theme of both bosses uses the lowered second, the raised seventh and the tritone of D minor", () => {
+    expect(noteNamesOf(themeOf(TUNES.bothBosses))).toEqual(expect.arrayContaining(["D#", "C#", "G#"]));
+  });
+
+  test("the bass of the boss tunes stays under 100 Hz, where the bass of the wave tunes climbs higher", () => {
+    const highestBossPitch = Math.max(...BOSS_TUNES.flatMap(bassPitchesOf));
+    const highestWavePitches = [TUNES.firstWaves, TUNES.laterWaves].map((tune) => Math.max(...bassPitchesOf(tune)));
+
+    expect(highestBossPitch).toBeLessThan(100);
+    highestWavePitches.forEach((pitch) => expect(pitch).toBeGreaterThan(100));
   });
 });

@@ -1,5 +1,5 @@
 import { ALARM, MINUET } from "./arrangements";
-import { A4, A5, AS4, AS5, C5, C6, CS4, D5, D6, DS5, F5, FS4, FS5, G3, G4, G5, GS3, REST } from "./notes";
+import { A4, A5, AS4, AS5, C5, C6, CS4, CS5, D5, D6, DS5, F5, FS4, FS5, G3, G4, G5, GS3, GS4, REST } from "./notes";
 import { Bar, Tune } from "./tune";
 
 /** L'avertissement du Baron, à trois temps comme sa danse. */
@@ -131,8 +131,8 @@ export const BARON_THEME: Bar[] = [
   {
     chord: "Gm",
     melody: [
-      G5, REST, REST, REST, G4, REST,
-      REST, REST, A4, REST, AS4, REST,
+      G5, REST, REST, REST, CS5, REST,
+      D5, REST, GS4, REST, G4, REST,
     ],
   },
 ];

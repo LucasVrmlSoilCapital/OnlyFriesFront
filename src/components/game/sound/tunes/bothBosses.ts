@@ -1,6 +1,6 @@
 import { ALARM, GALLOP } from "./arrangements";
 import { BARON_THEME } from "./baron";
-import { A3, A4, A5, AS4, AS5, CS4, CS5, CS6, D3, D5, D6, DS3, E5, F5, G5, GS3, REST } from "./notes";
+import { A3, A4, A5, AS4, AS5, CS4, CS5, CS6, D3, D5, D6, DS3, DS5, E5, F5, G5, GS3, GS4, REST } from "./notes";
 import { SPROUT_KING_THEME } from "./sproutKing";
 import { Bar, Tune } from "./tune";
 
@@ -50,7 +50,7 @@ export const BOTH_BOSSES_TUNE: Tune = {
       chord: "Dm",
       melody: [
         D5, D5, A4, D5, F5, D5, A4, D5,
-        E5, D5, A4, D5, F5, E5, D5, CS5,
+        DS5, D5, A4, D5, F5, DS5, D5, CS5,
       ],
     },
     {
@@ -115,7 +115,7 @@ export const BOTH_BOSSES_TUNE: Tune = {
       chord: "Dm",
       melody: [
         D6, A5, F5, D5, A4, D5, F5, A5,
-        D6, REST, REST, REST, CS5, REST, E5, REST,
+        D6, REST, REST, REST, GS4, REST, DS5, REST,
       ],
     },
   ],

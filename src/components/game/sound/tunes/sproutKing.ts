@@ -1,5 +1,5 @@
 import { ALARM, MARCH } from "./arrangements";
-import { A3, A4, A5, AS5, C6, CS5, CS6, D3, D5, D6, DS3, E5, F5, G5, GS3, REST } from "./notes";
+import { A3, A4, A5, AS5, C6, CS5, CS6, D3, D5, D6, DS3, DS5, E5, F5, G5, GS3, GS5, REST } from "./notes";
 import { Bar, Tune } from "./tune";
 
 /** La fanfare du Roi, tombée dans le grave. */
@@ -69,7 +69,7 @@ export const SPROUT_KING_THEME: Bar[] = [
     chord: "Gm",
     melody: [
       G5, REST, REST, A5, AS5, REST, A5, REST,
-      G5, REST, REST, F5, E5, REST, D5, REST,
+      G5, REST, REST, F5, DS5, REST, D5, REST,
     ],
   },
   {
@@ -131,7 +131,7 @@ export const SPROUT_KING_THEME: Bar[] = [
   {
     chord: "Dm",
     melody: [
-      D6, REST, REST, A5, F5, REST, A5, REST,
+      D6, REST, REST, A5, GS5, REST, A5, REST,
       D5, REST, REST, REST, REST, REST, REST, REST,
     ],
   },
