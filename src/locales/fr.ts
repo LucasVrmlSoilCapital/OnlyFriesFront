@@ -153,6 +153,42 @@ export const fr: typeof en = {
 
   // session
   session: {
+    title: "La session",
+    summary: {
+      title: "Résumé total",
+      orderCount_one: "{{count}} commande",
+      orderCount_other: "{{count}} commandes",
+      collectedServiceFees: "+ {{amount}} de frais de service Fritzy collectés",
+      orderOnFritzy: "Commander sur Fritzy",
+      fritzySetupHelp: "Première commande sur Fritzy ?",
+      orderConfirmed: "Commande confirmée ! Les participants le voient sur leur page.",
+      closeOrders: "Clôturer les commandes",
+      reopenOrders: "Rouvrir les commandes",
+      confirmOrder: "Confirmer que la commande est passée",
+      confirmingOrder: "Confirmation en cours...",
+    },
+    failedStep: {
+      closing: "La clôture n'a pas pu être enregistrée. Réessayez.",
+      reopening: "La réouverture n'a pas pu être enregistrée. Réessayez.",
+      confirmation: "La confirmation n'a pas pu être enregistrée. Réessayez.",
+    },
+    missingFritzyLink: {
+      unreachable: "Fritzy ne répond pas : le lien de commande manque. Rechargez la page dans quelques minutes.",
+      unreadable: "Fritzy a changé son menu : le lien de commande ne peut pas être créé. Prévenez Max.",
+    },
+    participants: {
+      title: "Statut des participants",
+      unpaid: "Pas payé",
+      ordered: "A commandé",
+      nothingToPay: "Rien à payer",
+      noOrder: "Pas de commande",
+    },
+    orders: {
+      empty: "Aucune commande pour le moment",
+      ownerReceiptTitle: "Votre commande",
+      participantReceiptTitle: "Commande",
+    },
+    loadFailure: "La session n'a pas pu être chargée. Rechargez la page.",
     openFailure: {
       title: "Impossible d'ouvrir la session {{code}}",
       text: "Vérifiez le code ou réessayez plus tard.",

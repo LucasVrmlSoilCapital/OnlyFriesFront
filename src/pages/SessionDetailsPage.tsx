@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useSessionDetails } from "../hooks/useSessionDetails";
 import { useFriterie } from "../hooks/useFriterie";
 import { FriterieName } from "../components/session/FriterieName";
@@ -20,6 +21,7 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
   onOrderConfirmed,
   onSessionStateChange,
 }) => {
+  const { t } = useTranslation();
   const {
     usersWithItems,
     participants,
@@ -59,13 +61,13 @@ export const SessionDetailsPage: React.FC<SessionDetailsPageProps> = ({
   return (
     <div className="space-y-between text-left">
       <div className="space-y-tight text-center">
-        <h2 className="font-display text-heading uppercase">La session</h2>
+        <h2 className="font-display text-heading uppercase">{t("session.title")}</h2>
         <FriterieName name={friterieName} />
       </div>
 
       <div data-testid="session-columns" className="grid grid-cols-1 items-start gap-between lg:grid-cols-[minmax(0,1fr)_26rem] lg:pr-[3px]">
-        {/* Sur grand écran, la marge droite de 3px laisse la place à l'ombre des blocs : les deux bords de la section, ombre comprise, sont à la même distance des bords de la page. */}
-        {/* Sur téléphone ces deux blocs passent avant les commandes ; sur grand écran, ils sont à droite. */}
+        {/* On a wide screen, the 3px right margin leaves room for the shadow of the blocks: both edges of the section, shadow included, are at the same distance from the edges of the page. */}
+        {/* On a phone these two blocks come before the orders; on a wide screen, they are on the right. */}
         <div data-testid="session-blocks" className="space-y-between lg:order-last">
           <SessionSummary
             grandTotal={grandTotal}

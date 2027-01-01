@@ -7,7 +7,7 @@ import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
 import { drawnLayersOf, pictureOf } from "../components/design/testPictureLayers";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../testLanguage";
+import { renderIn } from "../testLanguage";
 
 vi.mock("../api/menu");
 vi.mock("../api/restaurant");
@@ -47,7 +47,7 @@ const closedSessionWith = (orders: UserCommand[]) => ({
 });
 
 const fritzyLinkUrl = () => {
-  const link = screen.getByRole("link", { name: /Commander sur Fritzy/ }) as HTMLAnchorElement;
+  const link = screen.getByRole("link", { name: /Order on Fritzy/ }) as HTMLAnchorElement;
 
   return new URL(link.href);
 };
@@ -61,40 +61,40 @@ const cartInFritzyLink = () => {
 const itemIdsInFritzyLink = () => cartInFritzyLink().items.map((item: { id: string }) => item.id);
 
 const participantLines = () =>
-  within(screen.getByRole("region", { name: "Statut des participants" }))
+  within(screen.getByRole("region", { name: "Participant status" }))
     .getAllByRole("listitem")
     .map((line) => line.textContent);
 
 // The classes and signs of the old style: gradients, colors outside the tokens, emojis.
 const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|warm|secondary|neutral|success|error|warning)-|\p{Extended_Pictographic}/u;
 
-const confirmButtonName = "Confirmer que la commande est passée";
+const confirmButtonName = "Confirm the order is placed";
 
-const confirmedMessage = "Commande confirmée ! Les participants le voient sur leur page.";
+const confirmedMessage = "Order confirmed! The participants see the confirmation on their page.";
 
-const confirmationFailureMessage = "La confirmation n'a pas pu être enregistrée. Réessayez.";
+const confirmationFailureMessage = "The order could not be confirmed. Try again.";
 
 const clickCloseButton = async () =>
-  fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Close orders" }));
 
 const clickReopenButton = async () =>
-  fireEvent.click(await screen.findByRole("button", { name: "Rouvrir les commandes" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Reopen orders" }));
 
 const findConfirmButton = () => screen.findByRole("button", { name: confirmButtonName });
 
-const helpLinkName = "Première commande sur Fritzy ?";
+const helpLinkName = "First order on Fritzy?";
 
-const openFritzySetupHelp = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: helpLinkName }));
+// The start page's section owns the help's texts. The help's tests render in French, because the French texts
+// stay the same when that section is translated.
+const openFrenchFritzySetupHelp = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: "Première commande sur Fritzy ?" }));
 
   return screen.getByRole("dialog");
 };
 
 const helpSteps = (help: HTMLElement) => within(help).getAllByRole("listitem");
 
-const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre commande|Commande)$/ });
-
-runTestsInFrench();
+const findReceipts = () => screen.findAllByRole("region", { name: /^(Your order|Order)$/ });
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
@@ -110,8 +110,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
-    expect(screen.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Close orders" })).toBeEnabled();
+    expect(screen.queryByRole("link", { name: "Order on Fritzy" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: confirmButtonName })).not.toBeInTheDocument();
   });
 
@@ -128,11 +128,11 @@ describe("SessionDetailsPage", () => {
 
     await clickCloseButton();
 
-    expect(await screen.findByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Order on Fritzy" })).toBeInTheDocument();
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
     expect(screen.getByRole("button", { name: confirmButtonName })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "Clôturer les commandes" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reopen orders" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Close orders" })).not.toBeInTheDocument();
     expect(closeSession).toHaveBeenCalledWith("OPEN01");
   });
 
@@ -145,10 +145,10 @@ describe("SessionDetailsPage", () => {
 
     await clickReopenButton();
 
-    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
-    expect(screen.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Close orders" })).toBeEnabled();
+    expect(screen.queryByRole("link", { name: "Order on Fritzy" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: confirmButtonName })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Rouvrir les commandes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reopen orders" })).not.toBeInTheDocument();
     expect(reopenSession).toHaveBeenCalledWith("OPEN01");
   });
 
@@ -163,11 +163,11 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("link", { name: /Commander sur Fritzy/ });
+    await screen.findByRole("link", { name: /Order on Fritzy/ });
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
-    expect(screen.getByText("6,00 €")).toBeInTheDocument();
-    expect(screen.getByText("2 commandes")).toBeInTheDocument();
-    expect(screen.getByText("+ 0,10 € de frais de service Fritzy collectés")).toBeInTheDocument();
+    expect(screen.getByText("€6.00")).toBeInTheDocument();
+    expect(screen.getByText("2 orders")).toBeInTheDocument();
+    expect(screen.getByText("+ €0.10 in Fritzy service fees collected")).toBeInTheDocument();
   });
 
   test("a session of another friterie loads the menu of that friterie, and its Fritzy link orders from that friterie", async () => {
@@ -176,7 +176,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    await screen.findByRole("link", { name: "Order on Fritzy" });
     expect(getMenu).toHaveBeenCalledWith("moustache-id");
     expect(fritzyLinkUrl().searchParams.get("id")).toBe("moustache-id");
     expect(cartInFritzyLink().id).toBe("moustache-id");
@@ -189,7 +189,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    await screen.findByRole("link", { name: "Order on Fritzy" });
     expect(getMenu).toHaveBeenCalledWith("b5ce1d14-b4b4-493c-846b-eaab8a464240");
     expect(fritzyLinkUrl().searchParams.get("id")).toBe("b5ce1d14-b4b4-493c-846b-eaab8a464240");
     expect(cartInFritzyLink().id).toBe("b5ce1d14-b4b4-493c-846b-eaab8a464240");
@@ -208,7 +208,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByText("Friterie : Chez Moustache")).toBeInTheDocument();
+    expect(await screen.findByText(/Chez Moustache$/)).toBeInTheDocument();
     expect(getRestaurant).toHaveBeenCalledWith("moustache-id");
   });
 
@@ -221,7 +221,7 @@ describe("SessionDetailsPage", () => {
       ])
     );
     render(<SessionDetailsPage userId="owner" />);
-    await screen.findByRole("link", { name: /Commander sur Fritzy/ });
+    await screen.findByRole("link", { name: /Order on Fritzy/ });
 
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([
@@ -241,9 +241,9 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    render(<SessionDetailsPage userId="owner" />);
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFritzySetupHelp();
+    const help = await openFrenchFritzySetupHelp();
     fireEvent.click(within(help).getByRole("button", { name: "Fermer" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -257,7 +257,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="ada" />);
 
-    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    await screen.findByRole("link", { name: "Order on Fritzy" });
     expect(screen.queryByRole("button", { name: helpLinkName })).not.toBeInTheDocument();
   });
 
@@ -265,9 +265,9 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    render(<SessionDetailsPage userId="owner" />);
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFritzySetupHelp();
+    const help = await openFrenchFritzySetupHelp();
 
     expect(
       within(help).getByText(
@@ -280,9 +280,9 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    render(<SessionDetailsPage userId="owner" />);
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFritzySetupHelp();
+    const help = await openFrenchFritzySetupHelp();
 
     const [installTampermonkey] = helpSteps(help);
     expect(installTampermonkey).toHaveTextContent(
@@ -303,9 +303,9 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    render(<SessionDetailsPage userId="owner" />);
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFritzySetupHelp();
+    const help = await openFrenchFritzySetupHelp();
 
     expect(helpSteps(help)[1]).toHaveTextContent(
       "Sur Chrome seulement (avec Firefox, passez à l'étape 3) : cliquez sur la pièce de puzzle en haut à droite, faites un clic droit sur Tampermonkey, choisissez « Gérer l'extension », puis activez « Autoriser les scripts utilisateur »."
@@ -316,9 +316,9 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    render(<SessionDetailsPage userId="owner" />);
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFritzySetupHelp();
+    const help = await openFrenchFritzySetupHelp();
 
     expect(helpSteps(help)).toHaveLength(3);
     const installScript = helpSteps(help)[2];
@@ -334,9 +334,9 @@ describe("SessionDetailsPage", () => {
     (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    render(<SessionDetailsPage userId="owner" />);
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    const help = await openFritzySetupHelp();
+    const help = await openFrenchFritzySetupHelp();
 
     // Only a non-breaking space prevents the line break: toHaveTextContent would not tell it from a plain space.
     expect(help.textContent).toContain("«\u00a0Autoriser les scripts utilisateur\u00a0»");
@@ -356,8 +356,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("region", { name: "Statut des participants" });
-    expect(participantLines()).toEqual(["ownerRien à payer", "adaPayé", "bobPas payé", "cleoPas de commande"]);
+    await screen.findByRole("region", { name: "Participant status" });
+    expect(participantLines()).toEqual(["ownerNothing to pay", "adaPaid", "bobNot paid", "cleoNo order"]);
   });
 
   test("each person of the list shows their own picture, the plain head when they chose nothing", async () => {
@@ -372,7 +372,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const list = await screen.findByRole("region", { name: "Statut des participants" });
+    const list = await screen.findByRole("region", { name: "Participant status" });
     const [owner, ada] = within(list).getAllByRole("listitem");
     expect(drawnLayersOf(owner)).toEqual(["layer-head"]);
     expect(drawnLayersOf(ada)).toEqual(["layer-red-background", "layer-head", "layer-crown"]);
@@ -385,7 +385,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const participantsBlock = await screen.findByRole("region", { name: "Statut des participants" });
+    const participantsBlock = await screen.findByRole("region", { name: "Participant status" });
     expect(pictureOf(within(participantsBlock).getByRole("listitem"))).toHaveClass("h-10", "w-10");
   });
 
@@ -402,25 +402,25 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const participantsBlock = within(await screen.findByRole("region", { name: "Statut des participants" }));
-    expect(participantsBlock.getByText("Payé")).toHaveClass("bg-ok");
-    expect(participantsBlock.getByText("Pas payé")).toHaveClass("bg-alert");
-    expect(participantsBlock.getByText("Rien à payer")).toHaveClass("bg-block");
-    expect(participantsBlock.getByText("Pas de commande")).toHaveClass("border-dashed");
-    expect(participantsBlock.getByText("Pas de commande")).not.toHaveClass("bg-block");
+    const participantsBlock = within(await screen.findByRole("region", { name: "Participant status" }));
+    expect(participantsBlock.getByText("Paid")).toHaveClass("bg-ok");
+    expect(participantsBlock.getByText("Not paid")).toHaveClass("bg-alert");
+    expect(participantsBlock.getByText("Nothing to pay")).toHaveClass("bg-block");
+    expect(participantsBlock.getByText("No order")).toHaveClass("border-dashed");
+    expect(participantsBlock.getByText("No order")).not.toHaveClass("bg-block");
   });
 
-  test("an owner without an order has the badge \"Pas de commande\", not \"Rien à payer\"", async () => {
+  test("an owner without an order has the badge \"No order\", not \"Nothing to pay\"", async () => {
     const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
     (getSession as Mock).mockResolvedValue(sessionWith([emptyOrder]));
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("region", { name: "Statut des participants" });
-    expect(participantLines()).toEqual(["ownerPas de commande"]);
+    await screen.findByRole("region", { name: "Participant status" });
+    expect(participantLines()).toEqual(["ownerNo order"]);
   });
 
-  test("the owner's receipt is titled \"Votre commande\", a participant's receipt \"Commande\"", async () => {
+  test("the owner's receipt is titled \"Your order\", a participant's receipt \"Order\"", async () => {
     (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
@@ -431,8 +431,8 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     const [ownerReceipt, adaReceipt] = await screen.findAllByTestId("session-order");
-    expect(within(ownerReceipt).getByRole("heading", { name: "Votre commande" })).toBeInTheDocument();
-    expect(within(adaReceipt).getByRole("heading", { name: "Commande" })).toBeInTheDocument();
+    expect(within(ownerReceipt).getByRole("heading", { name: "Your order" })).toBeInTheDocument();
+    expect(within(adaReceipt).getByRole("heading", { name: "Order" })).toBeInTheDocument();
   });
 
   test("when the company pays, the Fritzy link contains every order and the owner sees no payment status or fee", async () => {
@@ -445,12 +445,30 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("link", { name: /Commander sur Fritzy/ });
+    await screen.findByRole("link", { name: /Order on Fritzy/ });
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries", "bob-fries"]);
-    expect(participantLines()).toEqual(["ownerA commandé", "adaA commandé", "bobA commandé"]);
-    const participantsBlock = within(screen.getByRole("region", { name: "Statut des participants" }));
-    expect(participantsBlock.getAllByText("A commandé")[0]).toHaveClass("bg-block");
-    expect(screen.queryByText(/frais de service/i)).not.toBeInTheDocument();
+    expect(participantLines()).toEqual(["ownerOrdered", "adaOrdered", "bobOrdered"]);
+    const participantsBlock = within(screen.getByRole("region", { name: "Participant status" }));
+    expect(participantsBlock.getAllByText("Ordered")[0]).toHaveClass("bg-block");
+    expect(screen.queryByText(/service fee/i)).not.toBeInTheDocument();
+  });
+
+  test("a count of zero takes the plural in English: 0 orders", async () => {
+    const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
+    (getSession as Mock).mockResolvedValue(sessionWith([emptyOrder]));
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByText("0 orders")).toBeInTheDocument();
+  });
+
+  test("a count of zero takes the singular in French: 0 commande", async () => {
+    const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
+    (getSession as Mock).mockResolvedValue(sessionWith([emptyOrder]));
+
+    renderIn("fr", <SessionDetailsPage userId="owner" />);
+
+    expect(await screen.findByText("0 commande")).toBeInTheDocument();
   });
 
   test("a participant sees only their own order", async () => {
@@ -465,7 +483,7 @@ describe("SessionDetailsPage", () => {
     const receipts = await findReceipts();
     expect(receipts).toHaveLength(1);
     expect(receipts[0]).toHaveTextContent("ada");
-    expect(screen.getByText("1 commande")).toBeInTheDocument();
+    expect(screen.getByText("1 order")).toBeInTheDocument();
   });
 
   test("a participant with an empty cart sees no order", async () => {
@@ -477,7 +495,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="ada" />);
 
-    expect(await screen.findByText("Aucune commande pour le moment")).toBeInTheDocument();
+    expect(await screen.findByText("No orders yet")).toBeInTheDocument();
   });
 
   test("a participant who joined without ordering has no order shown, only their line in the list", async () => {
@@ -489,8 +507,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("region", { name: "Statut des participants" });
-    expect(participantLines()).toEqual(["ownerRien à payer", "bobPas de commande"]);
+    await screen.findByRole("region", { name: "Participant status" });
+    expect(participantLines()).toEqual(["ownerNothing to pay", "bobNo order"]);
     expect(await findReceipts()).toHaveLength(1);
   });
 
@@ -506,10 +524,10 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByText("3 commandes")).toBeInTheDocument();
-    expect(screen.getByText("9,00 €")).toBeInTheDocument();
-    expect(screen.getByText("+ 0,20 € de frais de service Fritzy collectés")).toBeInTheDocument();
-    expect(participantLines()).toContain("bobPas payé");
+    expect(await screen.findByText("3 orders")).toBeInTheDocument();
+    expect(screen.getByText("€9.00")).toBeInTheDocument();
+    expect(screen.getByText("+ €0.20 in Fritzy service fees collected")).toBeInTheDocument();
+    expect(participantLines()).toContain("bobNot paid");
   });
 
   test("each order is a receipt with the person's name, its lines with options and comment, the fee and the total", async () => {
@@ -534,10 +552,10 @@ describe("SessionDetailsPage", () => {
     expect(receipt).toHaveTextContent("ada");
     const line = within(receipt).getByRole("listitem");
     expect(line).toHaveTextContent("2×Chicken burger");
-    expect(within(line).getByText("Fromage (Suppléments) +1,00 €")).toBeInTheDocument();
-    expect(within(line).getByText("Note : Bien cuit")).toBeInTheDocument();
-    expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("0,10 €");
-    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("9,10 €");
+    expect(within(line).getByText("Fromage (Suppléments) +€1.00")).toBeInTheDocument();
+    expect(within(line).getByText(/Bien cuit$/)).toBeInTheDocument();
+    expect(within(receipt).getByTestId("receipt-fee")).toHaveTextContent("€0.10");
+    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("€9.10");
   });
 
   test("the owner's order has no service fee, and a person without a name is shown by email", async () => {
@@ -549,10 +567,10 @@ describe("SessionDetailsPage", () => {
     const [receipt] = await findReceipts();
     expect(receipt).toHaveTextContent("owner@example.com");
     expect(within(receipt).queryByTestId("receipt-fee")).not.toBeInTheDocument();
-    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("3,00 €");
+    expect(within(receipt).getByTestId("receipt-total")).toHaveTextContent("€3.00");
   });
 
-  test("only a paid order carries the Payé sticker", async () => {
+  test("only a paid order carries the paid sticker", async () => {
     (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
@@ -563,8 +581,8 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     const [adaReceipt, bobReceipt] = await screen.findAllByTestId("session-order");
-    expect(within(adaReceipt).getByText("Payé")).not.toHaveClass("motion-safe:animate-sticker-pop");
-    expect(within(bobReceipt).queryByText("Payé")).not.toBeInTheDocument();
+    expect(within(adaReceipt).getByText("Paid")).not.toHaveClass("motion-safe:animate-sticker-pop");
+    expect(within(bobReceipt).queryByText("Paid")).not.toBeInTheDocument();
   });
 
   test("the Fritzy link is the main action of the total block and opens in a new tab", async () => {
@@ -574,8 +592,8 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const totalBlock = within(await screen.findByRole("region", { name: "Résumé total" }));
-    const link = totalBlock.getByRole("link", { name: "Commander sur Fritzy" });
+    const totalBlock = within(await screen.findByRole("region", { name: "Summary" }));
+    const link = totalBlock.getByRole("link", { name: "Order on Fritzy" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(link).toHaveClass("bg-action");
@@ -588,11 +606,11 @@ describe("SessionDetailsPage", () => {
     );
     (closeSession as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
-    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toHaveClass("bg-action");
+    expect(await screen.findByRole("button", { name: "Close orders" })).toHaveClass("bg-action");
 
     await clickCloseButton();
 
-    expect(await screen.findByRole("button", { name: "Rouvrir les commandes" })).toHaveClass("bg-block");
+    expect(await screen.findByRole("button", { name: "Reopen orders" })).toHaveClass("bg-block");
   });
 
   test("the order cannot be confirmed while the session has no order", async () => {
@@ -602,7 +620,7 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     expect(await findConfirmButton()).toBeDisabled();
-    expect(screen.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Order on Fritzy" })).not.toBeInTheDocument();
   });
 
   test("while the confirmation is being sent, the button says so and cannot be clicked again", async () => {
@@ -614,7 +632,7 @@ describe("SessionDetailsPage", () => {
 
     fireEvent.click(await findConfirmButton());
 
-    expect(screen.getByRole("button", { name: /Confirmation en cours/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Confirming/ })).toBeDisabled();
     expect(setSessionIsOrdered).toHaveBeenCalledWith("OPEN01");
   });
 
@@ -627,7 +645,7 @@ describe("SessionDetailsPage", () => {
 
     await clickCloseButton();
 
-    expect(screen.getByRole("button", { name: /Clôturer les commandes/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Close orders/ })).toBeDisabled();
   });
 
   test("while the reopening is being sent, its button cannot be clicked again", async () => {
@@ -639,7 +657,7 @@ describe("SessionDetailsPage", () => {
 
     await clickReopenButton();
 
-    expect(screen.getByRole("button", { name: /Rouvrir les commandes/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Reopen orders/ })).toBeDisabled();
   });
 
   test("after the confirmation the total block says the participants see it, and no longer offers to confirm or reopen", async () => {
@@ -651,10 +669,10 @@ describe("SessionDetailsPage", () => {
 
     fireEvent.click(await findConfirmButton());
 
-    const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
+    const totalBlock = within(screen.getByRole("region", { name: "Summary" }));
     expect(await totalBlock.findByText(confirmedMessage)).toBeInTheDocument();
     expect(totalBlock.queryByRole("button", { name: confirmButtonName })).not.toBeInTheDocument();
-    expect(totalBlock.queryByRole("button", { name: "Rouvrir les commandes" })).not.toBeInTheDocument();
+    expect(totalBlock.queryByRole("button", { name: "Reopen orders" })).not.toBeInTheDocument();
   });
 
   test("after the confirmation the owner keeps the Fritzy link with the same cart, under the message", async () => {
@@ -671,7 +689,7 @@ describe("SessionDetailsPage", () => {
     fireEvent.click(await findConfirmButton());
 
     const confirmationParagraph = await screen.findByText(confirmedMessage);
-    const fritzyLink = screen.getByRole("link", { name: "Commander sur Fritzy" });
+    const fritzyLink = screen.getByRole("link", { name: "Order on Fritzy" });
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "ada-fries"]);
     expect(confirmationParagraph.compareDocumentPosition(fritzyLink)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
@@ -695,7 +713,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const totalBlock = within(await screen.findByRole("region", { name: "Résumé total" }));
+    const totalBlock = within(await screen.findByRole("region", { name: "Summary" }));
     expect(totalBlock.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -713,7 +731,7 @@ describe("SessionDetailsPage", () => {
     const button = screen.getByRole("button", { name: confirmButtonName });
     expect(button.compareDocumentPosition(banner)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(button).toBeEnabled();
-    expect(screen.getByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Order on Fritzy" })).toBeInTheDocument();
     expect(await findReceipts()).toHaveLength(1);
   });
 
@@ -741,11 +759,12 @@ describe("SessionDetailsPage", () => {
 
     await clickCloseButton();
 
-    const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
+    const totalBlock = within(screen.getByRole("region", { name: "Summary" }));
     const banner = await totalBlock.findByRole("alert");
-    expect(banner).toHaveTextContent("La clôture n'a pas pu être enregistrée. Réessayez.");
-    expect(totalBlock.getByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
-    expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
+    expect(banner).toHaveTextContent("The orders could not be closed. Try again.");
+    expect(within(banner).getByText("ERROR")).toBeInTheDocument();
+    expect(totalBlock.getByRole("button", { name: "Close orders" })).toBeEnabled();
+    expect(totalBlock.queryByRole("link", { name: "Order on Fritzy" })).not.toBeInTheDocument();
   });
 
   test("a failed reopening shows a red banner in the total block and leaves the session closed", async () => {
@@ -757,11 +776,11 @@ describe("SessionDetailsPage", () => {
 
     await clickReopenButton();
 
-    const totalBlock = within(screen.getByRole("region", { name: "Résumé total" }));
+    const totalBlock = within(screen.getByRole("region", { name: "Summary" }));
     const banner = await totalBlock.findByRole("alert");
-    expect(banner).toHaveTextContent("La réouverture n'a pas pu être enregistrée. Réessayez.");
-    expect(totalBlock.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
-    expect(totalBlock.getByRole("link", { name: "Commander sur Fritzy" })).toBeInTheDocument();
+    expect(banner).toHaveTextContent("The orders could not be reopened. Try again.");
+    expect(totalBlock.getByRole("button", { name: "Reopen orders" })).toBeEnabled();
+    expect(totalBlock.getByRole("link", { name: "Order on Fritzy" })).toBeInTheDocument();
   });
 
   test("the banner of a failed closing leaves at the next try", async () => {
@@ -794,16 +813,27 @@ describe("SessionDetailsPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  test("on a phone the total block comes first, then the participants and the orders, under the title La session", async () => {
+  test("the total block and the list of participants show their headings", async () => {
     (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const title = await screen.findByRole("heading", { level: 2, name: "La session" });
-    const totalBlock = screen.getByRole("region", { name: "Résumé total" });
-    const participantsBlock = screen.getByRole("region", { name: "Statut des participants" });
+    expect(await screen.findByRole("heading", { name: "Summary" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Participant status" })).toBeInTheDocument();
+  });
+
+  test("on a phone the total block comes first, then the participants and the orders, under the title The session", async () => {
+    (getSession as Mock).mockResolvedValue(
+      sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
+    );
+
+    render(<SessionDetailsPage userId="owner" />);
+
+    const title = await screen.findByRole("heading", { level: 2, name: "The session" });
+    const totalBlock = screen.getByRole("region", { name: "Summary" });
+    const participantsBlock = screen.getByRole("region", { name: "Participant status" });
     const [receipt] = await findReceipts();
     expect(title.compareDocumentPosition(totalBlock)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(totalBlock.compareDocumentPosition(participantsBlock)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -844,7 +874,7 @@ describe("SessionDetailsPage", () => {
     expect(screen.getByTestId("session-columns")).toHaveClass("lg:pr-[3px]");
   });
 
-  test("from tablet width up the rows of receipts are far enough apart for the Payé sticker", async () => {
+  test("from tablet width up the rows of receipts are far enough apart for the paid sticker", async () => {
     (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" })])
     );
@@ -864,7 +894,7 @@ describe("SessionDetailsPage", () => {
 
     const { container } = render(<SessionDetailsPage userId="owner" />);
 
-    await screen.findByRole("link", { name: "Commander sur Fritzy" });
+    await screen.findByRole("link", { name: "Order on Fritzy" });
     expect(container.innerHTML).not.toMatch(OLD_STYLE_PATTERN);
   });
 
@@ -874,7 +904,7 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     expect(screen.getAllByTestId("fry")).toHaveLength(3);
-    expect(screen.queryByText(/Chargement des données/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Loading the data/)).not.toBeInTheDocument();
   });
 
   test("details that cannot be loaded show a red banner that asks to reload the page", async () => {
@@ -883,9 +913,10 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     const banner = await screen.findByRole("alert");
-    expect(banner).toHaveTextContent("La session n'a pas pu être chargée. Rechargez la page.");
+    expect(banner).toHaveTextContent("The session could not be loaded. Reload the page.");
+    expect(within(banner).getByText("ERROR")).toBeInTheDocument();
     expect(screen.queryByText("Error fetching session")).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Résumé total" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Summary" })).not.toBeInTheDocument();
   });
 
   test("when the call to Fritzy fails, a closed session shows a banner in place of the Fritzy button and keeps the rest", async () => {
@@ -897,15 +928,17 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    const totalBlock = within(await screen.findByRole("region", { name: "Résumé total" }));
-    expect(totalBlock.getByRole("alert")).toHaveTextContent(
-      "Fritzy ne répond pas : le lien de commande manque. Rechargez la page dans quelques minutes."
+    const totalBlock = within(await screen.findByRole("region", { name: "Summary" }));
+    const banner = totalBlock.getByRole("alert");
+    expect(banner).toHaveTextContent(
+      "Fritzy is not responding: the order link is missing. Reload the page in a few minutes."
     );
-    expect(totalBlock.queryByRole("link", { name: "Commander sur Fritzy" })).not.toBeInTheDocument();
-    expect(totalBlock.getByText("3,00 €")).toBeInTheDocument();
+    expect(within(banner).getByText("ERROR")).toBeInTheDocument();
+    expect(totalBlock.queryByRole("link", { name: "Order on Fritzy" })).not.toBeInTheDocument();
+    expect(totalBlock.getByText("€3.00")).toBeInTheDocument();
     expect(totalBlock.getByRole("button", { name: confirmButtonName })).toBeEnabled();
-    expect(totalBlock.getByRole("button", { name: "Rouvrir les commandes" })).toBeEnabled();
-    expect(participantLines()).toEqual(["ownerRien à payer"]);
+    expect(totalBlock.getByRole("button", { name: "Reopen orders" })).toBeEnabled();
+    expect(participantLines()).toEqual(["ownerNothing to pay"]);
     expect(await findReceipts()).toHaveLength(1);
   });
 
@@ -919,7 +952,7 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Fritzy a changé son menu : le lien de commande ne peut pas être créé. Prévenez Max."
+      "Fritzy changed its menu: the order link cannot be created. Tell Max."
     );
   });
 
@@ -932,7 +965,7 @@ describe("SessionDetailsPage", () => {
 
     render(<SessionDetailsPage userId="owner" />);
 
-    expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Close orders" })).toBeEnabled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -949,7 +982,7 @@ describe("SessionDetailsPage", () => {
 
     await screen.findByText(confirmedMessage);
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Fritzy ne répond pas : le lien de commande manque. Rechargez la page dans quelques minutes."
+      "Fritzy is not responding: the order link is missing. Reload the page in a few minutes."
     );
   });
 });

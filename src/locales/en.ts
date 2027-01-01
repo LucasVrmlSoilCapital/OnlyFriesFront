@@ -151,6 +151,42 @@ export const en = {
 
   // session
   session: {
+    title: "The session",
+    summary: {
+      title: "Summary",
+      orderCount_one: "{{count}} order",
+      orderCount_other: "{{count}} orders",
+      collectedServiceFees: "+ {{amount}} in Fritzy service fees collected",
+      orderOnFritzy: "Order on Fritzy",
+      fritzySetupHelp: "First order on Fritzy?",
+      orderConfirmed: "Order confirmed! The participants see the confirmation on their page.",
+      closeOrders: "Close orders",
+      reopenOrders: "Reopen orders",
+      confirmOrder: "Confirm the order is placed",
+      confirmingOrder: "Confirming...",
+    },
+    failedStep: {
+      closing: "The orders could not be closed. Try again.",
+      reopening: "The orders could not be reopened. Try again.",
+      confirmation: "The order could not be confirmed. Try again.",
+    },
+    missingFritzyLink: {
+      unreachable: "Fritzy is not responding: the order link is missing. Reload the page in a few minutes.",
+      unreadable: "Fritzy changed its menu: the order link cannot be created. Tell Max.",
+    },
+    participants: {
+      title: "Participant status",
+      unpaid: "Not paid",
+      ordered: "Ordered",
+      nothingToPay: "Nothing to pay",
+      noOrder: "No order",
+    },
+    orders: {
+      empty: "No orders yet",
+      ownerReceiptTitle: "Your order",
+      participantReceiptTitle: "Order",
+    },
+    loadFailure: "The session could not be loaded. Reload the page.",
     openFailure: {
       title: "Cannot open session {{code}}",
       text: "Check the code or try again later.",
