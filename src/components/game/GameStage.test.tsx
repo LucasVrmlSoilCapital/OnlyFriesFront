@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { gameAwaitingOffer, gameWithPlayerAt } from "../../game/testGames";
+import { gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades } from "../../game/testGames";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 import * as scene from "./scene";
@@ -184,6 +184,36 @@ describe("a running GameStage that waits for an upgrade", () => {
 
   afterEach(() => vi.useRealTimers());
 
+  test("the salt card says what it gives and what it costs", () => {
+    const game = gameAwaitingOffer(gameWithPlayerAt({ x: 500, y: 500 }), ["salt"]);
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("SelChaque giclée fait 2 dégâts au lieu de 1, mais le pot tient 16 tirs au lieu de 241");
+  });
+
+  test("the salt card counts the shots of the big pot already held", () => {
+    const gameWithBigPot = gameWithUpgrades(gameWithPlayerAt({ x: 500, y: 500 }), { bigPot: 1 });
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithBigPot, ["salt"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button")).toHaveTextContent("le pot tient 24 tirs au lieu de 36");
+  });
+
+  test("the big pot card gives the pot sizes with the salt already held", () => {
+    const gameWithSalt = gameWithUpgrades(gameWithPlayerAt({ x: 500, y: 500 }), { salt: 1 });
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithSalt, ["bigPot"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button")).toHaveTextContent("24 tirs par pot au lieu de 16");
+  });
+
   test("what is laid on the drawing stays under the upgrade choice", () => {
     render(
       <GameStage isStarted isEndScreenShown={false} {...callbacks}>
@@ -208,7 +238,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0 } }));
     expect(screen.queryByRole("button", { name: /Long sprint/ })).not.toBeInTheDocument();
   });
 
@@ -233,7 +263,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0 } }));
   });
 
   test("a click in the first moment picks nothing, so that a player who was shooting does not choose by accident", () => {

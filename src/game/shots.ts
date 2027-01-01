@@ -4,7 +4,7 @@ import { addPoints, distanceBetween, isOutsideMap, touchesProp, turnedTowards, v
 import { isCrying, scatterVelocity } from "./onionClouds";
 import { burstsOf } from "./shotBurst";
 import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
-import { ketchupPerShot, shotCooldownFactor } from "./upgrades";
+import { ketchupPerShot, ketchupShotDamage, shotCooldownFactor } from "./upgrades";
 
 export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
@@ -54,7 +54,7 @@ export const moveShots = (state: GameState): StepResult => {
       continue;
     }
 
-    const hitResult = hurtEnemies(enemies, [target], KETCHUP.damage);
+    const hitResult = hurtEnemies(enemies, [target], ketchupShotDamage(state.upgrades.salt));
     enemies = hitResult.enemies;
     events.push(...hitResult.events);
   }

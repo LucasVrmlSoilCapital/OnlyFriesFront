@@ -3,7 +3,7 @@ import { nextRandom } from "./random";
 import { GameState, StepResult, UpgradeKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt"];
 
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
@@ -14,7 +14,9 @@ export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefin
 
   const upgrades = { ...state.upgrades, [kind]: state.upgrades[kind] + 1 };
   const offeredBurgers = kind === "blast" ? UPGRADES.blast.offeredBurgers : 0;
-  const player = { ...state.player, burgerCount: state.player.burgerCount + offeredBurgers };
+  // Un pot qui rapetisse verse ce qu'il ne peut plus contenir.
+  const shotsLeft = Math.min(state.player.shotsLeft, ketchupPotSize(upgrades));
+  const player = { ...state.player, shotsLeft, burgerCount: state.player.burgerCount + offeredBurgers };
 
   return { ...state, player, upgrades, upgradeOfferTicks: null, upgradeOffer: [] };
 };
@@ -46,9 +48,16 @@ export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRad
 /** Le temps de course que tient une jauge pleine. */
 export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks + sprintLevel * UPGRADES.sprint.addedRunTicks;
 
-export const ketchupPotSize = ({ bigPot }: GameState["upgrades"]): number => (bigPot > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize);
+export const ketchupPotSize = ({ bigPot, salt }: GameState["upgrades"]): number => {
+  const potSize = bigPot > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize;
+  const lostShare = salt > 0 ? UPGRADES.salt.lostPotShare : 0;
+
+  return potSize - Math.round(potSize * lostShare);
+};
 
 export const potReloadTicks = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.reloadTicks : KETCHUP.reloadTicks);
+
+export const ketchupShotDamage = (saltLevel: number): number => (saltLevel > 0 ? UPGRADES.salt.shotDamage : KETCHUP.damage);
 
 /** Tire au sort les cartes de l'offre, sans doublon, parmi celles que le joueur peut encore prendre. */
 const drawOffer = ({ upgrades, randomState }: GameState): { offer: UpgradeKind[]; randomState: number } => {

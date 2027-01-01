@@ -1,5 +1,5 @@
 import { BOOSTS, ENEMIES, KETCHUP, MAP } from "./config";
-import { addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, gameWithUpgrades, IDLE, play } from "./testGames";
 
 describe("ketchup shots", () => {
   test("a shot flies from the player toward the target point", () => {
@@ -45,6 +45,16 @@ describe("ketchup shots", () => {
     expect(state.enemies[0].health).toBe(ENEMIES.broccoli.health - KETCHUP.damage);
     expect(state.shots).toEqual([]);
     expect(events).toContainEqual(expect.objectContaining({ type: "enemyHit", enemyId: state.enemies[0].id }));
+  });
+
+  test("a squirt takes twice as much life with the salt", () => {
+    const gameWithSalt = gameWithUpgrades(gameWithPlayerAt({ x: 500, y: 500 }), { salt: 1 });
+    const game = addEnemy(gameWithSalt, "broccoli", { x: 600, y: 500 });
+
+    const fired = play(game, 1, { ...IDLE, shootAt: { x: 600, y: 500 } });
+    const { state } = play(fired.state, 30);
+
+    expect(state.enemies[0].health).toBe(ENEMIES.broccoli.health - 2);
   });
 
   test("a prop stops a shot before the enemy behind it", () => {

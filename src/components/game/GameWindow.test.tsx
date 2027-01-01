@@ -42,8 +42,10 @@ let mockStageCount = 0;
 const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
 const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
-const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0 };
+const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0 };
 const mockBigPotOnly = { ...mockNoUpgrades, bigPot: 1 };
+const mockSaltOnly = { ...mockNoUpgrades, salt: 1 };
+const mockBigPotAndSalt = { ...mockBigPotOnly, salt: 1 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
   { kind: "samurai", secondsLeft: 4 },
@@ -96,7 +98,7 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
       <button onClick={onQuit}>quitter depuis la pause</button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0 } })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0 } })}>
         améliorer la mascotte
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
@@ -104,6 +106,12 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockBigPotOnly })}>
         tirer dix-huit fois avec le grand pot
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 8, reloadPercent: null, upgrades: mockSaltOnly })}>
+        tirer huit fois avec le sel
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 12, reloadPercent: null, upgrades: mockBigPotAndSalt })}>
+        tirer douze fois avec le grand pot salé
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 6, reloadPercent: 50, upgrades: mockNoUpgrades })}>
         recharger à moitié
@@ -513,6 +521,27 @@ describe("GameWindow", () => {
 
     const [bigPotItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
     expect(bigPotItem).toHaveTextContent("Grand pot : 36 tirs, mais recharge en 1,5 s");
+  });
+
+  test("the salt held says what it gives and what it costs", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "tirer huit fois avec le sel" }));
+
+    const [saltItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(saltItem).toHaveTextContent("Sel : 2 dégâts par giclée, mais 16 tirs par pot");
+  });
+
+  test("the big pot and the salt, held together, both say the pot holds 24 shots", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "tirer douze fois avec le grand pot salé" }));
+
+    const [bigPotItem, saltItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(bigPotItem).toHaveTextContent("Grand pot : 24 tirs, mais recharge en 1,5 s");
+    expect(saltItem).toHaveTextContent("Sel : 2 dégâts par giclée, mais 24 tirs par pot");
   });
 
   test("the active sauces are laid on the drawing", () => {

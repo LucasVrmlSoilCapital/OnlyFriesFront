@@ -166,3 +166,39 @@ describe("the big pot", () => {
     expect(state.player.reloadTicksLeft).toBe(1.5 * TICKS_PER_SECOND);
   });
 });
+
+describe("the salt", () => {
+  test("leaves 16 shots in the pot after a reload", () => {
+    const game = gameWithUpgrades(gameWithShotsLeft(1), { salt: 1 });
+    const gameWithPotEmptied = play(game, 1, shootEast).state;
+
+    const { state } = play(gameWithPotEmptied, TICKS_PER_SECOND);
+
+    expect(state.player.shotsLeft).toBe(16);
+  });
+
+  test("leaves 24 shots in the big pot after a reload", () => {
+    const game = gameWithUpgrades(gameWithShotsLeft(1), { bigPot: 1, salt: 1 });
+    const gameWithPotEmptied = play(game, 1, shootEast).state;
+
+    const { state } = play(gameWithPotEmptied, 1.5 * TICKS_PER_SECOND);
+
+    expect(state.player.shotsLeft).toBe(24);
+  });
+
+  test("pours out the shots the smaller pot cannot hold, when the card is taken", () => {
+    const gameAwaitingSalt = gameAwaitingOffer(gameWithPlayerAt(center), ["salt"]);
+
+    const { state } = play(gameAwaitingSalt, 1, { ...IDLE, chosenUpgrade: "salt" });
+
+    expect(state.player.shotsLeft).toBe(16);
+  });
+
+  test("keeps the shots of a pot that holds fewer than the smaller pot, when the card is taken", () => {
+    const gameAwaitingSalt = gameAwaitingOffer(gameWithShotsLeft(5), ["salt"]);
+
+    const { state } = play(gameAwaitingSalt, 1, { ...IDLE, chosenUpgrade: "salt" });
+
+    expect(state.player.shotsLeft).toBe(5);
+  });
+});

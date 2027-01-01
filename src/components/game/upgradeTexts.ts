@@ -5,6 +5,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   blast: ["Méga burger", "Méga burger ×2"],
   sprint: ["Long sprint", "Long sprint ×2"],
   bigPot: ["Grand pot"],
+  salt: ["Sel"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -26,6 +27,8 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
     }
     case "bigPot":
       return `${ketchupPotSize({ ...upgrades, bigPot: level })} tirs par pot au lieu de ${ketchupPotSize(upgrades)}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
+    case "salt":
+      return `Chaque giclée fait ${UPGRADES.salt.shotDamage} dégâts au lieu de ${KETCHUP.damage}, mais le pot tient ${ketchupPotSize({ ...upgrades, salt: level })} tirs au lieu de ${ketchupPotSize(upgrades)}`;
   }
 };
 
@@ -34,6 +37,8 @@ export const heldUpgradeSummary = (kind: UpgradeKind, upgrades: GameState["upgra
   switch (kind) {
     case "bigPot":
       return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
+    case "salt":
+      return `${UPGRADES.salt.shotDamage} dégâts par giclée, mais ${ketchupPotSize(upgrades)} tirs par pot`;
     case "multiShot":
     case "blast":
     case "sprint":

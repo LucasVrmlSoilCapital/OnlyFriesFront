@@ -307,7 +307,7 @@ export const WAVES = {
 
 // Le niveau le plus haut de chaque amélioration. Celles qui en ont plusieurs deviennent plus fortes quand le joueur les
 // reprend.
-const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1 };
+const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1 };
 
 // Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.
 export const UPGRADES = {
@@ -325,6 +325,8 @@ export const UPGRADES = {
   sprint: { addedRunTicks: TICKS_PER_SECOND },
   // Le grand pot contient plus de tirs et se recharge plus lentement.
   bigPot: { potSize: 36, reloadTicks: 1.5 * TICKS_PER_SECOND },
+  // Le sel fait plus mal à chaque giclée et prend de la place dans le pot, ordinaire ou grand.
+  salt: { shotDamage: 2, lostPotShare: 1 / 3 },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.
