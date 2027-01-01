@@ -21,14 +21,14 @@ export const useConfirmationPageLogic = (userId: any) => {
   const [userTotal, setUserTotal] = useState<number>(0);
   const [hasPaid, setHasPaid] = useState<boolean>(false);
   const [isMarkingAsPaid, setIsMarkingAsPaid] = useState<boolean>(false);
-  // Faux quand la page s'ouvre sur une commande déjà payée : rien ne s'anime alors.
+  // False when the page opens on an order already paid: nothing is animated then.
   const [hasJustPaid, setHasJustPaid] = useState<boolean>(false);
   const [hasMarkingAsPaidFailed, setHasMarkingAsPaidFailed] = useState<boolean>(false);
   const [sessionData, setSessionData] = useState<Session | null>(null);
 
   const { sessionCode } = useParams();
   const navigate = useNavigate();
-  // Sans panier, un participant n'a rien à voir ici une fois la session clôturée ou commandée. Le propriétaire, lui, y gère la session.
+  // Without a cart, a participant has nothing to see here once the session is closed or ordered. The owner manages the session here.
   const isTooLateWithoutCart = initialLoadDone && !isMainUser && (isClosed || isOrdered) && userItems.length === 0;
 
   const markAsPaid = useCallback(async () => {
@@ -41,7 +41,7 @@ export const useConfirmationPageLogic = (userId: any) => {
       setHasPaid(true);
       setHasJustPaid(true);
     } catch (error) {
-      console.error("❌ Erreur lors du marquage du paiement:", error);
+      console.error("Error while marking the payment:", error);
       if (error instanceof SessionClosedError) {
         setIsClosed(true);
       } else {
@@ -62,26 +62,21 @@ export const useConfirmationPageLogic = (userId: any) => {
       try {
         setIsLoading(true);
         
-        // Récupérer toutes les données de session en une seule fois
         const session = parseSession(await getSession(sessionCode as string));
         setSessionData(session);
         setIsMainUser(session.isMainUser);
         
-        // Récupérer les informations du propriétaire
         setIban(session.owner_iban);
         setEmail(session.owner_email);
         
-        // Récupérer le statut de commande
         setIsClosed(session.is_closed);
         setIsOrdered(session.is_ordered);
         
-        // Récupérer les items de l'utilisateur et son statut de paiement
         if (session.user_command) {
           const items = session.user_command.items;
           setUserItems(items);
           setHasPaid(session.user_command.has_refund);
           
-          // Calculer le total à partir des items
           const total = items.reduce((sum: number, item: Item) => sum + item.price_total, 0);
           const fee =
             items.length === 0
@@ -100,7 +95,7 @@ export const useConfirmationPageLogic = (userId: any) => {
 
         setInitialLoadDone(true);
       } catch (error) {
-        console.error("❌ Erreur lors du chargement des données:", error);
+        console.error("Error while loading the data:", error);
       } finally {
         setIsLoading(false);
       }
@@ -111,7 +106,6 @@ export const useConfirmationPageLogic = (userId: any) => {
     }
   }, [userId?.userId, sessionCode]);
 
-  // Fonction pour vérifier si la session est clôturée ou commandée (pour non-main-users)
   const checkSessionState = useCallback(async () => {
     if (!sessionCode || !userId?.userId) return;
     
@@ -120,17 +114,15 @@ export const useConfirmationPageLogic = (userId: any) => {
       setIsClosed(session.is_closed);
       setIsOrdered(session.is_ordered || false);
     } catch (error) {
-      console.error("❌ Erreur lors de la vérification de l'état de la session:", error);
+      console.error("Error while checking the session status:", error);
     }
   }, [sessionCode, userId?.userId]);
 
-  // Polling pour les non-main-users quand la commande n'est pas encore passée
   useEffect(() => {
-    // Condition pour démarrer le polling pour non-main-users seulement (s'arrête quand ordered)
     const shouldStartPollingForUser = initialLoadDone && !isMainUser && !isOrdered && sessionCode && userId?.userId && !isLoading;
 
     if (shouldStartPollingForUser) {
-      const interval = setInterval(checkSessionState, 5000); // 5 secondes
+      const interval = setInterval(checkSessionState, 5000);
       
       return () => {
         clearInterval(interval);

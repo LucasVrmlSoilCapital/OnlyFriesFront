@@ -10,8 +10,8 @@ interface FriterieResult {
 }
 
 /**
- * Le nom et le statut sont null tant qu'ils sont inconnus : friterie pas encore connue, chargement en cours ou
- * API Fritzy indisponible.
+ * The name and the status are null while unknown: friterie not known yet, loading, or
+ * Fritzy API unavailable.
  */
 export const useFriterie = (friterieId: string | undefined): FriterieResult => {
   const [friterieName, setFriterieName] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export const useFriterie = (friterieId: string | undefined): FriterieResult => {
   useEffect(() => {
     if (!friterieId) return;
 
-    // La réponse pour une friterie abandonnée entre-temps est ignorée.
+    // The answer for a friterie dropped in the meantime is ignored.
     let isCurrentFriterie = true;
     const fetchFriterie = async () => {
       try {
@@ -31,8 +31,8 @@ export const useFriterie = (friterieId: string | undefined): FriterieResult => {
         setFriterieStatus(getFriterieStatus(restaurant, new Date()));
         setFriterieName(restaurant.name.fr);
       } catch (err) {
-        // Un statut inconnu ne doit jamais empêcher de commander
-        console.error('Erreur lors de la récupération du nom et du statut de la friterie:', err);
+        // An unknown status must never prevent ordering
+        console.error("Error while fetching the friterie's name and status:", err);
       } finally {
         if (isCurrentFriterie) setIsFriterieStatusLoading(false);
       }

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// Le jeu se joue au clavier et à la souris, sur un écran large : pas sur un téléphone.
+// The game is played with the keyboard and the mouse, on a wide screen: not on a phone.
 const PLAYABLE_SCREEN_QUERY = "(pointer: fine) and (min-width: 1024px)";
 
 const subscribeToScreen = (onChange: () => void) => {

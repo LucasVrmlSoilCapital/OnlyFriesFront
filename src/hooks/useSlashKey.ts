@@ -3,7 +3,7 @@ import { useEffect } from "react";
 const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable]:not([contenteditable='false'])";
 const MODAL_WINDOW_SELECTOR = "[aria-modal='true']";
 
-/** Appelle onPress à la touche /, au lieu d'ouvrir la recherche du navigateur, sauf dans un champ, avec Ctrl ou Cmd, ou quand une fenêtre est ouverte. */
+/** Calls onPress on the / key, instead of opening the browser's search, except in a field, with Ctrl or Cmd, or when a window is open. */
 export const useSlashKey = (onPress: () => void, isListening: boolean) => {
   useEffect(() => {
     if (!isListening) {
@@ -11,7 +11,7 @@ export const useSlashKey = (onPress: () => void, isListening: boolean) => {
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Avec Ctrl ou Cmd, c'est un raccourci. Dans un champ, c'est un caractère à écrire.
+      // With Ctrl or Cmd, it is a shortcut. In a field, it is a character to type.
       const isShortcut = event.ctrlKey || event.metaKey;
       const isTypedInField = (event.target as Element).closest?.(EDITABLE_SELECTOR);
       const isModalWindowOpen = document.querySelector(MODAL_WINDOW_SELECTOR) !== null;

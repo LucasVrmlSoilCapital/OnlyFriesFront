@@ -3,7 +3,7 @@ import { MenuFailure, MenuItemT } from '../types/menu';
 import { getMenu } from '../api/menu';
 import { UnreadableMenuError } from '../api/unreadableMenuError';
 
-/** Le menu reste en chargement tant que la friterie n'est pas connue. */
+/** The menu stays loading while the friterie is unknown. */
 export const useMenu = (friterieId: string | undefined) => {
   const [menuData, setMenuData] = useState<MenuItemT[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -20,7 +20,7 @@ export const useMenu = (friterieId: string | undefined) => {
         setMenuData(data);
       } catch (err) {
         setFailure(err instanceof UnreadableMenuError ? 'unreadable' : 'unreachable');
-        console.error('Erreur lors de la récupération du menu:', err);
+        console.error('Error while fetching the menu:', err);
       } finally {
         setIsLoading(false);
       }

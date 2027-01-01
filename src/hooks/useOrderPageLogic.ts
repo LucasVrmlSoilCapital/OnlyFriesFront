@@ -17,12 +17,12 @@ export const useOrderPageLogic = (user: any) => {
 
   const { menuData, isLoading: isMenuLoading, failure: menuFailure } = useMenu(session?.friterieId);
   const { cart, setCart, addToCart, removeFromCart } = useCart();
-  // Une commande payée ne change plus : rien à reprendre pour elle
+  // A paid order no longer changes, so the person cannot take their last order again
   const canStillFillCart = session !== null && !session.user_command?.has_refund;
   const lastOrder = useLastOrder(sessionCode, canStillFillCart);
   const isMainUser = session?.isMainUser ?? false;
 
-  // La session se charge sans attendre le menu : le propriétaire la gère même quand Fritzy ne répond pas.
+  // The session loads without waiting for the menu: the owner manages it even when Fritzy does not answer.
   useEffect(() => {
     const fetchSession = async () => {
       if (!user || !sessionCode) return;
@@ -32,7 +32,7 @@ export const useOrderPageLogic = (user: any) => {
         setHasSessionLoadFailed(false);
         setSession(parseSession(await getSession(sessionCode)));
       } catch (error) {
-        console.error("Erreur lors de la récupération de la session:", error);
+        console.error("Error while fetching the session:", error);
         setHasSessionLoadFailed(true);
         setIsLoading(false);
       }
@@ -44,7 +44,6 @@ export const useOrderPageLogic = (user: any) => {
   useEffect(() => {
     if (!session || !menuData) return;
 
-    // Récupérer les items de l'utilisateur actuel depuis user_command
     const items: Item[] = session.user_command?.items ?? [];
 
     if (items.length > 0) {
@@ -56,7 +55,6 @@ export const useOrderPageLogic = (user: any) => {
         );
         
         if (menuItem) {
-          // Reconstituer les selectedOptions à partir des extras
           const selectedOptionsMap = new Map<string, SelectedOption>();
           
           item.extras.forEach(extra => {
@@ -95,17 +93,15 @@ export const useOrderPageLogic = (user: any) => {
     setIsLoading(false);
   }, [session, menuData, setCart]);
 
-  // Quand la session n'a pas pu être chargée, la friterie reste inconnue : aucun menu à attendre.
+  // When the session could not be loaded, the friterie stays unknown: no menu to wait for.
   const isWaitingForMenu = isMenuLoading && !hasSessionLoadFailed;
-  // Le panier ne se charge qu'à partir du menu : sans menu, il n'a plus rien à attendre.
+  // The cart only loads from the menu: without a menu, it has nothing left to wait for.
   const isMenuLoadingOrLoaded = isWaitingForMenu || Boolean(menuData);
 
   const handleAddToCart = (item: MenuItemT) => {
-    // Vérifier si l'item a des options
     if (item.options && item.options.length > 0) {
       setModalItem(item);
     } else {
-      // Ajouter directement au panier si pas d'options
       addToCart(item);
     }
   };

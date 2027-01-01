@@ -5,7 +5,7 @@ interface LineWithAddRank {
   addRank?: number;
 }
 
-/** Un ajout fait rebondir sa ligne une seule fois : un panier montré plus tard ne rejoue pas le rebond. */
+/** An add makes its line bounce only once: a cart shown later does not replay the bounce. */
 export const useAddBounce = (lines: LineWithAddRank[]) => {
   const [lastBouncedAddRank, setLastBouncedAddRank] = useState(0);
   const lastAddRank = Math.max(0, ...lines.map((line) => line.addRank ?? 0));

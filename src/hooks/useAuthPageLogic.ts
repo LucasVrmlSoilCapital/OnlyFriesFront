@@ -29,7 +29,6 @@ export const useAuthPageLogic = () => {
   const location = useLocation();
   const pathAfterLogin: string = location.state?.pathAfterLogin ?? "/";
 
-  // Rediriger si l'utilisateur est déjà connecté
   useEffect(() => {
     if (user) {
       navigate(pathAfterLogin, { replace: true });

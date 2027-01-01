@@ -46,7 +46,7 @@ export const useOrder = () => {
       await setItems(sessionCode, items);
       navigate(`/session/${sessionCode}/confirmation`);
     } catch (err) {
-      // La page de paiement envoie elle-même sur « trop tard » une personne sans panier
+      // The payment page itself sends a person without a cart to "too late"
       if (err instanceof SessionClosedError) {
         navigate(`/session/${sessionCode}/confirmation`, { replace: true });
         return;
@@ -54,7 +54,7 @@ export const useOrder = () => {
 
       setIsOrderLocked(err instanceof PaidOrderLockedError);
       setError(err instanceof Error ? err.message : 'Erreur lors de la validation de la commande');
-      console.error('Erreur lors de la soumission de la commande:', err);
+      console.error('Error while submitting the order:', err);
     } finally {
       setIsLoading(false);
     }

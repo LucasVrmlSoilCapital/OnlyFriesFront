@@ -13,7 +13,7 @@ const restaurantNamed = (name: string, { isOnVacation }: { isOnVacation: boolean
   isTemporarilyClosed: false,
 });
 
-// Une réponse de Fritzy que le test donne quand il veut.
+// An answer from Fritzy that the test gives when it wants.
 const pendingAnswer = () => {
   let resolve: (restaurant: unknown) => void = () => {};
   const promise = new Promise((resolvePromise) => {

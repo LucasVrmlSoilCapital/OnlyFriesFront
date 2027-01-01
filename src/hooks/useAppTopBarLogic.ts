@@ -29,7 +29,7 @@ export const useAppTopBarLogic = () => {
   const closeProfile = () => setIsProfileOpen(false);
 
   const session = sessionCode ? { code: sessionCode, onCopy: copySessionLink } : undefined;
-  // Supabase type l'email comme facultatif, pour les connexions par téléphone : l'application connecte par email.
+  // Supabase types the email as optional, for phone sign-ins: the app signs in by email.
   const person = user?.email
     ? {
         fullName: user.user_metadata?.full_name,

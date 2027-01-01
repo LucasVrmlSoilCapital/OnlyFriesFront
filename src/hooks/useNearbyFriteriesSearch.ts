@@ -7,10 +7,10 @@ import { getBrowserPosition } from "../utils/browserPosition";
 export type NearbyFriteriesSearch =
   | { state: "loading" }
   | { state: "failed" }
-  // Sans position, la liste est celle autour de la friterie habituelle.
+  // Without a position, the list is the one around the usual friterie.
   | { state: "loaded"; friteries: NearbyFriterie[]; isAroundUsualFriterie: boolean };
 
-/** Demande la position au navigateur, puis cherche les friteries autour d'elle. */
+/** Asks the browser for the position, then searches the friteries around it. */
 export const useNearbyFriteriesSearch = (): NearbyFriteriesSearch => {
   const [nearbyFriteriesSearch, setNearbyFriteriesSearch] = useState<NearbyFriteriesSearch>({ state: "loading" });
 
@@ -21,7 +21,7 @@ export const useNearbyFriteriesSearch = (): NearbyFriteriesSearch => {
         const friteries = await getFriteriesNear(position ?? USUAL_FRITERIE.position);
         setNearbyFriteriesSearch({ state: "loaded", friteries, isAroundUsualFriterie: position === null });
       } catch (error) {
-        console.error("Erreur lors de la recherche des friteries:", error);
+        console.error("Error while searching for friteries:", error);
         setNearbyFriteriesSearch({ state: "failed" });
       }
     };

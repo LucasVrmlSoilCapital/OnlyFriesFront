@@ -8,7 +8,7 @@ import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
 
-// Le temps de voir la mascotte tomber avant l'écran de fin.
+// Time to see the mascot fall before the end screen.
 const TICKS_BEFORE_END_SCREEN = 110;
 
 interface GameLoopOptions {
@@ -18,11 +18,11 @@ interface GameLoopOptions {
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
-  /** Le décor et les dessins gardés d'une partie à l'autre. Sans `artRef`, la scène a les siens. */
+  /** The scenery and the drawings kept from one game to the next. Without `artRef`, the stage has its own. */
   artRef?: React.RefObject<GameArt | null>;
 }
 
-/** Fait tourner la partie et la dessine dans le canvas, au rythme de l'écran. */
+/** Runs the game and draws it in the canvas, at the pace of the screen. */
 export const useGameLoop = (
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   seed: number,
@@ -30,17 +30,17 @@ export const useGameLoop = (
 ) => {
   const [isPaused, setIsPaused] = useState(false);
   const [controls] = useState(createControls);
-  // La partie tant qu'elle attend le choix d'une amélioration, `null` sinon.
+  // The game while it waits for the choice of an upgrade, `null` otherwise.
   const [gameAtChoice, setGameAtChoice] = useState<GameState | null>(null);
   const ownArtRef = useRef<GameArt | null>(null);
   const artRef = options.artRef ?? ownArtRef;
-  // La boucle lit ces valeurs à chaque image sans redémarrer quand elles changent.
+  // The loop reads these values at each frame without restarting when they change.
   const latest = useRef({ ...options, isPaused });
   latest.current = { ...options, isPaused };
 
   const pause = useCallback(() => {
     const { isStarted, isEndScreenShown } = latest.current;
-    // Sur l'écran de fin, il n'y a plus de partie à mettre en pause.
+    // On the end screen, there is no game left to pause.
     if (isStarted && !isEndScreenShown) {
       controls.releaseAll();
       setIsPaused(true);
@@ -68,7 +68,7 @@ export const useGameLoop = (
     }
   }, [pause, resume]);
 
-  // Un effet de mise en page : le navigateur attend la première image du jeu pour montrer le canvas.
+  // A layout effect: the browser waits for the first frame of the game to show the canvas.
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -117,13 +117,13 @@ export const useGameLoop = (
   return { isPaused, resume, gameAtChoice, chooseUpgrade };
 };
 
-// Le bouton cliqué disparaît : la fenêtre reprend le focus, pour Échap.
+// The clicked button disappears: the window takes the focus back, for Escape.
 const focusGameWindow = (canvasRef: React.RefObject<HTMLCanvasElement | null>) =>
   canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
 
-/** Renvoie de quoi dessiner une image dans le canvas, à la taille qu'il a à l'écran. */
+/** Returns what draws one frame in the canvas, at the size it has on screen. */
 const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, artRef: React.RefObject<GameArt | null>) => {
-  /** Renvoie le décor et les dessins gardés qui conviennent à la densité demandée : ceux d'`artRef`, ou de nouveaux, qui les y remplacent. */
+  /** Returns the scenery and the kept drawings that fit the asked pixel ratio: those of `artRef`, or new ones, which replace them there. */
   const keepArtFor = (neededPixelRatio: number): GameArt => {
     const kept = artRef.current;
     const art = kept && fitsPixelRatio(kept, neededPixelRatio) ? kept : createGameArt(neededPixelRatio);
@@ -135,14 +135,14 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, a
   const resizeCanvasTo = (pixelRatio: number) => {
     const width = Math.round(VIEW.width * pixelRatio);
     const height = Math.round(VIEW.height * pixelRatio);
-    // Donner sa taille à un canvas le vide, même quand elle ne change pas.
+    // Giving a canvas its size empties it, even when the size does not change.
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
     }
   };
 
-  /** Met le canvas à la densité du décor et des dessins gardés qui conviennent à la place du canvas à l'écran, et renvoie ce décor et ces dessins. */
+  /** Sets the canvas to the pixel ratio of the scenery and kept drawings that fit the room of the canvas on screen, and returns them. */
   const fitCanvasToScreen = (): GameArt => {
     const art = keepArtFor(pixelRatioOf(canvas));
     resizeCanvasTo(art.pixelRatio);
@@ -151,7 +151,7 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, a
   };
 
   fitCanvasToScreen();
-  // Les textes du décor attendent la police du projet. Quand elle est déjà là, le décor n'est pas refait.
+  // The texts of the scenery wait for the project's font. When it is already there, the scenery is not drawn again.
   if (!document.fonts.check(SCENERY_FONT)) {
     document.fonts.load(SCENERY_FONT).then(() => {
       artRef.current = null;
@@ -161,7 +161,7 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, a
 
   return {
     draw: (scene: Scene, aim: Omit<FrameView, "backdrop" | "spriteCache">) => {
-      // La fenêtre peut avoir changé de taille depuis l'image précédente.
+      // The window may have changed size since the previous frame.
       const { pixelRatio, backdrop, spriteCache } = fitCanvasToScreen();
 
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -170,7 +170,7 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, a
   };
 };
 
-/** Signale les chiffres de la partie quand ils changent, et une seule fois sa fin. */
+/** Reports the figures of the game when they change, and its end only once. */
 const createReporter = () => {
   let previousStats = "";
   let hasReportedEnd = false;
@@ -205,7 +205,7 @@ const playTicks = (start: Scene, ticks: number, { isStarted, controls, onEvents 
   return scene;
 };
 
-/** Branche le clavier, la souris et la perte du focus. Renvoie de quoi tout débrancher. */
+/** Listens to the keyboard, the mouse and the loss of focus. Returns what stops the listening. */
 const listenToPlayer = (
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   controls: Controls,
@@ -224,7 +224,7 @@ const listenToPlayer = (
       return;
     }
 
-    // La page derrière ne défile pas, et la barre d'espace ne presse aucun bouton.
+    // The page behind does not scroll, and the space bar presses no button.
     event.preventDefault();
     if (event.type === "keydown") {
       controls.pressKey(gameKey);
@@ -239,7 +239,7 @@ const listenToPlayer = (
       return;
     }
 
-    // Il peut rester une marge sur deux côtés du dessin.
+    // A margin may remain on two sides of the drawing.
     const scale = drawingScaleIn(bounds);
     const left = bounds.left + (bounds.width - VIEW.width * scale) / 2;
     const top = bounds.top + (bounds.height - VIEW.height * scale) / 2;

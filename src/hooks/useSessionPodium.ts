@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getSessionPodium } from "../api/gameScores";
 import { ScoreLine } from "../types/gameScore";
 
-/** Le podium est relu à chaque fermeture du jeu : la partie jouée a pu le changer. */
+/** The podium is read again each time the game closes: the game played may have changed it. */
 export const useSessionPodium = (sessionCode: string, isGameOpen: boolean): ScoreLine[] => {
   const [podium, setPodium] = useState<ScoreLine[]>([]);
 
@@ -15,8 +15,8 @@ export const useSessionPodium = (sessionCode: string, isGameOpen: boolean): Scor
       try {
         setPodium(await getSessionPodium(sessionCode));
       } catch (err) {
-        // Le podium n'est qu'un plus : sans lui, le bloc propose quand même de jouer.
-        console.error("Erreur lors de la récupération du podium:", err);
+        // The podium is only a bonus: without it, the block still offers to play.
+        console.error("Error while fetching the podium:", err);
       }
     };
 

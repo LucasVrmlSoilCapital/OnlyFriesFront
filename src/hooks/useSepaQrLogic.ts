@@ -17,7 +17,7 @@ export const useSepaQrLogic = ({ iban, amount, name, bic = '', remittance = '' }
   useEffect(() => {
     const generateQR = async () => {
       try {
-        // Construction de la payload EPC (11 lignes)
+        // Build the EPC payload (11 lines)
         const payload = [
           'BCD',
           '002',
@@ -28,11 +28,10 @@ export const useSepaQrLogic = ({ iban, amount, name, bic = '', remittance = '' }
           iban.replace(/\s+/g, ''),
           `EUR${amount.toFixed(2)}`,
           '',        // Purpose
-          '',        // Référence structurée
-          remittance // Texte libre
+          '',        // Structured reference
+          remittance // Free text
         ].join('\n');
 
-        // Génération du QR en base 64
         const url = await toDataURL(payload, {
           errorCorrectionLevel: 'M',
           type: 'image/png',
@@ -42,7 +41,7 @@ export const useSepaQrLogic = ({ iban, amount, name, bic = '', remittance = '' }
         
         setDataUrl(url);
       } catch (error) {
-        console.error('Erreur lors de la génération du QR code:', error);
+        console.error('Error while generating the QR code:', error);
       }
     };
 

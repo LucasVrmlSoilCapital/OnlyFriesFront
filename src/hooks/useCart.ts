@@ -6,7 +6,7 @@ export interface CartItem {
   quantity: number;
   selectedOptions?: SelectedOption[];
   uniqueId: string;
-  /** Le rang de l'ajout de la ligne, parmi les ajouts faits sur la page. Une ligne d'une commande enregistrée n'en a pas. */
+  /** The rank of the line's add, among the adds made on the page. A line of a saved order has none. */
   addRank?: number;
 }
 

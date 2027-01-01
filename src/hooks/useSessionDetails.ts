@@ -27,7 +27,6 @@ export interface Participant {
   status: ParticipantStatus;
 }
 
-// L'étape du propriétaire dont la demande a échoué
 export type FailedOwnerStep = "closing" | "reopening" | "confirmation";
 
 interface ClosedStateChange {
@@ -35,11 +34,6 @@ interface ClosedStateChange {
   isClosedOnSuccess: boolean;
   ownerStep: "closing" | "reopening";
 }
-
-const FRENCH_OWNER_STEP_NAMES: Record<ClosedStateChange["ownerStep"], string> = {
-  closing: "clôture",
-  reopening: "réouverture",
-};
 
 export const useSessionDetails = (
   userId: string,
@@ -71,7 +65,7 @@ export const useSessionDetails = (
       setOrderConfirmed(true);
       onOrderConfirmed?.();
     } catch (error) {
-      console.error("❌ Erreur lors de la confirmation de commande:", error);
+      console.error("Error while confirming the order:", error);
       setFailedOwnerStep("confirmation");
     } finally {
       setOrderingInProgress(false);
@@ -88,7 +82,7 @@ export const useSessionDetails = (
         await sendRequest(sessionCode);
         setIsClosed(isClosedOnSuccess);
       } catch (error) {
-        console.error(`❌ Erreur lors de la ${FRENCH_OWNER_STEP_NAMES[ownerStep]} des commandes:`, error);
+        console.error(`Error while ${ownerStep} the orders:`, error);
         setFailedOwnerStep(ownerStep);
       } finally {
         setIsClosingOrReopening(false);
@@ -109,7 +103,6 @@ export const useSessionDetails = (
         setIsSessionLoading(true);
         setHasLoadFailed(false);
 
-        // Récupérer toutes les données de session en une seule fois
         const session = parseSession(await getSession(sessionCode as string));
         setSessionData(session);
         setIsMainUser(session.isMainUser);
@@ -122,7 +115,7 @@ export const useSessionDetails = (
 
       } catch (error) {
         setHasLoadFailed(true);
-        console.error("❌ Erreur lors de la récupération des données:", error);
+        console.error("Error while fetching the data:", error);
       } finally {
         setIsSessionLoading(false);
       }
@@ -134,13 +127,12 @@ export const useSessionDetails = (
   }, [sessionCode, userId]);
 
   useEffect(() => {
-    // Avant un chargement réussi, l'état de la session n'est pas connu
+    // Before a successful load, the state of the session is unknown
     if (isSessionLoading || hasLoadFailed) return;
 
     onSessionStateChange?.({ isClosed, isOrdered: orderConfirmed });
   }, [isSessionLoading, hasLoadFailed, isClosed, orderConfirmed, onSessionStateChange]);
 
-  // Fonction pour rafraîchir les données de session
   const refreshSessionData = useCallback(async () => {
     if (!sessionCode || !userId) return;
     
@@ -152,11 +144,11 @@ export const useSessionDetails = (
       setUsersWithItems(session.visibleCommandsWithItems.map(toUserWithItems));
       setAllUsers(session.users);
     } catch (error) {
-      console.error("❌ Erreur lors du rafraîchissement:", error);
+      console.error("Error while refreshing:", error);
     }
   }, [sessionCode, userId]);
 
-  // Polling pour les main users (pour voir les nouvelles commandes)
+  // The owner polls to see the new orders
   useEffect(() => {
     if (!isMainUser || !sessionCode || !userId) return;
     
@@ -172,7 +164,7 @@ export const useSessionDetails = (
   const paidUsers = allUsers.filter((user) => user.has_paid);
   const paidUserIds = new Set(paidUsers.map((user) => user.id));
   const includesUnpaidOrders = isPaidByCompany || isSessionFromBeforePayFirst(sessionData?.created_at);
-  // Le propriétaire passe la commande : il n'a rien à se payer
+  // The owner places the order, so they owe themselves nothing
   const ordersToPlace = usersWithItems.filter(
     ({ user }) => includesUnpaidOrders || user.id === userId || paidUserIds.has(user.id)
   );
@@ -195,7 +187,7 @@ export const useSessionDetails = (
       : undefined;
 
   const getParticipantStatus = ({ id, has_ordered, has_paid }: SessionUser): ParticipantStatus => {
-    // Le propriétaire n'a rien à payer, ni personne quand la société paie
+    // The owner has nothing to pay, and nobody does when the company pays
     const hasToPay = !isPaidByCompany && id !== userId;
 
     if (hasToPay && has_paid) {
@@ -210,7 +202,7 @@ export const useSessionDetails = (
       return "unpaid";
     }
 
-    // Quand la société paie, une personne qui a commandé a le badge « A commandé ». Sinon, il ne reste que le propriétaire
+    // When the company pays, a person who ordered gets the "Ordered" badge. Otherwise, only the owner is left
     return isPaidByCompany ? "ordered" : "nothingToPay";
   };
 
@@ -225,7 +217,7 @@ export const useSessionDetails = (
     usersWithItems,
     allUsers,
     participants,
-    // Quand la session n'a pas pu être chargée, la friterie reste inconnue : aucun menu à attendre
+    // When the session could not be loaded, the friterie stays unknown: no menu to wait for
     isLoading: isSessionLoading || (!hasLoadFailed && isMenuLoading),
     hasLoadFailed,
     fritzyLink,

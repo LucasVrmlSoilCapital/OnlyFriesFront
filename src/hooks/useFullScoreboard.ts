@@ -5,8 +5,8 @@ import { ScoreLine } from "../types/gameScore";
 export type FullScoreboardRead = { state: "loading" } | { state: "failed" } | { state: "loaded"; scoreLines: ScoreLine[] };
 
 /**
- * Lit le classement complet au montage. Si le score est en cours d'envoi, attend la fin de l'envoi, pour que le classement
- * compte ce score.
+ * Reads the full scoreboard on mount. While the score is being sent, waits for the sending to end, so that the scoreboard
+ * counts that score.
  */
 export const useFullScoreboard = (isScoreSending: boolean): FullScoreboardRead => {
   const [fullScoreboardRead, setFullScoreboardRead] = useState<FullScoreboardRead>({ state: "loading" });
@@ -20,7 +20,7 @@ export const useFullScoreboard = (isScoreSending: boolean): FullScoreboardRead =
       try {
         setFullScoreboardRead({ state: "loaded", scoreLines: await getFullScoreboard() });
       } catch (err) {
-        console.error("Erreur lors de la récupération du classement complet:", err);
+        console.error("Error while fetching the full scoreboard:", err);
         setFullScoreboardRead({ state: "failed" });
       }
     };

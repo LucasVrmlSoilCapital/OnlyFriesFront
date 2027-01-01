@@ -14,7 +14,7 @@ export const useTooLatePageLogic = () => {
         const session = parseSession(await getSession(sessionCode as string));
         setOwnerName(session.owner_name || session.owner_email);
       } catch (error) {
-        console.error("❌ Erreur lors du chargement de la session:", error);
+        console.error("Error while loading the session:", error);
       } finally {
         setIsLoading(false);
       }

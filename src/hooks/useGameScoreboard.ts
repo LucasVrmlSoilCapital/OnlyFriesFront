@@ -15,14 +15,14 @@ interface GameScoreboard {
   sendScore: (score: number, wave: number) => Promise<void>;
 }
 
-/** Annonce la partie au serveur, puis lui envoie le score. Le jeu n'attend jamais la réponse. */
+/** Announces the game to the server, then sends it the score. The game never waits for the answer. */
 export const useGameScoreboard = (sessionCode?: string): GameScoreboard => {
   const [scoreboard, setScoreboard] = useState<ScoreboardState>({ status: "sending" });
   const latestToken = useRef(Promise.resolve(""));
 
   const startScoredGame = () => {
     latestToken.current = requestGameToken(sessionCode);
-    // Un début qui échoue ne se dit qu'à la fin de la partie, à l'envoi du score.
+    // A failed start is only reported at the end of the game, when the score is sent.
     latestToken.current.catch(() => {});
     setScoreboard({ status: "sending" });
   };
@@ -31,7 +31,7 @@ export const useGameScoreboard = (sessionCode?: string): GameScoreboard => {
     const token = latestToken.current;
     const answer = await submitScore(token, { score, wave });
 
-    // La personne a pu rejouer avant la réponse : cette réponse ne concerne plus l'écran.
+    // The person may have played again before the answer: this answer no longer concerns the screen.
     if (token === latestToken.current) {
       setScoreboard(answer);
     }

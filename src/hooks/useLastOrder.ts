@@ -24,7 +24,7 @@ export const useLastOrder = (sessionCode: string | undefined, canStillFillCart: 
         setItems(await getLastOrder(sessionCode));
       } catch (error) {
         // With no answer, the page stays as before: no button, no message
-        console.error("Erreur lors de la lecture de la dernière commande:", error);
+        console.error("Error while reading the last order:", error);
       }
     };
 
