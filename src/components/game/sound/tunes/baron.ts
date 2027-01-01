@@ -6,6 +6,7 @@ import { Tune } from "./tune";
 export const BARON_TUNE: Tune = {
   stepSeconds: 0.13,
   accompaniment: MINUET,
+  startsAtOnce: true,
   bars: [
     {
       chord: "Gm",

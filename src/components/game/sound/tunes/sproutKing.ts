@@ -6,6 +6,7 @@ import { Tune } from "./tune";
 export const SPROUT_KING_TUNE: Tune = {
   stepSeconds: 0.15,
   accompaniment: MARCH,
+  startsAtOnce: true,
   bars: [
     {
       chord: "Dm",

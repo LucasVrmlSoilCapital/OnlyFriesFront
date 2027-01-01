@@ -14,6 +14,9 @@ export const tuneStart = (tune: TuneName): TunePosition => ({ tune, barIndex: 0,
 export const positionToPlay = (position: TunePosition, chosenTune: TuneName): TunePosition =>
   position.stepInBar === 0 && position.tune !== chosenTune ? tuneStart(chosenTune) : position;
 
+export const isReplacedAtOnceBy = (position: TunePosition, chosenTune: TuneName): boolean =>
+  position.tune !== chosenTune && TUNES[chosenTune].startsAtOnce === true;
+
 export const positionAfter = ({ tune, barIndex, stepInBar }: TunePosition): TunePosition => {
   const { bars } = TUNES[tune];
   if (stepInBar + 1 < bars[barIndex].melody.length) {

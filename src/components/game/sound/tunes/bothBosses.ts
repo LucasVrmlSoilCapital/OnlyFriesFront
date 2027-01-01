@@ -8,6 +8,7 @@ import { Tune } from "./tune";
 export const BOTH_BOSSES_TUNE: Tune = {
   stepSeconds: 0.11,
   accompaniment: GALLOP,
+  startsAtOnce: true,
   bars: [
     {
       chord: "Dm",

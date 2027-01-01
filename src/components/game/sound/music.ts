@@ -1,6 +1,6 @@
 import { TuneName } from "./gameAudio";
 import { playVoice } from "./synth";
-import { positionAfter, positionToPlay, tuneStart } from "./tunePosition";
+import { isReplacedAtOnceBy, positionAfter, positionToPlay, tuneStart } from "./tunePosition";
 import { TUNES } from "./tunes";
 import { REST } from "./tunes/notes";
 import { Bar, CHORDS, Tune } from "./tunes/tune";
@@ -13,17 +13,23 @@ const PLUCK_STEPS = 4;
 
 /**
  * Joue en boucle l'air choisi jusqu'à ce que la fonction renvoyée soit appelée. Un nouveau choix prend la suite sur la
- * barre de mesure suivante.
+ * barre de mesure suivante, ou aussitôt si son air le demande.
  */
 export const startMusicLoop = (context: AudioContext, chosenTune: () => TuneName): (() => void) => {
-  const output = context.createGain();
-  output.gain.value = MUSIC_VOLUME;
-  output.connect(context.destination);
+  let output = connectMusicOutput(context);
   let position = tuneStart(chosenTune());
   let nextStepAt = context.currentTime;
 
   // Les notes sont programmées un peu à l'avance : un minuteur en retard ne fait pas boiter la musique.
   const schedule = () => {
+    if (isReplacedAtOnceBy(position, chosenTune())) {
+      // Les notes de l'air remplacé déjà programmées se taisent avec sa sortie.
+      output.disconnect();
+      output = connectMusicOutput(context);
+      position = tuneStart(chosenTune());
+      nextStepAt = context.currentTime;
+    }
+
     // Après un onglet en arrière-plan, la musique reprend ici au lieu de rattraper son retard.
     nextStepAt = Math.max(nextStepAt, context.currentTime);
     while (nextStepAt < context.currentTime + SCHEDULE_AHEAD_SECONDS) {
@@ -42,6 +48,14 @@ export const startMusicLoop = (context: AudioContext, chosenTune: () => TuneName
     window.clearInterval(timer);
     output.disconnect();
   };
+};
+
+const connectMusicOutput = (context: AudioContext): GainNode => {
+  const output = context.createGain();
+  output.gain.value = MUSIC_VOLUME;
+  output.connect(context.destination);
+
+  return output;
 };
 
 const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, bar: Bar, stepInBar: number, startAt: number) => {

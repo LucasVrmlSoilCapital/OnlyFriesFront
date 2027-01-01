@@ -33,4 +33,6 @@ export interface Tune {
   stepSeconds: number;
   accompaniment: Accompaniment;
   bars: Bar[];
+  /** Choisi, l'air remplace aussitôt celui qui joue, sans attendre la barre de mesure. */
+  startsAtOnce?: true;
 }

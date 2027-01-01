@@ -7,7 +7,7 @@ export interface GameAudio {
   play: (name: SoundName) => void;
   startMusic: () => void;
   stopMusic: () => void;
-  /** La musique qui joue passe à cet air sur sa prochaine barre de mesure. */
+  /** La musique qui joue passe à cet air sur sa prochaine barre de mesure, ou aussitôt pour l'air d'un boss. */
   chooseTune: (tune: TuneName) => void;
   close: () => void;
 }

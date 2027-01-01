@@ -1,10 +1,10 @@
 import { positionAfter, positionToPlay, TunePosition } from "./tunePosition";
 
 describe("the place in the music", () => {
-  test("a tune chosen in the middle of a bar waits for the bar line", () => {
+  test("a wave tune chosen in the middle of a bar waits for the bar line", () => {
     const position: TunePosition = { tune: "firstWaves", barIndex: 2, stepInBar: 15 };
 
-    expect(positionToPlay(position, "baron")).toEqual(position);
+    expect(positionToPlay(position, "laterWaves")).toEqual(position);
   });
 
   test("a chosen tune starts from its beginning on the bar line of the tune that plays", () => {
