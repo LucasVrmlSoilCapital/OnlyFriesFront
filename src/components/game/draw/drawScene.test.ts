@@ -981,14 +981,14 @@ describe("a drop about to vanish", () => {
   };
 
   test.each(["fries", "burger", "mayo", "samurai"] as const)("%s blinks during its last 5 s", (kind) => {
-    const dropShownAtEachTick = dropShownDuringTheSecondDownTo(kind, DROPS.friesBlinkingTicks - TICKS_PER_SECOND);
+    const dropShownAtEachTick = dropShownDuringTheSecondDownTo(kind, DROPS.blinkingTicks - TICKS_PER_SECOND);
 
     expect(dropShownAtEachTick).toContain(true);
     expect(dropShownAtEachTick).toContain(false);
   });
 
   test.each(["fries", "burger", "mayo", "samurai"] as const)("%s is drawn at every moment before its last 5 s", (kind) => {
-    const dropShownAtEachTick = dropShownDuringTheSecondDownTo(kind, DROPS.friesBlinkingTicks);
+    const dropShownAtEachTick = dropShownDuringTheSecondDownTo(kind, DROPS.blinkingTicks);
 
     expect(dropShownAtEachTick).not.toContain(false);
   });

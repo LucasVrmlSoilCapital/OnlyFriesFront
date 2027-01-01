@@ -355,8 +355,8 @@ export const DROPS = {
     mayo: 30 * TICKS_PER_SECOND,
     samurai: 30 * TICKS_PER_SECOND,
   } satisfies Record<DropKind, number>,
-  // Les dernières secondes, pendant lesquelles les frites clignotent.
-  friesBlinkingTicks: 5 * TICKS_PER_SECOND,
+  // Les dernières secondes d'un objet, pendant lesquelles il clignote.
+  blinkingTicks: 5 * TICKS_PER_SECOND,
 };
 
 // Une partie qui dépasse ce rythme depuis son début est marquée comme trichée. Des bots qui ne peuvent pas mourir l'atteignent à peine.
