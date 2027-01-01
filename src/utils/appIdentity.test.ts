@@ -106,11 +106,19 @@ describe("App identity", () => {
     expect(readPngSize("icon-512.png")).toBe("512x512");
   });
 
-  test("before the app starts, the page is in French, its message without JavaScript included", () => {
+  test("before the app starts, the page is in French", () => {
     const page = readIndexPage();
 
     expect(page.documentElement.lang).toBe("fr");
-    expect(page.querySelector("noscript")?.textContent).toBe("Activez JavaScript pour utiliser OnlyFries.");
+  });
+
+  test("without JavaScript, the page asks in French and in English to turn it on", () => {
+    const page = readIndexPage();
+
+    const message = page.querySelector("noscript");
+
+    expect(message?.textContent).toBe("Activez JavaScript pour utiliser OnlyFries. Turn on JavaScript to use OnlyFries.");
+    expect(message?.querySelector('[lang="en"]')?.textContent).toBe("Turn on JavaScript to use OnlyFries.");
   });
 
   test("index.html and robots.txt keep none of Create React App's comments", () => {
