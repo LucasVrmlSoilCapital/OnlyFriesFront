@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades, gameWithWeapon } from "../../game/testGames";
-import { createBackdrop } from "./draw/drawScene";
+import * as drawing from "./draw/drawScene";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 import { KetchupPot } from "./KetchupPot";
@@ -120,7 +120,7 @@ const installFrameDriver = () => {
   let now = 0;
   installFakeCanvas();
   // jsdom n'a pas les polices que le décor attend.
-  Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => Promise.resolve([]) } });
+  Object.defineProperty(document, "fonts", { configurable: true, value: { check: () => false, load: () => Promise.resolve([]) } });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
 
   return () => act(() => frameCallbacks[frameCallbacks.length - 1]((now += 50)));
@@ -199,7 +199,7 @@ describe("a GameStage that appears", () => {
   };
 
   test("the map is already drawn in the first image the browser shows", () => {
-    const [firstMapMark] = canvases.contextOf(createBackdrop(1)).picture();
+    const [firstMapMark] = canvases.contextOf(drawing.createBackdrop(1)).picture();
     let firstPicture: string[] = [];
     const lookAtDrawing = () => {
       firstPicture = [...canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu")).picture()];
@@ -212,6 +212,16 @@ describe("a GameStage that appears", () => {
     );
 
     expect(firstPicture).toContain(firstMapMark);
+  });
+
+  test("the map is drawn once when its font is already there", async () => {
+    vi.spyOn(document.fonts, "check").mockReturnValue(true);
+    const createBackdrop = vi.spyOn(drawing, "createBackdrop");
+
+    render(<GameStage isStarted={false} isEndScreenShown={false} {...callbacks} />);
+    await act(async () => {});
+
+    expect(createBackdrop).toHaveBeenCalledTimes(1);
   });
 });
 

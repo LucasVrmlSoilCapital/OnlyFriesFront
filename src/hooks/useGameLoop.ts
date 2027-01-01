@@ -12,6 +12,7 @@ import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEv
 const TICKS_BEFORE_END_SCREEN = 110;
 // Au-delà, le dessin coûte cher sans gain visible.
 const HIGHEST_PIXEL_RATIO = 2;
+const SCENERY_FONT = '20px "Lilita One"';
 
 interface GameLoopOptions {
   isStarted: boolean;
@@ -138,8 +139,10 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) =
   };
 
   resizeTo(pixelRatioOf(canvas));
-  // Les textes du décor attendent la police du projet.
-  document.fonts.load('20px "Lilita One"').then(() => recreateBackdropAndSprites(pixelRatio));
+  // Les textes du décor attendent la police du projet. Quand elle est déjà là, le décor n'est pas refait.
+  if (!document.fonts.check(SCENERY_FONT)) {
+    document.fonts.load(SCENERY_FONT).then(() => recreateBackdropAndSprites(pixelRatio));
+  }
 
   return {
     draw: (scene: Scene, aim: Omit<FrameView, "backdrop" | "spriteCache">) => {
