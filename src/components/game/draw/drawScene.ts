@@ -7,7 +7,7 @@ import { autoAimOf, Effect, EFFECT_TICKS, enemyFace, isAboutToBurst, isAboutToTh
 import { reloadProgressOf } from "../stats";
 import { drawArrow } from "./arrowBadge";
 import { drawFlame, drawPiliPiliFlame, drawPiliPiliScorch, drawTrailScorch } from "./fire";
-import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawFlyingFricadelle, drawFryFork, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
+import { drawCrosshair, drawDash, drawDrop, drawEffect, drawBigLeaf, drawEnemyShot, drawFlyingFricadelle, drawFlyingFryFork, drawJumpWarning, drawKetchupShot, drawMayoPuddle, drawStain, drawThrownBurger } from "./effects";
 import { drawMascot, MascotPose } from "./mascot";
 import { drawFlyingOnionCloud, drawOnionCloudOnPlayer } from "./onionCloud";
 import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
@@ -158,7 +158,7 @@ const drawPlayerShot = (ctx: Ctx, shot: PlayerShot, { frame, isSpicy }: { frame:
     case "ketchup":
       return drawKetchupShot(ctx, shot, { frame, isSpicy });
     case "fryFork":
-      return drawFryFork(ctx, shot);
+      return drawFlyingFryFork(ctx, shot);
     case "fricadelle":
       return drawFlyingFricadelle(ctx, shot, frame);
   }

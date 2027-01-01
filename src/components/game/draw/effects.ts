@@ -3,6 +3,7 @@ import { arrivalOf, BOSS_TEXTS } from "../bossTexts";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { drawFricadelle } from "./fricadelle";
+import { drawFryFork } from "./fryFork";
 import { FLOOR_RADIUS } from "./scenery";
 import { Ctx, drawBlob, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, star, strokeShape, withTransform, INK, SHADOW } from "./pen";
 import { SpriteBox, SpriteCache } from "./spriteCache";
@@ -14,6 +15,8 @@ const BURGER_ARC_HEIGHT = 150;
 const FRICADELLE_FLYING_SCALE = 0.45;
 // En radians.
 const FRICADELLE_TURN_PER_FRAME = 0.4;
+// Plus large que nature pour sa longueur : à cette taille, ses dents se lisent encore.
+const FLYING_FRY_FORK_SIZE = { length: 64, width: 17 };
 // Un objet qui clignote est montré pendant ce nombre de ticks, puis caché pendant autant de ticks.
 const TICKS_PER_BLINK_STATE = 10;
 // Le nombre de formes de flaque différentes : deux légumes peuvent avoir la même.
@@ -83,12 +86,6 @@ export const drawStain = (ctx: Ctx, { id, position, splat, size }: Stain) => {
   );
 };
 
-// La fourchette à frites, vue de dessus, pointes vers l'avant.
-const FRY_FORK = [
-  { x: -30, y: -5 }, { x: -6, y: -9 }, { x: 28, y: -10 }, { x: 28, y: -4 }, { x: 5, y: -2.5 },
-  { x: 5, y: 2.5 }, { x: 28, y: 4 }, { x: 28, y: 10 }, { x: -6, y: 9 }, { x: -30, y: 5 },
-];
-
 /** La fricadelle lancée, qui tourne sur elle-même en volant. */
 export const drawFlyingFricadelle = (ctx: Ctx, shot: Shot, frame: number) => {
   const { floor } = headingOf(shot);
@@ -106,7 +103,7 @@ export const drawFlyingFricadelle = (ctx: Ctx, shot: Shot, frame: number) => {
 };
 
 /** La petite fourchette du pic à frites, qui file les pointes en avant. */
-export const drawFryFork = (ctx: Ctx, shot: Shot) => {
+export const drawFlyingFryFork = (ctx: Ctx, shot: Shot) => {
   const { floor, angle } = headingOf(shot);
   fillShape(ctx, ellipse(floor.x, floor.y, 15, 5), SHADOW);
 
@@ -116,7 +113,7 @@ export const drawFryFork = (ctx: Ctx, shot: Shot) => {
       ctx.translate(floor.x, floor.y - SHOT_HEIGHT);
       ctx.rotate(angle);
     },
-    () => drawShape(ctx, polygon(FRY_FORK), PALETTE.cone, LINE),
+    () => drawFryFork(ctx, FLYING_FRY_FORK_SIZE, LINE),
   );
 };
 

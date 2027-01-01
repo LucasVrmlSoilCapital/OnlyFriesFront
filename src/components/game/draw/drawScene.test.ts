@@ -965,7 +965,18 @@ describe("the trail of fire of the pili-pili", () => {
   });
 });
 
+const paleWoodFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.paleWood).length;
+
 describe("a fork of the Pic à frites in flight", () => {
+  test("is a fork of pale wood", () => {
+    const fork = { ...flyingShot, kind: "fryFork" as const, piercedEnemyIds: [] };
+    const sceneWithAFork: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [fork] } };
+
+    const paleWoodFills = paleWoodFillCount(sceneWithAFork);
+
+    expect(paleWoodFills).toBeGreaterThan(paleWoodFillCount(sceneWithoutShot));
+  });
+
   test("is drawn unlike a squirt of ketchup", () => {
     const fork = { ...flyingShot, kind: "fryFork" as const, piercedEnemyIds: [] };
     const sceneWithAFork: Scene = { ...createScene(1), game: { ...gameWithPlayerAt(center), shots: [fork] } };

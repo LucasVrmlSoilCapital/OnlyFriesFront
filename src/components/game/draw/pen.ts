@@ -7,6 +7,7 @@ export const PALETTE = {
   ...colors,
   fryLight: "#FFDB80",
   cone: "#E8BE86",
+  paleWood: "#F8D9B0",
   coneShade: "#C4955A",
   arm: "#F2941C",
   cheek: "#F2866B",
