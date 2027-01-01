@@ -1,4 +1,4 @@
-import { BOOST_KINDS, BoostKind, BossKind, ENEMIES, GameState, KETCHUP, SPRINT, TICKS_PER_SECOND } from "../../game";
+import { BOOST_KINDS, BoostKind, BossKind, ENEMIES, GameState, potReloadTicks, SPRINT, TICKS_PER_SECOND } from "../../game";
 
 export interface ActiveBoost {
   kind: BoostKind;
@@ -35,8 +35,15 @@ const SPRINT_PERCENT_STEP = 5;
 const RELOAD_PERCENT_STEP = 10;
 
 /** La part du rechargement du pot déjà faite, de 0 à 1, `null` quand le pot ne se recharge pas. */
-export const reloadProgressOf = ({ reloadTicksLeft }: GameState["player"]): number | null =>
-  reloadTicksLeft === 0 ? null : (KETCHUP.reloadTicks - reloadTicksLeft) / KETCHUP.reloadTicks;
+export const reloadProgressOf = ({ player, upgrades }: Pick<GameState, "player" | "upgrades">): number | null => {
+  if (player.reloadTicksLeft === 0) {
+    return null;
+  }
+
+  const reloadTicks = potReloadTicks(upgrades.bigPot);
+
+  return (reloadTicks - player.reloadTicksLeft) / reloadTicks;
+};
 
 /** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */
 export const statsOf = (
@@ -48,7 +55,7 @@ export const statsOf = (
   wave: waveNumber,
   burgers: player.burgerCount,
   shotsLeft: player.shotsLeft,
-  reloadPercent: reloadPercentOf(player),
+  reloadPercent: reloadPercentOf({ player, upgrades }),
   boosts: activeBoostsOf(boostTicks),
   bosses: bossLivesOf(enemies),
   upgrades,
@@ -56,8 +63,8 @@ export const statsOf = (
   sprintPercent: steppedPercentOf(player.sprintGauge, SPRINT.refillTicks, SPRINT_PERCENT_STEP),
 });
 
-const reloadPercentOf = (player: GameState["player"]): number | null => {
-  const reloadProgress = reloadProgressOf(player);
+const reloadPercentOf = (game: Pick<GameState, "player" | "upgrades">): number | null => {
+  const reloadProgress = reloadProgressOf(game);
 
   return reloadProgress === null ? null : steppedPercentOf(reloadProgress, 1, RELOAD_PERCENT_STEP);
 };

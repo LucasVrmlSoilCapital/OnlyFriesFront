@@ -1,5 +1,4 @@
 import React, { useId } from "react";
-import { KETCHUP } from "../../game";
 import { STICKER_CLASSES } from "../design/stickerClasses";
 import { PALETTE } from "./draw/pen";
 import { GameStats } from "./stats";
@@ -15,16 +14,18 @@ const COUNT_MIN_WIDTH_CLASSES = "min-w-[calc(var(--pot-height)*2/3)]";
 // Le corps du pot, sous son bec : son niveau y monte et y descend.
 const BODY = "M30 40H70Q94 44 94 68V126Q94 146 74 146H26Q6 146 6 126V68Q6 44 30 40Z";
 
+type KetchupPotProps = Pick<GameStats, "shotsLeft" | "reloadPercent"> & { potSize: number };
+
 /**
  * Le ketchup qui reste, en grand pot au coin de la place : les jauges de l'en-tête sont trop discrètes pour lui.
  * Le nombre est au-dessus du pot : à côté, le bloc couvrirait la barre d'un boss sur un petit écran.
  */
-export const KetchupPot: React.FC<Pick<GameStats, "shotsLeft" | "reloadPercent">> = ({ shotsLeft, reloadPercent }) => {
+export const KetchupPot: React.FC<KetchupPotProps> = ({ shotsLeft, reloadPercent, potSize }) => {
   const bodyId = useId();
   const isReloading = reloadPercent !== null;
   // Le rechargement remplit le pot à partir de ce qu'il restait.
-  const shotsShown = isReloading ? shotsLeft + ((KETCHUP.potSize - shotsLeft) * reloadPercent) / 100 : shotsLeft;
-  const level = shotsShown / KETCHUP.potSize;
+  const shotsShown = isReloading ? shotsLeft + ((potSize - shotsLeft) * reloadPercent) / 100 : shotsLeft;
+  const level = shotsShown / potSize;
   const isLow = !isReloading && shotsLeft <= FEW_SHOTS;
 
   return (
@@ -41,7 +42,7 @@ export const KetchupPot: React.FC<Pick<GameStats, "shotsLeft" | "reloadPercent">
         role="meter"
         aria-label="Ketchup"
         aria-valuemin={0}
-        aria-valuemax={KETCHUP.potSize}
+        aria-valuemax={potSize}
         aria-valuenow={shotsLeft}
         aria-valuetext={isReloading ? "Recharge en cours" : undefined}
         className="block"

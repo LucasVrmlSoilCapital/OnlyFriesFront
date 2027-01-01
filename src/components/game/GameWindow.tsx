@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useFocusOnOpen, wrapTabInside } from "../design/dialogFocus";
-import { KETCHUP, PLAYER } from "../../game";
+import { KETCHUP, PLAYER, ketchupPotSize } from "../../game";
 import { useGameScoreboard } from "../../hooks/useGameScoreboard";
 import { GameResult, saveBestScore } from "./bestScore";
 import { BossBars } from "./BossBars";
@@ -18,7 +18,7 @@ import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 
-const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0 } };
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0 } };
 
 export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();
@@ -124,7 +124,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
             onGameOver={endGame}
             onQuit={onClose}
           >
-            {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} />}
+            {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} potSize={ketchupPotSize(stats.upgrades.bigPot)} />}
             {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
             {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
             {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}

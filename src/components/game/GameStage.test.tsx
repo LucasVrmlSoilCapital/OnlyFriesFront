@@ -208,7 +208,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0 } }));
     expect(screen.queryByRole("button", { name: /Long sprint/ })).not.toBeInTheDocument();
   });
 

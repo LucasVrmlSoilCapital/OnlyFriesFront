@@ -1,6 +1,6 @@
 import { BURGER, ENEMIES, KETCHUP, PLAYER, TICKS_PER_SECOND, UPGRADES, VITAMINS } from "./config";
 import { GameState, UpgradeKind } from "./state";
-import { addEnemy, gameAwaitingOffer, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
+import { addEnemy, gameAwaitingOffer, gameWithUpgrades, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 import { isAwaitingUpgrade } from "./upgrades";
 
 const center = { x: 500, y: 500 };
@@ -31,11 +31,19 @@ describe("after a boss is beaten", () => {
   });
 
   test("the offer holds only the cards the player can still take", () => {
-    const game = { ...bossAboutToFall(), upgrades: { multiShot: 0, blast: 0, sprint: 2 } };
+    const game = gameWithUpgrades(bossAboutToFall(), { sprint: 2 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
 
-    expect([...state.upgradeOffer].sort()).toEqual(["blast", "multiShot"]);
+    expect([...state.upgradeOffer].sort()).toEqual(["bigPot", "blast", "multiShot"]);
+  });
+
+  test("the offer leaves out the big pot once the mascot has it, its only level", () => {
+    const game = gameWithUpgrades(bossAboutToFall(), { bigPot: 1 });
+
+    const { state } = play(game, 30, { ...IDLE, shootAt: east });
+
+    expect([...state.upgradeOffer].sort()).toEqual(["blast", "multiShot", "sprint"]);
   });
 
   test("the picked upgrade is kept and the game goes on", () => {
@@ -44,7 +52,7 @@ describe("after a boss is beaten", () => {
     const picked = play(waiting, 1, { ...IDLE, chosenUpgrade: "sprint" }).state;
     const { state } = play(picked, 1);
 
-    expect(picked.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 1 });
+    expect(picked.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 1, bigPot: 0 });
     expect(state.tick).toBe(waiting.tick + 1);
     expect(state.upgradeOfferTicks).toBeNull();
   });
@@ -81,7 +89,7 @@ describe("after a boss is beaten", () => {
   test("a choice made while no upgrade is offered changes nothing", () => {
     const { state } = play(gameWithPlayerAt(center), 1, { ...IDLE, chosenUpgrade: "blast" });
 
-    expect(state.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 0 });
+    expect(state.upgrades).toEqual({ multiShot: 0, blast: 0, sprint: 0, bigPot: 0 });
   });
 });
 
@@ -181,7 +189,7 @@ describe("the longer sprint", () => {
 
 describe("the highest level of an upgrade", () => {
   test("an upgrade picked twice cannot be picked again", () => {
-    const game = { ...bossAboutToFall(), upgrades: { multiShot: 0, blast: 0, sprint: 2 } };
+    const game = gameWithUpgrades(bossAboutToFall(), { sprint: 2 });
     const beaten = play(game, 30, { ...IDLE, shootAt: east }).state;
     const waiting = play(beaten, UPGRADES.offerDelayTicks).state;
 
@@ -191,7 +199,7 @@ describe("the highest level of an upgrade", () => {
   });
 
   test("no choice is offered once every upgrade is at its highest level", () => {
-    const game = { ...bossAboutToFall(), upgrades: { multiShot: 2, blast: 2, sprint: 2 } };
+    const game = gameWithUpgrades(bossAboutToFall(), { multiShot: 2, blast: 2, sprint: 2, bigPot: 1 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
 

@@ -281,7 +281,7 @@ const drawPlayer = (ctx: Ctx, scene: Scene, aimedPoint: Point) => {
     isCrying: isCrying(game),
     recoil: Math.max(0, mascot.shootingTicks - (SHOOTING_TICKS - RECOIL_TICKS)) / RECOIL_TICKS,
     isFlickering: game.player.protectedTicks > 0 && !game.isOver,
-    reloadProgress: reloadProgressOf(game.player),
+    reloadProgress: reloadProgressOf(game),
     ticksSinceOver: mascot.ticksSinceOver,
   });
 };

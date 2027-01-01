@@ -1,8 +1,8 @@
-import { BURGER, ENEMIES, SPRINT, UPGRADES } from "./config";
+import { BURGER, ENEMIES, KETCHUP, SPRINT, UPGRADES } from "./config";
 import { GameState, StepResult, UpgradeKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot"];
 
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
@@ -33,7 +33,7 @@ export const offerUpgrade = (state: GameState): StepResult => {
   return { state: { ...state, upgradeOfferTicks: tickDown(state.upgradeOfferTicks) }, events: [] };
 };
 
-export const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevel;
+export const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevels[kind];
 
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
@@ -44,3 +44,7 @@ export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRad
 
 /** Le temps de course que tient une jauge pleine. */
 export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks + sprintLevel * UPGRADES.sprint.addedRunTicks;
+
+export const ketchupPotSize = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize);
+
+export const potReloadTicks = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.reloadTicks : KETCHUP.reloadTicks);

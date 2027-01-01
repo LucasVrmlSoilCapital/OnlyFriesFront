@@ -32,7 +32,7 @@ export interface TickInput {
 }
 
 /** Une amélioration proposée après un boss battu. */
-export type UpgradeKind = "multiShot" | "blast" | "sprint";
+export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot";
 
 export interface Player {
   position: Point;

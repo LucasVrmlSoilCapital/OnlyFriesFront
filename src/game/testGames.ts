@@ -29,6 +29,12 @@ export const addDrop = (game: GameState, kind: DropKind, position: Point): GameS
   return { ...game, nextId: game.nextId + 1, drops: [...game.drops, drop] };
 };
 
+/** La partie avec ces améliorations aux niveaux dits. */
+export const gameWithUpgrades = (game: GameState, upgrades: Partial<GameState["upgrades"]>): GameState => ({
+  ...game,
+  upgrades: { ...game.upgrades, ...upgrades },
+});
+
 /** La partie qui attend que le joueur choisisse l'une de ces cartes. */
 export const gameAwaitingOffer = (game: GameState, offer: UpgradeKind[]): GameState => ({
   ...game,

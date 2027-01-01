@@ -64,6 +64,16 @@ describe("the figures shown during a game", () => {
     expect(reloadPercent).toBe(30);
   });
 
+  test("a reload of the big pot is measured against its longer time", () => {
+    const game = createGame(1);
+    const player = { ...game.player, shotsLeft: 0, reloadTicksLeft: 0.75 * TICKS_PER_SECOND };
+    const upgrades = { ...game.upgrades, bigPot: 1 };
+
+    const { reloadPercent } = statsOf({ ...game, player, upgrades });
+
+    expect(reloadPercent).toBe(50);
+  });
+
   test("the sprint gauge shows as a percentage, in steps of five", () => {
     const game = createGame(1);
     const player = { ...game.player, sprintGauge: SPRINT.refillTicks / 3 };

@@ -1,6 +1,6 @@
-import { KETCHUP } from "./config";
 import { GameState, StepResult, TickInput } from "./state";
 import { tickDown } from "./tickDown";
+import { ketchupPotSize, potReloadTicks } from "./upgrades";
 
 /** Recharge le pot : de lui-même quand il est vide, à la demande du joueur quand il est entamé. */
 export const reloadPot = (state: GameState, { isReloadKeyPressed }: TickInput): StepResult => {
@@ -8,13 +8,13 @@ export const reloadPot = (state: GameState, { isReloadKeyPressed }: TickInput): 
   if (player.reloadTicksLeft > 0) {
     return advanceReload(state);
   }
-  const isReloadAskedFor = isReloadKeyPressed && player.shotsLeft < KETCHUP.potSize;
+  const isReloadAskedFor = isReloadKeyPressed && player.shotsLeft < ketchupPotSize(state.upgrades.bigPot);
   if (player.shotsLeft > 0 && !isReloadAskedFor) {
     return { state, events: [] };
   }
 
   return {
-    state: { ...state, player: { ...player, reloadTicksLeft: KETCHUP.reloadTicks } },
+    state: { ...state, player: { ...player, reloadTicksLeft: potReloadTicks(state.upgrades.bigPot) } },
     events: [{ type: "reloadStarted" }],
   };
 };
@@ -27,7 +27,7 @@ const advanceReload = (state: GameState): StepResult => {
   }
 
   return {
-    state: { ...state, player: { ...player, reloadTicksLeft, shotsLeft: KETCHUP.potSize } },
+    state: { ...state, player: { ...player, reloadTicksLeft, shotsLeft: ketchupPotSize(state.upgrades.bigPot) } },
     events: [{ type: "reloadEnded" }],
   };
 };

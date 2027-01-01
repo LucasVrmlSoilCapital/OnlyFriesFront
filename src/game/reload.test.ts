@@ -1,7 +1,7 @@
 import { KETCHUP, PLAYER, TICKS_PER_SECOND } from "./config";
 import { createGame } from "./createGame";
 import { GameEvent, GameState } from "./state";
-import { gameAwaitingOffer, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { gameAwaitingOffer, gameWithUpgrades, gameWithPlayerAt, IDLE, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const shootEast = { ...IDLE, shootAt: { x: 800, y: 500 } };
@@ -143,5 +143,26 @@ describe("a reload once started", () => {
 
     expect(justBefore.player.reloadTicksLeft).toBe(1);
     expect(state.player.shotsLeft).toBe(24);
+  });
+});
+
+describe("the big pot", () => {
+  test("holds 36 shots after a reload that lasts one second and a half", () => {
+    const game = gameWithUpgrades(gameWithShotsLeft(1), { bigPot: 1 });
+    const gameWithPotEmptied = play(game, 1, shootEast).state;
+
+    const justBefore = play(gameWithPotEmptied, 1.5 * TICKS_PER_SECOND - 1).state;
+    const { state } = play(justBefore, 1);
+
+    expect(justBefore.player.reloadTicksLeft).toBe(1);
+    expect(state.player.shotsLeft).toBe(36);
+  });
+
+  test("can be reloaded by hand with the 24 shots of an ordinary pot in it", () => {
+    const game = gameWithUpgrades(gameWithShotsLeft(24), { bigPot: 1 });
+
+    const { state } = play(game, 1, pressReload);
+
+    expect(state.player.reloadTicksLeft).toBe(1.5 * TICKS_PER_SECOND);
   });
 });

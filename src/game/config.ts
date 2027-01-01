@@ -1,4 +1,4 @@
-import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun, Point } from "./state";
+import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun, Point, UpgradeKind } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -305,12 +305,15 @@ export const WAVES = {
   },
 };
 
+// Le niveau le plus haut de chaque amélioration. Celles qui en ont plusieurs deviennent plus fortes quand le joueur les
+// reprend.
+const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1 };
+
 // Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.
 export const UPGRADES = {
   // Le temps de voir le boss tomber avant que la partie s'arrête pour le choix.
   offerDelayTicks: 1.5 * TICKS_PER_SECOND,
-  // Une amélioration reprise devient plus forte, jusqu'à ce niveau.
-  highestLevel: 2,
+  highestLevels: HIGHEST_UPGRADE_LEVELS,
   // Chaque niveau ajoute une giclée de ketchup à chaque tir, à côté des autres, et allonge l'attente entre deux
   // tirs de `addedCooldownShare` : sans cela, les parties d'un bon joueur s'éternisent.
   multiShot: { spacing: 26, addedCooldownShare: 0.7 },
@@ -318,6 +321,8 @@ export const UPGRADES = {
   blast: { addedRadius: 60, offeredBurgers: 2 },
   // Chaque niveau ajoute ce temps de course à une jauge pleine.
   sprint: { addedRunTicks: TICKS_PER_SECOND },
+  // Le grand pot contient plus de tirs et se recharge plus lentement.
+  bigPot: { potSize: 36, reloadTicks: 1.5 * TICKS_PER_SECOND },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.
