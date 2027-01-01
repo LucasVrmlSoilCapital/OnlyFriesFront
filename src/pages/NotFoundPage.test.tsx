@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NotFoundPage } from "./NotFoundPage";
-import { runTestsInFrench } from "../testLanguage";
 
 const mockNavigate = vi.fn();
 
@@ -11,15 +10,13 @@ vi.mock(
   })
 );
 
-runTestsInFrench();
-
 describe("NotFoundPage", () => {
   test("a yellow page says the address does not exist, with the lost mascot and no 404", () => {
     render(<NotFoundPage />);
 
-    expect(screen.getByRole("heading", { name: "Cette page n'existe pas" })).toBeInTheDocument();
-    expect(screen.getByText("Vérifiez l'adresse ou repartez de l'accueil.")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Bintje a perdu son chemin" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This page does not exist" })).toBeInTheDocument();
+    expect(screen.getByText("Check the address or go back to the start page.")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje is lost" })).toBeInTheDocument();
     expect(screen.getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-mark-tilt");
     expect(screen.getByTestId("message-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
     expect(screen.queryByText(/404/)).not.toBeInTheDocument();
@@ -28,7 +25,7 @@ describe("NotFoundPage", () => {
   test("the button goes to the start page", () => {
     render(<NotFoundPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retour à l'accueil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to the start page" }));
 
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });

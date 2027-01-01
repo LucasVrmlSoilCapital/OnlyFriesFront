@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { TooLatePage } from "./TooLatePage";
 import { getSession } from "../api/sessions";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../testLanguage";
 
 vi.mock("../api/sessions");
 
@@ -24,8 +23,6 @@ const closedSession = {
   user_command: null,
 };
 
-runTestsInFrench();
-
 describe("TooLatePage", () => {
   beforeEach(() => {
     (getSession as Mock).mockResolvedValue({ session: closedSession });
@@ -35,10 +32,10 @@ describe("TooLatePage", () => {
     render(<TooLatePage />);
 
     expect(
-      await screen.findByText("Grace Hopper a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !")
+      await screen.findByText("Grace Hopper closed the orders of this session. Join the next one a bit earlier!")
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Bintje pleure, ses frites sont ramollies" })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "Too late, the orders are closed" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje is crying, its fries went soggy" })).toHaveAttribute(
       "src",
       "/mascot/sad.svg"
     );
@@ -49,7 +46,7 @@ describe("TooLatePage", () => {
   test("the button goes to the start page", async () => {
     render(<TooLatePage />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Retour à l'accueil" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back to the start page" }));
 
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
@@ -59,7 +56,7 @@ describe("TooLatePage", () => {
 
     render(<TooLatePage />);
 
-    expect(await screen.findByText(/^owner@example.com a clôturé les commandes/)).toBeInTheDocument();
+    expect(await screen.findByText(/^owner@example.com closed the orders/)).toBeInTheDocument();
   });
 
   test("while the session loads, the jumping fries show and no message", () => {
@@ -78,7 +75,7 @@ describe("TooLatePage", () => {
 
     render(<TooLatePage />);
 
-    expect(await screen.findByText("Rejoignez la prochaine session un peu plus tôt !")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
+    expect(await screen.findByText("Join the next session a bit earlier!")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Too late, the orders are closed" })).toBeInTheDocument();
   });
 });

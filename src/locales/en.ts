@@ -339,6 +339,16 @@ export const en = {
 
   // errors
   errors: {
+    tooLate: {
+      title: "Too late, the orders are closed",
+      ownerClosed: "{{ownerName}} closed the orders of this session. Join the next one a bit earlier!",
+      ownerUnknown: "Join the next session a bit earlier!",
+      sadMascot: "Bintje is crying, its fries went soggy",
+    },
+    notFound: {
+      title: "This page does not exist",
+      text: "Check the address or go back to the start page.",
+    },
   },
 
   // design

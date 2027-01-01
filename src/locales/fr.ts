@@ -341,6 +341,16 @@ export const fr: typeof en = {
 
   // errors
   errors: {
+    tooLate: {
+      title: "Trop tard, les commandes sont clôturées",
+      ownerClosed: "{{ownerName}} a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !",
+      ownerUnknown: "Rejoignez la prochaine session un peu plus tôt !",
+      sadMascot: "Bintje pleure, ses frites sont ramollies",
+    },
+    notFound: {
+      title: "Cette page n'existe pas",
+      text: "Vérifiez l'adresse ou repartez de l'accueil.",
+    },
   },
 
   // design

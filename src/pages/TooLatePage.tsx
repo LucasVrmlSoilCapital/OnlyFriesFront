@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useTooLatePageLogic } from "../hooks";
 import { MessageScreen } from "../components/design";
@@ -5,21 +6,22 @@ import { LoadingScreen } from "../components/layout/LoadingScreen";
 
 export const TooLatePage = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { ownerName, isLoading } = useTooLatePageLogic();
 
   if (isLoading) {
     return <LoadingScreen testId="too-late-loading-screen" />;
   }
 
-  // Sans la session, la page ne peut nommer personne : elle garde seulement l'invitation
+  // Without the session, the page cannot name anyone: it keeps the invitation only.
   const message = ownerName
-    ? `${ownerName} a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !`
-    : "Rejoignez la prochaine session un peu plus tôt !";
+    ? t("errors.tooLate.ownerClosed", { ownerName })
+    : t("errors.tooLate.ownerUnknown");
 
   return (
     <MessageScreen
-      mascot={<img src="/mascot/sad.svg" alt="Bintje pleure, ses frites sont ramollies" className="mx-auto h-40" />}
-      title="Trop tard, les commandes sont clôturées"
+      mascot={<img src="/mascot/sad.svg" alt={t("errors.tooLate.sadMascot")} className="mx-auto h-40" />}
+      title={t("errors.tooLate.title")}
       text={message}
       onGoToStartPage={() => navigate("/")}
     />
