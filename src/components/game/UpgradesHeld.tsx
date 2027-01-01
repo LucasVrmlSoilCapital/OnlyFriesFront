@@ -17,7 +17,7 @@ export const UpgradesHeld: React.FC<Pick<GameStats, "upgrades" | "pickleReturnSe
 
         return (
           <li key={kind} className="rounded-sticker border-line border-ink bg-paper px-inside shadow-hard-sm">
-            {upgradeName(kind, upgrades[kind])}
+            {upgradeName(kind, upgrades[kind], upgrades)}
             {summary && ` : ${summary}`}
           </li>
         );

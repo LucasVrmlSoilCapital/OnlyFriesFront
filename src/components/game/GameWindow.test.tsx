@@ -54,6 +54,7 @@ const mockPiliPiliOnly = { ...mockNoUpgrades, piliPili: 1 };
 const mockPicAFritesOnly = { ...mockNoUpgrades, picAFrites: 1, fricadelle: 0 };
 const mockFricadelleAndPotUpgrades = { ...mockNoUpgrades, fricadelle: 1, multiShot: 1, bigPot: 1, salt: 1 };
 const mockFricadelleSpeciale = { ...mockNoUpgrades, fricadelle: 1, fricadelleSpeciale: 1 };
+const mockPicAFritesSaltAndBigPot = { ...mockPicAFritesOnly, salt: 1, bigPot: 1 };
 const mockForkPush = { ...mockNoUpgrades, picAFrites: 1, forkPush: 1 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
@@ -142,6 +143,9 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockForkPush, pickleReturnSeconds: 0 })}>
         prendre le coup de fourchette
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockPicAFritesSaltAndBigPot, pickleReturnSeconds: 0 })}>
+        saler le grand paquet de fourchettes
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
         tirer six fois
@@ -762,6 +766,20 @@ describe("GameWindow", () => {
 
     const [picAFritesItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
     expect(picAFritesItem).toHaveTextContent("Pic à frites : traverse les légumes, mais tire 2 fois moins souvent");
+  });
+
+  test("with the Pic à frites, the salt and the big pot held speak of forks and of their pack", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "saler le grand paquet de fourchettes" }));
+
+    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Grand paquet : 24 tirs, mais recharge en 1,5 s",
+      "Sel : 2 dégâts par fourchette, mais 24 tirs par paquet",
+      "Pic à frites : traverse les légumes, mais tire 2 fois moins souvent",
+    ]);
   });
 
   test("the screen shows the Fricadelle in place of the pot once she holds it", () => {

@@ -387,6 +387,36 @@ describe("a running GameStage that waits for an upgrade", () => {
     expect(screen.getByRole("button").textContent).toBe("Coup de fourchetteChaque légume traversé recule, sauf les boss, mais les fourchettes partent moins souvent1");
   });
 
+  test("the double shot card counts forks with the Pic à frites", () => {
+    const gameWithPicAFrites = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithPicAFrites, ["multiShot"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("Double tir2 fourchettes à chaque tir, mais moins souvent1");
+  });
+
+  test("the salt card speaks of forks and of their pack with the Pic à frites", () => {
+    const gameWithPicAFrites = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithPicAFrites, ["salt"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("SelChaque fourchette fait 2 dégâts au lieu de 1, mais le paquet tient 16 tirs au lieu de 241");
+  });
+
+  test("the big pot is a big pack with the Pic à frites", () => {
+    const gameWithPicAFrites = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game: gameAwaitingOffer(gameWithPicAFrites, ["bigPot"]) });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("Grand paquet36 tirs par paquet au lieu de 24, mais la recharge prend 1,5 s au lieu de 1 s1");
+  });
+
   test("the card of an upgrade is not marked as a weapon", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
 

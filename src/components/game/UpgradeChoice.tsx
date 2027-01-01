@@ -68,7 +68,7 @@ const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, upgrades, digit, isArme
   >
     {/* À cheval sur le bord de la carte, la marque ne la grandit pas : les trois cartes tiennent dans la fenêtre. */}
     {isWeapon(kind) && <span className={`absolute -top-3 left-tight text-note ${STICKER_CLASSES}`}>Arme</span>}
-    <span className="font-display text-body sm:text-heading">{upgradeName(kind, upgrades[kind] + 1)}</span>
+    <span className="font-display text-body sm:text-heading">{upgradeName(kind, upgrades[kind] + 1, upgrades)}</span>
     <span>{upgradeEffect(kind, upgrades)}</span>
     <span aria-hidden="true" className="absolute right-tight top-tight rounded-sticker border-line border-ink bg-paper px-tight font-display sm:static sm:mt-auto sm:px-inside">
       {digit}

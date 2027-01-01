@@ -1,4 +1,4 @@
-import { BOOSTS, GameState, isIdleUpgrade, KETCHUP, ketchupPotSize, SPRINT, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
+import { BOOSTS, GameState, heldWeapon, isIdleUpgrade, KETCHUP, ketchupPotSize, SPRINT, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
 import { GameStats } from "./stats";
 
 const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
@@ -17,16 +17,22 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   forkPush: ["Coup de fourchette"],
 };
 
-/** Le nom d'une amélioration au niveau `level`, à partir de 1. */
-export const upgradeName = (kind: UpgradeKind, level: number): string => UPGRADE_NAMES[kind][level - 1];
+// Ce que la mascotte tire et ce qui tient ses tirs, au ketchup puis au pic à frites.
+const KETCHUP_WORDS = { shot: "giclée", shots: "giclées de ketchup", magazine: "pot", bigPotName: "Grand pot" };
+const FRY_FORK_WORDS = { shot: "fourchette", shots: "fourchettes", magazine: "paquet", bigPotName: "Grand paquet" };
+
+/** Le nom d'une amélioration au niveau `level`, à partir de 1. Avec le pic à frites en main, le grand pot est un paquet. */
+export const upgradeName = (kind: UpgradeKind, level: number, upgrades?: GameState["upgrades"]): string =>
+  kind === "bigPot" && upgrades ? wordsFor(upgrades).bigPotName : UPGRADE_NAMES[kind][level - 1];
 
 /** Ce qu'apporte le niveau suivant d'une amélioration, compte tenu de celles que la mascotte a déjà. */
 export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]): string => {
   const level = upgrades[kind] + 1;
+  const words = wordsFor(upgrades);
 
   switch (kind) {
     case "multiShot":
-      return `${level + 1} giclées de ketchup à chaque tir, mais moins souvent`;
+      return `${level + 1} ${words.shots} à chaque tir, mais moins souvent`;
     case "blast":
       return `Explosion plus large, et ${UPGRADES.blast.offeredBurgers} burgers offerts`;
     case "sprint": {
@@ -35,9 +41,9 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `La jauge tient ${seconds} secondes de course`;
     }
     case "bigPot":
-      return `${ketchupPotSize({ ...upgrades, bigPot: level })} tirs par pot au lieu de ${ketchupPotSize(upgrades)}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
+      return `${ketchupPotSize({ ...upgrades, bigPot: level })} tirs par ${words.magazine} au lieu de ${ketchupPotSize(upgrades)}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
     case "salt":
-      return `Chaque giclée fait ${UPGRADES.salt.shotDamage} dégâts au lieu de ${KETCHUP.damage}, mais le pot tient ${ketchupPotSize({ ...upgrades, salt: level })} tirs au lieu de ${ketchupPotSize(upgrades)}`;
+      return `Chaque ${words.shot} fait ${UPGRADES.salt.shotDamage} dégâts au lieu de ${KETCHUP.damage}, mais le ${words.magazine} tient ${ketchupPotSize({ ...upgrades, salt: level })} tirs au lieu de ${ketchupPotSize(upgrades)}`;
     case "doubleSauce":
       // Les deux sauces durent aussi longtemps l'une que l'autre.
       return `La mayo et la samouraï durent ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s au lieu de ${secondsText(BOOSTS.mayo.ticks)} s`;
@@ -71,7 +77,7 @@ export const heldUpgradeSummary = (
     case "bigPot":
       return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
     case "salt":
-      return `${UPGRADES.salt.shotDamage} dégâts par giclée, mais ${ketchupPotSize(upgrades)} tirs par pot`;
+      return `${UPGRADES.salt.shotDamage} dégâts par ${wordsFor(upgrades).shot}, mais ${ketchupPotSize(upgrades)} tirs par ${wordsFor(upgrades).magazine}`;
     case "doubleSauce":
       return `mayo et samouraï de ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s`;
     case "pickle":
@@ -96,6 +102,8 @@ export const heldUpgradeSummary = (
       return null;
   }
 };
+
+const wordsFor = (upgrades: GameState["upgrades"]) => (heldWeapon(upgrades) === "picAFrites" ? FRY_FORK_WORDS : KETCHUP_WORDS);
 
 const secondsText = (ticks: number): string => frenchNumber(ticks / TICKS_PER_SECOND);
 
