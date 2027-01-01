@@ -5,6 +5,7 @@ import { formatPrice } from "../../utils/formatPrice";
 import { Button, ModalWindow } from "../design";
 import { FOCUS_CLASSES } from "../design/focusClasses";
 import { useOptionsModal } from "../../hooks/useOptionsModal";
+import { getMenuName } from "../../utils/menuName";
 
 interface OptionsModalProps {
   item: MenuItemT;
@@ -38,7 +39,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({ item, onClose, onAdd
 
   return (
     <ModalWindow
-      title={item.name?.fr || item.name?.en || t("order.menu.unnamedItem")}
+      title={getMenuName(item.name) || t("order.menu.unnamedItem")}
       width="wide"
       onCancel={onClose}
       summary={<QuantityAndTotal quantity={quantity} onQuantityChange={setQuantity} totalPrice={calculateTotalPrice()} />}
@@ -118,7 +119,7 @@ const OptionGroup: React.FC<OptionGroupProps> = ({ option, chosenChoiceIds, isFu
   return (
     <fieldset className="mt-between">
       <legend className="font-display text-heading">
-        {option.name?.fr || option.name?.en || t("order.options.unnamedOption")}
+        {getMenuName(option.name) || t("order.options.unnamedOption")}
         {option.required && " *"}
       </legend>
       {description && <p className="text-note">{description}</p>}
@@ -139,7 +140,7 @@ const OptionGroup: React.FC<OptionGroupProps> = ({ option, chosenChoiceIds, isFu
                 onChange={(event) => onChoiceChange(choice.id, event.target.checked)}
                 className={`h-between w-between shrink-0 accent-ink ${FOCUS_CLASSES}`}
               />
-              <span className="flex-1">{choice.name?.fr || choice.name?.en || t("order.options.unnamedChoice")}</span>{" "}
+              <span className="flex-1">{getMenuName(choice.name) || t("order.options.unnamedChoice")}</span>{" "}
               {choice.price.regular && <span className="font-medium">+{formatPrice(parseFloat(choice.price.regular))}</span>}
             </label>
           );

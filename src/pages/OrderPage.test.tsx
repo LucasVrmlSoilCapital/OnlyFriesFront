@@ -96,6 +96,32 @@ const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", 
   sort: "1",
 });
 
+// Fritzy translates these names
+const toppingsOption: MenuItemOptionT = {
+  id: "toppings",
+  restaurant: "friterie",
+  name: { fr: "Garnitures", en: "Toppings" },
+  type: 1,
+  options: [
+    { id: 1, name: { fr: "Oignons frits", en: "Fried onions" }, price: {}, active: true },
+    { id: 2, name: { fr: "Pickles" }, price: {}, active: true },
+  ],
+  active: true,
+  sort: 1,
+  max: 2,
+  required: false,
+  shorten: false,
+};
+
+const smallFries: MenuItemT = {
+  ...menuItem({ id: "small-fries", name: "Petit ravier", price: 3, category: friesCategory, options: [toppingsOption] }),
+  name: { fr: "Petit ravier", en: "Small fries" },
+  category: { ...friesCategory, name: { fr: "Frites", en: "Fries" } },
+};
+
+// Fritzy translates none of these names
+const cervelas = menuItem({ id: "cervelas", name: "Cervelas", price: 2.5, category: { id: "meats", name: { fr: "Viandes" }, shorten: false } });
+
 // A promise that never settles: the answer does not arrive during the test.
 const noAnswer = () => new Promise<never>(() => {});
 
@@ -192,6 +218,132 @@ describe("OrderPage", () => {
       "https://assets.fritzy.be/cornet.png?quality=70&width=240&resize=contain&v=2"
     );
     expect(screen.getAllByRole("article")).toHaveLength(1);
+  });
+
+  test("in English, a dish and its category show Fritzy's English name, and the French one when there is none", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries, cervelas]);
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const friesGroup = await screen.findByRole("region", { name: "Fries" });
+    expect(within(friesGroup).getByRole("article", { name: "Small fries" })).toBeInTheDocument();
+    const meatsGroup = screen.getByRole("region", { name: "Viandes" });
+    expect(within(meatsGroup).getByRole("article", { name: "Cervelas" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fries" })).toBeInTheDocument();
+  });
+
+  test("in French, a dish and its category show Fritzy's French name", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries]);
+
+    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
+
+    const friesGroup = await screen.findByRole("region", { name: "Frites" });
+    expect(within(friesGroup).getByRole("article", { name: "Petit ravier" })).toBeInTheDocument();
+  });
+
+  test("the menu names on screen are rewritten when the language changes", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    await screen.findByRole("article", { name: "Small fries" });
+
+    await act(() => i18n.changeLanguage("fr"));
+
+    expect(screen.getByRole("region", { name: "Frites" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Petit ravier" })).toBeInTheDocument();
+  });
+
+  test("in English, the options window shows Fritzy's English names", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add Small fries" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Small fries" });
+    const toppings = within(dialog).getByRole("group", { name: "Toppings" });
+    expect(within(toppings).getByRole("checkbox", { name: "Fried onions" })).toBeInTheDocument();
+    expect(within(toppings).getByRole("checkbox", { name: "Pickles" })).toBeInTheDocument();
+  });
+
+  test("in English, a cart line shows Fritzy's English names, and the order is sent with the French ones", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries]);
+    (setItems as Mock).mockReturnValue(noAnswer());
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add Small fries" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Fried onions" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm my order" }));
+
+    const cart = screen.getByRole("region", { name: "My cart" });
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Small friesFried onions");
+    expect(setItems).toHaveBeenCalledWith("OPEN01", [
+      expect.objectContaining({
+        name: "Petit ravier",
+        extras: [expect.objectContaining({ group_name: { fr: "Garnitures" }, choice_name: { fr: "Oignons frits" } })],
+      }),
+    ]);
+  });
+
+  test("in English, a saved order shows Fritzy's English names", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries]);
+    const savedOnions = { group_uuid: "toppings", group_name: { fr: "Garnitures" }, selection_id: 1, choice_name: { fr: "Oignons frits" }, price_unit: 0 };
+    const savedFries = { id: 1, uuid_fritzy: "small-fries", name: "Petit ravier", number: 1, extras: [savedOnions] };
+    (getSession as Mock).mockResolvedValue({ session: { user_command: { items: [savedFries] }, users_command: [] } });
+
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    const cart = await screen.findByRole("region", { name: "My cart" });
+    expect(await within(cart).findByRole("listitem")).toHaveTextContent("1×Small friesFried onions");
+  });
+
+  test("in French, a saved choice renamed since the order keeps the name the order holds", async () => {
+    (getMenu as Mock).mockResolvedValue([smallFries]);
+    const savedOnions = { group_uuid: "toppings", group_name: { fr: "Garnitures" }, selection_id: 1, choice_name: { fr: "Oignons poêlés" }, price_unit: 0 };
+    const savedFries = { id: 1, uuid_fritzy: "small-fries", name: "Petit ravier", number: 1, extras: [savedOnions] };
+    (getSession as Mock).mockResolvedValue({ session: { user_command: { items: [savedFries] }, users_command: [] } });
+
+    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
+
+    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    expect(await within(cart).findByRole("listitem")).toHaveTextContent("1×Petit ravierOignons poêlés");
+  });
+
+  test("in English, what was not added from the last order is listed with Fritzy's English names", async () => {
+    const requiredToppings = { ...toppingsOption, required: true, max: 1 };
+    (getMenu as Mock).mockResolvedValue([{ ...smallFries, options: [requiredToppings] }]);
+    // First past item: its second choice is over today's maximum of 1.
+    // Second past item: its only choice left the menu, so the required group stays empty.
+    (getLastOrder as Mock).mockResolvedValue([
+      pastItem("small-fries", "Petit ravier", { extras: [pastChoice("toppings", 1, "Oignons frits"), pastChoice("toppings", 2, "Pickles")] }),
+      pastItem("small-fries", "Petit ravier", { extras: [pastChoice("toppings", 9, "Cheddar")] }),
+    ]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    const notAddedLines = within(screen.getByTestId("not-added")).getAllByRole("listitem").map((line) => line.textContent);
+    expect(notAddedLines).toEqual(["Pickles (Small fries)", "Cheddar (Small fries)", "Small fries: choose “Toppings” again"]);
+  });
+
+  test("in English, a dish gone inactive is listed with Fritzy's English name", async () => {
+    (getMenu as Mock).mockResolvedValue([{ ...smallFries, active: false }]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("small-fries", "Petit ravier")]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Small fries");
+  });
+
+  test("in English, a choice gone inactive is listed with Fritzy's English name", async () => {
+    const inactiveOnions = { ...toppingsOption.options[0], active: false };
+    (getMenu as Mock).mockResolvedValue([{ ...smallFries, options: [{ ...toppingsOption, options: [inactiveOnions] }] }]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("small-fries", "Petit ravier", { extras: [pastChoice("toppings", 1, "Oignons frits")] })]);
+    render(<OrderPage user={{ id: "ada" }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Fried onions (Small fries)");
   });
 
   test("the tile of an item with options shows no line of options", async () => {

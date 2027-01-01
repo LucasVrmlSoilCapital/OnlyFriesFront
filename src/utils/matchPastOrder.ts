@@ -1,6 +1,7 @@
 import { i18n } from "../i18n";
 import { MenuItemOptionT, MenuItemT, SelectedOption } from "../types/menu";
 import { PastItem } from "../types/session";
+import { getChosenChoiceName, getMenuName } from "./menuName";
 import { toSelectedOption } from "./toSelectedOption";
 
 export interface LineToAdd {
@@ -17,7 +18,7 @@ type MenuName = MenuItemT["name"];
  */
 export type NotAdded =
   | { kind: "item"; itemName: MenuName }
-  | { kind: "choice"; choiceName: MenuName; itemName: MenuName }
+  | { kind: "choice"; extra: PastItem["extras"][number]; options: MenuItemOptionT[]; itemName: MenuName }
   | { kind: "unfilledGroups"; itemName: MenuName; unfilledGroupNames: MenuName[] };
 
 export interface PastOrderMatch {
@@ -45,16 +46,18 @@ export const describeNotAdded = (notAdded: NotAdded[]): string[] => {
 };
 
 const matchPastItem = (pastItem: PastItem, menu: MenuItemT[]): PastOrderMatch => {
-  const item = menu.find(({ id, active, hidden }) => id === pastItem.uuid_fritzy && active && !hidden);
-  if (!item) {
-    const goneItemName = { fr: pastItem.name };
+  const item = menu.find(({ id }) => id === pastItem.uuid_fritzy);
+  if (!item || !item.active || item.hidden) {
+    // The order holds only the French name. Fritzy's menu still lists an inactive or hidden item, so the English name
+    // comes from there.
+    const goneItemName = { fr: pastItem.name, en: item?.name.en ?? "" };
 
     return { linesToAdd: [], notAdded: [{ kind: "item", itemName: goneItemName }] };
   }
 
   const selectedOptions = matchPastChoices(pastItem, item.options);
-  const notAddedChoices = listNotAddedChoices(pastItem, selectedOptions).map(
-    (choiceName): NotAdded => ({ kind: "choice", choiceName, itemName: item.name })
+  const notAddedChoices = listNotAddedExtras(pastItem, selectedOptions).map(
+    (extra): NotAdded => ({ kind: "choice", extra, options: item.options, itemName: item.name })
   );
 
   // The options window refuses an item with no choice in a required group: the cart does too
@@ -86,11 +89,8 @@ const pickChoiceIds = (pastItem: PastItem, option: MenuItemOptionT): number[] =>
   return activePastChoiceIds.slice(0, option.max ?? activePastChoiceIds.length);
 };
 
-const listNotAddedChoices = (pastItem: PastItem, selectedOptions: SelectedOption[]): MenuName[] => {
-  const notAddedExtras = pastItem.extras.filter((extra) => !isSelected(extra, selectedOptions));
-
-  return notAddedExtras.map((extra) => extra.choice_name);
-};
+const listNotAddedExtras = (pastItem: PastItem, selectedOptions: SelectedOption[]): PastItem["extras"] =>
+  pastItem.extras.filter((extra) => !isSelected(extra, selectedOptions));
 
 const isSelected = (extra: PastItem["extras"][number], selectedOptions: SelectedOption[]): boolean => {
   const selectedOption = selectedOptions.find(({ optionId }) => optionId === extra.group_uuid);
@@ -111,7 +111,7 @@ const describeLine = (notAdded: NotAdded): string => {
     case "item":
       return itemName;
     case "choice":
-      return i18n.t("order.lastOrder.notAddedChoice", { choice: shownName(notAdded.choiceName), item: itemName });
+      return i18n.t("order.lastOrder.notAddedChoice", { choice: describeChoice(notAdded), item: itemName });
     case "unfilledGroups": {
       const quotedGroups = notAdded.unfilledGroupNames.map((name) =>
         i18n.t("order.lastOrder.quotedGroup", { group: shownName(name) })
@@ -122,5 +122,11 @@ const describeLine = (notAdded: NotAdded): string => {
   }
 };
 
+const describeChoice = ({ extra, options }: Extract<NotAdded, { kind: "choice" }>): string => {
+  const chosenChoice = { groupId: extra.group_uuid, choiceId: extra.selection_id, frenchName: extra.choice_name.fr };
+
+  return getChosenChoiceName(options, chosenChoice).trim();
+};
+
 // Fritzy leaves spaces at the end of some names
-const shownName = (name: MenuName): string => (name.fr || name.en || "").trim();
+const shownName = (name: MenuName): string => getMenuName(name).trim();

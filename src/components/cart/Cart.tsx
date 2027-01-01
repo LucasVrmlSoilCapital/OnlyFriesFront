@@ -6,6 +6,7 @@ import { CartPanel } from "./CartPanel";
 import { Button, Receipt } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useAddBounce, useCart, useOrder, type CartItem } from "../../hooks";
+import { getChosenChoiceName, getMenuName } from "../../utils/menuName";
 
 interface CartProps {
   user: any;
@@ -36,7 +37,7 @@ export const Cart: React.FC<CartProps> = ({
   const receiptLines = cart.map((cartItem) => ({
     id: cartItem.uniqueId,
     quantity: cartItem.quantity,
-    name: cartItem.item.name?.["fr"] || "",
+    name: getMenuName(cartItem.item.name),
     options: joinChoiceNames(cartItem),
     linePrice: cartItem.quantity * calculateItemPrice(cartItem),
     isBouncing: isLineBouncing(cartItem),
@@ -92,8 +93,12 @@ export const Cart: React.FC<CartProps> = ({
   );
 };
 
-const joinChoiceNames = ({ selectedOptions = [] }: CartItem): string => {
-  const choices = selectedOptions.flatMap((option) => option.choices);
+const joinChoiceNames = ({ item, selectedOptions = [] }: CartItem): string => {
+  const names = selectedOptions.flatMap(({ optionId, choices }) =>
+    choices.map(({ choiceId, choiceName }) =>
+      getChosenChoiceName(item.options, { groupId: optionId, choiceId, frenchName: choiceName })
+    )
+  );
 
-  return choices.map((choice) => choice.choiceName).join(", ");
+  return names.join(", ");
 };

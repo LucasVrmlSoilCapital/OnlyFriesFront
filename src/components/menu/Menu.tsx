@@ -5,6 +5,7 @@ import { MenuFailure, MenuItemT } from "../../types/menu";
 import { CategoryChips, LoadingSpinner, Tile } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useMenuLogic } from "../../hooks";
+import { getMenuName } from "../../utils/menuName";
 
 const BASE_IMAGE_URL = "https://assets.fritzy.be/";
 const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
@@ -70,7 +71,7 @@ const ItemGrid: React.FC<{ items: MenuItemT[]; onAddToCart: (item: MenuItemT) =>
       {items.map((item) => (
         <Tile
           key={item.id}
-          name={item.name?.["fr"] || item.name?.["en"] || t("order.menu.unnamedItem")}
+          name={getMenuName(item.name) || t("order.menu.unnamedItem")}
           price={item.price.regular}
           imageUrl={getPictureUrl(item.image)}
           onAdd={() => onAddToCart(item)}

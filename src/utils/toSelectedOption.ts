@@ -1,6 +1,9 @@
 import { MenuItemOptionT, SelectedOption } from "../types/menu";
 
-/** Les choix pris dans un groupe, tels que le panier les garde. Chacun doit être un choix du groupe. */
+/**
+ * The choices taken in a group, as the cart keeps them. Each one must be a choice of the group.
+ * The names are French whatever the language: the order stores them.
+ */
 export const toSelectedOption = (option: MenuItemOptionT, choiceIds: number[]): SelectedOption => ({
   optionId: option.id,
   optionName: option.name?.fr || option.name?.en || "Option",

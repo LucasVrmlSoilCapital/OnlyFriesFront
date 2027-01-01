@@ -209,6 +209,7 @@ export const fr: typeof en = {
         text: "Fritzy a changé son menu et OnlyFries ne sait plus le lire. Prévenez Max.",
       },
       unnamedItem: "Item",
+      unnamedCategory: "Catégorie",
     },
     options: {
       unnamedOption: "Option",

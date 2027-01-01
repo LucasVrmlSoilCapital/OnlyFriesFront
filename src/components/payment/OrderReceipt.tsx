@@ -2,6 +2,7 @@ import React from "react";
 import { PaidSticker, Receipt } from "../design";
 import { Item, ItemExtra } from "../../types/session";
 import { formatPrice } from "../../utils/formatPrice";
+import { getMenuName } from "../../utils/menuName";
 
 interface OrderReceiptProps {
   title: string;
@@ -56,7 +57,7 @@ const ItemDetails: React.FC<{ item: Item }> = ({ item: { price, price_total, ext
 );
 
 const describeExtra = ({ choice_name, group_name, price_total }: ItemExtra): string => {
-  const choice = `${choice_name.fr} (${group_name.fr})`;
+  const choice = `${getMenuName(choice_name)} (${getMenuName(group_name)})`;
 
   return price_total > 0 ? `${choice} +${formatPrice(price_total)}` : choice;
 };

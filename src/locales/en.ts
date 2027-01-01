@@ -207,6 +207,7 @@ export const en = {
         text: "Fritzy changed its menu and OnlyFries can no longer read it. Tell Max.",
       },
       unnamedItem: "Item",
+      unnamedCategory: "Category",
     },
     options: {
       unnamedOption: "Option",
