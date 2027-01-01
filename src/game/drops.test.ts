@@ -1,4 +1,4 @@
-import { DROPS, ENEMIES, KETCHUP, PLAYER } from "./config";
+import { DROPS, ENEMIES, KETCHUP, PLAYER, TICKS_PER_SECOND } from "./config";
 import { Drop, EnemyKind, GameState, Point } from "./state";
 import { addDrop, addEnemy, gameAwaitingOffer, gameWithPlayerAt, IDLE, play } from "./testGames";
 
@@ -102,7 +102,7 @@ describe("drops", () => {
   test("fries left on the map vanish once their time is up", () => {
     const game = gameWithFriesDroppedBy("carrot");
 
-    const gameBeforeTimeIsUp = play(game, DROPS.friesLastingTicks - 1).state;
+    const gameBeforeTimeIsUp = play(game, DROPS.lastingTicks.fries - 1).state;
     const gameOnceTimeIsUp = play(gameBeforeTimeIsUp, 1).state;
 
     expect(gameBeforeTimeIsUp.drops.map((drop) => drop.kind)).toEqual(["fries"]);
@@ -114,25 +114,27 @@ describe("drops", () => {
 
     const [fries] = game.drops;
 
-    expect(fries.ticksLeft).toBe(DROPS.friesLastingTicks);
+    expect(fries.ticksLeft).toBe(DROPS.lastingTicks.fries);
   });
 
-  test("a burger, a mayo and a samurai sauce left on the map stay until picked up", () => {
+  test("a burger, a mayo and a samurai sauce left on the map vanish once their time is up", () => {
     const start = { ...gameWithPlayerAt(center), ticksBeforeNextWave: 100_000 };
     const withBurger = addDrop(start, "burger", { x: 800, y: 500 });
     const withMayo = addDrop(withBurger, "mayo", { x: 800, y: 600 });
     const game = addDrop(withMayo, "samurai", { x: 800, y: 700 });
 
-    const { state } = play(game, DROPS.friesLastingTicks + 1);
+    const gameBeforeTimeIsUp = play(game, 30 * TICKS_PER_SECOND - 1).state;
+    const gameOnceTimeIsUp = play(gameBeforeTimeIsUp, 1).state;
 
-    expect(state.drops.map((drop) => drop.kind)).toEqual(["burger", "mayo", "samurai"]);
+    expect(gameBeforeTimeIsUp.drops.map((drop) => drop.kind)).toEqual(["burger", "mayo", "samurai"]);
+    expect(gameOnceTimeIsUp.drops).toEqual([]);
   });
 
-  test("the time of fries stops while the game waits for the choice of an upgrade", () => {
+  test("the time of a drop stops while the game waits for the choice of an upgrade", () => {
     const withFries = addDrop(gameWithPlayerAt(center), "fries", { x: 800, y: 500 });
     const game = gameAwaitingOffer(withFries, ["multiShot"]);
 
-    const { state } = play(game, DROPS.friesLastingTicks + 1);
+    const { state } = play(game, DROPS.lastingTicks.fries + 1);
 
     expect(state.drops).toEqual(game.drops);
   });

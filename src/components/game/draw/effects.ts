@@ -563,8 +563,8 @@ const drawTarget = (ctx: Ctx, target: Point, blastRadius: number, frame: number)
 };
 
 // Compté en ticks de la partie, et non en images : le clignotement s'arrête avec elle.
-const isBlinkedOut = (ticksLeft: number | null): boolean =>
-  ticksLeft !== null && ticksLeft < DROPS.friesBlinkingTicks && Math.floor(ticksLeft / TICKS_PER_BLINK_STATE) % 2 === 1;
+const isBlinkedOut = (ticksLeft: number): boolean =>
+  ticksLeft < DROPS.friesBlinkingTicks && Math.floor(ticksLeft / TICKS_PER_BLINK_STATE) % 2 === 1;
 
 const drawFriesBox = (ctx: Ctx, x: number, y: number) => {
   [-9, -2, 5].forEach((offset, index) => drawShape(ctx, roundedBox(x + offset - 1, y - 34 + (index % 2) * 5, 7, 22, 2), PALETTE.fry, LINE));

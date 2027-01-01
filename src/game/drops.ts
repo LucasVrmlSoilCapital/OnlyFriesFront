@@ -5,11 +5,12 @@ import { nextRandom } from "./random";
 import { BoostKind, Drop, DropKind, GameEvent, GameState, Player, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
-export const createDrop = ({ id, kind, position }: Omit<Drop, "ticksLeft">): Drop => {
-  const ticksLeft = kind === "fries" ? DROPS.friesLastingTicks : null;
-
-  return { id, kind, position, ticksLeft };
-};
+export const createDrop = ({ id, kind, position }: Omit<Drop, "ticksLeft">): Drop => ({
+  id,
+  kind,
+  position,
+  ticksLeft: DROPS.lastingTicks[kind],
+});
 
 export const wearOffDrops = (state: GameState): StepResult => {
   const drops = state.drops.map(ageDrop).filter((drop) => drop.ticksLeft !== 0);
@@ -63,8 +64,7 @@ export const pickUpDrops = (state: GameState): StepResult => {
   return { state: { ...state, player, boostTicks, drops }, events };
 };
 
-const ageDrop = (drop: Drop): Drop =>
-  drop.ticksLeft === null ? drop : { ...drop, ticksLeft: tickDown(drop.ticksLeft) };
+const ageDrop = (drop: Drop): Drop => ({ ...drop, ticksLeft: tickDown(drop.ticksLeft) });
 
 // Les chances se suivent sur l'intervalle de 0 à 1 : un tirage au-delà de leur somme ne lâche rien.
 const DROP_CHANCES: { kind: DropKind; chance: number }[] = [

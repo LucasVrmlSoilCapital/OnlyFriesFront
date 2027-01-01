@@ -65,8 +65,8 @@ const TICK_PHASES: TickPhase[] = [
   releaseOnionClouds,
   // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
   offerUpgrade,
-  // Avant que les vaincus quittent la partie : des frites tombées pendant ce tick gardent toute leur durée pour les
-  // ticks suivants.
+  // Avant que les vaincus quittent la partie : un objet tombé pendant ce tick garde toute sa durée pour les ticks
+  // suivants.
   wearOffDrops,
   removeDefeatedEnemies,
   // Avant le ramassage : un bonus pris pendant ce tick garde toute sa durée pour les ticks suivants.

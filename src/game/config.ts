@@ -1,4 +1,4 @@
-import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun, Point, UpgradeKind } from "./state";
+import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, DropKind, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun, Point, UpgradeKind } from "./state";
 
 // Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
 export const TICKS_PER_SECOND = 60;
@@ -348,8 +348,13 @@ export const DROPS = {
   mayoChance: 0.03,
   samuraiChance: 0.03,
   friesVitamins: 20,
-  // Le temps que des frites restent sur la place avant de disparaître.
-  friesLastingTicks: 30 * TICKS_PER_SECOND,
+  // Le temps que chaque objet reste sur la place avant de disparaître.
+  lastingTicks: {
+    fries: 30 * TICKS_PER_SECOND,
+    burger: 30 * TICKS_PER_SECOND,
+    mayo: 30 * TICKS_PER_SECOND,
+    samurai: 30 * TICKS_PER_SECOND,
+  } satisfies Record<DropKind, number>,
   // Les dernières secondes, pendant lesquelles les frites clignotent.
   friesBlinkingTicks: 5 * TICKS_PER_SECOND,
 };

@@ -1,4 +1,4 @@
-import { AmmunitionKind, BossKind, DROPS, Enemy, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND, UPGRADES } from "../../../game";
+import { AmmunitionKind, BossKind, DropKind, DROPS, Enemy, EnemyKind, FIRE_TRAIL, FLORET_GUN, KETCHUP, ONION_CLOUD, OnionCloud, Point, sightCenter, SPORE_PATCH, SporeExposure, TICKS_PER_SECOND, UPGRADES } from "../../../game";
 import { createEnemy } from "../../../game/enemies";
 import { offScreenArrows } from "../arrows";
 import { trainHeadAt } from "../train";
@@ -965,31 +965,31 @@ describe("the trail of fire of the pili-pili", () => {
   });
 });
 
-describe("fries about to vanish", () => {
-  const sceneWithFries = (ticksLeft: number): Scene => {
-    const fries = { id: 1, kind: "fries" as const, position: { x: center.x + 200, y: center.y }, ticksLeft };
+describe("a drop about to vanish", () => {
+  const sceneWithDrop = (kind: DropKind, ticksLeft: number): Scene => {
+    const drop = { id: 1, kind, position: { x: center.x + 200, y: center.y }, ticksLeft };
 
-    return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, drops: [fries] } };
+    return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, drops: [drop] } };
   };
 
-  // Pour chacun des 60 ticks qui finissent à `lowestTicksLeft`, si les frites sont dessinées.
-  const friesShownDuringTheSecondDownTo = (lowestTicksLeft: number): boolean[] => {
+  // Pour chacun des 60 ticks qui finissent à `lowestTicksLeft`, si l'objet est dessiné.
+  const dropShownDuringTheSecondDownTo = (kind: DropKind, lowestTicksLeft: number): boolean[] => {
     const backdrop = document.createElement("canvas");
-    const markCountWithoutFries = pictureOfFrame({ ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1 } }, backdrop).length;
+    const markCountWithoutDrop = pictureOfFrame({ ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1 } }, backdrop).length;
 
-    return Array.from({ length: TICKS_PER_SECOND }, (_, index) => pictureOfFrame(sceneWithFries(lowestTicksLeft + index), backdrop).length > markCountWithoutFries);
+    return Array.from({ length: TICKS_PER_SECOND }, (_, index) => pictureOfFrame(sceneWithDrop(kind, lowestTicksLeft + index), backdrop).length > markCountWithoutDrop);
   };
 
-  test("blink during their last 5 s", () => {
-    const friesShownAtEachTick = friesShownDuringTheSecondDownTo(DROPS.friesBlinkingTicks - TICKS_PER_SECOND);
+  test.each(["fries", "burger", "mayo", "samurai"] as const)("%s blinks during its last 5 s", (kind) => {
+    const dropShownAtEachTick = dropShownDuringTheSecondDownTo(kind, DROPS.friesBlinkingTicks - TICKS_PER_SECOND);
 
-    expect(friesShownAtEachTick).toContain(true);
-    expect(friesShownAtEachTick).toContain(false);
+    expect(dropShownAtEachTick).toContain(true);
+    expect(dropShownAtEachTick).toContain(false);
   });
 
-  test("are drawn at every moment before their last 5 s", () => {
-    const friesShownAtEachTick = friesShownDuringTheSecondDownTo(DROPS.friesBlinkingTicks);
+  test.each(["fries", "burger", "mayo", "samurai"] as const)("%s is drawn at every moment before its last 5 s", (kind) => {
+    const dropShownAtEachTick = dropShownDuringTheSecondDownTo(kind, DROPS.friesBlinkingTicks);
 
-    expect(friesShownAtEachTick).not.toContain(false);
+    expect(dropShownAtEachTick).not.toContain(false);
   });
 });
