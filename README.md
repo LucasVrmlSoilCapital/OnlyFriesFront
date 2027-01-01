@@ -115,10 +115,12 @@ The name rule and the accessories go live with three function deploys, and no mi
 
 A score that proves a cheat is stored as cheated. Its player sees it ranked. On the end screen, the others see it after the ranked lines, with the tag "Tricheur". The session's podium does not show it to them.
 
-Cheated games go live with one migration, the merge of the front and then two function deploys, in this order:
+The end screen's button "Tout le classement" opens a window with the best score of all time of every player. `get_full_scoreboard` gives that list. It treats a cheated game as the end screen does: ranked for its player, after the ranked lines and without a rank for the others.
+
+Cheated games and the full list go live with one migration, the merge of the front and then three function deploys, in this order:
 
 1. Run `supabase/migrations/20270101000000_add_game_score_is_cheated.sql`.
 2. Merge the front.
-3. Deploy `end_game` and `get_session_podium`.
+3. Deploy `end_game`, `get_session_podium` and `get_full_scoreboard`.
 
-The two functions use the column `game_score.is_cheated`, so they fail when they are deployed before the migration. A front merged after the deploys shows `null.` before a cheated score. Until the deploys, a score that proves a cheat is refused as before.
+The three functions use the column `game_score.is_cheated`, so they fail when they are deployed before the migration. A front merged after the deploys shows `null.` before a cheated score. Until the deploys, a score that proves a cheat is refused as before, and the end screen has no button "Tout le classement".
