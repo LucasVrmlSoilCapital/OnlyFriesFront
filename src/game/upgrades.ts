@@ -1,4 +1,5 @@
 import { BURGER, ENEMIES, KETCHUP, SPRINT, UPGRADES } from "./config";
+import { nextRandom } from "./random";
 import { GameState, StepResult, UpgradeKind } from "./state";
 import { tickDown } from "./tickDown";
 
@@ -22,9 +23,11 @@ export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefin
 export const offerUpgrade = (state: GameState): StepResult => {
   const bosses = state.enemies.filter(({ kind }) => ENEMIES[kind].isBoss);
   const isLastBossDefeated = bosses.length > 0 && bosses.every(({ health }) => health <= 0);
-  const takableKinds = UPGRADE_KINDS.filter((kind) => canChooseUpgrade(state.upgrades, kind));
-  if (isLastBossDefeated && takableKinds.length > 0) {
-    return { state: { ...state, upgradeOfferTicks: UPGRADES.offerDelayTicks, upgradeOffer: takableKinds }, events: [] };
+  if (isLastBossDefeated) {
+    const { offer, randomState } = drawOffer(state);
+    if (offer.length > 0) {
+      return { state: { ...state, randomState, upgradeOfferTicks: UPGRADES.offerDelayTicks, upgradeOffer: offer }, events: [] };
+    }
   }
   if (state.upgradeOfferTicks === null) {
     return { state, events: [] };
@@ -32,8 +35,6 @@ export const offerUpgrade = (state: GameState): StepResult => {
 
   return { state: { ...state, upgradeOfferTicks: tickDown(state.upgradeOfferTicks) }, events: [] };
 };
-
-const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevels[kind];
 
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
@@ -48,3 +49,21 @@ export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks +
 export const ketchupPotSize = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize);
 
 export const potReloadTicks = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.reloadTicks : KETCHUP.reloadTicks);
+
+/** Tire au sort les cartes de l'offre, sans doublon, parmi celles que le joueur peut encore prendre. */
+const drawOffer = ({ upgrades, randomState }: GameState): { offer: UpgradeKind[]; randomState: number } => {
+  const cardsLeft = UPGRADE_KINDS.filter((kind) => canChooseUpgrade(upgrades, kind));
+  const offer: UpgradeKind[] = [];
+  let nextRandomState = randomState;
+
+  while (offer.length < UPGRADES.cardsPerOffer && cardsLeft.length > 0) {
+    const roll = nextRandom(nextRandomState);
+    nextRandomState = roll.randomState;
+    const [card] = cardsLeft.splice(Math.floor(roll.value * cardsLeft.length), 1);
+    offer.push(card);
+  }
+
+  return { offer, randomState: nextRandomState };
+};
+
+const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevels[kind];

@@ -39,7 +39,7 @@ const nearestEnemyPosition = ({ enemies, player }: GameState): Point | null => {
   return nearest;
 };
 
-/** Tourne en carré, tire et lance sur l'ennemi le plus proche, prend la première amélioration de la liste que l'offre propose. */
+/** Tourne en carré, tire et lance sur l'ennemi le plus proche, prend, parmi les cartes de l'offre, la première dans l'ordre de `UPGRADE_KINDS`. */
 const botInput = (game: GameState): TickInput => {
   const target = nearestEnemyPosition(game);
   const move = SQUARE_WALK[Math.floor(game.tick / TICKS_PER_SIDE) % SQUARE_WALK.length];

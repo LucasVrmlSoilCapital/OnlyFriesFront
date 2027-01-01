@@ -30,6 +30,40 @@ describe("after a boss is beaten", () => {
     expect(later).toEqual(waiting);
   });
 
+  test("the offer holds three different cards of the pool", () => {
+    const { upgradeOffer } = beatTheBoss();
+
+    expect(upgradeOffer).toHaveLength(3);
+    expect(new Set(upgradeOffer).size).toBe(3);
+  });
+
+  test("the offer holds fewer than three cards when fewer remain", () => {
+    const game = gameWithUpgrades(bossAboutToFall(), { multiShot: 2, sprint: 2 });
+
+    const { state } = play(game, 30, { ...IDLE, shootAt: east });
+
+    expect([...state.upgradeOffer].sort()).toEqual(["bigPot", "blast"]);
+  });
+
+  const offerWithSeed = (seed: number) => play({ ...bossAboutToFall(), randomState: seed }, 30, { ...IDLE, shootAt: east }).state.upgradeOffer;
+  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  test("the same seed and the same inputs give the same offers", () => {
+    const offers = SEEDS.map(offerWithSeed);
+    const offersReplayed = SEEDS.map(offerWithSeed);
+
+    expect(offersReplayed).toEqual(offers);
+  });
+
+  test("the cards offered and their order depend on the seed", () => {
+    const offers = SEEDS.map(offerWithSeed);
+
+    const cardSets = new Set(offers.map((offer) => [...offer].sort().join()));
+    const firstCards = new Set(offers.map(([firstCard]) => firstCard));
+    expect(cardSets.size).toBeGreaterThan(1);
+    expect(firstCards.size).toBeGreaterThan(1);
+  });
+
   test("the offer holds only the cards the player can still take", () => {
     const game = gameWithUpgrades(bossAboutToFall(), { sprint: 2 });
 
@@ -38,7 +72,7 @@ describe("after a boss is beaten", () => {
     expect([...state.upgradeOffer].sort()).toEqual(["bigPot", "blast", "multiShot"]);
   });
 
-  test("the offer leaves out the big pot once the mascot has it, its only level", () => {
+  test("the offer leaves out the big pot once the mascot has it, because it has only one level", () => {
     const game = gameWithUpgrades(bossAboutToFall(), { bigPot: 1 });
 
     const { state } = play(game, 30, { ...IDLE, shootAt: east });
@@ -190,8 +224,8 @@ describe("the longer sprint", () => {
 describe("the highest level of an upgrade", () => {
   test("an upgrade picked twice cannot be picked again", () => {
     const game = gameWithUpgrades(bossAboutToFall(), { sprint: 2 });
-    const beaten = play(game, 30, { ...IDLE, shootAt: east }).state;
-    const waiting = play(beaten, UPGRADES.offerDelayTicks).state;
+    const gameWithBossBeaten = play(game, 30, { ...IDLE, shootAt: east }).state;
+    const waiting = play(gameWithBossBeaten, UPGRADES.offerDelayTicks).state;
 
     const { state } = play(waiting, 1, { ...IDLE, chosenUpgrade: "sprint" });
 
