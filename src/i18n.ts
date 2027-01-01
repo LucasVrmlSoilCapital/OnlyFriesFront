@@ -1,0 +1,42 @@
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import { en } from "./locales/en";
+import { fr } from "./locales/fr";
+
+const LANGUAGES = ["en", "fr"] as const;
+
+export type Language = (typeof LANGUAGES)[number];
+
+const CHOSEN_LANGUAGE_STORAGE_KEY = "onlyfries.language";
+
+const isLanguage = (value: string | null): value is Language => LANGUAGES.includes(value as Language);
+
+const getStartLanguage = (): Language => {
+  const chosenLanguage = localStorage.getItem(CHOSEN_LANGUAGE_STORAGE_KEY);
+  if (isLanguage(chosenLanguage)) {
+    return chosenLanguage;
+  }
+
+  return navigator.language.startsWith("fr") ? "fr" : "en";
+};
+
+i18n.on("languageChanged", (language) => {
+  document.documentElement.lang = language;
+});
+
+i18n.use(initReactI18next).init({
+  resources: { en: { translation: en }, fr: { translation: fr } },
+  lng: getStartLanguage(),
+  // React already escapes every text it shows.
+  interpolation: { escapeValue: false },
+});
+
+// The app only ever sets one of its own languages.
+export const getLanguage = (): Language => i18n.language as Language;
+
+export const chooseLanguage = (language: Language): void => {
+  localStorage.setItem(CHOSEN_LANGUAGE_STORAGE_KEY, language);
+  i18n.changeLanguage(language);
+};
+
+export { i18n };
