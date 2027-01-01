@@ -299,6 +299,16 @@ describe("a click inside the window", () => {
 });
 
 describe("during the loading", () => {
+  // Les tests ne chargent pas Tailwind : la classe est le seul signe du retard.
+  test("the loader stays unseen at first, so that a quick opening shows none", () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand("bintje");
+
+    expect(screen.getByRole("status", { name: "Chargement" }).parentElement).toHaveClass("animate-loader-appear");
+  });
+
   test("the game waits for the loader to have been painted", async () => {
     // Le navigateur n'a pas encore peint : il n'appelle pas les demandes d'image.
     const frameRequests: FrameRequestCallback[] = [];

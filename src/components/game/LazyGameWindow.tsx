@@ -56,7 +56,9 @@ const LoadingGameWindow: React.FC<LoadingGameWindowProps> = ({ windowRef, onClos
       }
     >
       <div className="absolute inset-0 flex items-center justify-center bg-block">
-        <FriesLoader />
+        <div className="animate-loader-appear">
+          <FriesLoader />
+        </div>
       </div>
     </GameWindowFrame>
   );

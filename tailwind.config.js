@@ -179,13 +179,21 @@ const ketchupAnimations = {
 
 // Les frites du chargement sautent l'une après l'autre, sans fin : le délai de chacune est dans le composant.
 const FRY_JUMP_DURATION = '900ms';
+// L'indicateur de chargement du jeu n'apparaît qu'après un délai : il ne clignote pas quand le jeu s'ouvre vite.
+const LOADER_APPEAR_DELAY = '400ms';
+const LOADER_APPEAR_DURATION = '200ms';
 const loaderKeyframes = {
+  'loader-appear': {
+    from: { opacity: '0' },
+  },
   'fry-jump': {
     '0%, 60%, 100%': { translate: '0' },
     '30%': { translate: '0 -12px' },
   },
 };
 const loaderAnimations = {
+  // « both » garde l'indicateur invisible pendant son délai.
+  'loader-appear': `loader-appear ${LOADER_APPEAR_DURATION} linear ${LOADER_APPEAR_DELAY} both`,
   'fry-jump': `fry-jump ${FRY_JUMP_DURATION} ease-in-out infinite`,
 };
 
