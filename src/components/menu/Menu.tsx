@@ -1,4 +1,6 @@
 import React from "react";
+import type { ParseKeys } from "i18next";
+import { useTranslation } from "react-i18next";
 import { MenuFailure, MenuItemT } from "../../types/menu";
 import { CategoryChips, LoadingSpinner, Tile } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
@@ -7,18 +9,12 @@ import { useMenuLogic } from "../../hooks";
 const BASE_IMAGE_URL = "https://assets.fritzy.be/";
 const IMAGE_QUERY = "?quality=70&width=240&resize=contain&v=2";
 
-// Une colonne de rangées sur téléphone, autant de colonnes de tuiles que la largeur en contient à partir de 640px.
+// One column of rows on a phone; from 640px, as many columns of tiles as the width holds.
 const ITEM_GRID_CLASSES = "grid gap-inside sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-between";
 
-const FAILURE_BLOCKS: Record<MenuFailure, { title: string; text: string }> = {
-  unreachable: {
-    title: "Menu indisponible",
-    text: "Fritzy ne répond pas. Rechargez la page dans quelques minutes.",
-  },
-  unreadable: {
-    title: "Menu illisible",
-    text: "Fritzy a changé son menu et OnlyFries ne sait plus le lire. Prévenez Max.",
-  },
+const FAILURE_BLOCKS: Record<MenuFailure, { titleKey: ParseKeys; textKey: ParseKeys }> = {
+  unreachable: { titleKey: "order.menu.unreachable.title", textKey: "order.menu.unreachable.text" },
+  unreadable: { titleKey: "order.menu.unreadable.title", textKey: "order.menu.unreadable.text" },
 };
 
 export const Menu = ({
@@ -32,6 +28,7 @@ export const Menu = ({
   isLoading: boolean;
   failure: MenuFailure | null;
 }) => {
+  const { t } = useTranslation();
   const { selectedCategoryId, categoryGroups, shownCategoryGroups, handleCategorySelect } = useMenuLogic(menuData);
 
   return (
@@ -39,12 +36,12 @@ export const Menu = ({
       {isLoading ? (
         <div data-testid="menu-loading" className="flex h-[85vh] flex-col items-center justify-center gap-tight">
           <LoadingSpinner />
-          <p className="text-note">Chargement du menu...</p>
+          <p className="text-note">{t("order.menu.loading")}</p>
         </div>
       ) : failure ? (
         <div data-testid="menu-unavailable" className={`p-between text-center ${BLOCK_CLASSES}`}>
-          <h2 className="font-display text-heading">{FAILURE_BLOCKS[failure].title}</h2>
-          <p>{FAILURE_BLOCKS[failure].text}</p>
+          <h2 className="font-display text-heading">{t(FAILURE_BLOCKS[failure].titleKey)}</h2>
+          <p>{t(FAILURE_BLOCKS[failure].textKey)}</p>
         </div>
       ) : (
         <>
@@ -65,19 +62,23 @@ export const Menu = ({
   );
 };
 
-const ItemGrid: React.FC<{ items: MenuItemT[]; onAddToCart: (item: MenuItemT) => void }> = ({ items, onAddToCart }) => (
-  <div className={ITEM_GRID_CLASSES}>
-    {items.map((item) => (
-      <Tile
-        key={item.id}
-        name={item.name?.["fr"] || item.name?.["en"] || "Item"}
-        price={item.price.regular}
-        imageUrl={getPictureUrl(item.image)}
-        onAdd={() => onAddToCart(item)}
-      />
-    ))}
-  </div>
-);
+const ItemGrid: React.FC<{ items: MenuItemT[]; onAddToCart: (item: MenuItemT) => void }> = ({ items, onAddToCart }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className={ITEM_GRID_CLASSES}>
+      {items.map((item) => (
+        <Tile
+          key={item.id}
+          name={item.name?.["fr"] || item.name?.["en"] || t("order.menu.unnamedItem")}
+          price={item.price.regular}
+          imageUrl={getPictureUrl(item.image)}
+          onAdd={() => onAddToCart(item)}
+        />
+      ))}
+    </div>
+  );
+};
 
 const getPictureUrl = (image: string) => {
   return image ? `${BASE_IMAGE_URL}${image}${IMAGE_QUERY}` : undefined;

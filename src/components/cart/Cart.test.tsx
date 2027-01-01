@@ -4,7 +4,6 @@ import { setItems } from "../../api/orders";
 import { PaidOrderLockedError } from "../../api/paidOrderLockedError";
 import { CartItem } from "../../hooks/useCart";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../../testLanguage";
 
 vi.mock("../../api/orders");
 
@@ -35,8 +34,6 @@ const friesAt3Euros: CartItem = {
   selectedOptions: [],
 };
 
-runTestsInFrench();
-
 describe("Cart", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -47,7 +44,7 @@ describe("Cart", () => {
 
     render(<Cart user={{ id: "ada" }} cart={[twoFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    expect(screen.getByRole("button", { name: /Voir le panier/ })).toHaveTextContent("2 articles6,10 €");
+    expect(screen.getByRole("button", { name: /View cart/ })).toHaveTextContent("2 items€6.10");
   });
 
   test("the total of the cart panel includes the service fee", () => {
@@ -55,18 +52,18 @@ describe("Cart", () => {
 
     render(<Cart user={{ id: "ada" }} cart={[twoFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    expect(within(screen.getByRole("region", { name: "Mon panier" })).getByText("6,10 €")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "My cart" })).getByText("€6.10")).toBeInTheDocument();
   });
 
   test("the cart bar of an empty cart shows no article and no service fee", () => {
     render(<Cart user={{ id: "ada" }} cart={[]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    expect(screen.getByRole("button", { name: /Voir le panier/ })).toHaveTextContent("0 article0,00 €");
+    expect(screen.getByRole("button", { name: /View cart/ })).toHaveTextContent("0 items€0.00");
   });
 
   test("a tap on the cart bar opens the cart, and the close button closes it", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
-    const cartBar = screen.getByRole("button", { name: /Voir le panier/ });
+    const cartBar = screen.getByRole("button", { name: /View cart/ });
 
     const cartPanel = screen.getByTestId("cart-panel");
 
@@ -76,13 +73,13 @@ describe("Cart", () => {
     expect(cartBar).toHaveAttribute("aria-expanded", "true");
     expect(cartPanel).not.toHaveClass("hidden");
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le panier" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the cart" }));
 
     expect(cartBar).toHaveAttribute("aria-expanded", "false");
     expect(cartPanel).toHaveClass("hidden");
   });
 
-  test("the cart is the receipt Mon panier, with one line per cart line", () => {
+  test("the cart is the receipt My cart, with one line per cart line", () => {
     const burger: CartItem = {
       uniqueId: "burger-1",
       quantity: 2,
@@ -102,68 +99,68 @@ describe("Cart", () => {
 
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros, burger]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    const receipt = screen.getByRole("region", { name: "Mon panier" });
+    const receipt = screen.getByRole("region", { name: "My cart" });
     const [friesLine, burgerLine] = within(receipt).getAllByRole("listitem");
-    expect(friesLine).toHaveTextContent("1×Moyen ravier3,00 €×");
-    expect(burgerLine).toHaveTextContent("2×Chicken burgerAlgérienne, Deuxième viande, Fromage14,00 €×");
+    expect(friesLine).toHaveTextContent("1×Moyen ravier€3.00×");
+    expect(burgerLine).toHaveTextContent("2×Chicken burgerAlgérienne, Deuxième viande, Fromage€14.00×");
   });
 
   test("the cart shows the line of the service fee, which the total counts once", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Frais de service Fritzy0,10 €");
-    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total3,10 €");
+    expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Fritzy service fee€0.10");
+    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total€3.10");
   });
 
   test("with a service fee of zero, the cart shows no fee line", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0} />);
 
     expect(screen.queryByTestId("receipt-fee")).not.toBeInTheDocument();
-    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total3,00 €");
+    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total€3.00");
   });
 
   test("an empty cart shows the hungry mascot and no order button", () => {
     render(<Cart user={{ id: "ada" }} cart={[]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
     expect(screen.getByTestId("receipt-mascot")).toHaveAttribute("src", "/mascot/hungry.svg");
-    expect(screen.queryByRole("button", { name: "Valider ma commande" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm my order" })).not.toBeInTheDocument();
   });
 
   test("× on a line of the receipt removes that line from the cart", () => {
     const onRemove = vi.fn();
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={onRemove} isLoading={false} serviceFee={0.1} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retirer Moyen ravier" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Moyen ravier" }));
 
     expect(onRemove).toHaveBeenCalledWith("fries-1");
   });
 
-  test("Valider ma commande sends the order and shows that it is sending", () => {
+  test("Confirm my order sends the order and shows that it is sending", () => {
     // A promise that never settles: the order is still being sent.
     (setItems as Mock).mockReturnValue(new Promise(() => {}));
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm my order" }));
 
     expect(setItems).toHaveBeenCalledWith("OPEN01", [expect.objectContaining({ uuid_fritzy: "fries", number: 1 })]);
-    const sendingButton = screen.getByRole("button", { name: /Validation en cours/ });
+    const sendingButton = screen.getByRole("button", { name: /Confirming/ });
     expect(sendingButton).toBeDisabled();
-    expect(within(sendingButton).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(within(sendingButton).getByRole("status", { name: "Loading" })).toBeInTheDocument();
   });
 
   test("under the order button, the cart says a new order replaces the previous one until payment", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    const orderButton = screen.getByRole("button", { name: "Valider ma commande" });
-    const note = screen.getByText("Tant que vous n'avez pas payé, une nouvelle commande remplace la précédente.");
+    const orderButton = screen.getByRole("button", { name: "Confirm my order" });
+    const note = screen.getByText("Until you have paid, a new order replaces the previous one.");
     expect(orderButton.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("while the session loads, an empty cart shows the loading spinner in place of the receipt", () => {
     render(<Cart user={{ id: "ada" }} cart={[]} onRemove={() => {}} isLoading serviceFee={0.1} />);
 
-    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Mon panier" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "My cart" })).not.toBeInTheDocument();
   });
 
   test("under 1024px the open cart fills the screen, and from 1024px the cart stays at the right", () => {
@@ -176,18 +173,18 @@ describe("Cart", () => {
   test("while the session loads, a cart with a line keeps showing its receipt", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading serviceFee={0.1} />);
 
-    expect(screen.getByRole("region", { name: "Mon panier" })).toBeInTheDocument();
-    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "My cart" })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 
   test("validating a paid order says it can no longer be edited", async () => {
     (setItems as Mock).mockRejectedValue(new PaidOrderLockedError());
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm my order" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Votre commande est déjà payée, elle n'est plus modifiable."
+      "Your order is already paid and can no longer be changed."
     );
   });
 
@@ -197,7 +194,7 @@ describe("Cart", () => {
     render(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
     const summary = screen.getByTestId("cart-bar-summary");
-    expect(summary).toHaveTextContent("1 article3,10 €");
+    expect(summary).toHaveTextContent("1 item€3.10");
     expect(summary).toHaveClass("motion-safe:animate-cart-bounce");
   });
 
@@ -210,7 +207,7 @@ describe("Cart", () => {
       vi.advanceTimersByTime(400);
     });
 
-    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    const receiptLine = within(screen.getByRole("region", { name: "My cart" })).getByRole("listitem");
     expect(receiptLine).not.toHaveClass("motion-safe:animate-cart-bounce");
     expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });
@@ -221,7 +218,7 @@ describe("Cart", () => {
 
     rerender(<Cart user={{ id: "ada" }} cart={[raisedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    const receiptLine = within(screen.getByRole("region", { name: "My cart" })).getByRole("listitem");
     expect(receiptLine).toHaveTextContent("2×Moyen ravier");
     expect(receiptLine).toHaveClass("motion-safe:animate-cart-bounce");
   });
@@ -239,7 +236,7 @@ describe("Cart", () => {
 
     rerender(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    const receiptLine = within(screen.getByRole("region", { name: "My cart" })).getByRole("listitem");
     expect(receiptLine).not.toHaveClass("motion-safe:animate-cart-bounce");
     expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });

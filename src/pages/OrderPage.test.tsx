@@ -10,7 +10,8 @@ import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { MenuItemOptionT, MenuItemT } from "../types/menu";
 import { PastItem } from "../types/session";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../testLanguage";
+import { i18n } from "../i18n";
+import { renderIn } from "../testLanguage";
 
 vi.mock("../api/menu");
 vi.mock("../api/orders");
@@ -98,7 +99,7 @@ const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", 
 // A promise that never settles: the answer does not arrive during the test.
 const noAnswer = () => new Promise<never>(() => {});
 
-const LAST_ORDER_BUTTON = "Comme la dernière fois";
+const LAST_ORDER_BUTTON = "Same as last time";
 
 // An item of the last order, as the server returns it
 const pastItem = (menuItemId: string, name: string, { number = 1, extras = [] as PastItem["extras"] } = {}): PastItem => ({
@@ -120,8 +121,6 @@ const waitForLastOrder = async () => {
   await act(() => (getLastOrder as Mock).mock.results[0].value);
 };
 
-runTestsInFrench();
-
 describe("OrderPage", () => {
   beforeEach(() => {
     (getRestaurant as Mock).mockImplementation(noAnswer);
@@ -140,8 +139,8 @@ describe("OrderPage", () => {
 
     // The cart has its own indicator too: look for the one of the menu.
     const menuLoading = screen.getByTestId("menu-loading");
-    expect(within(menuLoading).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
-    expect(within(menuLoading).getByText("Chargement du menu...")).toBeInTheDocument();
+    expect(within(menuLoading).getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(within(menuLoading).getByText("Loading the menu...")).toBeInTheDocument();
   });
 
   test("when the call to Fritzy fails, the page says the menu is unavailable", async () => {
@@ -151,8 +150,8 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     const block = await screen.findByTestId("menu-unavailable");
-    expect(block).toHaveTextContent("Menu indisponible");
-    expect(block).toHaveTextContent("Fritzy ne répond pas. Rechargez la page dans quelques minutes.");
+    expect(block).toHaveTextContent("Menu unavailable");
+    expect(block).toHaveTextContent("Fritzy is not answering. Reload the page in a few minutes.");
     expect(block).toHaveClass("bg-block", "border-line", "border-ink", "shadow-hard");
   });
 
@@ -163,8 +162,8 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     const block = await screen.findByTestId("menu-unavailable");
-    expect(block).toHaveTextContent("Menu illisible");
-    expect(block).toHaveTextContent("Fritzy a changé son menu et OnlyFries ne sait plus le lire. Prévenez Max.");
+    expect(block).toHaveTextContent("Menu unreadable");
+    expect(block).toHaveTextContent("Fritzy changed its menu and OnlyFries can no longer read it. Tell Max.");
   });
 
   test("when the menu cannot load, the cart stops loading", async () => {
@@ -174,8 +173,8 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     await screen.findByTestId("menu-unavailable");
-    expect(screen.getByRole("region", { name: "Mon panier" })).toBeInTheDocument();
-    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "My cart" })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 
   test("each active, visible item of the menu is a tile with its picture, name and price", async () => {
@@ -187,7 +186,7 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     const tile = await screen.findByRole("article", { name: "Grand cornet" });
-    expect(tile).toHaveTextContent("3,30 €");
+    expect(tile).toHaveTextContent("€3.30");
     expect(within(tile).getByTestId("tile-picture")).toHaveAttribute(
       "src",
       "https://assets.fritzy.be/cornet.png?quality=70&width=240&resize=contain&v=2"
@@ -202,29 +201,29 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     const tile = await screen.findByRole("article", { name: "Chicken burger" });
-    expect(tile).toHaveTextContent(/^Chicken burger4,00 €\+$/);
+    expect(tile).toHaveTextContent(/^Chicken burger€4\.00\+$/);
   });
 
-  test("Ajouter adds an item without options to the cart", async () => {
+  test("Add adds an item without options to the cart", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Grand cornet" }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(await within(cart).findByRole("listitem")).toHaveTextContent("Grand cornet");
   });
 
-  test("Ajouter opens the options window for an item with options", async () => {
+  test("Add opens the options window for an item with options", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
 
     expect(screen.getByText("Andalouse")).toBeInTheDocument();
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
   });
 
@@ -233,7 +232,7 @@ describe("OrderPage", () => {
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
 
     const dialog = screen.getByRole("dialog", { name: "Chicken burger" });
     expect(dialog).toHaveTextContent("Poulet pané");
@@ -241,8 +240,8 @@ describe("OrderPage", () => {
     expect(within(sauces).getByRole("checkbox", { name: "Andalouse" })).not.toBeChecked();
     const extras = within(dialog).getByRole("group", { name: "Suppléments *" });
     expect(extras).toHaveTextContent("Dans le pain");
-    expect(extras).toHaveTextContent("Maximum 2 choix");
-    expect(within(extras).getByRole("checkbox", { name: /^Fromage \+0,50\s€$/ })).toBeInTheDocument();
+    expect(extras).toHaveTextContent("Up to 2 choices");
+    expect(within(extras).getByRole("checkbox", { name: /^Fromage \+€0\.50$/ })).toBeInTheDocument();
     expect(within(extras).queryByRole("checkbox", { name: /Ananas/ })).not.toBeInTheDocument();
   });
 
@@ -251,42 +250,42 @@ describe("OrderPage", () => {
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
 
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("status", { name: "Quantité" })).toHaveTextContent("1");
-    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total4,00 €");
+    expect(within(dialog).getByRole("status", { name: "Quantity" })).toHaveTextContent("1");
+    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total€4.00");
   });
 
   test("the total of the options window follows the chosen options and the quantity", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
     const dialog = screen.getByRole("dialog");
 
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /Fromage/ }));
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /Bacon/ }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Augmenter la quantité" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Increase the quantity" }));
 
     // (4 + 0,50 + 2) × 2
-    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total13,00 €");
+    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total€13.00");
 
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /Bacon/ }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Diminuer la quantité" }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Diminuer la quantité" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Decrease the quantity" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Decrease the quantity" }));
 
-    expect(within(dialog).getByRole("status", { name: "Quantité" })).toHaveTextContent("1");
-    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total4,50 €");
+    expect(within(dialog).getByRole("status", { name: "Quantity" })).toHaveTextContent("1");
+    expect(within(dialog).getByTestId("options-total")).toHaveTextContent("Total€4.50");
   });
 
-  test("Ajouter is disabled until each required group has a choice", async () => {
+  test("Add is disabled until each required group has a choice", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption, extrasOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
     const dialog = screen.getByRole("dialog");
-    const addButton = within(dialog).getByRole("button", { name: "Ajouter" });
+    const addButton = within(dialog).getByRole("button", { name: "Add" });
 
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Andalouse" }));
     expect(addButton).toBeDisabled();
@@ -300,7 +299,7 @@ describe("OrderPage", () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
     const dialog = screen.getByRole("dialog");
 
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Salade" }));
@@ -314,55 +313,55 @@ describe("OrderPage", () => {
     expect(within(dialog).getByRole("checkbox", { name: /Bacon/ })).toBeEnabled();
   });
 
-  test("Ajouter adds one cart line per unit with the chosen options and closes the options window", async () => {
+  test("Add adds one cart line per unit with the chosen options and closes the options window", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
     const dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /Fromage/ }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Augmenter la quantité" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Increase the quantity" }));
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     const [firstLine, secondLine, ...otherLines] = within(cart).getAllByRole("listitem");
-    expect(firstLine).toHaveTextContent("1×Chicken burgerFromage4,50 €");
-    expect(secondLine).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(firstLine).toHaveTextContent("1×Chicken burgerFromage€4.50");
+    expect(secondLine).toHaveTextContent("1×Chicken burgerFromage€4.50");
     expect(otherLines).toHaveLength(0);
   });
 
-  test("Annuler adds nothing, and the next opening starts with no choice and a quantity of 1", async () => {
+  test("Cancel adds nothing, and the next opening starts with no choice and a quantity of 1", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Fromage/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Augmenter la quantité" }));
+    fireEvent.click(screen.getByRole("button", { name: "Increase the quantity" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Chicken burger" }));
 
     expect(screen.getByRole("checkbox", { name: /Fromage/ })).not.toBeChecked();
-    expect(screen.getByRole("status", { name: "Quantité" })).toHaveTextContent("1");
+    expect(screen.getByRole("status", { name: "Quantity" })).toHaveTextContent("1");
   });
 
   test("Escape closes the options window without adding", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
   });
 
@@ -370,12 +369,12 @@ describe("OrderPage", () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
 
     userEvent.click(screen.getByTestId("modal-backdrop"));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(within(cart).queryByRole("listitem")).not.toBeInTheDocument();
   });
 
@@ -384,7 +383,7 @@ describe("OrderPage", () => {
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
 
     expect(screen.getByRole("checkbox", { name: "Andalouse" })).toHaveClass("focus-visible:outline-ink");
   });
@@ -407,7 +406,7 @@ describe("OrderPage", () => {
     expect(screen.getByTestId("order-page")).toHaveClass("bg-page", "flex-1");
   });
 
-  test("Tout shows every item in groups, one heading per category", async () => {
+  test("All shows every item in groups, one heading per category", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     const andalouse = menuItem({ id: "andalouse", name: "Andalouse", price: 0.9, category: saucesCategory });
     const ravier = menuItem({ id: "ravier", name: "Petit ravier", price: 2.9, category: friesCategory });
@@ -424,7 +423,7 @@ describe("OrderPage", () => {
     const saucesGroup = screen.getByRole("region", { name: "Sauces" });
     expect(within(saucesGroup).getByRole("heading", { name: "Sauces" })).toBeInTheDocument();
     expect(within(saucesGroup).getByRole("article", { name: "Andalouse" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tout", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All", pressed: true })).toBeInTheDocument();
   });
 
   test("a chip shows only the group of its category", async () => {
@@ -467,7 +466,7 @@ describe("OrderPage", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
-    render(<OrderPage user={{ id: "ada" }} />);
+    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("La session n'a pas pu être chargée. Rechargez la page.");
     expect(screen.queryByTestId("menu-unavailable")).not.toBeInTheDocument();
@@ -487,14 +486,14 @@ describe("OrderPage", () => {
     });
     (getMenu as Mock).mockImplementation(noAnswer);
 
-    render(<OrderPage user={{ id: "ada" }} />);
+    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
 
     expect(await screen.findByText("Friterie : Chez Moustache")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("La friterie est fermée");
     expect(getRestaurant).toHaveBeenCalledWith("moustache-id");
   });
 
-  test("when the friterie is closed, the banner shows the tag FERMÉ and the reopening message", async () => {
+  test("when the friterie is closed, the banner shows the tag CLOSED", async () => {
     // Tuesday 5 January 2027 at noon: the friterie only opens on Wednesdays.
     vi.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
     (getRestaurant as Mock).mockResolvedValue({
@@ -508,6 +507,23 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     const banner = await screen.findByRole("alert");
+    expect(within(banner).getByText("CLOSED")).toHaveClass("bg-alert");
+  });
+
+  test("in French, the banner of a closed friterie says when it reopens", async () => {
+    // Tuesday 5 January 2027 at noon: the friterie only opens on Wednesdays.
+    vi.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
+    (getRestaurant as Mock).mockResolvedValue({
+      days: [{ id: 3, hours: [{ from: 11.5, until: 13.5 }] }],
+      off_times: [],
+      isOnVacation: false,
+      isTemporarilyClosed: false,
+    });
+    (getMenu as Mock).mockImplementation(noAnswer);
+
+    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
+
+    const banner = await screen.findByRole("alert");
     expect(within(banner).getByText("FERMÉ")).toHaveClass("bg-alert");
     expect(banner).toHaveTextContent("La friterie est fermée. Elle rouvre mercredi 6 janvier à 11h30.");
   });
@@ -517,9 +533,9 @@ describe("OrderPage", () => {
     (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Grand cornet" }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(within(cart).getByRole("listitem")).toHaveClass("motion-safe:animate-cart-bounce");
   });
 
@@ -531,7 +547,7 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    const cart = await screen.findByRole("region", { name: "My cart" });
     expect(within(cart).getByRole("listitem")).not.toHaveClass("motion-safe:animate-cart-bounce");
     expect(screen.getByTestId("cart-bar-summary")).not.toHaveClass("motion-safe:animate-cart-bounce");
   });
@@ -540,7 +556,7 @@ describe("OrderPage", () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
-    const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });
+    const addButton = await screen.findByRole("button", { name: "Add Grand cornet" });
     fireEvent.click(addButton);
     const firstSummary = screen.getByTestId("cart-bar-summary");
 
@@ -556,13 +572,13 @@ describe("OrderPage", () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
     (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Chicken burger" }));
     const dialog = screen.getByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Augmenter la quantité" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Increase the quantity" }));
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add" }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     const [firstLine, secondLine] = within(cart).getAllByRole("listitem");
     expect(firstLine).toHaveClass("motion-safe:animate-cart-bounce");
     expect(secondLine).toHaveClass("motion-safe:animate-cart-bounce");
@@ -573,10 +589,10 @@ describe("OrderPage", () => {
     (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Grand cornet" }));
 
     // jsdom does not read media queries: an animation without motion-safe would also play with reduced motion.
-    const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
+    const receiptLine = within(screen.getByRole("region", { name: "My cart" })).getByRole("listitem");
     const summary = screen.getByTestId("cart-bar-summary");
     const animationsWithReducedMotion = [...Array.from(receiptLine.classList), ...Array.from(summary.classList)].filter(
       (className) => className.startsWith("animate-")
@@ -590,9 +606,9 @@ describe("OrderPage", () => {
     (getMenu as Mock).mockResolvedValue([cornet]);
     (setItems as Mock).mockRejectedValue(new SessionClosedError());
     render(<OrderPage user={{ id: "ada" }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Grand cornet" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm my order" }));
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith("/session/OPEN01/confirmation", { replace: true })
@@ -606,7 +622,7 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    const link = await screen.findByRole("link", { name: "Gérer la session" });
+    const link = await screen.findByRole("link", { name: "Manage the session" });
     expect(link).toHaveAttribute("href", "/session/OPEN01/confirmation");
   });
 
@@ -618,7 +634,7 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    expect(await screen.findByRole("link", { name: "Gérer la session" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Manage the session" })).toBeInTheDocument();
   });
 
   test("a participant gets no link to manage the session", async () => {
@@ -630,9 +646,9 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     // The cart line shows that the session is loaded: an owner's link would already be shown.
-    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    const cart = await screen.findByRole("region", { name: "My cart" });
     await within(cart).findByRole("listitem");
-    expect(screen.queryByRole("link", { name: "Gérer la session" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Manage the session" })).not.toBeInTheDocument();
   });
 
   test("the owner with a saved order gets the link to manage the session", async () => {
@@ -644,9 +660,9 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    const cart = await screen.findByRole("region", { name: "Mon panier" });
+    const cart = await screen.findByRole("region", { name: "My cart" });
     await within(cart).findByRole("listitem");
-    expect(screen.getByRole("link", { name: "Gérer la session" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Manage the session" })).toBeInTheDocument();
   });
 
   test("a person with a past order and an empty cart gets the button to take it again", async () => {
@@ -668,9 +684,9 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
 
     const button = await screen.findByRole("button", { name: LAST_ORDER_BUTTON });
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     expect(cart).toContainElement(button);
-    expect(within(cart).getByText("Votre panier est vide.").compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(cart).getByText("Your cart is empty.").compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.getAllByRole("button", { name: LAST_ORDER_BUTTON })).toHaveLength(1);
   });
 
@@ -683,7 +699,7 @@ describe("OrderPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
     const notAdded = within(screen.getByTestId("cart-panel")).getByTestId("not-added");
-    const receipt = screen.getByRole("region", { name: "Mon panier" });
+    const receipt = screen.getByRole("region", { name: "My cart" });
     expect(notAdded.compareDocumentPosition(receipt)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
@@ -694,9 +710,9 @@ describe("OrderPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     const notAdded = within(cart).getByTestId("not-added");
-    expect(within(cart).getByText("Votre panier est vide.").compareDocumentPosition(notAdded)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(cart).getByText("Your cart is empty.").compareDocumentPosition(notAdded)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("the button fills the cart with the past items and options at today's prices, and sends nothing", async () => {
@@ -708,10 +724,10 @@ describe("OrderPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
+    const cart = screen.getByRole("region", { name: "My cart" });
     const [cornetLine, burgerLine, ...otherLines] = within(cart).getAllByRole("listitem");
-    expect(cornetLine).toHaveTextContent("2×Grand cornet6,60 €");
-    expect(burgerLine).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    expect(cornetLine).toHaveTextContent("2×Grand cornet€6.60");
+    expect(burgerLine).toHaveTextContent("1×Chicken burgerFromage€4.50");
     expect(otherLines).toHaveLength(0);
     expect(setItems).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
@@ -726,8 +742,8 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Retirer Eau plate" }));
-    fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Eau plate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm my order" }));
 
     await waitFor(() => expect(setItems).toHaveBeenCalledWith("OPEN01", [expect.objectContaining({ uuid_fritzy: "cornet", price: 3.3 })]));
   });
@@ -755,8 +771,8 @@ describe("OrderPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
-    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    const cart = screen.getByRole("region", { name: "My cart" });
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Chicken burgerFromage€4.50");
     expect(within(screen.getByTestId("not-added")).getAllByRole("listitem").map((line) => line.textContent)).toEqual([
       "Poulycroc",
       "Frite secrète",
@@ -785,8 +801,8 @@ describe("OrderPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    const cart = screen.getByRole("region", { name: "Mon panier" });
-    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Chicken burgerFromage4,50 €");
+    const cart = screen.getByRole("region", { name: "My cart" });
+    expect(within(cart).getByRole("listitem")).toHaveTextContent("1×Chicken burgerFromage€4.50");
     expect(screen.getByTestId("not-added")).toHaveTextContent("Bacon (Chicken burger)");
   });
 
@@ -798,8 +814,8 @@ describe("OrderPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    expect(screen.queryByRole("button", { name: /^Retirer/ })).not.toBeInTheDocument();
-    expect(screen.getByTestId("not-added")).toHaveTextContent("Chicken burger : choisissez à nouveau « Suppléments »");
+    expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Chicken burger: choose “Suppléments” again");
   });
 
   test("the list reads without the spaces Fritzy leaves at the end of its names", async () => {
@@ -812,7 +828,21 @@ describe("OrderPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
     const lines = within(screen.getByTestId("not-added")).getAllByRole("listitem").map((line) => line.textContent);
-    expect(lines).toEqual(["Tiède (Cervelas)", "Cervelas : choisissez à nouveau « Option »"]);
+    expect(lines).toEqual(["Tiède (Cervelas)", "Cervelas: choose “Option” again"]);
+  });
+
+  test("the list of what was not added is rewritten when the language changes", async () => {
+    const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
+    (getMenu as Mock).mockResolvedValue([burger]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 9, "Cheddar")] })]);
+    render(<OrderPage user={{ id: "ada" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
+
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Chicken burger: choose “Suppléments” again");
+
+    await act(() => i18n.changeLanguage("fr"));
+
+    expect(screen.getByTestId("not-added")).toHaveTextContent("Chicken burger : choisissez à nouveau « Suppléments »");
   });
 
   test("an emptied cart gets the button again, and a second take replaces the list of what was not added", async () => {
@@ -822,7 +852,7 @@ describe("OrderPage", () => {
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Retirer Grand cornet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Grand cornet" }));
     fireEvent.click(screen.getByRole("button", { name: LAST_ORDER_BUTTON }));
 
     expect(within(screen.getByTestId("not-added")).getAllByRole("listitem")).toHaveLength(1);
@@ -847,7 +877,7 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    await within(await screen.findByRole("region", { name: "Mon panier" })).findByRole("listitem");
+    await within(await screen.findByRole("region", { name: "My cart" })).findByRole("listitem");
     await waitForLastOrder();
     expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
   });
@@ -872,7 +902,7 @@ describe("OrderPage", () => {
     (getLastOrder as Mock).mockRejectedValue(new Error("Function not found"));
     render(<OrderPage user={{ id: "ada" }} />);
 
-    const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });
+    const addButton = await screen.findByRole("button", { name: "Add Grand cornet" });
 
     await waitFor(() => expect(logError).toHaveBeenCalled());
     // The cart is still empty: only the failed read can hide the button
@@ -880,7 +910,7 @@ describe("OrderPage", () => {
 
     fireEvent.click(addButton);
 
-    expect(within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem")).toHaveTextContent("Grand cornet");
+    expect(within(screen.getByRole("region", { name: "My cart" })).getByRole("listitem")).toHaveTextContent("Grand cornet");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

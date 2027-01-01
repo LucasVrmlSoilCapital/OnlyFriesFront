@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CartBar } from "./CartBar";
 import { CartPanel } from "./CartPanel";
 import { Button, Receipt } from "../design";
@@ -12,7 +13,7 @@ interface CartProps {
   onRemove: (uniqueId: string) => void;
   isLoading: boolean;
   serviceFee: number;
-  /** Au-dessus des lignes d'un panier rempli, sous le texte d'un panier vide */
+  /** Above the lines of a filled cart, under the text of an empty one */
   lastOrderBlock?: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export const Cart: React.FC<CartProps> = ({
   serviceFee,
   lastOrderBlock,
 }) => {
+  const { t } = useTranslation();
   const { sessionCode } = useParams();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const { calculateItemPrice } = useCart();
@@ -41,7 +43,7 @@ export const Cart: React.FC<CartProps> = ({
   }));
   const itemsTotal = receiptLines.reduce((sum, line) => sum + line.linePrice, 0);
   const totalQuantity = cart.reduce((count, item) => count + item.quantity, 0);
-  // Un panier vide ne coûte rien : les frais de service ne s'ajoutent qu'à une commande
+  // An empty cart costs nothing: the service fee only adds to an order
   const totalWithServiceFee = cart.length === 0 ? 0 : itemsTotal + serviceFee;
 
   const handleOrder = async () => {
@@ -64,7 +66,7 @@ export const Cart: React.FC<CartProps> = ({
       <CartPanel isOpen={isCartOpen} isLoading={isLoadingCart} onClose={() => setIsCartOpen(false)}>
         {cart.length > 0 && lastOrderBlock && <div className="mb-between">{lastOrderBlock}</div>}
         <Receipt
-          title="Mon panier"
+          title={t("order.cart.title")}
           lines={receiptLines}
           serviceFee={serviceFee}
           total={totalWithServiceFee}
@@ -75,15 +77,12 @@ export const Cart: React.FC<CartProps> = ({
         {cart.length > 0 && (
           <div className="mt-between grid gap-inside">
             <Button onClick={handleOrder} busy={isLoadingOrder}>
-              {isLoadingOrder ? "Validation en cours..." : "Valider ma commande"}
+              {isLoadingOrder ? t("order.cart.submitting") : t("order.cart.submit")}
             </Button>
-            <p className="text-center text-note">
-              Tant que vous n'avez pas payé, une nouvelle commande remplace la précédente.
-            </p>
+            <p className="text-center text-note">{t("order.cart.replacedUntilPaid")}</p>
             {isOrderLocked && (
               <p role="alert" className={`p-inside text-center ${BLOCK_CLASSES}`}>
-                Votre commande est déjà payée, elle n'est plus modifiable. Pour un changement, contactez
-                l'administrateur de la session.
+                {t("order.cart.paidOrderLocked")}
               </p>
             )}
           </div>

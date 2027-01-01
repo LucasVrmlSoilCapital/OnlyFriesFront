@@ -1,30 +1,36 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
+import { describeNotAdded, type NotAdded } from "../../utils/matchPastOrder";
 
 interface LastOrderProps {
   canOffer: boolean;
-  notAdded: string[];
+  notAdded: NotAdded[];
   onTake: () => void;
 }
 
-/** Le bouton qui reprend la dernière commande, et la liste de ce qu'il n'a pas pu mettre au panier. */
-export const LastOrder: React.FC<LastOrderProps> = ({ canOffer, notAdded, onTake }) => (
-  <div className="grid justify-items-center gap-inside font-body text-body text-ink">
-    {canOffer && (
-      <Button variant="secondary" onClick={onTake}>
-        Comme la dernière fois
-      </Button>
-    )}
-    {notAdded.length > 0 && (
-      <div role="status" data-testid="not-added" className={`justify-self-stretch p-inside text-left ${BLOCK_CLASSES}`}>
-        <p className="font-medium">Pas ajouté à votre panier, le menu a changé :</p>
-        <ul className="list-inside list-disc">
-          {notAdded.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </div>
-    )}
-  </div>
-);
+/** The button that takes the last order again, and the list of what it could not put in the cart. */
+export const LastOrder: React.FC<LastOrderProps> = ({ canOffer, notAdded, onTake }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="grid justify-items-center gap-inside font-body text-body text-ink">
+      {canOffer && (
+        <Button variant="secondary" onClick={onTake}>
+          {t("order.lastOrder.take")}
+        </Button>
+      )}
+      {notAdded.length > 0 && (
+        <div role="status" data-testid="not-added" className={`justify-self-stretch p-inside text-left ${BLOCK_CLASSES}`}>
+          <p className="font-medium">{t("order.lastOrder.notAddedTitle")}</p>
+          <ul className="list-inside list-disc">
+            {describeNotAdded(notAdded).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};

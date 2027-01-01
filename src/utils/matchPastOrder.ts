@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { MenuItemOptionT, MenuItemT, SelectedOption } from "../types/menu";
 import { PastItem } from "../types/session";
 import { toSelectedOption } from "./toSelectedOption";
@@ -8,44 +9,60 @@ export interface LineToAdd {
   quantity: number;
 }
 
+type MenuName = MenuItemT["name"];
+
+/**
+ * A part of the past order that could not be put in the cart. It holds no sentence, because `describeNotAdded` writes the
+ * sentence in the language shown.
+ */
+export type NotAdded =
+  | { kind: "item"; itemName: MenuName }
+  | { kind: "choice"; choiceName: MenuName; itemName: MenuName }
+  | { kind: "unfilledGroups"; itemName: MenuName; unfilledGroupNames: MenuName[] };
+
 export interface PastOrderMatch {
   linesToAdd: LineToAdd[];
-  /** Ce qui n'entre pas au panier, à lire par la personne */
-  notAdded: string[];
+  notAdded: NotAdded[];
 }
 
 /**
- * Retrouve au menu du jour les articles et les choix d'une commande passée, par leurs identifiants Fritzy : un article
- * ou un choix renommé est retrouvé, un article ou un choix dont l'identifiant a changé ne l'est pas.
+ * Finds the items and choices of a past order in today's menu, by their Fritzy ids: a renamed item or choice is found,
+ * an item or a choice whose id changed is not.
  */
 export const matchPastOrder = (pastItems: PastItem[], menu: MenuItemT[]): PastOrderMatch => {
   const matches = pastItems.map((pastItem) => matchPastItem(pastItem, menu));
   const linesToAdd = matches.flatMap((match) => match.linesToAdd);
   const notAdded = matches.flatMap((match) => match.notAdded);
-  const notAddedOnce = Array.from(new Set(notAdded));
 
-  return { linesToAdd, notAdded: notAddedOnce };
+  return { linesToAdd, notAdded };
+};
+
+/** The lines to read, in the language shown. A line that comes twice is listed once. */
+export const describeNotAdded = (notAdded: NotAdded[]): string[] => {
+  const lines = notAdded.map(describeLine);
+
+  return Array.from(new Set(lines));
 };
 
 const matchPastItem = (pastItem: PastItem, menu: MenuItemT[]): PastOrderMatch => {
   const item = menu.find(({ id, active, hidden }) => id === pastItem.uuid_fritzy && active && !hidden);
   if (!item) {
-    const goneItemName = pastItem.name.trim();
+    const goneItemName = { fr: pastItem.name };
 
-    return { linesToAdd: [], notAdded: [goneItemName] };
+    return { linesToAdd: [], notAdded: [{ kind: "item", itemName: goneItemName }] };
   }
 
-  const itemName = shownName(item.name);
   const selectedOptions = matchPastChoices(pastItem, item.options);
-  const notAddedChoices = listNotAddedChoices(pastItem, selectedOptions).map((name) => `${name} (${itemName})`);
+  const notAddedChoices = listNotAddedChoices(pastItem, selectedOptions).map(
+    (choiceName): NotAdded => ({ kind: "choice", choiceName, itemName: item.name })
+  );
 
-  // La fenêtre des options refuse un article sans choix dans un groupe obligatoire : le panier aussi
+  // The options window refuses an item with no choice in a required group: the cart does too
   const unfilledGroups = listUnfilledGroups(item.options, selectedOptions);
   if (unfilledGroups.length > 0) {
-    const groupsToChoose = unfilledGroups.map((group) => `« ${shownName(group.name)} »`).join(", ");
-    const chooseAgainMessage = `${itemName} : choisissez à nouveau ${groupsToChoose}`;
+    const unfilledGroupNames = unfilledGroups.map((group) => group.name);
 
-    return { linesToAdd: [], notAdded: [...notAddedChoices, chooseAgainMessage] };
+    return { linesToAdd: [], notAdded: [...notAddedChoices, { kind: "unfilledGroups", itemName: item.name, unfilledGroupNames }] };
   }
 
   const lineToAdd = { item, selectedOptions, quantity: pastItem.number };
@@ -53,7 +70,7 @@ const matchPastItem = (pastItem: PastItem, menu: MenuItemT[]): PastOrderMatch =>
   return { linesToAdd: [lineToAdd], notAdded: notAddedChoices };
 };
 
-// Seuls les choix actifs, dans la limite du groupe, sont repris : ceux que la fenêtre des options laisserait prendre
+// Only active choices, within the limit of the group, are taken again: those the options window would let the person take
 const matchPastChoices = (pastItem: PastItem, options: MenuItemOptionT[]): SelectedOption[] => {
   const selectedOptions = options.map((option) => toSelectedOption(option, pickChoiceIds(pastItem, option)));
 
@@ -69,10 +86,10 @@ const pickChoiceIds = (pastItem: PastItem, option: MenuItemOptionT): number[] =>
   return activePastChoiceIds.slice(0, option.max ?? activePastChoiceIds.length);
 };
 
-const listNotAddedChoices = (pastItem: PastItem, selectedOptions: SelectedOption[]): string[] => {
+const listNotAddedChoices = (pastItem: PastItem, selectedOptions: SelectedOption[]): MenuName[] => {
   const notAddedExtras = pastItem.extras.filter((extra) => !isSelected(extra, selectedOptions));
 
-  return notAddedExtras.map((extra) => shownName(extra.choice_name));
+  return notAddedExtras.map((extra) => extra.choice_name);
 };
 
 const isSelected = (extra: PastItem["extras"][number], selectedOptions: SelectedOption[]): boolean => {
@@ -87,5 +104,23 @@ const listUnfilledGroups = (options: MenuItemOptionT[], selectedOptions: Selecte
   return options.filter((option) => option.required && !filledGroupIds.has(option.id));
 };
 
-// Fritzy laisse des espaces à la fin de certains noms
-const shownName = (name: { [lang: string]: string }): string => (name.fr || name.en || "").trim();
+const describeLine = (notAdded: NotAdded): string => {
+  const itemName = shownName(notAdded.itemName);
+
+  switch (notAdded.kind) {
+    case "item":
+      return itemName;
+    case "choice":
+      return i18n.t("order.lastOrder.notAddedChoice", { choice: shownName(notAdded.choiceName), item: itemName });
+    case "unfilledGroups": {
+      const quotedGroups = notAdded.unfilledGroupNames.map((name) =>
+        i18n.t("order.lastOrder.quotedGroup", { group: shownName(name) })
+      );
+
+      return i18n.t("order.lastOrder.chooseAgain", { item: itemName, groups: quotedGroups.join(", ") });
+    }
+  }
+};
+
+// Fritzy leaves spaces at the end of some names
+const shownName = (name: MenuName): string => (name.fr || name.en || "").trim();

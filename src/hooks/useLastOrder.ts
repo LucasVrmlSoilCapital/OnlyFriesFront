@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 import { getLastOrder } from "../api/orders";
 import { PastItem } from "../types/session";
 import { MenuItemT } from "../types/menu";
-import { LineToAdd, matchPastOrder } from "../utils/matchPastOrder";
+import { LineToAdd, matchPastOrder, NotAdded } from "../utils/matchPastOrder";
 
 interface LastOrderResult {
   items: PastItem[];
-  notAdded: string[];
-  /** Rend les lignes à mettre au panier et retient ce que le menu du jour ne permet pas de reprendre. */
+  notAdded: NotAdded[];
+  /** Returns the lines to put in the cart, and keeps in `notAdded` what today's menu does not let the person take again. */
   applyLastOrderToMenu: (menu: MenuItemT[]) => LineToAdd[];
 }
 
-/** La dernière commande de la personne à la friterie de la session, lue seulement si `canStillFillCart`. */
+/** The person's last order at the friterie of the session, read only when `canStillFillCart`. */
 export const useLastOrder = (sessionCode: string | undefined, canStillFillCart: boolean): LastOrderResult => {
   const [items, setItems] = useState<PastItem[]>([]);
-  const [notAdded, setNotAdded] = useState<string[]>([]);
+  const [notAdded, setNotAdded] = useState<NotAdded[]>([]);
 
   useEffect(() => {
     if (!sessionCode || !canStillFillCart) return;
@@ -23,7 +23,7 @@ export const useLastOrder = (sessionCode: string | undefined, canStillFillCart: 
       try {
         setItems(await getLastOrder(sessionCode));
       } catch (error) {
-        // Sans réponse, la page reste celle d'avant : pas de bouton, pas de message
+        // With no answer, the page stays as before: no button, no message
         console.error("Erreur lors de la lecture de la dernière commande:", error);
       }
     };

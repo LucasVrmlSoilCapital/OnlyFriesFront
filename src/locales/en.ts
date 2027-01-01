@@ -195,6 +195,49 @@ export const en = {
 
   // order
   order: {
+    manageSession: "Manage the session",
+    menu: {
+      loading: "Loading the menu...",
+      unreachable: {
+        title: "Menu unavailable",
+        text: "Fritzy is not answering. Reload the page in a few minutes.",
+      },
+      unreadable: {
+        title: "Menu unreadable",
+        text: "Fritzy changed its menu and OnlyFries can no longer read it. Tell Max.",
+      },
+      unnamedItem: "Item",
+    },
+    options: {
+      unnamedOption: "Option",
+      unnamedChoice: "Choice",
+      maximum_one: "Up to {{count}} choice",
+      maximum_other: "Up to {{count}} choices",
+      quantity: "Quantity",
+      decreaseQuantity: "Decrease the quantity",
+      increaseQuantity: "Increase the quantity",
+      total: "Total",
+      add: "Add",
+    },
+    cart: {
+      title: "My cart",
+      open: "View cart",
+      close: "Close the cart",
+      loading: "Loading the cart...",
+      itemCount_one: "{{count}} item",
+      itemCount_other: "{{count}} items",
+      submit: "Confirm my order",
+      submitting: "Confirming...",
+      replacedUntilPaid: "Until you have paid, a new order replaces the previous one.",
+      paidOrderLocked: "Your order is already paid and can no longer be changed. To change it, contact the session admin.",
+    },
+    lastOrder: {
+      take: "Same as last time",
+      notAddedTitle: "Not added to your cart, the menu has changed:",
+      notAddedChoice: "{{choice}} ({{item}})",
+      chooseAgain: "{{item}}: choose {{groups}} again",
+      quotedGroup: "“{{group}}”",
+    },
   },
 
   // payment

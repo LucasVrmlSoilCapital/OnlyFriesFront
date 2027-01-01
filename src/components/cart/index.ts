@@ -1,6 +1,6 @@
-// Composant principal
+// Main component
 export { Cart } from './Cart';
 
-// Sous-composants
+// Sub-components
 export { CartBar } from './CartBar';
 export { CartPanel } from './CartPanel';

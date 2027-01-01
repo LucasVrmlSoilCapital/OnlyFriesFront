@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { MenuItemOptionT, MenuItemT, SelectedOption } from "../../types/menu";
 import { formatPrice } from "../../utils/formatPrice";
 import { Button, ModalWindow } from "../design";
@@ -12,6 +13,7 @@ interface OptionsModalProps {
 }
 
 export const OptionsModal: React.FC<OptionsModalProps> = ({ item, onClose, onAddToCart }) => {
+  const { t } = useTranslation();
   const {
     selectedOptions,
     quantity,
@@ -36,17 +38,17 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({ item, onClose, onAdd
 
   return (
     <ModalWindow
-      title={item.name?.fr || item.name?.en || "Item"}
+      title={item.name?.fr || item.name?.en || t("order.menu.unnamedItem")}
       width="wide"
       onCancel={onClose}
       summary={<QuantityAndTotal quantity={quantity} onQuantityChange={setQuantity} totalPrice={calculateTotalPrice()} />}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Annuler
+            {t("common.cancel")}
           </Button>
           <Button disabled={!isValidSelection} onClick={handleAddToCart}>
-            Ajouter
+            {t("order.options.add")}
           </Button>
         </>
       }
@@ -71,31 +73,35 @@ interface QuantityAndTotalProps {
   totalPrice: number;
 }
 
-const QuantityAndTotal: React.FC<QuantityAndTotalProps> = ({ quantity, onQuantityChange, totalPrice }) => (
-  <div className="flex flex-wrap items-center justify-between gap-tight border-t-line border-dashed border-ink pt-inside">
-    <div className="flex items-center gap-tight">
-      <span className="font-medium">Quantité</span>
-      <Button
-        variant="secondary"
-        shape="round"
-        aria-label="Diminuer la quantité"
-        onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
-      >
-        −
-      </Button>
-      <output aria-label="Quantité" className="w-8 text-center font-display text-heading">
-        {quantity}
-      </output>
-      <Button variant="secondary" shape="round" aria-label="Augmenter la quantité" onClick={() => onQuantityChange(quantity + 1)}>
-        +
-      </Button>
+const QuantityAndTotal: React.FC<QuantityAndTotalProps> = ({ quantity, onQuantityChange, totalPrice }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-tight border-t-line border-dashed border-ink pt-inside">
+      <div className="flex items-center gap-tight">
+        <span className="font-medium">{t("order.options.quantity")}</span>
+        <Button
+          variant="secondary"
+          shape="round"
+          aria-label={t("order.options.decreaseQuantity")}
+          onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
+        >
+          −
+        </Button>
+        <output aria-label={t("order.options.quantity")} className="w-8 text-center font-display text-heading">
+          {quantity}
+        </output>
+        <Button variant="secondary" shape="round" aria-label={t("order.options.increaseQuantity")} onClick={() => onQuantityChange(quantity + 1)}>
+          +
+        </Button>
+      </div>
+      <p data-testid="options-total" className="flex gap-tight font-display text-heading">
+        <span>{t("order.options.total")}</span>
+        <span>{formatPrice(totalPrice)}</span>
+      </p>
     </div>
-    <p data-testid="options-total" className="flex gap-tight font-display text-heading">
-      <span>Total</span>
-      <span>{formatPrice(totalPrice)}</span>
-    </p>
-  </div>
-);
+  );
+};
 
 interface OptionGroupProps {
   option: MenuItemOptionT;
@@ -105,22 +111,23 @@ interface OptionGroupProps {
 }
 
 const OptionGroup: React.FC<OptionGroupProps> = ({ option, chosenChoiceIds, isFull, onChoiceChange }) => {
+  const { t } = useTranslation();
   const description = option.description?.fr || option.description?.en;
   const activeChoices = option.options.filter((choice) => choice.active);
 
   return (
     <fieldset className="mt-between">
       <legend className="font-display text-heading">
-        {option.name?.fr || option.name?.en || "Option"}
+        {option.name?.fr || option.name?.en || t("order.options.unnamedOption")}
         {option.required && " *"}
       </legend>
       {description && <p className="text-note">{description}</p>}
-      {option.max !== null && option.max > 1 && <p className="text-note">Maximum {option.max} choix</p>}
-      {/* À partir de 640px, les choix se lisent sur deux colonnes. */}
+      {option.max !== null && option.max > 1 && <p className="text-note">{t("order.options.maximum", { count: option.max })}</p>}
+      {/* From 640px, the choices read on two columns. */}
       <div className="sm:grid sm:grid-cols-2 sm:gap-x-between">
         {activeChoices.map((choice) => {
           const isChosen = chosenChoiceIds.includes(choice.id);
-          // Un choix déjà pris reste actif : la personne peut le retirer.
+          // A choice already taken stays enabled: the person can remove it.
           const isUnavailable = isFull && !isChosen;
 
           return (
@@ -132,7 +139,7 @@ const OptionGroup: React.FC<OptionGroupProps> = ({ option, chosenChoiceIds, isFu
                 onChange={(event) => onChoiceChange(choice.id, event.target.checked)}
                 className={`h-between w-between shrink-0 accent-ink ${FOCUS_CLASSES}`}
               />
-              <span className="flex-1">{choice.name?.fr || choice.name?.en || "Choix"}</span>{" "}
+              <span className="flex-1">{choice.name?.fr || choice.name?.en || t("order.options.unnamedChoice")}</span>{" "}
               {choice.price.regular && <span className="font-medium">+{formatPrice(parseFloat(choice.price.regular))}</span>}
             </label>
           );

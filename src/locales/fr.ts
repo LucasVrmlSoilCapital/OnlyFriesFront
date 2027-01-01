@@ -197,6 +197,49 @@ export const fr: typeof en = {
 
   // order
   order: {
+    manageSession: "Gérer la session",
+    menu: {
+      loading: "Chargement du menu...",
+      unreachable: {
+        title: "Menu indisponible",
+        text: "Fritzy ne répond pas. Rechargez la page dans quelques minutes.",
+      },
+      unreadable: {
+        title: "Menu illisible",
+        text: "Fritzy a changé son menu et OnlyFries ne sait plus le lire. Prévenez Max.",
+      },
+      unnamedItem: "Item",
+    },
+    options: {
+      unnamedOption: "Option",
+      unnamedChoice: "Choix",
+      maximum_one: "Maximum {{count}} choix",
+      maximum_other: "Maximum {{count}} choix",
+      quantity: "Quantité",
+      decreaseQuantity: "Diminuer la quantité",
+      increaseQuantity: "Augmenter la quantité",
+      total: "Total",
+      add: "Ajouter",
+    },
+    cart: {
+      title: "Mon panier",
+      open: "Voir le panier",
+      close: "Fermer le panier",
+      loading: "Chargement du panier...",
+      itemCount_one: "{{count}} article",
+      itemCount_other: "{{count}} articles",
+      submit: "Valider ma commande",
+      submitting: "Validation en cours...",
+      replacedUntilPaid: "Tant que vous n'avez pas payé, une nouvelle commande remplace la précédente.",
+      paidOrderLocked: "Votre commande est déjà payée, elle n'est plus modifiable. Pour un changement, contactez l'administrateur de la session.",
+    },
+    lastOrder: {
+      take: "Comme la dernière fois",
+      notAddedTitle: "Pas ajouté à votre panier, le menu a changé :",
+      notAddedChoice: "{{choice}} ({{item}})",
+      chooseAgain: "{{item}} : choisissez à nouveau {{groups}}",
+      quotedGroup: "« {{group}} »",
+    },
   },
 
   // payment
