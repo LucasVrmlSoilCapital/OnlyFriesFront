@@ -925,10 +925,15 @@ describe("the trail of fire of the pili-pili", () => {
     const coloursOf = (scene: Scene, keyStart: string) =>
       picturesOf(scene, keyStart).flatMap(({ drawing }) => fillColorsPaintedBy(drawing.paint));
 
-    const piliPiliColours = [...coloursOf(sceneWithPiliPiliFlames(1), "pili-pili scorch"), ...coloursOf(sceneWithPiliPiliFlames(1), "pili-pili flame")];
+    const piliPiliScorchColours = coloursOf(sceneWithPiliPiliFlames(1), "pili-pili scorch");
+    const piliPiliFlameColours = coloursOf(sceneWithPiliPiliFlames(1), "pili-pili flame");
     const chiliColours = [...coloursOf(sceneWithFlames(1), "trail scorch"), ...coloursOf(sceneWithFlames(1), "flame")];
 
-    expect(piliPiliColours).not.toEqual([]);
+    const piliPiliColours = [...piliPiliScorchColours, ...piliPiliFlameColours];
+
+    // Chacun des deux dessins est vérifié : la marque au sol, bleue, ne suffit pas à dire que les flammes le sont.
+    expect(piliPiliScorchColours).not.toEqual([]);
+    expect(piliPiliFlameColours).not.toEqual([]);
     expect(chiliColours).not.toEqual([]);
     expect(piliPiliColours.filter((colour) => chiliColours.includes(colour))).toEqual([]);
   });
