@@ -42,12 +42,13 @@ let mockStageCount = 0;
 const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
 const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
-const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0 };
+const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0 };
 const mockBigPotOnly = { ...mockNoUpgrades, bigPot: 1 };
 const mockSaltOnly = { ...mockNoUpgrades, salt: 1 };
 const mockBigPotAndSalt = { ...mockBigPotOnly, salt: 1 };
 const mockDoubleSauceOnly = { ...mockNoUpgrades, doubleSauce: 1 };
 const mockPickleOnly = { ...mockNoUpgrades, pickle: 1 };
+const mockTartareOnly = { ...mockNoUpgrades, tartare: 1 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
   { kind: "samurai", secondsLeft: 4 },
@@ -100,7 +101,7 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
       <button onClick={onQuit}>quitter depuis la pause</button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0 } })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0 } })}>
         améliorer la mascotte
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 24, reloadPercent: null, upgrades: mockPickleOnly, pickleReturnSeconds: 0 })}>
@@ -108,6 +109,9 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 24, reloadPercent: null, upgrades: mockPickleOnly, pickleReturnSeconds: 12 })}>
         user le cornichon
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 24, reloadPercent: null, upgrades: mockTartareOnly, pickleReturnSeconds: 0 })}>
+        prendre le tartare
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
         tirer six fois
@@ -593,6 +597,16 @@ describe("GameWindow", () => {
 
     const [pickleItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
     expect(pickleItem).toHaveTextContent("Cornichon : encaisse un coup, mais met 20 s à revenir");
+  });
+
+  test("the tartare held says what it gives", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "prendre le tartare" }));
+
+    const [tartareItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(tartareItem).toHaveTextContent("Tartare : flaques de 3 s qui ralentissent les légumes");
   });
 
   test("a used pickle shows when it comes back", () => {

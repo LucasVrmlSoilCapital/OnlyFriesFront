@@ -307,7 +307,7 @@ export const WAVES = {
 
 // Le niveau le plus haut de chaque amélioration. Celles qui en ont plusieurs deviennent plus fortes quand le joueur les
 // reprend.
-const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1 };
+const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1 };
 
 // Après un boss battu, le joueur choisit une amélioration, gardée jusqu'à la fin de la partie.
 export const UPGRADES = {
@@ -331,6 +331,9 @@ export const UPGRADES = {
   doubleSauce: { sauceTicks: 12 * TICKS_PER_SECOND },
   // Le cornichon encaisse un coup à la place de la mascotte, puis revient après ce temps.
   pickle: { returnTicks: 20 * TICKS_PER_SECOND },
+  // Un légume battu laisse une flaque de tartare là où il tombe. Les légumes y pataugent comme dans la mayonnaise.
+  // Un boss n'en laisse pas et n'y ralentit pas.
+  tartare: { radius: 45, puddleTicks: 3 * TICKS_PER_SECOND, enemySpeedFactor: BOOSTS.mayo.enemySpeedFactor },
 };
 
 // Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.

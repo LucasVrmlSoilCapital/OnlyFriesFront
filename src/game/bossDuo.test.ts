@@ -194,7 +194,7 @@ describe("the two bosses at wave 15", () => {
   test("let the next wave come once both are beaten", () => {
     const duo = keepOnlyEnemiesOf(gameWithDuo(), ["sprout", "endive"]);
     // Toutes les améliorations prises : aucun choix n'arrête la partie.
-    const upgrades = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1 };
+    const upgrades = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1 };
     const game = { ...duo, upgrades, enemies: duo.enemies.map((boss) => ({ ...boss, health: 0 })) };
 
     const { state } = play(game, WAVES.pauseTicks);

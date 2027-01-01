@@ -32,7 +32,7 @@ export interface TickInput {
 }
 
 /** Une amélioration proposée après un boss battu. */
-export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle";
+export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare";
 
 export interface Player {
   position: Point;
@@ -322,6 +322,9 @@ export type SporePatch = GroundZone;
 /** Un des feux d'une traînée. */
 export type TrailFlame = GroundZone;
 
+/** La flaque qu'un légume battu laisse derrière lui. */
+export type TartarePuddle = GroundZone;
+
 /** Un bonus dont l'effet dure un temps. */
 export type BoostKind = "mayo" | "samurai";
 
@@ -363,6 +366,7 @@ export interface GameState {
   onionClouds: OnionCloud[];
   sporePatches: SporePatch[];
   trailFlames: TrailFlame[];
+  tartarePuddles: TartarePuddle[];
   /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
   boostTicks: Record<BoostKind, number>;
   /** Le nombre de fois que chaque amélioration a été choisie. */

@@ -17,6 +17,7 @@ import { separateEnemies } from "./separation";
 import { shedLeaves } from "./shedding";
 import { moveEnemyShots, moveShots, shootKetchup } from "./shots";
 import { breatheSpores, dissipateSporePatches, sowSporePatches } from "./sporePatches";
+import { dissipateTartarePuddles, leaveTartarePuddles } from "./tartare";
 import { admitWaitingEnemies, advanceWaves } from "./waves";
 import { GameState, StepResult, TickInput } from "./state";
 
@@ -48,6 +49,10 @@ const TICK_PHASES: TickPhase[] = [
   callGuard,
   shedLeaves,
   unleashDefeatPowers,
+  // Avant les nouvelles flaques : une flaque laissée pendant ce tick garde toute sa durée pour les ticks suivants.
+  dissipateTartarePuddles,
+  // Avant que les vaincus quittent la partie : leur place dit où tombent les flaques.
+  leaveTartarePuddles,
   // Avant les nouveaux nuages : un nuage lâché pendant ce tick est encore à la place de son oignon.
   moveOnionClouds,
   // Avant que les vaincus quittent la partie : un oignon battu par le coup qui lui prend sa première couche lâche son nuage.

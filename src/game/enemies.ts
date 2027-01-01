@@ -1,5 +1,5 @@
 import { isDuoWave, roundsBeforeWave } from "./bossTurns";
-import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, WAVES } from "./config";
+import { AMMUNITION, BIG_LEAF, BOOSTS, ENEMIES, PLAYER, UPGRADES, WAVES } from "./config";
 import { bigLeafThrownBy, isBigLeafNext } from "./bigLeaf";
 import { nextDash } from "./dash";
 import { cutPointOf } from "./pathCutting";
@@ -13,6 +13,7 @@ import { isInSight } from "./sight";
 import { ticksBeforeBurstOf } from "./shotBurst";
 import { speedUpReceivedBy } from "./speedUp";
 import { nextPlaceOnWayRound } from "./surround";
+import { isSlowedByTartare } from "./tartare";
 import { tickDown } from "./tickDown";
 
 const CONTACT_OVERLAP = 1;
@@ -168,7 +169,7 @@ const walkedPosition = (enemy: Enemy, dash: Dash | null, state: GameState): Poin
   const enemyCircle = { position: enemy.position, radius: ENEMIES[enemy.kind].radius };
   const offset = dashOffsetOf(enemy.kind, dash) ?? walkingOffsetOf(enemy, state);
 
-  return moveWithinMap(enemyCircle, scaledBy(offset, mayoFactor(state)));
+  return moveWithinMap(enemyCircle, scaledBy(offset, slowingFactorOf(enemy, state)));
 };
 
 // Pendant l'élan et la charge, le légume ne marche pas : `null` quand il marche.
@@ -183,7 +184,7 @@ const dashOffsetOf = (kind: Enemy["kind"], dash: Dash | null): Point | null => {
 
 const walkingOffsetOf = (enemy: Enemy, state: GameState): Point => {
   const speed = walkingSpeed(enemy, state);
-  const slowedSpeed = speed * mayoFactor(state);
+  const slowedSpeed = speed * slowingFactorOf(enemy, state);
   const cutPoint = cutPointOf(enemy, state, slowedSpeed);
   if (cutPoint === null) {
     return offsetWhenNotCuttingPath(enemy, state, speed);
@@ -249,7 +250,14 @@ const speedGainedFromLostLayers = (enemy: Enemy): number => {
 
 const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
 
-const mayoFactor = ({ boostTicks }: GameState): number => (boostTicks.mayo > 0 ? BOOSTS.mayo.enemySpeedFactor : 1);
+// La mayonnaise et le tartare ne s'additionnent pas.
+const slowingFactorOf = (enemy: Enemy, { boostTicks, tartarePuddles }: GameState): number => {
+  if (boostTicks.mayo > 0) {
+    return BOOSTS.mayo.enemySpeedFactor;
+  }
+
+  return isSlowedByTartare(enemy, tartarePuddles) ? UPGRADES.tartare.enemySpeedFactor : 1;
+};
 
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 

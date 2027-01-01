@@ -9,6 +9,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   salt: ["Sel"],
   doubleSauce: ["Double sauce"],
   pickle: ["Cornichon"],
+  tartare: ["Tartare"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -37,6 +38,8 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `La mayo et la samouraï durent ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s au lieu de ${secondsText(BOOSTS.mayo.ticks)} s`;
     case "pickle":
       return `Il encaisse un coup à votre place, mais il met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
+    case "tartare":
+      return `Chaque légume battu laisse pendant ${secondsText(UPGRADES.tartare.puddleTicks)} s une flaque qui ralentit les légumes, mais pas les boss`;
   }
 };
 
@@ -56,6 +59,8 @@ export const heldUpgradeSummary = (
       return pickleReturnSeconds > 0
         ? `de retour dans ${pickleReturnSeconds} s`
         : `encaisse un coup, mais met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
+    case "tartare":
+      return `flaques de ${secondsText(UPGRADES.tartare.puddleTicks)} s qui ralentissent les légumes`;
     case "multiShot":
     case "blast":
     case "sprint":
