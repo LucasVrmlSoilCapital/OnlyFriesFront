@@ -446,7 +446,7 @@ describe("StartPage", () => {
   test("in French, the help names the buttons of a French browser and links the French add-on page", () => {
     renderIn("fr", <StartPage userId="owner" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Comment passer la commande sur Fritzy ?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Comment passer la commande sur Fritzy\u00a0?" }));
 
     const help = within(screen.getByRole("dialog"));
     const [installTampermonkeyStep] = help.getAllByRole("listitem");

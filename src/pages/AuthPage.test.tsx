@@ -37,7 +37,7 @@ const submitAs = (buttonName: "Sign in" | "Sign up", { email, password }: typeof
   fireEvent.click(screen.getByRole("button", { name: buttonName }));
 };
 
-const switchToSignUpInFrench = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte ? S'inscrire" }));
+const switchToSignUpInFrench = () => fireEvent.click(screen.getByRole("button", { name: "Pas de compte\u00a0? S'inscrire" }));
 
 const submitInFrench = (buttonName: "Se connecter" | "S'inscrire", { email, password }: typeof camille) => {
   fireEvent.change(screen.getByLabelText("Adresse email"), { target: { value: email } });
@@ -158,7 +158,7 @@ describe("AuthPage", () => {
     expect(block.getByText("Connectez-vous pour commander.")).toBeInTheDocument();
     expect(block.getByLabelText("Adresse email")).toHaveAttribute("placeholder", "votre@email.com");
     expect(block.getByLabelText("Mot de passe")).toHaveAttribute("placeholder", "Votre mot de passe");
-    expect(block.getByRole("button", { name: "Pas de compte ? S'inscrire" })).toBeInTheDocument();
+    expect(block.getByRole("button", { name: "Pas de compte\u00a0? S'inscrire" })).toBeInTheDocument();
   });
 
   test("in French, the sign-up block shows its texts in French", async () => {
@@ -173,7 +173,7 @@ describe("AuthPage", () => {
     const block = authBlock("Créer un compte");
     expect(await block.findByRole("alert")).toHaveTextContent("Le mot de passe doit compter au moins 6 caractères.");
     expect(block.getByText("Créez votre compte pour commander.")).toBeInTheDocument();
-    expect(block.getByRole("button", { name: "Déjà un compte ? Se connecter" })).toBeInTheDocument();
+    expect(block.getByRole("button", { name: "Déjà un compte\u00a0? Se connecter" })).toBeInTheDocument();
   });
 
   test("the page is yellow, also under the awning trim of the top bar", () => {

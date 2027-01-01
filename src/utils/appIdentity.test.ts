@@ -50,7 +50,7 @@ describe("App identity", () => {
 
     expect(document.title).toBe("OnlyFries · Commander des frites ensemble");
     expect(shownDescription()).toBe(
-      "Commandez vos frites à plusieurs : créez une session, partagez son code, et chacun ajoute sa commande."
+      "Commandez vos frites à plusieurs\u00a0: créez une session, partagez son code, et chacun ajoute sa commande."
     );
   });
 

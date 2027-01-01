@@ -23,6 +23,20 @@ const getStartLanguage = (): Language => {
   return navigator.language.startsWith("fr") ? "fr" : "en";
 };
 
+type Texts = { [key: string]: string | Texts };
+
+// French puts a space before ":", "!", "?", ";" and inside « ». A line must not break there.
+const withUnbreakableSpaces = (texts: Texts): Texts => {
+  const textsByKey = Object.entries(texts).map(([key, textOrSection]) => [
+    key,
+    typeof textOrSection === "string"
+      ? textOrSection.replace(/ (?=[:!?;»])|(?<=«) /g, "\u00a0")
+      : withUnbreakableSpaces(textOrSection),
+  ]);
+
+  return Object.fromEntries(textsByKey);
+};
+
 // index.html holds the French title and description until the app starts.
 const showDocumentTexts = () => {
   document.title = i18n.t("errors.document.title");
@@ -36,7 +50,7 @@ i18n.on("languageChanged", (language) => {
 });
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, fr: { translation: fr } },
+  resources: { en: { translation: en }, fr: { translation: withUnbreakableSpaces(fr) } },
   lng: getStartLanguage(),
   // React already escapes every text it shows.
   interpolation: { escapeValue: false },

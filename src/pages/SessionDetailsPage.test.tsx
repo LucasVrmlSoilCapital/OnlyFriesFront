@@ -334,7 +334,7 @@ describe("SessionDetailsPage", () => {
     );
     renderIn("fr", <SessionDetailsPage userId="owner" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Première commande sur Fritzy ?" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Première commande sur Fritzy\u00a0?" }));
     const help = screen.getByRole("dialog");
 
     // Only a non-breaking space prevents the line break: toHaveTextContent would not tell it from a plain space.
