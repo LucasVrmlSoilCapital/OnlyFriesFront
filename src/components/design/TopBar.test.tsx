@@ -6,7 +6,7 @@ const camille = { fullName: "Camille Dupont", email: "camille@example.com", acce
 const jeanWithoutName = { email: "jean@example.com", accessoryIds: [], onOpenProfile: doNothing, onSignOut: doNothing };
 const sessionWithWorkingCopy = { code: "FRITE7", onCopy: () => Promise.resolve() };
 
-const copyLinkButtonName = "Copier le lien de la session FRITE7";
+const copyLinkButtonName = "Copy the link of session FRITE7";
 
 describe("TopBar", () => {
   afterEach(() => {
@@ -45,7 +45,7 @@ describe("TopBar", () => {
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
 
     expect(screen.getByRole("button", { name: copyLinkButtonName })).toHaveTextContent(/^Session ?FRITE7$/);
-    expect(screen.queryByRole("button", { name: "Copier" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Copy" })).not.toBeInTheDocument();
     expect(onCopy).toHaveBeenCalledTimes(1);
   });
 
@@ -57,23 +57,23 @@ describe("TopBar", () => {
     expect(within(button).getByTestId("copy-icon")).toHaveClass("h-5", "w-5");
   });
 
-  test("after a copy, the sticker Copié ! shows for 1.5 seconds and a screen reader hears Copié", async () => {
+  test("after a copy, the sticker Copied! shows for 1.5 seconds and a screen reader hears Copied", async () => {
     vi.useFakeTimers();
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
-    await screen.findByText("Copié !");
-    expect(screen.getByRole("status")).toHaveTextContent(/^Copié$/);
+    await screen.findByText("Copied!");
+    expect(screen.getByRole("status")).toHaveTextContent(/^Copied$/);
     act(() => {
       vi.advanceTimersByTime(1499);
     });
-    expect(screen.getByText("Copié !")).toBeInTheDocument();
+    expect(screen.getByText("Copied!")).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(1);
     });
 
-    expect(screen.queryByText("Copié !")).not.toBeInTheDocument();
+    expect(screen.queryByText("Copied!")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
@@ -82,7 +82,7 @@ describe("TopBar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
 
-    expect(await screen.findByText("Copié !")).toHaveClass("-rotate-3", "rounded-sticker", "border-line", "border-ink", "bg-page", "font-display");
+    expect(await screen.findByText("Copied!")).toHaveClass("-rotate-3", "rounded-sticker", "border-line", "border-ink", "bg-page", "font-display");
   });
 
   test("a second click keeps the sticker for 1.5 more seconds", async () => {
@@ -90,7 +90,7 @@ describe("TopBar", () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
-    await screen.findByText("Copié !");
+    await screen.findByText("Copied!");
     act(() => {
       vi.advanceTimersByTime(1000);
     });
@@ -100,7 +100,7 @@ describe("TopBar", () => {
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.getByText("Copié !")).toBeInTheDocument();
+    expect(screen.getByText("Copied!")).toBeInTheDocument();
   });
 
   test("a copy presses the block down and pops the sticker, which fades out when it leaves", async () => {
@@ -108,7 +108,7 @@ describe("TopBar", () => {
     expect(screen.getByTestId("session-block")).not.toHaveClass("motion-safe:animate-block-press");
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
-    const sticker = await screen.findByText("Copié !");
+    const sticker = await screen.findByText("Copied!");
 
     expect(screen.getByTestId("session-block")).toHaveClass("motion-safe:animate-block-press");
     expect(sticker).toHaveClass("motion-safe:animate-sticker-pop-and-fade");
@@ -118,9 +118,9 @@ describe("TopBar", () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
-    const sticker = await screen.findByText("Copié !");
+    const sticker = await screen.findByText("Copied!");
 
-    // jsdom ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
+    // jsdom does not read media queries: an animation without motion-safe would also play with reduced motion.
     const animationsWithReducedMotion = [...Array.from(screen.getByTestId("session-block").classList), ...Array.from(sticker.classList)].filter(
       (className) => className.startsWith("animate-")
     );
@@ -130,21 +130,21 @@ describe("TopBar", () => {
   test("a second click plays the animation again", async () => {
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
-    const firstSticker = await screen.findByText("Copié !");
+    const firstSticker = await screen.findByText("Copied!");
     const firstBlock = screen.getByTestId("session-block");
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
 
-    // Une animation CSS ne repart que sur un nouvel élément.
-    await waitFor(() => expect(screen.getByText("Copié !")).not.toBe(firstSticker));
+    // A CSS animation only restarts on a new element.
+    await waitFor(() => expect(screen.getByText("Copied!")).not.toBe(firstSticker));
     expect(screen.getByTestId("session-block")).not.toBe(firstBlock);
   });
 
   test("a sticker shown from the start does not move", () => {
     render(<TopBar person={jeanWithoutName} session={{ ...sessionWithWorkingCopy, isLinkInitiallyCopied: true }} onGoToStartPage={doNothing} />);
 
-    expect(screen.getByText("Copié !")).not.toHaveClass("animate-sticker-fade");
-    expect(screen.getByText("Copié !")).not.toHaveClass("motion-safe:animate-sticker-pop-and-fade");
+    expect(screen.getByText("Copied!")).not.toHaveClass("animate-sticker-fade");
+    expect(screen.getByText("Copied!")).not.toHaveClass("motion-safe:animate-sticker-pop-and-fade");
     expect(screen.getByTestId("session-block")).not.toHaveClass("motion-safe:animate-block-press");
   });
 
@@ -156,7 +156,7 @@ describe("TopBar", () => {
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await waitFor(() => expect(consoleError).toHaveBeenCalled());
 
-    expect(screen.queryByText("Copié !")).not.toBeInTheDocument();
+    expect(screen.queryByText("Copied!")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
@@ -210,16 +210,16 @@ describe("TopBar", () => {
     expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "OnlyFries" })]);
   });
 
-  test("a click on the account button opens a block with the name, the email and Se déconnecter", () => {
+  test("a click on the account button opens a block with the name, the email and Sign out", () => {
     render(<TopBar person={camille} onGoToStartPage={doNothing} />);
-    expect(screen.queryByRole("button", { name: "Se déconnecter" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
 
-    const block = screen.getByRole("group", { name: "Mon compte" });
+    const block = screen.getByRole("group", { name: "My account" });
     expect(block).toHaveTextContent("Camille Dupont");
     expect(block).toHaveTextContent("camille@example.com");
-    expect(within(block).getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
+    expect(within(block).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Camille Dupont" })).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -229,7 +229,7 @@ describe("TopBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
 
-    expect(screen.queryByRole("group", { name: "Mon compte" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "My account" })).not.toBeInTheDocument();
   });
 
   test("a press outside the block closes it", () => {
@@ -238,7 +238,7 @@ describe("TopBar", () => {
 
     fireEvent.pointerDown(document.body);
 
-    expect(screen.queryByRole("group", { name: "Mon compte" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "My account" })).not.toBeInTheDocument();
   });
 
   test("a press inside the block leaves it open", () => {
@@ -247,25 +247,25 @@ describe("TopBar", () => {
 
     fireEvent.pointerDown(screen.getByText("camille@example.com"));
 
-    expect(screen.getByRole("group", { name: "Mon compte" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "My account" })).toBeInTheDocument();
   });
 
   test("Escape closes the block and puts the focus back on the account button", () => {
     render(<TopBar person={camille} onGoToStartPage={doNothing} />);
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
 
-    fireEvent.keyDown(screen.getByRole("button", { name: "Se déconnecter" }), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "Sign out" }), { key: "Escape" });
 
-    expect(screen.queryByRole("group", { name: "Mon compte" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "My account" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Camille Dupont" })).toHaveFocus();
   });
 
-  test("a click on Se déconnecter asks to sign the person out", () => {
+  test("a click on Sign out asks to sign the person out", () => {
     const onSignOut = vi.fn();
     render(<TopBar person={{ ...jeanWithoutName, onSignOut }} onGoToStartPage={doNothing} />);
     fireEvent.click(screen.getByRole("button", { name: "jean@example.com" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Se déconnecter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
 
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });

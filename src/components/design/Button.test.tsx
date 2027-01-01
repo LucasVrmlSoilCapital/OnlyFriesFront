@@ -35,7 +35,7 @@ describe("Button", () => {
 
     fireEvent.click(button);
 
-    expect(within(button).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(within(button).getByRole("status", { name: "Loading" })).toBeInTheDocument();
     expect(onClick).not.toHaveBeenCalled();
   });
 

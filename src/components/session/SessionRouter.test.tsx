@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SessionRouter } from "./SessionRouter";
 import { getSession, joinSession } from "../../api/sessions";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../../testLanguage";
 
 vi.mock("../../api/sessions");
 vi.mock("../../pages/OrderPage", () => ({
@@ -23,6 +24,8 @@ const renderSessionPage = (sessionCode: string) => {
 
   return render(<SessionRouter user={{ id: "ada" }} />);
 };
+
+runTestsInFrench();
 
 describe("SessionRouter", () => {
   test("a session code the backend does not know shows an error, not the menu", async () => {

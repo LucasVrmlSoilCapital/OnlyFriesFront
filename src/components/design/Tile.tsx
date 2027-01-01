@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { formatPrice } from "../../utils/formatPrice";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
@@ -12,30 +13,34 @@ interface TileProps {
   onAdd: () => void;
 }
 
-// Une rangée sur téléphone, une tuile à partir de 640px : les mêmes éléments, placés sur une autre grille.
+// A row on a phone, a tile from 640px: the same elements, placed on another grid.
 const TILE_LAYOUT_CLASSES =
   "grid grid-cols-[auto_1fr_auto_auto] items-center gap-tight overflow-hidden pr-tight sm:grid-cols-[1fr_auto] sm:grid-rows-[auto_1fr_auto] sm:pr-0 sm:pb-inside";
 
-export const Tile: React.FC<TileProps> = ({ name, price, options, imageUrl, onAdd }) => (
-  <article aria-label={name} className={`${TILE_LAYOUT_CLASSES} ${BLOCK_CLASSES} font-body text-body text-ink`}>
-    <PictureFrame imageUrl={imageUrl} />
-    <div className="sm:col-span-2 sm:self-start sm:px-inside">
-      <p className="font-medium">{name}</p>
-      {options && <p className="text-note">{options}</p>}
-    </div>
-    <span className={`justify-self-start sm:ml-inside ${STICKER_CLASSES}`}>
-      {formatPrice(price)}
-    </span>
-    <div className="sm:pr-inside">
-      <Button shape="round" aria-label={`Ajouter ${name}`} onClick={onAdd}>
-        +
-      </Button>
-    </div>
-  </article>
-);
+export const Tile: React.FC<TileProps> = ({ name, price, options, imageUrl, onAdd }) => {
+  const { t } = useTranslation();
 
-// Le cadre garde la même forme pour toutes les images : chaque image est recadrée pour le remplir, quel que soit le fond de l'image.
-// Sans image, la mascotte en clair remplit le cadre.
+  return (
+    <article aria-label={name} className={`${TILE_LAYOUT_CLASSES} ${BLOCK_CLASSES} font-body text-body text-ink`}>
+      <PictureFrame imageUrl={imageUrl} />
+      <div className="sm:col-span-2 sm:self-start sm:px-inside">
+        <p className="font-medium">{name}</p>
+        {options && <p className="text-note">{options}</p>}
+      </div>
+      <span className={`justify-self-start sm:ml-inside ${STICKER_CLASSES}`}>
+        {formatPrice(price)}
+      </span>
+      <div className="sm:pr-inside">
+        <Button shape="round" aria-label={t("common.tile.add", { name })} onClick={onAdd}>
+          +
+        </Button>
+      </div>
+    </article>
+  );
+};
+
+// The frame keeps the same shape for every picture: each one is cropped to fill it, whatever its background.
+// With no picture, the faded mascot fills the frame.
 const PictureFrame: React.FC<{ imageUrl?: string }> = ({ imageUrl }) => (
   <div
     data-testid="tile-frame"

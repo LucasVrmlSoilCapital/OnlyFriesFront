@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NotFoundPage } from "./NotFoundPage";
+import { runTestsInFrench } from "../testLanguage";
 
 const mockNavigate = vi.fn();
 
@@ -9,6 +10,8 @@ vi.mock(
     useNavigate: () => mockNavigate,
   })
 );
+
+runTestsInFrench();
 
 describe("NotFoundPage", () => {
   test("a yellow page says the address does not exist, with the lost mascot and no 404", () => {

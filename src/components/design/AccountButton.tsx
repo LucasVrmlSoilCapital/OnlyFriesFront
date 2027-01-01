@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { Button } from "./Button";
 import { FOCUS_CLASSES } from "./focusClasses";
@@ -13,7 +14,7 @@ export interface AccountButtonProps {
   isBlockInitiallyOpen?: boolean;
 }
 
-/** L'image de la personne : un clic ouvre son bloc, un appui en dehors ou Échap le ferme. */
+/** The person's picture: a click opens their block, a press outside or Escape closes it. */
 export const AccountButton: React.FC<AccountButtonProps> = ({
   fullName,
   email,
@@ -22,6 +23,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
   onSignOut,
   isBlockInitiallyOpen = false,
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(isBlockInitiallyOpen);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -43,7 +45,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
       }
     };
 
-    // pointerdown et non mousedown : sur iPhone, un appui sur le fond de page n'envoie pas mousedown.
+    // pointerdown, not mousedown: on iPhone, a press on the page background sends no mousedown.
     document.addEventListener("pointerdown", closeOnOutsidePress);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -53,7 +55,7 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
   }, [isOpen]);
 
   const closeAndOpenProfile = () => {
-    // Le bouton « Mon profil » disparaît avec le bloc : la fenêtre rendra le focus à l'image.
+    // The profile button leaves with the block: the window will give the focus back to the picture.
     buttonRef.current?.focus();
     setIsOpen(false);
     onOpenProfile();
@@ -74,17 +76,17 @@ export const AccountButton: React.FC<AccountButtonProps> = ({
       {isOpen && (
         <div
           role="group"
-          aria-label="Mon compte"
+          aria-label={t("common.account.title")}
           className={`absolute right-0 top-full z-10 mt-tight w-max max-w-[min(20rem,calc(100vw-2rem))] space-y-tight p-inside text-left ${BLOCK_CLASSES}`}
         >
           {trimmedName && <p className="break-words font-bold">{trimmedName}</p>}
           <p className="break-all text-note">{email}</p>
           <div className="flex flex-col items-start gap-tight">
             <Button variant="secondary" onClick={closeAndOpenProfile}>
-              Mon profil
+              {t("common.account.profile")}
             </Button>
             <Button variant="secondary" onClick={onSignOut}>
-              Se déconnecter
+              {t("common.account.signOut")}
             </Button>
           </div>
         </div>

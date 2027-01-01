@@ -5,7 +5,7 @@ describe("WelcomeMascot", () => {
   test("the mascot is announced as an image of it waving", () => {
     render(<WelcomeMascot />);
 
-    expect(screen.getByRole("img", { name: "Bintje salue de la main" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje is waving" })).toBeInTheDocument();
   });
 
   test("only the raised arm waves, around its shoulder, when motion is not reduced", () => {

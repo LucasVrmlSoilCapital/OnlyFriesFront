@@ -1,22 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Tile } from "./Tile";
-import { runTestsInFrench } from "../../testLanguage";
-
-runTestsInFrench();
 
 describe("Tile", () => {
   test("the tile shows the name of the item and its price on a sticker", () => {
     render(<Tile name="Grand cornet" price={3.3} onAdd={vi.fn()} />);
 
     expect(screen.getByText("Grand cornet")).toBeInTheDocument();
-    expect(screen.getByText("3,30 €")).toHaveClass("rounded-sticker", "border-line", "border-ink", "font-display");
+    expect(screen.getByText("€3.30")).toHaveClass("rounded-sticker", "border-line", "border-ink", "font-display");
   });
 
   test("the add button is named after the item and a click on it adds it", () => {
     const onAdd = vi.fn();
     render(<Tile name="Grand cornet" price={3.3} onAdd={onAdd} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ajouter Grand cornet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Grand cornet" }));
 
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
@@ -25,7 +22,7 @@ describe("Tile", () => {
     render(<Tile name="Chicken burger" options="Suppléments au choix" price={4} onAdd={vi.fn()} />);
 
     expect(screen.getByText("Suppléments au choix")).toHaveClass("text-note");
-    expect(screen.getByRole("article")).toHaveTextContent("Chicken burgerSuppléments au choix4,00 €");
+    expect(screen.getByRole("article")).toHaveTextContent("Chicken burgerSuppléments au choix€4.00");
   });
 
   test("the picture fills a paper frame, square on a phone and 4 by 3 from 640px", () => {

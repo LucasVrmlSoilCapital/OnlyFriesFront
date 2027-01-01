@@ -7,6 +7,7 @@ import { GameWindow } from "./GameWindow";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
 import { findPlayButton, waitForGameCode } from "./testGameCode";
 import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
+import { runTestsInFrench } from "../../testLanguage";
 
 let mockAudio: FakeAudio;
 vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
@@ -33,12 +34,12 @@ beforeEach(() => {
   vi.mocked(getSessionPodium).mockReset().mockResolvedValue([]);
   vi.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
   vi.mocked(sendGameScore).mockReset().mockResolvedValue(scoreboards);
-  // Sans réponse : seuls les tests du classement complet en donnent une.
+  // No answer: only the tests of the full scoreboard give one.
   vi.mocked(getFullScoreboard).mockReset().mockReturnValue(new Promise(() => {}));
 });
 
-// jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
-// Chaque scène montée reçoit un numéro : une nouvelle partie se reconnaît à une nouvelle scène.
+// jsdom does not draw: the stage is replaced by a fake game that the test moves forward.
+// Each mounted stage gets a number: a new game is recognized by a new stage.
 let mockStageCount = 0;
 const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
@@ -191,7 +192,7 @@ const loseAt840 = () => {
   fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
 };
 
-// Un écran dont le test change la largeur : il prévient ceux qui écoutent, comme le navigateur.
+// A screen whose width the test changes: it tells its listeners, like the browser does.
 const givenResizableScreen = () => {
   let isPlayable = true;
   const listeners = new Set<() => void>();
@@ -211,6 +212,8 @@ const givenResizableScreen = () => {
     },
   };
 };
+
+runTestsInFrench();
 
 describe("GameLauncher", () => {
   beforeEach(() => {
@@ -234,7 +237,7 @@ describe("GameLauncher", () => {
     expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
   });
 
-  // Dans certains navigateurs, un clic ne donne pas le focus au bouton. Dans jsdom non plus.
+  // In some browsers a click does not give the button the focus. Neither does it in jsdom.
   test("closing the game window gives the focus back to its button", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     const button = screen.getByRole("button", { name: "Jouer en attendant" });
@@ -630,7 +633,7 @@ describe("GameWindow", () => {
 
     expect(screen.getByTestId("magazine")).toHaveTextContent("Recharge…");
     expect(screen.getByRole("meter", { name: "Ketchup" })).toHaveAttribute("aria-valuetext", "Recharge en cours");
-    // De 6 tirs sur 24, la moitié du chemin vers le pot plein.
+    // From 6 shots out of 24, half of the way to the full pot.
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.625)" });
   });
 

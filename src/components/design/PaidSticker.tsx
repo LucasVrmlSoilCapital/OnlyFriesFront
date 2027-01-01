@@ -1,8 +1,9 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 
-// La pastille « Payé » est posée de travers sur le coin de son bloc parent, qui doit avoir la classe `relative`.
-// Elle reste affichée, car elle donne le statut de la commande.
+// The paid sticker is tilted on the corner of its parent block, which needs the class `relative`.
+// It stays shown, because it gives the status of the order.
 const paidStickerVariants = cva(
   "absolute -right-2 -top-4 z-10 -rotate-6 rounded-sticker border-line border-ink bg-ok px-inside font-display text-heading uppercase text-white shadow-hard-sm",
   {
@@ -19,6 +20,8 @@ interface PaidStickerProps {
   animation: "played" | "none";
 }
 
-export const PaidSticker: React.FC<PaidStickerProps> = ({ animation }) => (
-  <span className={paidStickerVariants({ animation })}>Payé</span>
-);
+export const PaidSticker: React.FC<PaidStickerProps> = ({ animation }) => {
+  const { t } = useTranslation();
+
+  return <span className={paidStickerVariants({ animation })}>{t("common.paid")}</span>;
+};

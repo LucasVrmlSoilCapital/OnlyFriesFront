@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
+import { runTestsInFrench } from "./testLanguage";
 
 vi.mock("./api/supabase", () => ({ supabase: {} }));
 vi.mock("./contexts/AuthContext", () => ({
@@ -26,12 +27,14 @@ vi.mock(
   })
 );
 
-// Aucune route de ce test n'a ce chemin : la page reste vide et seule la barre du haut s'affiche.
+// No route of this test has this path: the page stays empty and only the top bar shows.
 const sessionPath = "/session/FRITE7";
+
+runTestsInFrench();
 
 describe("App", () => {
   beforeEach(() => {
-    // jsdom n'a pas de matchMedia : ici l'écran peut jouer.
+    // jsdom has no matchMedia: here the screen can play.
     window.matchMedia = () =>
       ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList;
     mockUser = null;

@@ -7,6 +7,7 @@ import { NICKNAME_MAX_LENGTH as backendNicknameMaxLength } from "../../../supaba
 import { drawnLayersOf } from "../design/testPictureLayers";
 import { AppTopBar } from "../layout";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../../testLanguage";
 
 vi.mock("../../api/supabase", () => ({
   supabase: { auth: { getSession: vi.fn(), onAuthStateChange: vi.fn(), updateUser: vi.fn() } },
@@ -22,7 +23,7 @@ vi.mock(
 
 const auth = supabase.auth as unknown as Record<"getSession" | "onAuthStateChange" | "updateUser", Mock>;
 
-// Comme Supabase : après une écriture réussie, il annonce le compte mis à jour.
+// Like Supabase: after a successful write, it announces the updated account.
 const signIn = (metadata: { full_name?: string; picture_accessories?: unknown }) => {
   const user = { email: "camille@example.com", user_metadata: metadata };
   let announceAccount: (event: string, session: unknown) => void = () => {};
@@ -68,6 +69,8 @@ const typeAndSaveNickname = (nickname: string) => {
 };
 
 const waitForWindowToClose = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+runTestsInFrench();
 
 describe("the picture in the top bar", () => {
   test("the account button shows the picture saved in the account", async () => {
@@ -318,7 +321,7 @@ describe("the picture in the profile window", () => {
 
     await openProfile("Camille");
 
-    // Le navigateur passe d'un bouton radio à l'autre avec les flèches quand ils ont le même attribut name.
+    // The browser moves between radio buttons with the arrow keys when they have the same name attribute.
     const radioNameAttributesPerAccessoryGroup = ["Couvre-chef", "Lunettes", "Visage", "Fond"].map(radioNameAttributesOf);
     const nameAttributeCounts = radioNameAttributesPerAccessoryGroup.map((nameAttributes) => nameAttributes.length);
     const distinctNameAttributes = new Set(radioNameAttributesPerAccessoryGroup.flat());

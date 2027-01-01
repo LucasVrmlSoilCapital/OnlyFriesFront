@@ -1,6 +1,8 @@
 import React, { Fragment, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 import motion from "../../config/motion.json";
+import { i18n } from "../../i18n";
 import { AccountButton, type AccountButtonProps } from "./AccountButton";
 import { BLOCK_CLASSES } from "./blockClasses";
 import { FOCUS_CLASSES } from "./focusClasses";
@@ -24,7 +26,7 @@ const sessionBlockVariants = cva(`flex items-center gap-tight px-inside text-lef
   },
 });
 
-// Avec les mouvements réduits, la pastille garde seulement le fondu de son départ.
+// With reduced motion, the sticker only keeps the fade of its exit.
 const copiedStickerVariants = cva(`absolute -bottom-3 -right-12 whitespace-nowrap shadow-hard-sm ${STICKER_CLASSES}`, {
   variants: {
     animation: {
@@ -46,7 +48,8 @@ interface TopBarProps {
   session?: SessionInBar;
 }
 
-export const getCopyLinkButtonName = (sessionCode: string): string => `Copier le lien de la session ${sessionCode}`;
+export const getCopyLinkButtonName = (sessionCode: string): string =>
+  i18n.t("common.topBar.copySessionLink", { code: sessionCode });
 
 export const TopBar: React.FC<TopBarProps> = ({ person, session, onGoToStartPage }) => (
   <div className="font-body text-body text-ink">
@@ -59,7 +62,7 @@ export const TopBar: React.FC<TopBarProps> = ({ person, session, onGoToStartPage
   </div>
 );
 
-// Sur téléphone, le code de la session prend la place du nom, qui reste lu par un lecteur d'écran.
+// On a phone, the session code takes the place of the name, which a screen reader still reads.
 const Brand: React.FC<{ hasSession: boolean; onClick: () => void }> = ({ hasSession, onClick }) => (
   <button type="button" onClick={onClick} className={`flex items-center gap-tight self-stretch px-tight ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}>
     <img src="/mascot/rest.svg" alt="" data-testid="top-bar-mascot" className="h-11 w-11" />
@@ -68,8 +71,9 @@ const Brand: React.FC<{ hasSession: boolean; onClick: () => void }> = ({ hasSess
 );
 
 const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCopied = false }) => {
+  const { t } = useTranslation();
   const [isStickerShown, setIsStickerShown] = useState(isLinkInitiallyCopied);
-  // Reste à 0 tant que rien n'est copié : un bloc et une pastille montrés d'emblée ne bougent pas.
+  // Stays at 0 until something is copied: a block and a sticker shown from the start do not move.
   const [copyCount, setCopyCount] = useState(0);
   const stickerTimer = useRef<number>(undefined);
   const animation = copyCount > 0 ? "played" : "none";
@@ -78,13 +82,13 @@ const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCop
     try {
       await onCopy();
     } catch (error) {
-      console.error("Erreur lors de la copie:", error);
+      console.error("Copy failed:", error);
       return;
     }
 
     setIsStickerShown(true);
     setCopyCount((count) => count + 1);
-    // Un nouveau clic relance le délai.
+    // A new click restarts the delay.
     window.clearTimeout(stickerTimer.current);
     stickerTimer.current = window.setTimeout(() => setIsStickerShown(false), motion.copiedStickerDurationMs);
   };
@@ -97,14 +101,14 @@ const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCop
         onClick={handleCopy}
         className={`relative flex rounded-block ${FOCUS_CLASSES}`}
       >
-        {/* La clé recrée le bloc et la pastille à chaque copie : leurs animations repartent du début. */}
+        {/* The key recreates the block and the sticker at each copy: their animations start over. */}
         <Fragment key={copyCount}>
           <span
             data-testid="session-block"
             className={sessionBlockVariants({ animation })}
           >
             <span className="flex flex-col">
-              <span className="text-note">Session</span>
+              <span className="text-note">{t("common.topBar.session")}</span>
               <span className="font-display">{code}</span>
             </span>
             <CopyIcon />
@@ -112,9 +116,9 @@ const SessionBlock: React.FC<SessionInBar> = ({ code, onCopy, isLinkInitiallyCop
           {isStickerShown && <CopiedSticker animation={animation} />}
         </Fragment>
       </button>
-      {/* La zone reste dans la page : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
+      {/* The region stays in the page: a screen reader only announces changes in a region already there. */}
       <span role="status" className="sr-only">
-        {isStickerShown ? "Copié" : ""}
+        {isStickerShown ? t("common.topBar.copied") : ""}
       </span>
     </div>
   );
@@ -127,9 +131,13 @@ const CopyIcon: React.FC = () => (
   </svg>
 );
 
-// Posée de travers sur le coin du bloc. Cachée au lecteur d'écran, qui entend « Copié » par la zone voisine.
-const CopiedSticker: React.FC<{ animation: "played" | "none" }> = ({ animation }) => (
-  <span aria-hidden="true" className={copiedStickerVariants({ animation })}>
-    Copié !
-  </span>
-);
+// Tilted on the corner of the block. Hidden from screen readers, which hear the copy from the region next to it.
+const CopiedSticker: React.FC<{ animation: "played" | "none" }> = ({ animation }) => {
+  const { t } = useTranslation();
+
+  return (
+    <span aria-hidden="true" className={copiedStickerVariants({ animation })}>
+      {t("common.topBar.copiedSticker")}
+    </span>
+  );
+};

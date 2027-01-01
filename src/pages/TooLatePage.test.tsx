@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { TooLatePage } from "./TooLatePage";
 import { getSession } from "../api/sessions";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../testLanguage";
 
 vi.mock("../api/sessions");
 
@@ -22,6 +23,8 @@ const closedSession = {
   owner_email: "owner@example.com",
   user_command: null,
 };
+
+runTestsInFrench();
 
 describe("TooLatePage", () => {
   beforeEach(() => {

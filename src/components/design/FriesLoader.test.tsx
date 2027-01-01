@@ -2,10 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { FriesLoader } from "./FriesLoader";
 
 describe("FriesLoader", () => {
-  test("the loader is a status named Chargement", () => {
+  test("the loader is a status named Loading", () => {
     render(<FriesLoader />);
 
-    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
   });
 
   test("the loader shows three yellow fries with the ink outline", () => {

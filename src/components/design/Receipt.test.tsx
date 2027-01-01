@@ -1,8 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Receipt } from "./Receipt";
-import { runTestsInFrench } from "../../testLanguage";
-
-runTestsInFrench();
 
 describe("Receipt", () => {
   test("the receipt shows its title", () => {
@@ -20,9 +17,9 @@ describe("Receipt", () => {
     render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={12.4} onRemoveLine={() => {}} />);
 
     const [cornetLine, brochetteLine] = screen.getAllByRole("listitem");
-    expect(cornetLine).toHaveTextContent("1×Grand cornetSans sel3,30 €");
+    expect(cornetLine).toHaveTextContent("1×Grand cornetSans sel€3.30");
     expect(within(cornetLine).getByText("Sans sel")).toHaveClass("block");
-    expect(brochetteLine).toHaveTextContent("2×Brochette9,00 €");
+    expect(brochetteLine).toHaveTextContent("2×Brochette€9.00");
   });
 
   test("the receipt shows the line of the Fritzy fee and the total", () => {
@@ -30,9 +27,9 @@ describe("Receipt", () => {
 
     render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={5} onRemoveLine={() => {}} />);
 
-    expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Frais de service Fritzy0,10 €");
+    expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Fritzy service fee€0.10");
     // The given total differs from the sum of the lines and the fee: the receipt does not recompute it.
-    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total5,00 €");
+    expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total€5.00");
   });
 
   test("with a fee of zero, the receipt has no fee line", () => {
@@ -47,7 +44,7 @@ describe("Receipt", () => {
     render(<Receipt title="Mon panier" lines={[]} serviceFee={0.1} total={0.1} onRemoveLine={() => {}} />);
 
     expect(screen.getByTestId("receipt-mascot")).toHaveAttribute("src", "/mascot/hungry.svg");
-    expect(screen.getByText("Votre panier est vide.")).toBeInTheDocument();
+    expect(screen.getByText("Your cart is empty.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
     expect(screen.queryByTestId("receipt-fee")).not.toBeInTheDocument();
     expect(screen.queryByTestId("receipt-total")).not.toBeInTheDocument();
@@ -57,7 +54,7 @@ describe("Receipt", () => {
     render(<Receipt title="Mon panier" lines={[]} serviceFee={0} total={0} emptyContent={<button>Recommencer</button>} />);
 
     const button = screen.getByRole("button", { name: "Recommencer" });
-    expect(screen.getByText("Votre panier est vide.").compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByText("Your cart is empty.").compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("a receipt with lines does not show the content given for an empty one", () => {
@@ -84,10 +81,10 @@ describe("Receipt", () => {
 
     render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={12.3} onRemoveLine={onRemoveLine} />);
 
-    const removeButton = screen.getByRole("button", { name: "Retirer Brochette" });
+    const removeButton = screen.getByRole("button", { name: "Remove Brochette" });
     fireEvent.click(removeButton);
 
-    expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/9,00 €×$/);
+    expect(screen.getAllByRole("listitem")[1]).toHaveTextContent(/€9\.00×$/);
     expect(onRemoveLine).toHaveBeenCalledWith("b");
   });
 
@@ -96,7 +93,7 @@ describe("Receipt", () => {
 
     render(<Receipt title="Ma commande" lines={lines} serviceFee={0} total={3.3} />);
 
-    expect(screen.getByRole("listitem")).toHaveTextContent("1×Grand cornet3,30 €");
+    expect(screen.getByRole("listitem")).toHaveTextContent("1×Grand cornet€3.30");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

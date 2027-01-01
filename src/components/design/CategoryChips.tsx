@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 import { FOCUS_CLASSES } from "./focusClasses";
 
@@ -17,8 +18,8 @@ const chipVariants = cva(
   }
 );
 
-// Sur téléphone, les chips tiennent sur une ligne qui défile. À partir de 640px, elles passent à la ligne :
-// une souris ne fait pas défiler la ligne facilement. La marge intérieure laisse voir l'ombre et le contour du focus.
+// On a phone, the chips sit on one scrolling line. From 640px they wrap, because a mouse does not scroll
+// a line easily. The padding leaves room for the shadow and the focus outline.
 const CHIP_LIST_CLASSES = "flex gap-tight overflow-x-auto p-1 [scrollbar-width:none] sm:flex-wrap";
 
 interface CategoryChipsProps {
@@ -27,14 +28,18 @@ interface CategoryChipsProps {
   onSelect: (categoryId: string | null) => void;
 }
 
-export const CategoryChips: React.FC<CategoryChipsProps> = ({ categories, selectedCategoryId, onSelect }) => (
-  <div role="group" aria-label="Catégories" className={CHIP_LIST_CLASSES}>
-    <Chip name="Tout" isSelected={selectedCategoryId === null} onClick={() => onSelect(null)} />
-    {categories.map(({ id, name }) => (
-      <Chip key={id} name={name} isSelected={selectedCategoryId === id} onClick={() => onSelect(id)} />
-    ))}
-  </div>
-);
+export const CategoryChips: React.FC<CategoryChipsProps> = ({ categories, selectedCategoryId, onSelect }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div role="group" aria-label={t("common.categories.label")} className={CHIP_LIST_CLASSES}>
+      <Chip name={t("common.categories.all")} isSelected={selectedCategoryId === null} onClick={() => onSelect(null)} />
+      {categories.map(({ id, name }) => (
+        <Chip key={id} name={name} isSelected={selectedCategoryId === id} onClick={() => onSelect(id)} />
+      ))}
+    </div>
+  );
+};
 
 const Chip: React.FC<{ name: string; isSelected: boolean; onClick: () => void }> = ({ name, isSelected, onClick }) => (
   <button
