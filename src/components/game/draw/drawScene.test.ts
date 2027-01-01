@@ -1016,6 +1016,24 @@ describe("the Fricadelle", () => {
   });
 });
 
+describe("the effects of the weapons' own upgrades", () => {
+  test("a burst of the Fricadelle spéciale is drawn", () => {
+    const burst = { type: "sauceBurst" as const, position: { x: 700, y: 500 }, radius: 70, age: 5 };
+
+    const picture = pictureAfter({ ...sceneWithoutShot, effects: [burst] });
+
+    expect(picture).not.toEqual(pictureAfter(sceneWithoutShot));
+  });
+
+  test("the push of a vegetable is drawn", () => {
+    const pushStreaks = { type: "pushStreaks" as const, positionBeforePush: { x: 660, y: 500 }, position: { x: 700, y: 500 }, age: 5 };
+
+    const picture = pictureAfter({ ...sceneWithoutShot, effects: [pushStreaks] });
+
+    expect(picture).not.toEqual(pictureAfter(sceneWithoutShot));
+  });
+});
+
 describe("a drop about to vanish", () => {
   const sceneWithDrop = (kind: DropKind, ticksLeft: number): Scene => {
     const drop = { id: 1, kind, position: { x: center.x + 200, y: center.y }, ticksLeft };

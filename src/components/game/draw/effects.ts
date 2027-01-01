@@ -52,6 +52,10 @@ const DEBRIS_COLORS = {
   endive: PALETTE.chiconLeaf,
   endiveHeart: PALETTE.chiconHeart,
 };
+// Les couleurs des morceaux qui giclent de la fricadelle spéciale : mayo, ketchup, oignon cru et viande.
+const FRICADELLE_SPECIALE_COLORS = [PALETTE.mayo, PALETTE.ketchup, PALETTE.paper, PALETTE.meat];
+// La hauteur des traits d'un légume poussé, au-dessus du sol.
+const PUSH_STREAKS_HEIGHT = 22;
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
 const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = {
   fries: null,
@@ -310,6 +314,10 @@ export const drawEffect = (ctx: Ctx, effect: Effect, frame: number) => {
       return drawBlast(ctx, effect.position, effect.radius, progress);
     case "slam":
       return drawSlam(ctx, effect.position, effect.radius, progress);
+    case "sauceBurst":
+      return drawSauceBurst(ctx, effect.position, effect.radius, progress);
+    case "pushStreaks":
+      return drawPushStreaks(ctx, effect.positionBeforePush, effect.position, progress);
     case "sparkle":
       return drawSparkle(ctx, effect.position, effect.kind, progress);
     case "wave":
@@ -772,6 +780,45 @@ const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) 
   drawBurst(ctx, position, 30, INGREDIENT_COLORS, 16, radius * FLOOR_RADIUS * 1.2, progress);
   drawPuffs(ctx, x, y - 20, progress, width);
   drawShout(ctx, "SPLOTCH !", x, y - 80 - progress * 20, 38 * Math.min(1, progress * 5), 1 - progress * progress);
+};
+
+// Une flaque qui s'étend jusqu'au bord de l'éclat, et des morceaux qui giclent.
+const drawSauceBurst = (ctx: Ctx, position: Point, radius: number, progress: number) => {
+  const { x, y } = toView(position);
+  const width = radius * FLOOR_RADIUS * Math.min(1, progress * 4);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 1 - progress;
+    },
+    () => {
+      fillShape(ctx, ellipse(x, y, width, width / 2), "rgba(255, 241, 168, 0.65)");
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 9);
+      strokeShape(ctx, ellipse(x, y, width, width / 2), 5, PALETTE.ketchup);
+    },
+  );
+  drawBurst(ctx, position, SHOT_HEIGHT, FRICADELLE_SPECIALE_COLORS, 14, radius * FLOOR_RADIUS, progress);
+};
+
+// Des traits de vitesse derrière le légume, de son ancienne place à la nouvelle, et la poussière qu'il lève.
+const drawPushStreaks = (ctx: Ctx, positionBeforePush: Point, position: Point, progress: number) => {
+  const start = toView(positionBeforePush, PUSH_STREAKS_HEIGHT);
+  const end = toView(position, PUSH_STREAKS_HEIGHT);
+
+  withTransform(
+    ctx,
+    () => {
+      ctx.globalAlpha = 1 - progress;
+    },
+    () =>
+      [-14, 0, 14].forEach((offset) => {
+        const streak = new Path2D(`M${start.x} ${start.y + offset}L${end.x} ${end.y + offset}`);
+        strokeShape(ctx, streak, 8);
+        strokeShape(ctx, streak, 4, PALETTE.paper);
+      }),
+  );
+  drawDust(ctx, positionBeforePush, progress);
 };
 
 const drawSparkle = (ctx: Ctx, position: Point, kind: DropKind, progress: number) => {

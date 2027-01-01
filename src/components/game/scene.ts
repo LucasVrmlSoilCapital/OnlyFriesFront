@@ -57,6 +57,8 @@ type EffectContent =
   | { type: "splash"; position: Point; splat: SplatKind }
   | { type: "blast"; position: Point; radius: number }
   | { type: "slam"; position: Point; radius: number }
+  | { type: "sauceBurst"; position: Point; radius: number }
+  | { type: "pushStreaks"; positionBeforePush: Point; position: Point }
   | { type: "sparkle"; position: Point; kind: DropKind }
   | { type: "wave"; wave: number }
   | { type: "boss"; bosses: BossKind[] }
@@ -101,6 +103,8 @@ export const EFFECT_TICKS: Record<Effect["type"], number> = {
   splash: 22,
   blast: 36,
   slam: 36,
+  sauceBurst: 24,
+  pushStreaks: 14,
   peel: 30,
   shedding: 70,
   sparkle: 30,
@@ -291,6 +295,10 @@ const effectsOf = (event: GameEvent): Effect[] => {
         { type: "blast", position: event.position, radius: event.radius, age: 0 },
         { type: "shake", age: 0 },
       ];
+    case "fricadelleBurst":
+      return [{ type: "sauceBurst", position: event.position, radius: event.radius, age: 0 }];
+    case "enemyPushed":
+      return [{ type: "pushStreaks", positionBeforePush: event.positionBeforePush, position: event.position, age: 0 }];
     case "pickup":
       return [{ type: "sparkle", position: event.position, kind: event.kind, age: 0 }];
     case "waveStart":

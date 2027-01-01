@@ -1,6 +1,6 @@
 import { createEnemy } from "../../game/enemies";
 import { CORN_GUN, DROPS, ENEMIES, GameState, Jump, KETCHUP, sightCenter, TickInput, UPGRADES } from "../../game";
-import { addDrop, addEnemy, gameWithPlayerAt, gameWithWeapon, IDLE } from "../../game/testGames";
+import { addDrop, addEnemy, gameWithPlayerAt, gameWithUpgrades, gameWithWeapon, IDLE } from "../../game/testGames";
 import { cameraOrigin } from "./camera";
 import { createControls } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
@@ -359,6 +359,44 @@ describe("the traces of the fight", () => {
 
     expect(beaten.effects.map((effect) => effect.type)).toContain("vanish");
     expect(later.effects.map((effect) => effect.type)).not.toContain("vanish");
+  });
+});
+
+describe("what the weapons' own upgrades show", () => {
+  const effectTypesOf = (scene: Scene) => scene.effects.map((effect) => effect.type);
+
+  test("the Fricadelle spéciale that bursts splashes sauce as far as it hurts", () => {
+    const game = gameWithUpgrades(gameWithPlayerAt(center), { fricadelle: 1, fricadelleSpeciale: 1 });
+    const thrown = play(sceneOf(game), 1, { ...IDLE, shootAt: east });
+
+    const scene = play(thrown, UPGRADES.fricadelle.reach / UPGRADES.fricadelle.speed);
+
+    const farEnd = { x: center.x + UPGRADES.fricadelle.reach, y: center.y };
+    expect(scene.effects).toContainEqual({ type: "sauceBurst", position: farEnd, radius: UPGRADES.fricadelleSpeciale.burstRadius, age: 0 });
+  });
+
+  test("a vegetable pushed back by a fork leaves a trail from where it stood", () => {
+    const start = addEnemy(gameWithUpgrades(gameWithPlayerAt(center), { picAFrites: 1, forkPush: 1 }), "onion", { x: 600, y: 500 });
+    const fired = play(sceneOf(start), 1, { ...IDLE, shootAt: east });
+
+    let scene = fired;
+    for (let tick = 0; tick < 10 && !effectTypesOf(scene).includes("pushStreaks"); tick++) {
+      scene = play(scene, 1);
+    }
+
+    const [onion] = scene.game.enemies;
+    const positionBeforePush = { x: onion.position.x - UPGRADES.forkPush.distance, y: onion.position.y };
+    expect(scene.effects).toContainEqual({ type: "pushStreaks", positionBeforePush, position: onion.position, age: 0 });
+  });
+
+  test("a boss hit by a fork leaves no trail", () => {
+    const start = addEnemy(gameWithUpgrades(gameWithPlayerAt(center), { picAFrites: 1, forkPush: 1 }), "sprout", { x: 600, y: 500 });
+    const fired = play(sceneOf(start), 1, { ...IDLE, shootAt: east });
+
+    const scene = play(fired, 5);
+
+    expect(scene.game.enemies[0].health).toBeLessThan(ENEMIES.sprout.health);
+    expect(effectTypesOf(scene)).not.toContain("pushStreaks");
   });
 });
 
