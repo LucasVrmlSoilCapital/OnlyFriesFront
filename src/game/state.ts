@@ -370,6 +370,8 @@ export interface GameState {
    * choix n'est dû.
    */
   upgradeOfferTicks: number | null;
+  /** Les cartes entre lesquelles le joueur choisit, vide quand aucun choix n'est dû. */
+  upgradeOffer: UpgradeKind[];
   cholesterolScore: number;
   isOver: boolean;
 }

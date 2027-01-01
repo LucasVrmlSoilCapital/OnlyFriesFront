@@ -15,15 +15,16 @@ export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefin
   const offeredBurgers = kind === "blast" ? UPGRADES.blast.offeredBurgers : 0;
   const player = { ...state.player, burgerCount: state.player.burgerCount + offeredBurgers };
 
-  return { ...state, player, upgrades, upgradeOfferTicks: null };
+  return { ...state, player, upgrades, upgradeOfferTicks: null, upgradeOffer: [] };
 };
 
 /** Battre le dernier boss encore debout donne droit à une amélioration, proposée un moment plus tard. */
 export const offerUpgrade = (state: GameState): StepResult => {
   const bosses = state.enemies.filter(({ kind }) => ENEMIES[kind].isBoss);
   const isLastBossDefeated = bosses.length > 0 && bosses.every(({ health }) => health <= 0);
-  if (isLastBossDefeated && UPGRADE_KINDS.some((kind) => canChooseUpgrade(state.upgrades, kind))) {
-    return { state: { ...state, upgradeOfferTicks: UPGRADES.offerDelayTicks }, events: [] };
+  const takableKinds = UPGRADE_KINDS.filter((kind) => canChooseUpgrade(state.upgrades, kind));
+  if (isLastBossDefeated && takableKinds.length > 0) {
+    return { state: { ...state, upgradeOfferTicks: UPGRADES.offerDelayTicks, upgradeOffer: takableKinds }, events: [] };
   }
   if (state.upgradeOfferTicks === null) {
     return { state, events: [] };

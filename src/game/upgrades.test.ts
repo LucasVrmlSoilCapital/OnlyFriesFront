@@ -30,6 +30,14 @@ describe("after a boss is beaten", () => {
     expect(later).toEqual(waiting);
   });
 
+  test("the offer holds only the cards the player can still take", () => {
+    const game = { ...bossAboutToFall(), upgrades: { multiShot: 0, blast: 0, sprint: 2 } };
+
+    const { state } = play(game, 30, { ...IDLE, shootAt: east });
+
+    expect([...state.upgradeOffer].sort()).toEqual(["blast", "multiShot"]);
+  });
+
   test("the picked upgrade is kept and the game goes on", () => {
     const waiting = play(beatTheBoss(), UPGRADES.offerDelayTicks).state;
 
