@@ -1,29 +1,70 @@
 import { existsSync, readFileSync } from "fs";
 import colors from "../config/colors.json";
+import { i18n } from "../i18n";
 
-// Le test lit les sources de la page : index.html à la racine, les fichiers servis tels quels dans public/.
+// The test reads the sources of the page: index.html at the root, and the files served as they are in public/.
 const readIndexPage = () => new DOMParser().parseFromString(readFileSync("index.html", "utf8"), "text/html");
 const readManifest = () => JSON.parse(readFileSync("public/manifest.json", "utf8"));
 
-// Un PNG donne sa largeur et sa hauteur dans les octets 16 à 23.
+// A PNG holds its width and height in bytes 16 to 23.
 const readPngSize = (file: string) => {
   const png = readFileSync(`public/${file}`);
   return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
 };
 
+const openIndexPage = () => {
+  document.head.innerHTML = readIndexPage().head.innerHTML;
+};
+
+const shownDescription = () => document.querySelector('meta[name="description"]')?.getAttribute("content");
+
 describe("App identity", () => {
-  test("the tab is titled OnlyFries then what the page is for", () => {
+  test("before the app starts, the tab is titled OnlyFries then what the page is for, in French", () => {
     const page = readIndexPage();
 
     expect(page.title).toBe("OnlyFries · Commander des frites ensemble");
   });
 
-  test("the description of the page says in French what the app does", () => {
+  test("before the app starts, the description of the page says in French what the app does", () => {
     const page = readIndexPage();
 
     expect(page.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
       "Commandez vos frites à plusieurs : créez une session, partagez son code, et chacun ajoute sa commande."
     );
+  });
+
+  test("when the app is in English, the tab title and the description of the page are too", () => {
+    openIndexPage();
+
+    i18n.changeLanguage("en");
+
+    expect(document.title).toBe("OnlyFries · Order fries together");
+    expect(shownDescription()).toBe("Order your fries as a group: create a session, share its code, and everyone adds their order.");
+  });
+
+  test("a switch to French puts the tab title and the description in French", () => {
+    openIndexPage();
+    i18n.changeLanguage("en");
+
+    i18n.changeLanguage("fr");
+
+    expect(document.title).toBe("OnlyFries · Commander des frites ensemble");
+    expect(shownDescription()).toBe(
+      "Commandez vos frites à plusieurs : créez une session, partagez son code, et chacun ajoute sa commande."
+    );
+  });
+
+  test("at the start of the app, the tab title and the description take the language of the app", async () => {
+    openIndexPage();
+    localStorage.setItem("onlyfries.language", "en");
+    // The i18next package stays loaded after the module reset, with the listener of the first start. The test removes that listener, because it would set the title and description even if the second start did not.
+    i18n.off("languageChanged");
+    vi.resetModules();
+
+    await import("../i18n");
+
+    expect(document.title).toBe("OnlyFries · Order fries together");
+    expect(shownDescription()).toBe("Order your fries as a group: create a session, share its code, and everyone adds their order.");
   });
 
   test("the installed app is named OnlyFries", () => {
@@ -65,7 +106,7 @@ describe("App identity", () => {
     expect(readPngSize("icon-512.png")).toBe("512x512");
   });
 
-  test("the page is in French, its message without JavaScript included", () => {
+  test("before the app starts, the page is in French, its message without JavaScript included", () => {
     const page = readIndexPage();
 
     expect(page.documentElement.lang).toBe("fr");

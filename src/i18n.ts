@@ -23,8 +23,16 @@ const getStartLanguage = (): Language => {
   return navigator.language.startsWith("fr") ? "fr" : "en";
 };
 
+// index.html holds the French title and description until the app starts.
+const showDocumentTexts = () => {
+  document.title = i18n.t("errors.document.title");
+  // The tests that render a component have no description tag in their page.
+  document.querySelector('meta[name="description"]')?.setAttribute("content", i18n.t("errors.document.description"));
+};
+
 i18n.on("languageChanged", (language) => {
   document.documentElement.lang = language;
+  showDocumentTexts();
 });
 
 i18n.use(initReactI18next).init({

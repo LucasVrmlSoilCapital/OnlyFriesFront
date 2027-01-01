@@ -348,6 +348,10 @@ export const fr: typeof en = {
 
   // errors
   errors: {
+    document: {
+      title: "OnlyFries · Commander des frites ensemble",
+      description: "Commandez vos frites à plusieurs : créez une session, partagez son code, et chacun ajoute sa commande.",
+    },
     tooLate: {
       title: "Trop tard, les commandes sont clôturées",
       ownerClosed: "{{ownerName}} a clôturé les commandes de cette session. Rejoignez la prochaine un peu plus tôt !",

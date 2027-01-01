@@ -346,6 +346,10 @@ export const en = {
 
   // errors
   errors: {
+    document: {
+      title: "OnlyFries · Order fries together",
+      description: "Order your fries as a group: create a session, share its code, and everyone adds their order.",
+    },
     tooLate: {
       title: "Too late, the orders are closed",
       ownerClosed: "{{ownerName}} closed the orders of this session. Join the next one a bit earlier!",
