@@ -1,50 +1,52 @@
-// Les accessoires de l'image de profil. Le compte garde leurs identifiants : un identifiant publié ne change plus.
+import type { ParseKeys } from "i18next";
+
+// The accessories of the profile picture. The account keeps their ids: a published id never changes.
 export const ACCESSORY_GROUPS = [
   {
     id: "headwear",
-    name: "Couvre-chef",
-    noneName: "Aucun",
+    nameKey: "profile.accessoryGroups.headwear",
+    noneNameKey: "profile.noAccessory.headwear",
     accessories: [
-      { id: "paper-hat", name: "Calot de friteur" },
-      { id: "crown", name: "Couronne du roi de la frite" },
-      { id: "belgian-flag", name: "Petit drapeau belge" },
-      { id: "ketchup-splash", name: "Giclée de ketchup" },
+      { id: "paper-hat", nameKey: "profile.accessories.paperHat" },
+      { id: "crown", nameKey: "profile.accessories.crown" },
+      { id: "belgian-flag", nameKey: "profile.accessories.belgianFlag" },
+      { id: "ketchup-splash", nameKey: "profile.accessories.ketchupSplash" },
     ],
   },
   {
     id: "eyewear",
-    name: "Lunettes",
-    noneName: "Aucunes",
+    nameKey: "profile.accessoryGroups.eyewear",
+    noneNameKey: "profile.noAccessory.eyewear",
     accessories: [
-      { id: "onion-ring-glasses", name: "Rondelles d'oignon" },
-      { id: "sunglasses", name: "Lunettes noires" },
-      { id: "heart-glasses", name: "Cœurs au ketchup" },
-      { id: "diving-mask", name: "Masque de plongée dans l'huile" },
+      { id: "onion-ring-glasses", nameKey: "profile.accessories.onionRingGlasses" },
+      { id: "sunglasses", nameKey: "profile.accessories.sunglasses" },
+      { id: "heart-glasses", nameKey: "profile.accessories.heartGlasses" },
+      { id: "diving-mask", nameKey: "profile.accessories.divingMask" },
     ],
   },
   {
     id: "face",
-    name: "Visage",
-    noneName: "Rien",
+    nameKey: "profile.accessoryGroups.face",
+    noneNameKey: "profile.noAccessory.face",
     accessories: [
-      { id: "moustache", name: "Moustache en guidon" },
-      { id: "beard", name: "Barbe de friteur" },
-      { id: "fry-in-mouth", name: "Frite au bec" },
-      { id: "bubble-gum", name: "Bulle de chewing-gum" },
+      { id: "moustache", nameKey: "profile.accessories.moustache" },
+      { id: "beard", nameKey: "profile.accessories.beard" },
+      { id: "fry-in-mouth", nameKey: "profile.accessories.fryInMouth" },
+      { id: "bubble-gum", nameKey: "profile.accessories.bubbleGum" },
     ],
   },
   {
     id: "background",
-    name: "Fond",
-    noneName: "Crème",
+    nameKey: "profile.accessoryGroups.background",
+    noneNameKey: "profile.noAccessory.background",
     accessories: [
-      { id: "yellow-background", name: "Jaune frite" },
-      { id: "red-background", name: "Rouge ketchup" },
-      { id: "green-background", name: "Vert cornichon" },
-      { id: "awning-background", name: "Auvent de la baraque" },
+      { id: "yellow-background", nameKey: "profile.accessories.yellowBackground" },
+      { id: "red-background", nameKey: "profile.accessories.redBackground" },
+      { id: "green-background", nameKey: "profile.accessories.greenBackground" },
+      { id: "awning-background", nameKey: "profile.accessories.awningBackground" },
     ],
   },
-] as const;
+] as const satisfies readonly { id: string; nameKey: ParseKeys; noneNameKey: ParseKeys; accessories: readonly { id: string; nameKey: ParseKeys }[] }[];
 
 export type AccessoryGroupId = (typeof ACCESSORY_GROUPS)[number]["id"];
 export type AccessoryId = (typeof ACCESSORY_GROUPS)[number]["accessories"][number]["id"];

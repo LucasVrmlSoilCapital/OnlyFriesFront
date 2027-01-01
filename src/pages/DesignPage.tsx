@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BLOCK_CLASSES } from "../components/design/blockClasses";
 import {
   AsleepMascot,
@@ -371,27 +372,31 @@ const MascotSection: React.FC = () => (
   </DesignSection>
 );
 
-const ProfilePictureSection: React.FC = () => (
-  <DesignSection title="Image de profil">
-    <div className="space-y-between">
-      <ComponentStateList title="Sans accessoire">
-        <ProfilePictureCard name="picture-plain" state="La tête seule" accessoryIds={[]} />
-      </ComponentStateList>
-      {ACCESSORY_GROUPS.map((group) => (
-        <ComponentStateList key={group.id} title={group.name}>
-          {group.accessories.map(({ id, name }) => (
-            <ProfilePictureCard key={id} name={`picture-${id}`} state={name} accessoryIds={[id]} />
+const ProfilePictureSection: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <DesignSection title="Image de profil">
+      <div className="space-y-between">
+        <ComponentStateList title="Sans accessoire">
+          <ProfilePictureCard name="picture-plain" state="La tête seule" accessoryIds={[]} />
+        </ComponentStateList>
+        {ACCESSORY_GROUPS.map((group) => (
+          <ComponentStateList key={group.id} title={t(group.nameKey)}>
+            {group.accessories.map(({ id, nameKey }) => (
+              <ProfilePictureCard key={id} name={`picture-${id}`} state={t(nameKey)} accessoryIds={[id]} />
+            ))}
+          </ComponentStateList>
+        ))}
+        <ComponentStateList title="Ensemble">
+          {PROFILE_PICTURE_COMBINATIONS.map(({ name, accessoryIds }, combinationIndex) => (
+            <ProfilePictureCard key={name} name={`picture-combination-${combinationIndex + 1}`} state={name} accessoryIds={accessoryIds} />
           ))}
         </ComponentStateList>
-      ))}
-      <ComponentStateList title="Ensemble">
-        {PROFILE_PICTURE_COMBINATIONS.map(({ name, accessoryIds }, combinationIndex) => (
-          <ProfilePictureCard key={name} name={`picture-combination-${combinationIndex + 1}`} state={name} accessoryIds={accessoryIds} />
-        ))}
-      </ComponentStateList>
-    </div>
-  </DesignSection>
-);
+      </div>
+    </DesignSection>
+  );
+};
 
 // La taille de la barre du haut, puis une grande taille.
 const ProfilePictureCard: React.FC<{ name: string; state: string; accessoryIds: AccessoryId[] }> = ({ name, state, accessoryIds }) => (

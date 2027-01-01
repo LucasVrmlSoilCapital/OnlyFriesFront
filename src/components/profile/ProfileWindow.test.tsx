@@ -57,6 +57,11 @@ const largePicture = () => screen.getByRole("img", { name: "Your picture" });
 const choice = (groupName: string, choiceName: string) =>
   within(screen.getByRole("group", { name: groupName })).getByRole("radio", { name: choiceName });
 
+const choiceNamesOf = (groupName: string) => {
+  const radios = within(screen.getByRole("group", { name: groupName })).getAllByRole("radio");
+  return radios.map((radio) => radio.getAttribute("aria-label"));
+};
+
 const radioNameAttributesOf = (groupName: string) => {
   const radios = within(screen.getByRole("group", { name: groupName })).getAllByRole("radio");
   return Array.from(new Set(radios.map((radio) => radio.getAttribute("name"))));
@@ -245,7 +250,7 @@ describe("saving the picture", () => {
     renderTopBar();
     await openProfile("Camille");
 
-    fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
+    fireEvent.click(choice("Headwear", "Fry cook cap"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitForWindowToClose();
@@ -262,7 +267,7 @@ describe("saving the picture", () => {
     renderTopBar();
     await openProfile("Camille");
 
-    fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
+    fireEvent.click(choice("Headwear", "Fry cook cap"));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(auth.updateUser).not.toHaveBeenCalled();
@@ -271,7 +276,7 @@ describe("saving the picture", () => {
 
     await openProfile("Camille");
 
-    expect(choice("Couvre-chef", "Aucun")).toBeChecked();
+    expect(choice("Headwear", "None")).toBeChecked();
   });
 });
 
@@ -283,10 +288,10 @@ describe("the picture in the profile window", () => {
     await openProfile("Camille");
 
     expect(drawnLayersOf(largePicture())).toEqual(["layer-red-background", "layer-head", "layer-crown"]);
-    expect(choice("Couvre-chef", "Couronne du roi de la frite")).toBeChecked();
-    expect(choice("Lunettes", "Aucunes")).toBeChecked();
-    expect(choice("Visage", "Rien")).toBeChecked();
-    expect(choice("Fond", "Rouge ketchup")).toBeChecked();
+    expect(choice("Headwear", "Crown of the fry king")).toBeChecked();
+    expect(choice("Glasses", "None")).toBeChecked();
+    expect(choice("Face", "Nothing")).toBeChecked();
+    expect(choice("Background", "Ketchup red")).toBeChecked();
   });
 
   test("picking a choice changes the large picture at once", async () => {
@@ -294,8 +299,8 @@ describe("the picture in the profile window", () => {
     renderTopBar();
     await openProfile("Camille");
 
-    fireEvent.click(choice("Couvre-chef", "Calot de friteur"));
-    fireEvent.click(choice("Visage", "Moustache en guidon"));
+    fireEvent.click(choice("Headwear", "Fry cook cap"));
+    fireEvent.click(choice("Face", "Handlebar moustache"));
 
     expect(drawnLayersOf(largePicture())).toEqual(["layer-head", "layer-moustache", "layer-paper-hat"]);
   });
@@ -305,7 +310,7 @@ describe("the picture in the profile window", () => {
     renderTopBar();
     await openProfile("Camille");
 
-    fireEvent.click(choice("Couvre-chef", "Aucun"));
+    fireEvent.click(choice("Headwear", "None"));
 
     expect(drawnLayersOf(largePicture())).toEqual(["layer-head", "layer-sunglasses"]);
   });
@@ -316,9 +321,10 @@ describe("the picture in the profile window", () => {
 
     await openProfile("Camille");
 
-    const radios = within(screen.getByRole("group", { name: "Couvre-chef" })).getAllByRole("radio");
-    const radioNames = radios.map((radio) => radio.getAttribute("aria-label"));
-    expect(radioNames).toEqual(["Aucun", "Calot de friteur", "Couronne du roi de la frite", "Petit drapeau belge", "Giclée de ketchup"]);
+    expect(choiceNamesOf("Headwear")).toEqual(["None", "Fry cook cap", "Crown of the fry king", "Little Belgian flag", "Ketchup squirt"]);
+    expect(choiceNamesOf("Glasses")).toEqual(["None", "Onion rings", "Dark glasses", "Ketchup hearts", "Frying oil diving mask"]);
+    expect(choiceNamesOf("Face")).toEqual(["Nothing", "Handlebar moustache", "Fry cook beard", "Fry in the mouth", "Chewing gum bubble"]);
+    expect(choiceNamesOf("Background")).toEqual(["Cream", "Fry yellow", "Ketchup red", "Pickle green", "Stall awning"]);
   });
 
   test("the radio buttons of a group form one keyboard group, apart from the other groups", async () => {
@@ -328,7 +334,7 @@ describe("the picture in the profile window", () => {
     await openProfile("Camille");
 
     // The browser moves between radio buttons with the arrow keys when they have the same name attribute.
-    const radioNameAttributesPerAccessoryGroup = ["Couvre-chef", "Lunettes", "Visage", "Fond"].map(radioNameAttributesOf);
+    const radioNameAttributesPerAccessoryGroup = ["Headwear", "Glasses", "Face", "Background"].map(radioNameAttributesOf);
     const nameAttributeCounts = radioNameAttributesPerAccessoryGroup.map((nameAttributes) => nameAttributes.length);
     const distinctNameAttributes = new Set(radioNameAttributesPerAccessoryGroup.flat());
     expect(nameAttributeCounts).toEqual([1, 1, 1, 1]);

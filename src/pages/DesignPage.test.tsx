@@ -1,8 +1,27 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { drawnLayersOf } from "../components/design/testPictureLayers";
-import { ACCESSORY_GROUPS } from "../config/accessories";
+import { ACCESSORY_GROUPS, type AccessoryId } from "../config/accessories";
 import { DesignPage } from "./DesignPage";
 import { runTestsInFrench } from "../testLanguage";
+
+const frenchAccessoryNames: Record<AccessoryId, string> = {
+  "paper-hat": "Calot de friteur",
+  crown: "Couronne du roi de la frite",
+  "belgian-flag": "Petit drapeau belge",
+  "ketchup-splash": "Giclée de ketchup",
+  "onion-ring-glasses": "Rondelles d'oignon",
+  sunglasses: "Lunettes noires",
+  "heart-glasses": "Cœurs au ketchup",
+  "diving-mask": "Masque de plongée dans l'huile",
+  moustache: "Moustache en guidon",
+  beard: "Barbe de friteur",
+  "fry-in-mouth": "Frite au bec",
+  "bubble-gum": "Bulle de chewing-gum",
+  "yellow-background": "Jaune frite",
+  "red-background": "Rouge ketchup",
+  "green-background": "Vert cornichon",
+  "awning-background": "Auvent de la baraque",
+};
 
 const colorTokens = [
   { name: "page", role: "Le fond de page, jaune frite", hex: "#FFC72C" },
@@ -687,9 +706,9 @@ describe("DesignPage", () => {
 
     expect(picturesOf("picture-plain").map(drawnLayersOf)).toEqual([["layer-head"], ["layer-head"]]);
     for (const { id: groupId, accessories } of ACCESSORY_GROUPS) {
-      for (const { id, name } of accessories) {
+      for (const { id } of accessories) {
         const layers = groupId === "background" ? [`layer-${id}`, "layer-head"] : ["layer-head", `layer-${id}`];
-        expect(screen.getByRole("listitem", { name: `picture-${id}` })).toHaveTextContent(name);
+        expect(screen.getByRole("listitem", { name: `picture-${id}` })).toHaveTextContent(frenchAccessoryNames[id]);
         expect(picturesOf(`picture-${id}`).map(drawnLayersOf)).toEqual([layers, layers]);
       }
     }
