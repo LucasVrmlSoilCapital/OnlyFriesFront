@@ -314,6 +314,8 @@ export const UPGRADES = {
   // Le temps de voir le boss tomber avant que la partie s'arrête pour le choix.
   offerDelayTicks: 1.5 * TICKS_PER_SECOND,
   highestLevels: HIGHEST_UPGRADE_LEVELS,
+  // Le nombre de cartes entre lesquelles le joueur choisit.
+  cardsPerOffer: 3,
   // Chaque niveau ajoute une giclée de ketchup à chaque tir, à côté des autres, et allonge l'attente entre deux
   // tirs de `addedCooldownShare` : sans cela, les parties d'un bon joueur s'éternisent.
   multiShot: { spacing: 26, addedCooldownShare: 0.7 },

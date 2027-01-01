@@ -30,8 +30,8 @@ export const useGameLoop = (
 ) => {
   const [isPaused, setIsPaused] = useState(false);
   const [controls] = useState(createControls);
-  // Les améliorations déjà prises, tant que la partie attend le choix de la suivante, `null` sinon.
-  const [upgradesHeldAtChoice, setUpgradesHeldAtChoice] = useState<GameState["upgrades"] | null>(null);
+  // La partie tant qu'elle attend le choix d'une amélioration, `null` sinon.
+  const [gameAtChoice, setGameAtChoice] = useState<GameState | null>(null);
   // La boucle lit ces valeurs à chaque image sans redémarrer quand elles changent.
   const latest = useRef({ ...options, isPaused });
   latest.current = { ...options, isPaused };
@@ -90,7 +90,7 @@ export const useGameLoop = (
       const isPlaying = isStarted && !scene.game.isOver;
       view.draw(scene, { cursor: controls.cursor(), isAutoShootingOn: controls.isAutoShootingOn(), showsCrosshair: isPlaying });
       report(scene, controls.isAutoShootingOn(), { onStats, onGameOver });
-      setUpgradesHeldAtChoice(isAwaitingUpgrade(scene.game) ? scene.game.upgrades : null);
+      setGameAtChoice(isAwaitingUpgrade(scene.game) ? scene.game : null);
       frameRequest = requestAnimationFrame(playFrame);
     };
 
@@ -106,7 +106,7 @@ export const useGameLoop = (
     [canvasRef, controls, pause, togglePause],
   );
 
-  return { isPaused, resume, upgradesHeldAtChoice, chooseUpgrade };
+  return { isPaused, resume, gameAtChoice, chooseUpgrade };
 };
 
 // Le bouton cliqué disparaît : la fenêtre reprend le focus, pour Échap.

@@ -182,7 +182,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
 
 /** Joue un tick avec l'entrée des commandes, visée avec la caméra que le joueur a sous les yeux. */
 export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scene =>
-  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera), autoAimOf(scene.game)));
+  advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera), autoAimOf(scene.game), scene.game.upgradeOffer));
 
 export const autoAimOf = (game: GameState): AutoAim => {
   const nearest = nearestEnemyPosition(game);

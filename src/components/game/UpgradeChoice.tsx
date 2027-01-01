@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { canChooseUpgrade, GameState, UPGRADE_KINDS, UpgradeKind } from "../../game";
+import { GameState, UpgradeKind } from "../../game";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { FOCUS_CLASSES } from "../design/focusClasses";
 import { upgradeEffect, upgradeName } from "./upgradeTexts";
@@ -8,12 +8,14 @@ import { upgradeEffect, upgradeName } from "./upgradeTexts";
 const ARMING_DELAY_MS = 600;
 
 interface UpgradeChoiceProps {
+  /** Les cartes proposées, dans l'ordre des chiffres qui les prennent. */
+  offer: UpgradeKind[];
   /** Les améliorations que la mascotte a déjà. */
   upgrades: GameState["upgrades"];
   onChoose: (kind: UpgradeKind) => void;
 }
 
-export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ upgrades, onChoose }) => {
+export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, onChoose }) => {
   const [isArmed, setIsArmed] = useState(false);
 
   useEffect(() => {
@@ -27,16 +29,9 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ upgrades, onChoose
       <p className="font-display text-title uppercase text-paper">Boss battu !</p>
       <p className="font-display text-heading text-paper">Choisissez une amélioration</p>
       <ul className="flex flex-wrap items-stretch justify-center gap-between">
-        {UPGRADE_KINDS.map((kind, index) => (
+        {offer.map((kind, index) => (
           <li key={kind} className="flex w-52">
-            <UpgradeCard
-              kind={kind}
-              level={upgrades[kind]}
-              digit={index + 1}
-              isArmed={isArmed}
-              isAtHighestLevel={!canChooseUpgrade(upgrades, kind)}
-              onChoose={onChoose}
-            />
+            <UpgradeCard kind={kind} level={upgrades[kind] + 1} digit={index + 1} isArmed={isArmed} onChoose={onChoose} />
           </li>
         ))}
       </ul>
@@ -46,28 +41,24 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ upgrades, onChoose
 
 interface UpgradeCardProps {
   kind: UpgradeKind;
+  /** Le niveau que la carte donne. */
   level: number;
   digit: number;
   isArmed: boolean;
-  isAtHighestLevel: boolean;
   onChoose: (kind: UpgradeKind) => void;
 }
 
-const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, level, digit, isArmed, isAtHighestLevel, onChoose }) => {
-  const shownLevel = isAtHighestLevel ? level : level + 1;
-
-  return (
-    <button
-      type="button"
-      disabled={!isArmed || isAtHighestLevel}
-      onClick={() => onChoose(kind)}
-      className={`flex w-full flex-col items-center gap-tight p-between text-center ${BLOCK_CLASSES} ${FOCUS_CLASSES} ${isAtHighestLevel ? "opacity-50" : "hover:bg-page"}`}
-    >
-      <span className="font-display text-heading">{upgradeName(kind, shownLevel)}</span>
-      <span>{isAtHighestLevel ? "Déjà au maximum" : upgradeEffect(kind, shownLevel)}</span>
-      <span aria-hidden="true" className="mt-auto rounded-sticker border-line border-ink bg-paper px-inside font-display">
-        {digit}
-      </span>
-    </button>
-  );
-};
+const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, level, digit, isArmed, onChoose }) => (
+  <button
+    type="button"
+    disabled={!isArmed}
+    onClick={() => onChoose(kind)}
+    className={`flex w-full flex-col items-center gap-tight p-between text-center hover:bg-page ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
+  >
+    <span className="font-display text-heading">{upgradeName(kind, level)}</span>
+    <span>{upgradeEffect(kind, level)}</span>
+    <span aria-hidden="true" className="mt-auto rounded-sticker border-line border-ink bg-paper px-inside font-display">
+      {digit}
+    </span>
+  </button>
+);

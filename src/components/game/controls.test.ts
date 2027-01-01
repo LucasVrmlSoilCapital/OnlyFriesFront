@@ -1,3 +1,4 @@
+import { UpgradeKind } from "../../game";
 import { createControls, gameKeyOf } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
 
@@ -193,16 +194,25 @@ describe("game controls", () => {
     expect(controls.readTickInput(NO_SCROLL).chosenUpgrade).toBeUndefined();
   });
 
-  test("the digit keys 1, 2 and 3 choose the double shot, the burger and the sprint", () => {
+  test("the digit keys 1, 2 and 3 take the cards of the offer in the order shown", () => {
+    const offer: UpgradeKind[] = ["bigPot", "sprint", "blast"];
     const chosenWith = (code: string) => {
       const controls = createControls();
       controls.pressKey(code);
 
-      return controls.readTickInput(NO_SCROLL).chosenUpgrade;
+      return controls.readTickInput(NO_SCROLL, undefined, offer).chosenUpgrade;
     };
 
-    expect(["Digit1", "Digit2", "Digit3"].map(chosenWith)).toEqual(["multiShot", "blast", "sprint"]);
-    expect(["Numpad1", "Numpad2", "Numpad3"].map(chosenWith)).toEqual(["multiShot", "blast", "sprint"]);
+    expect(["Digit1", "Digit2", "Digit3"].map(chosenWith)).toEqual(["bigPot", "sprint", "blast"]);
+    expect(["Numpad1", "Numpad2", "Numpad3"].map(chosenWith)).toEqual(["bigPot", "sprint", "blast"]);
+  });
+
+  test("a digit key past the last card of the offer chooses nothing", () => {
+    const controls = createControls();
+
+    controls.pressKey("Digit3");
+
+    expect(controls.readTickInput(NO_SCROLL, undefined, ["bigPot", "sprint"]).chosenUpgrade).toBeUndefined();
   });
 
   test("releasing everything stops moving and shooting", () => {

@@ -177,7 +177,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame = installFrameDriver();
     const waitingScene = {
       ...createScene(1),
-      game: gameAwaitingOffer(gameWithPlayerAt({ x: 500, y: 500 }), ["sprint"]),
+      game: gameAwaitingOffer(gameWithPlayerAt({ x: 500, y: 500 }), ["sprint", "bigPot"]),
     };
     vi.spyOn(scene, "createScene").mockReturnValue(waitingScene);
   });
@@ -210,6 +210,30 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0 } }));
     expect(screen.queryByRole("button", { name: /Long sprint/ })).not.toBeInTheDocument();
+  });
+
+  test("the choice shows the cards of the offer only, in the order drawn", () => {
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    const cards = screen.getAllByRole("button");
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "Long sprintLa jauge tient 3 secondes de course1",
+      "Grand pot36 tirs par pot au lieu de 24, mais la recharge prend 1,5 s au lieu de 1 s2",
+    ]);
+  });
+
+  test("the digit key of a card takes it, in the order shown", () => {
+    const onStats = vi.fn();
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
+    nextFrame();
+
+    fireEvent.keyDown(window, { key: "é", code: "Digit2" });
+    nextFrame();
+    nextFrame();
+
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1 } }));
   });
 
   test("a click in the first moment picks nothing, so that a player who was shooting does not choose by accident", () => {

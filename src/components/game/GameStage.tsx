@@ -25,19 +25,21 @@ const DRAWING_BOX_STYLE = { width: `min(100cqw, 100cqh * ${DRAWING_RATIO})`, asp
 export const GameStage: React.FC<GameStageProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
-  const { isPaused, resume, upgradesHeldAtChoice, chooseUpgrade } = useGameLoop(canvasRef, seed, props);
+  const { isPaused, resume, gameAtChoice, chooseUpgrade } = useGameLoop(canvasRef, seed, props);
 
   return (
     <div className="absolute inset-0 flex items-center justify-center [container-type:size]">
       <canvas
         ref={canvasRef}
         aria-label="Le terrain de jeu"
-        className={`h-full w-full object-contain ${props.isStarted && !isPaused && !upgradesHeldAtChoice ? "cursor-none" : ""}`}
+        className={`h-full w-full object-contain ${props.isStarted && !isPaused && !gameAtChoice ? "cursor-none" : ""}`}
       />
       <div className="pointer-events-none absolute" style={DRAWING_BOX_STYLE}>
         {props.children}
       </div>
-      {upgradesHeldAtChoice && !isPaused && <UpgradeChoice upgrades={upgradesHeldAtChoice} onChoose={chooseUpgrade} />}
+      {gameAtChoice && !isPaused && (
+        <UpgradeChoice offer={gameAtChoice.upgradeOffer} upgrades={gameAtChoice.upgrades} onChoose={chooseUpgrade} />
+      )}
       {isPaused && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-between bg-ink/60">
           <p className="font-display text-title uppercase text-paper">Jeu en pause</p>

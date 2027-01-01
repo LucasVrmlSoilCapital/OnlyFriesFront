@@ -5,7 +5,7 @@ import { distanceBetween } from "./geometry";
 import { stepGame } from "./stepGame";
 import { GameState, MoveDirection, Point, TickInput } from "./state";
 import { IDLE } from "./testGames";
-import { canChooseUpgrade, UPGRADE_KINDS } from "./upgrades";
+import { UPGRADE_KINDS } from "./upgrades";
 
 const SQUARE_WALK: MoveDirection[] = [
   { x: 1, y: 0 },
@@ -39,11 +39,11 @@ const nearestEnemyPosition = ({ enemies, player }: GameState): Point | null => {
   return nearest;
 };
 
-/** Tourne en carré, tire et lance sur l'ennemi le plus proche, prend la première amélioration encore offerte. */
+/** Tourne en carré, tire et lance sur l'ennemi le plus proche, prend la première amélioration de la liste que l'offre propose. */
 const botInput = (game: GameState): TickInput => {
   const target = nearestEnemyPosition(game);
   const move = SQUARE_WALK[Math.floor(game.tick / TICKS_PER_SIDE) % SQUARE_WALK.length];
-  const chosenUpgrade = UPGRADE_KINDS.find((kind) => canChooseUpgrade(game.upgrades, kind));
+  const chosenUpgrade = UPGRADE_KINDS.find((kind) => game.upgradeOffer.includes(kind));
 
   return { ...IDLE, move, shootAt: target, throwAt: target, chosenUpgrade };
 };

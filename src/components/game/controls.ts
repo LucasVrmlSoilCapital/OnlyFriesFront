@@ -1,4 +1,4 @@
-import { MoveDirection, Point, TickInput, UPGRADE_KINDS, UpgradeKind } from "../../game";
+import { MoveDirection, Point, TickInput, UpgradeKind, UPGRADES } from "../../game";
 import { drawingPointAt } from "./camera";
 import { SHOT_HEIGHT, toMap, VIEW } from "./projection";
 
@@ -16,15 +16,15 @@ const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
 // Allume et éteint le tir automatique, pour jouer sans souris.
 const AUTO_SHOOTING_KEY = "e";
 
-// Les chiffres choisissent les améliorations dans l'ordre où elles sont proposées.
-const UPGRADE_KEYS = new Map<string, UpgradeKind>(
-  UPGRADE_KINDS.flatMap((kind, index): [string, UpgradeKind][] => [
-    [`Digit${index + 1}`, kind],
-    [`Numpad${index + 1}`, kind],
-  ]),
+// Les chiffres prennent les cartes de l'offre dans l'ordre où elles sont montrées.
+const CARD_KEYS = new Map<string, number>(
+  Array.from({ length: UPGRADES.cardsPerOffer }, (_, cardIndex): [string, number][] => [
+    [`Digit${cardIndex + 1}`, cardIndex],
+    [`Numpad${cardIndex + 1}`, cardIndex],
+  ]).flat(),
 );
 
-const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, RELOAD_KEY, ...SPRINT_KEYS, ...Array.from(UPGRADE_KEYS.keys())];
+const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, RELOAD_KEY, ...SPRINT_KEYS, ...Array.from(CARD_KEYS.keys())];
 
 /** La touche du jeu qu'un événement du clavier désigne, s'il en désigne une. Une majuscule vaut sa minuscule. */
 export const gameKeyOf = ({ key, code }: Pick<KeyboardEvent, "key" | "code">): string | undefined =>
@@ -56,9 +56,9 @@ export interface Controls {
   /**
    * L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois.
    * Un appui ne lance qu'un burger, même tenu. La touche du rechargement aussi ne compte qu'à l'appui.
-   * Le tir automatique vise `autoAim` au lieu du curseur.
+   * Le tir automatique vise `autoAim` au lieu du curseur. Un chiffre prend la carte à cette place dans `offer`.
    */
-  readTickInput: (cameraOrigin: Point, autoAim?: AutoAim) => TickInput;
+  readTickInput: (cameraOrigin: Point, autoAim?: AutoAim, offer?: UpgradeKind[]) => TickInput;
   cursor: () => Point;
 }
 
@@ -77,10 +77,11 @@ export const createControls = (): Controls => {
   let wasThrowPressed = false;
   let wasReloadPressed = false;
   let isAutoShootingOn = false;
-  let chosenUpgrade: UpgradeKind | undefined;
+  let clickedUpgrade: UpgradeKind | undefined;
+  let pressedCardIndex: number | undefined;
 
   const chooseUpgrade = (kind: UpgradeKind) => {
-    chosenUpgrade = kind;
+    clickedUpgrade = kind;
   };
 
   const pressThrow = () => {
@@ -101,9 +102,9 @@ export const createControls = (): Controls => {
       if (gameKey === RELOAD_KEY && isFirstPress) {
         wasReloadPressed = true;
       }
-      const upgrade = UPGRADE_KEYS.get(gameKey);
-      if (upgrade) {
-        chooseUpgrade(upgrade);
+      const cardIndex = CARD_KEYS.get(gameKey);
+      if (cardIndex !== undefined) {
+        pressedCardIndex = cardIndex;
       }
     },
     releaseKey: (gameKey) => {
@@ -126,13 +127,14 @@ export const createControls = (): Controls => {
     chooseUpgrade,
     releaseAll: () => {
       heldKeys.clear();
-      chosenUpgrade = undefined;
+      clickedUpgrade = undefined;
+      pressedCardIndex = undefined;
       trigger = RELEASED;
       wasThrowPressed = false;
       wasReloadPressed = false;
     },
     isAutoShootingOn: () => isAutoShootingOn,
-    readTickInput: (cameraOrigin, autoAim = NO_AUTO_AIM) => {
+    readTickInput: (cameraOrigin, autoAim = NO_AUTO_AIM, offer = []) => {
       const isShooting = trigger.isHeld || trigger.wasPressed;
       const isThrowing = wasThrowPressed;
       trigger = { ...trigger, wasPressed: false };
@@ -140,8 +142,11 @@ export const createControls = (): Controls => {
       const isReloadKeyPressed = wasReloadPressed;
       wasReloadPressed = false;
 
+      const pressedUpgrade = pressedCardIndex === undefined ? undefined : offer[pressedCardIndex];
+      const chosenUpgrade = clickedUpgrade ?? pressedUpgrade;
       const choice = chosenUpgrade && { chosenUpgrade };
-      chosenUpgrade = undefined;
+      clickedUpgrade = undefined;
+      pressedCardIndex = undefined;
 
       const move = moveOf(heldKeys);
       const isSprintKeyHeld = SPRINT_KEYS.some((gameKey) => heldKeys.has(gameKey));

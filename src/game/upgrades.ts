@@ -33,7 +33,7 @@ export const offerUpgrade = (state: GameState): StepResult => {
   return { state: { ...state, upgradeOfferTicks: tickDown(state.upgradeOfferTicks) }, events: [] };
 };
 
-export const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevels[kind];
+const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => upgrades[kind] < UPGRADES.highestLevels[kind];
 
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
