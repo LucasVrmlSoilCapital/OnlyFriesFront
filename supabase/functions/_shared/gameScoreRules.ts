@@ -7,7 +7,7 @@ export const HIGHEST_POINTS_PER_SECOND = 25;
 const LONGEST_COUNTED_SECONDS = 2 * 60 * 60;
 
 // Chaque ennemi battu rapporte un multiple de ce nombre : un autre score ne vient pas du jeu.
-const POINTS_STEP = 5;
+export const POINTS_STEP = 5;
 
 const LINES_PER_SCOREBOARD = 5;
 

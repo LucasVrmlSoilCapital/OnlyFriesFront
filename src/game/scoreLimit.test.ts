@@ -1,5 +1,5 @@
-import { HIGHEST_POINTS_PER_SECOND } from "../../supabase/functions/_shared/gameScoreRules";
-import { SCORE_LIMIT, TICKS_PER_SECOND } from "./config";
+import { HIGHEST_POINTS_PER_SECOND, POINTS_STEP } from "../../supabase/functions/_shared/gameScoreRules";
+import { ENEMIES, SCORE_LIMIT, TICKS_PER_SECOND } from "./config";
 import { createGame } from "./createGame";
 import { distanceBetween } from "./geometry";
 import { stepGame } from "./stepGame";
@@ -59,6 +59,12 @@ const playBot = (seed: number, seconds: number): GameState => {
 describe("score limit", () => {
   test("the backend allows as many points per second as the settings of the game", () => {
     expect(HIGHEST_POINTS_PER_SECOND).toBe(SCORE_LIMIT.highestPointsPerSecond);
+  });
+
+  test("every enemy is worth a multiple of the step the backend asks of a score", () => {
+    const pointsOfEachEnemy = Object.values(ENEMIES).map(({ points }) => points);
+
+    expect(pointsOfEachEnemy.filter((points) => points % POINTS_STEP !== 0)).toEqual([]);
   });
 
   test("a bot that cannot die stays more than 10% under the limit over ten minutes", () => {
