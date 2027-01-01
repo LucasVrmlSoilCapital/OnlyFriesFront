@@ -252,6 +252,21 @@ export interface Shot {
   velocity: Point;
 }
 
+/** Une giclée de ketchup, qui s'arrête au premier légume qu'elle touche. */
+export interface KetchupShot extends Shot {
+  kind: "ketchup";
+}
+
+/** La petite fourchette du pic à frites. */
+export interface FryForkShot extends Shot {
+  kind: "fryFork";
+  /** Les légumes déjà traversés. */
+  piercedEnemyIds: number[];
+}
+
+/** Un tir de la mascotte. */
+export type PlayerShot = KetchupShot | FryForkShot;
+
 /** Le grain du maïs et son pop-corn, le fleuron du brocoli, sa couronne et ses petits fleurons, la feuille du chou, la feuille amère du chicon, le pépin de la tomate ou la boule de feu du piment. */
 export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "crown" | "smallFloret" | "leaf" | "bitterLeaf" | "seed" | "fireBall";
 
@@ -368,7 +383,7 @@ export interface GameState {
   enemies: Enemy[];
   /** Dans leur ordre d'arrivée. */
   waitingEnemies: WaitingEnemy[];
-  shots: Shot[];
+  shots: PlayerShot[];
   enemyShots: EnemyShot[];
   bigLeaves: BigLeaf[];
   /** `null` hors d'un duo, et quand l'un comme l'autre peut attaquer. */

@@ -52,7 +52,12 @@ export const hasPickle = ({ upgrades, player }: Pick<GameState, "upgrades" | "pl
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
 /** Ce par quoi l'attente entre deux tirs est multipliée. */
-export const shotCooldownFactor = (multiShotLevel: number): number => 1 + multiShotLevel * UPGRADES.multiShot.addedCooldownShare;
+export const shotCooldownFactor = (upgrades: GameState["upgrades"]): number => {
+  const multiShotFactor = 1 + upgrades.multiShot * UPGRADES.multiShot.addedCooldownShare;
+  const weaponFactor = heldWeapon(upgrades) === "picAFrites" ? UPGRADES.picAFrites.cooldownFactor : 1;
+
+  return multiShotFactor * weaponFactor;
+};
 
 export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRadius + blastLevel * UPGRADES.blast.addedRadius;
 

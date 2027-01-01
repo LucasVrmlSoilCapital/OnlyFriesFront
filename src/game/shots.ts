@@ -3,8 +3,8 @@ import { hurtEnemies, isHitBy } from "./enemyHits";
 import { addPoints, distanceBetween, isOutsideMap, touchesProp, turnedTowards, vectorTowards } from "./geometry";
 import { isCrying, scatterVelocity } from "./onionClouds";
 import { burstsOf } from "./shotBurst";
-import { EnemyShot, GameEvent, GameState, Point, Shot, StepResult, TickInput } from "./state";
-import { ketchupPerShot, ketchupShotDamage, shotCooldownFactor } from "./upgrades";
+import { Enemy, EnemyShot, GameEvent, GameState, PlayerShot, Point, Shot, StepResult, TickInput } from "./state";
+import { heldWeapon, ketchupPerShot, ketchupShotDamage, shotCooldownFactor } from "./upgrades";
 
 export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
@@ -19,7 +19,13 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
   const aimedVelocity = vectorTowards(player.position, shootAt, KETCHUP.speed);
   const muzzles = muzzlesOf(player.position, aimedVelocity, ketchupPerShot(state.upgrades.multiShot));
   const { velocities, randomState } = jetVelocitiesOf(state, aimedVelocity, muzzles.length);
-  const shots = muzzles.map((position, index) => ({ id: state.nextId + index, position, velocity: velocities[index] }));
+  const isPicAFritesHeld = heldWeapon(state.upgrades) === "picAFrites";
+  const shots: PlayerShot[] = muzzles.map((position, index) => ({
+    id: state.nextId + index,
+    position,
+    velocity: velocities[index],
+    ...(isPicAFritesHeld ? { kind: "fryFork", piercedEnemyIds: [] } : { kind: "ketchup" }),
+  }));
 
   return {
     state: {
@@ -39,7 +45,7 @@ export const shootKetchup = (state: GameState, { shootAt, isAutoShot }: TickInpu
 
 export const moveShots = (state: GameState): StepResult => {
   let enemies = state.enemies;
-  const shots: Shot[] = [];
+  const shots: PlayerShot[] = [];
   const events: GameEvent[] = [];
 
   for (const shot of state.shots) {
@@ -48,15 +54,11 @@ export const moveShots = (state: GameState): StepResult => {
       continue;
     }
 
-    const target = enemies.find((enemy) => isHitBy(enemy, { position: moved.position, radius: KETCHUP.radius }));
-    if (target === undefined) {
-      shots.push(moved);
-      continue;
-    }
-
-    const hitResult = hurtEnemies(enemies, [target], ketchupShotDamage(state.upgrades.salt));
+    const hitEnemies = enemiesHitBy(moved, enemies);
+    const hitResult = hurtEnemies(enemies, hitEnemies, ketchupShotDamage(state.upgrades.salt));
     enemies = hitResult.enemies;
     events.push(...hitResult.events);
+    shots.push(...shotsStillFlyingAfterHits(moved, hitEnemies));
   }
 
   return { state: { ...state, enemies, shots }, events };
@@ -72,6 +74,25 @@ export const moveEnemyShots = (state: GameState): StepResult => {
   const events: GameEvent[] = bursts.map(({ position }) => ({ type: "shotBurst", position }));
 
   return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events };
+};
+
+// La giclée ne touche qu'un légume. La fourchette touche tous ceux qu'elle n'a pas encore traversés.
+const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
+  const touchedEnemies = enemies.filter((enemy) => isHitBy(enemy, { position: shot.position, radius: KETCHUP.radius }));
+  if (shot.kind === "ketchup") {
+    return touchedEnemies.slice(0, 1);
+  }
+
+  return touchedEnemies.filter(({ id }) => !shot.piercedEnemyIds.includes(id));
+};
+
+// La fourchette poursuit sa route et retient ce qu'elle a traversé. La giclée qui a touché s'arrête.
+const shotsStillFlyingAfterHits = (shot: PlayerShot, hitEnemies: Enemy[]): PlayerShot[] => {
+  if (shot.kind === "fryFork") {
+    return [{ ...shot, piercedEnemyIds: [...shot.piercedEnemyIds, ...hitEnemies.map(({ id }) => id)] }];
+  }
+
+  return hitEnemies.length > 0 ? [] : [shot];
 };
 
 // Les départs de giclées côte à côte, de part et d'autre du joueur, en travers de leur direction.
@@ -107,7 +128,7 @@ const jetVelocitiesOf = (state: GameState, aimedVelocity: Point, count: number):
 const cooldownAfterShot = ({ boostTicks, upgrades }: GameState, { isAutoShot }: { isAutoShot: boolean }): number => {
   const mouseCooldown = boostTicks.samurai > 0 ? BOOSTS.samurai.cooldownTicks : KETCHUP.cooldownTicks;
 
-  const cooldown = mouseCooldown * shotCooldownFactor(upgrades.multiShot);
+  const cooldown = mouseCooldown * shotCooldownFactor(upgrades);
 
   return isAutoShot ? cooldown / AUTO_SHOOTING.paceShare : cooldown;
 };

@@ -1,5 +1,5 @@
 import { BOOSTS, ENEMIES, KETCHUP, MAP } from "./config";
-import { addEnemy, gameWithPlayerAt, gameWithUpgrades, IDLE, play } from "./testGames";
+import { addEnemy, gameWithPlayerAt, gameWithUpgrades, gameWithWeapon, IDLE, play } from "./testGames";
 
 describe("ketchup shots", () => {
   test("a shot flies from the player toward the target point", () => {
@@ -34,6 +34,31 @@ describe("ketchup shots", () => {
     const { events } = play(game, 30 * BOOSTS.samurai.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 }, isAutoShot: true });
 
     expect(events.filter((event) => event.type === "shotFired")).toHaveLength(20);
+  });
+
+  test("the Pic à frites fires half as often as the ketchup", () => {
+    const game = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+
+    const { events } = play(game, 6 * KETCHUP.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 } });
+
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(3);
+  });
+
+  test("the Pic à frites fires half as often under the samurai sauce too", () => {
+    const start = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+    const game = { ...start, boostTicks: { ...start.boostTicks, samurai: 1000 } };
+
+    const { events } = play(game, 30 * BOOSTS.samurai.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 } });
+
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(15);
+  });
+
+  test("automatic shooting fires the Pic à frites at two thirds of the pace of the mouse", () => {
+    const game = gameWithWeapon(gameWithPlayerAt({ x: 500, y: 500 }), "picAFrites");
+
+    const { events } = play(game, 30 * KETCHUP.cooldownTicks, { ...IDLE, shootAt: { x: 800, y: 500 }, isAutoShot: true });
+
+    expect(events.filter((event) => event.type === "shotFired")).toHaveLength(10);
   });
 
   test("a shot that touches an enemy hurts it and disappears", () => {
