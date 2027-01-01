@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState, useTransition } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useCanPlayGame } from "../../hooks/useCanPlayGame";
@@ -8,11 +8,9 @@ import { SessionPodium } from "./SessionPodium";
 export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode }) => {
   const canPlay = useCanPlayGame();
   const [isOpen, setIsOpen] = useState(false);
-  // La transition reste en cours tant que le code de la fenêtre se charge.
-  const [isLoadingWindow, startLoading] = useTransition();
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  // Le bouton occupé perd le focus avant que la fenêtre ne le note : il lui est rendu à la fermeture.
+  // Dans certains navigateurs, un clic ne donne pas le focus au bouton : à la fermeture, le focus lui est donc donné ici.
   useEffect(() => {
     if (!isOpen) {
       openButtonRef.current?.focus();
@@ -26,7 +24,7 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
 
   const open = (event: React.MouseEvent<HTMLButtonElement>) => {
     openButtonRef.current = event.currentTarget;
-    startLoading(() => setIsOpen(true));
+    setIsOpen(true);
   };
 
   return (
@@ -34,12 +32,10 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
       <h2 className="font-display text-heading">En attendant vos frites</h2>
       <p>Les légumes attaquent la friterie. Bintje a besoin de vous.</p>
       <SessionPodium sessionCode={sessionCode} isGameOpen={isOpen} />
-      <Button onClick={open} busy={isLoadingWindow}>
+      <Button onClick={open}>
         Jouer en attendant
       </Button>
-      <Suspense fallback={null}>
-        {isOpen && <LazyGameWindow sessionCode={sessionCode} onClose={() => setIsOpen(false)} />}
-      </Suspense>
+      {isOpen && <LazyGameWindow sessionCode={sessionCode} onClose={() => setIsOpen(false)} />}
     </div>
   );
 };

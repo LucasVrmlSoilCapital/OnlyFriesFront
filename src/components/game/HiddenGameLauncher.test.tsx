@@ -125,7 +125,7 @@ describe("the secret word", () => {
     expect(mockIsGameCodeLoaded).toBe(false);
 
     enterCommand("bintje");
-    await screen.findByRole("dialog", { name: "Frites contre légumes" });
+    await screen.findByRole("button", { name: "Jouer" });
 
     expect(mockIsGameCodeLoaded).toBe(true);
   });
@@ -136,10 +136,10 @@ describe("the secret word", () => {
 
     enterCommand("  BinTje ");
 
-    expect(await screen.findByRole("dialog", { name: "Frites contre légumes" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Frites contre légumes" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
   });
 });
@@ -297,6 +297,18 @@ describe("a click inside the window", () => {
   });
 });
 
+describe("once the game is there", () => {
+  test("the loader is gone and the focus is on Jouer", async () => {
+    render(<HiddenGameLauncher />);
+    pressSlash();
+
+    enterCommand("bintje");
+
+    expect(await screen.findByRole("button", { name: "Jouer" })).toHaveFocus();
+    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+  });
+});
+
 describe("closing", () => {
   test("Escape closes the command line and gives the focus back to where it was", () => {
     const button = givenPageWithFocusedButton();
@@ -322,7 +334,9 @@ describe("closing", () => {
     pressSlash(button);
     enterCommand("bintje");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+    await screen.findByRole("button", { name: "Jouer" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(button).toHaveFocus();

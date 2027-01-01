@@ -5,6 +5,7 @@ import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
+import { waitForGameCode } from "./testGameCode";
 import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
 
 let mockAudio: FakeAudio;
@@ -202,34 +203,25 @@ describe("GameLauncher", () => {
     expect(screen.getByText("Les légumes attaquent la friterie. Bintje a besoin de vous.")).toBeInTheDocument();
   });
 
-  // Le code de la fenêtre ne se charge qu'une fois par fichier de test : ce test doit l'ouvrir le premier.
-  test("while the game loads, its button alone shows it and takes no second click", async () => {
+  test("a click on the button shows the window with a loader at once, before the game is there", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    const button = screen.getByRole("button", { name: "Jouer en attendant" });
 
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
-    expect(button).toBeDisabled();
-    expect(within(button).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
-    expect(screen.getAllByRole("status", { name: "Chargement" })).toHaveLength(1);
-
-    const closeButton = await screen.findByRole("button", { name: "Fermer le jeu" });
-    await waitFor(() => expect(button).toBeEnabled());
-    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
-
-    fireEvent.click(closeButton);
-
-    expect(button).toBeEnabled();
-    expect(button).toHaveAccessibleName("Jouer en attendant");
+    const gameWindow = screen.getByRole("dialog", { name: "Frites contre légumes" });
+    expect(within(gameWindow).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
   });
 
-  // Le navigateur retire le focus d'un bouton occupé, pas jsdom : ici le clic ne donne le focus à rien.
+  // Dans certains navigateurs, un clic ne donne pas le focus au bouton. Dans jsdom non plus.
   test("closing the game window gives the focus back to its button", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     const button = screen.getByRole("button", { name: "Jouer en attendant" });
     fireEvent.click(button);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+    await screen.findByRole("button", { name: "Jouer" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
     expect(button).toHaveFocus();
   });
@@ -258,7 +250,7 @@ describe("GameLauncher", () => {
   test("Escape closes the game window even when the focus left it", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
-    await screen.findByRole("dialog");
+    await screen.findByRole("button", { name: "Jouer" });
 
     fireEvent.keyDown(document.body, { key: "Escape" });
 
@@ -269,7 +261,9 @@ describe("GameLauncher", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+    await screen.findByRole("button", { name: "Jouer" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -278,10 +272,80 @@ describe("GameLauncher", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
-    fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
+    await screen.findByRole("button", { name: "Jouer" });
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByText("partie en attente")).not.toBeInTheDocument();
+  });
+});
+
+describe("the game window during its loading", () => {
+  beforeEach(() => {
+    givenResizableScreen();
+    mockStageCount = 0;
+  });
+
+  test("the close button closes it, and the game does not open after", async () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    await waitForGameCode();
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mockStageCount).toBe(0);
+  });
+
+  test("Escape closes it", async () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitForGameCode();
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("Tab keeps the focus in the window during the loading", () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    const closeButton = screen.getByRole("button", { name: "Fermer le jeu" });
+    closeButton.focus();
+
+    const isTabLeftToBrowser = fireEvent.keyDown(closeButton, { key: "Tab" });
+
+    expect(isTabLeftToBrowser).toBe(false);
+  });
+
+  test("the focus is in the window during the loading", () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    expect(screen.getByRole("dialog")).toHaveFocus();
+  });
+
+  test("closing during the loading gives the focus back to the button", () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+    const button = screen.getByRole("button", { name: "Jouer en attendant" });
+    button.focus();
+    fireEvent.click(button);
+
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+
+    expect(button).toHaveFocus();
+  });
+
+  // Les tests ne chargent pas Tailwind : les classes sont le seul signe de ce qui couvre le cadre sombre.
+  test("the loader sits on a light cover over the whole dark frame", () => {
+    render(<GameLauncher sessionCode="OPEN01" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+
+    expect(screen.getByTestId("game-frame").firstElementChild).toHaveClass("absolute", "inset-0", "bg-block");
   });
 });
 
@@ -349,7 +413,9 @@ describe("the podium of the session", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
-    fireEvent.click(await screen.findByRole("button", { name: "Fermer le jeu" }));
+    await screen.findByRole("button", { name: "Jouer" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
     const podium = await screen.findByRole("region", { name: "Podium de la session" });
     expect(podium).toHaveTextContent("1. Ada Lovelace (vous)840");
