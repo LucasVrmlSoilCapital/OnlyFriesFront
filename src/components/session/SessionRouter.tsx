@@ -55,7 +55,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
         }
 
       } catch (error) {
-        console.error("❌ Error while checking the session status:", error);
+        console.error("Error while checking the session status:", error);
         setHasSessionLoadFailed(true);
       } finally {
         setIsLoading(false);
