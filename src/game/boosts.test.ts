@@ -1,6 +1,6 @@
-import { BOOSTS, ENEMIES, KETCHUP } from "./config";
+import { BOOSTS, ENEMIES, KETCHUP, TICKS_PER_SECOND } from "./config";
 import { GameEvent } from "./state";
-import { addDrop, addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { addDrop, addEnemy, gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades, IDLE, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 const farWest = { x: 50, y: 500 };
@@ -60,5 +60,30 @@ describe("samurai sauce", () => {
     const { state } = play(addDrop(later.state, "samurai", center), 1);
 
     expect(state.boostTicks.samurai).toBe(BOOSTS.samurai.ticks);
+  });
+});
+
+describe("the double sauce", () => {
+  const gameWithDoubleSauce = gameWithUpgrades(gameWithPlayerAt(center), { doubleSauce: 1 });
+
+  test("makes the mayonnaise picked up last 12 seconds", () => {
+    const { state } = play(addDrop(gameWithDoubleSauce, "mayo", center), 1);
+
+    expect(state.boostTicks.mayo).toBe(12 * TICKS_PER_SECOND);
+  });
+
+  test("makes the samurai sauce picked up last 12 seconds", () => {
+    const { state } = play(addDrop(gameWithDoubleSauce, "samurai", center), 1);
+
+    expect(state.boostTicks.samurai).toBe(12 * TICKS_PER_SECOND);
+  });
+
+  test("leaves a sauce picked up before the card with the time it had", () => {
+    const gameWithMayo = play(addDrop(gameWithPlayerAt(center), "mayo", center), 1).state;
+    const gameAwaitingDoubleSauce = gameAwaitingOffer(gameWithMayo, ["doubleSauce"]);
+
+    const { state } = play(gameAwaitingDoubleSauce, 1, { ...IDLE, chosenUpgrade: "doubleSauce" });
+
+    expect(state.boostTicks.mayo).toBe(gameWithMayo.boostTicks.mayo);
   });
 });

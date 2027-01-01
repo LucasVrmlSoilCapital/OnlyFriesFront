@@ -42,10 +42,11 @@ let mockStageCount = 0;
 const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
 const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
-const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0 };
+const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0 };
 const mockBigPotOnly = { ...mockNoUpgrades, bigPot: 1 };
 const mockSaltOnly = { ...mockNoUpgrades, salt: 1 };
 const mockBigPotAndSalt = { ...mockBigPotOnly, salt: 1 };
+const mockDoubleSauceOnly = { ...mockNoUpgrades, doubleSauce: 1 };
 const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
   { kind: "samurai", secondsLeft: 4 },
@@ -98,7 +99,7 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onEvents([{ type: "playerHit", damage: 10 }])}>prendre un coup</button>
       <button onClick={onQuit}>quitter depuis la pause</button>
-      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0 } })}>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 11, burgers: 2, boosts: [], bosses: [], upgrades: { multiShot: 1, blast: 2, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0 } })}>
         améliorer la mascotte
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockNoUpgrades })}>
@@ -112,6 +113,9 @@ vi.mock("./GameStage", () => ({
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 12, reloadPercent: null, upgrades: mockBigPotAndSalt })}>
         tirer douze fois avec le grand pot salé
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: mockBoostsAtWork, bosses: [], upgrades: mockDoubleSauceOnly })}>
+        ramasser les sauces avec la double sauce
       </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 1, burgers: 2, boosts: [], bosses: [], shotsLeft: 6, reloadPercent: 50, upgrades: mockNoUpgrades })}>
         recharger à moitié
@@ -552,6 +556,26 @@ describe("GameWindow", () => {
 
     const [mayo] = screen.getAllByTestId("game-boost");
     expect(screen.getByTestId("on-drawing")).toContainElement(mayo);
+  });
+
+  test("the gauge of a sauce with 6 s left is half full with the double sauce", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces avec la double sauce" }));
+
+    const [mayo] = screen.getAllByTestId("game-boost");
+    expect(mayo.lastChild).toHaveStyle({ width: "50%" });
+  });
+
+  test("the double sauce held says what it gives", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces avec la double sauce" }));
+
+    const [doubleSauceItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    expect(doubleSauceItem).toHaveTextContent("Double sauce : mayo et samouraï de 12 s");
   });
 
   test("the upgrades held are laid on the drawing", () => {

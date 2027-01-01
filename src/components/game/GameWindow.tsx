@@ -18,7 +18,7 @@ import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 
-const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0 } };
+const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0 } };
 
 export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
   const titleId = useId();
@@ -125,7 +125,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
             onQuit={onClose}
           >
             {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} potSize={ketchupPotSize(stats.upgrades)} />}
-            {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
+            {isGameInProgress && <GameBoosts boosts={stats.boosts} doubleSauceLevel={stats.upgrades.doubleSauce} />}
             {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
             {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}
           </GameStage>

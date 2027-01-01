@@ -1,5 +1,5 @@
 import React from "react";
-import { BoostKind, BOOSTS, TICKS_PER_SECOND } from "../../game";
+import { boostDurationTicks, BoostKind, TICKS_PER_SECOND } from "../../game";
 import { PALETTE } from "./draw/pen";
 import { ActiveBoost } from "./stats";
 
@@ -9,11 +9,11 @@ const BOOST_BADGES: Record<BoostKind, { label: string; color: string }> = {
 };
 
 /** Les sauces à l'œuvre, avec le temps qu'il leur reste. */
-export const GameBoosts: React.FC<{ boosts: ActiveBoost[] }> = ({ boosts }) => (
+export const GameBoosts: React.FC<{ boosts: ActiveBoost[]; doubleSauceLevel: number }> = ({ boosts, doubleSauceLevel }) => (
   <ul className="pointer-events-none absolute left-between top-between flex flex-col items-start gap-tight">
     {boosts.map(({ kind, secondsLeft }) => {
       const { label, color } = BOOST_BADGES[kind];
-      const shareLeft = (secondsLeft * TICKS_PER_SECOND) / BOOSTS[kind].ticks;
+      const shareLeft = (secondsLeft * TICKS_PER_SECOND) / boostDurationTicks(kind, doubleSauceLevel);
 
       return (
         <li

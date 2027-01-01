@@ -1,4 +1,4 @@
-import { GameState, KETCHUP, ketchupPotSize, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
+import { BOOSTS, GameState, KETCHUP, ketchupPotSize, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
 
 const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   multiShot: ["Double tir", "Triple tir"],
@@ -6,6 +6,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   sprint: ["Long sprint", "Long sprint ×2"],
   bigPot: ["Grand pot"],
   salt: ["Sel"],
+  doubleSauce: ["Double sauce"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -29,6 +30,9 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `${ketchupPotSize({ ...upgrades, bigPot: level })} tirs par pot au lieu de ${ketchupPotSize(upgrades)}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
     case "salt":
       return `Chaque giclée fait ${UPGRADES.salt.shotDamage} dégâts au lieu de ${KETCHUP.damage}, mais le pot tient ${ketchupPotSize({ ...upgrades, salt: level })} tirs au lieu de ${ketchupPotSize(upgrades)}`;
+    case "doubleSauce":
+      // Les deux sauces durent aussi longtemps l'une que l'autre.
+      return `La mayo et la samouraï durent ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s au lieu de ${secondsText(BOOSTS.mayo.ticks)} s`;
   }
 };
 
@@ -39,6 +43,8 @@ export const heldUpgradeSummary = (kind: UpgradeKind, upgrades: GameState["upgra
       return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
     case "salt":
       return `${UPGRADES.salt.shotDamage} dégâts par giclée, mais ${ketchupPotSize(upgrades)} tirs par pot`;
+    case "doubleSauce":
+      return `mayo et samouraï de ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s`;
     case "multiShot":
     case "blast":
     case "sprint":

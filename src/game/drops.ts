@@ -40,7 +40,7 @@ export const pickUpDrops = (state: GameState): StepResult => {
     }
 
     if (isBoost(drop.kind)) {
-      boostTicks = startBoost(boostTicks, drop.kind);
+      boostTicks = startBoost(boostTicks, drop.kind, state.upgrades.doubleSauce);
     } else {
       player = applyDrop(player, drop.kind);
     }
