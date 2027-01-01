@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { i18n } from "../i18n";
 import { SessionDetailsPage } from "./SessionDetailsPage";
 import { OrderReceipt, PaymentRequest } from "../components/payment";
 import { ConfirmedOrderRain } from "../components/session/ConfirmedOrderRain";
@@ -19,9 +20,6 @@ const SESSION_SECTION_CLASSES = "mx-auto w-full max-w-6xl px-edge";
 
 // The negative margin takes the yellow background behind the scalloped edge of the top bar.
 const YELLOW_AREA_CLASSES = "-mt-6 bg-page pt-6 font-body text-body text-ink";
-
-// The payment reference is bank data: it stays the same in every language.
-const UNNAMED_PERSON_IN_PAYMENT_REFERENCE = "Utilisateur";
 
 export const ConfirmationPage = (userId: any) => {
   const { t } = useTranslation();
@@ -175,7 +173,9 @@ export const ConfirmationPage = (userId: any) => {
     return { title: t("payment.heading.addedTitle"), text: thanks };
   };
 
-  const paymentReference = `OnlyFries ${sessionCode} ${userName || UNNAMED_PERSON_IN_PAYMENT_REFERENCE}`;
+  // The payment reference is bank data: it stays the same in every language.
+  const nameInPaymentReference = userName || i18n.getFixedT("fr")("payment.unnamedPerson");
+  const paymentReference = `OnlyFries ${sessionCode} ${nameInPaymentReference}`;
 
   // The order summary of a participant
   const orderSummary = !isMainUser && userItems.length > 0 && (
