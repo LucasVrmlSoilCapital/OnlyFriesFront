@@ -618,9 +618,9 @@ describe("OrderPage", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
-    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
+    render(<OrderPage user={{ id: "ada" }} />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("La session n'a pas pu être chargée. Rechargez la page.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("The session could not be loaded. Reload the page.");
     expect(screen.queryByTestId("menu-unavailable")).not.toBeInTheDocument();
     expect(getMenu).not.toHaveBeenCalled();
   });
@@ -638,10 +638,10 @@ describe("OrderPage", () => {
     });
     (getMenu as Mock).mockImplementation(noAnswer);
 
-    renderIn("fr", <OrderPage user={{ id: "ada" }} />);
+    render(<OrderPage user={{ id: "ada" }} />);
 
-    expect(await screen.findByText("Friterie : Chez Moustache")).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("La friterie est fermée");
+    expect(await screen.findByText("Friterie: Chez Moustache")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("The friterie is closed");
     expect(getRestaurant).toHaveBeenCalledWith("moustache-id");
   });
 
