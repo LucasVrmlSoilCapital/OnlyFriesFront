@@ -19,7 +19,6 @@
       monospace;
   }
 
-  /* Amélioration des scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
   }
@@ -40,7 +39,6 @@
 }
 
 @layer components {
-  /* Classe utilitaire pour limiter le nombre de lignes de texte */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -55,14 +53,12 @@
     overflow: hidden;
   }
 
-  /* Transitions globales améliorées */
   .transition-all {
     transition-property: all;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 200ms;
   }
 
-  /* Focus visible amélioré pour l'accessibilité */
   .focus-visible {
     outline: 2px solid theme('colors.primary.500');
     outline-offset: 2px;
@@ -70,7 +66,6 @@
 }
 
 @layer utilities {
-  /* Utilitaires pour les gradients de texte */
   .text-gradient-primary {
     background: linear-gradient(135deg, theme('colors.primary.600'), theme('colors.primary.800'));
     -webkit-background-clip: text;
@@ -78,7 +73,6 @@
     background-clip: text;
   }
 
-  /* Animation de pulse améliorée */
   .animate-pulse-soft {
     animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
@@ -92,7 +86,6 @@
     }
   }
 
-  /* Backdrop blur personnalisé pour les cartes */
   .backdrop-blur-card {
     backdrop-filter: blur(4px) saturate(120%);
     -webkit-backdrop-filter: blur(4px) saturate(120%);

@@ -16,7 +16,7 @@ export default defineConfig(
       "react-hooks/exhaustive-deps": "warn",
       "no-new-func": "warn",
       "@typescript-eslint/no-unused-vars": ["warn", { args: "none", caughtErrors: "none", ignoreRestSiblings: true }],
-      // Create React App n'appliquait pas les règles éteintes ci-dessous, et le code existant n'a pas été écrit pour elles.
+      // Create React App did not apply the rules turned off below, and the existing code was not written for them.
       "@typescript-eslint/no-explicit-any": "off",
       "no-case-declarations": "off",
       "preserve-caught-error": "off",

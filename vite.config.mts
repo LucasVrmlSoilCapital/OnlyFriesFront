@@ -1,13 +1,13 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// Les fonctions Supabase importent des paquets « jsr: » que seul Deno sait charger : leurs tests les remplacent avec vi.mock.
+// The Supabase functions import "jsr:" packages that only Deno can load: their tests replace them with vi.mock.
 const keepDenoImports = { name: "keep-deno-imports", resolveId: (id: string) => (id.startsWith("jsr:") ? id : null) };
 
 export default defineConfig({
   plugins: [react(), keepDenoImports],
   envPrefix: "REACT_APP_",
-  // La connexion Supabase revient sur localhost:3000 : le serveur de développement garde ce port.
+  // The Supabase sign-in comes back to localhost:3000: the dev server keeps that port.
   server: { port: 3000, strictPort: true, open: true },
   preview: { port: 3000 },
   build: { outDir: "build", sourcemap: true },

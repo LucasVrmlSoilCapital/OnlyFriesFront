@@ -1,5 +1,5 @@
-// Les couleurs, les espacements et les tailles de texte sont dans des fichiers à part : la page /design les lit aussi.
-// La durée de la pastille « Copié ! » aussi : la barre du haut retire la pastille quand son fondu finit.
+// Colors, spacings and text sizes are in separate files: the /design page reads them too.
+// So is the duration of the "Copied!" sticker: the top bar removes the sticker when its fade ends.
 const colors = require('./src/config/colors.json');
 const spacing = require('./src/config/spacing.json');
 const textSizes = require('./src/config/textSizes.json');
@@ -9,10 +9,10 @@ const fontSize = Object.fromEntries(
   Object.entries(textSizes).map(([name, { size, lineHeight }]) => [name, [size, { lineHeight }]])
 );
 
-// La hauteur de la barre du haut sur une page de session, mesurée à l'écran : le panier fixe commence juste dessous.
+// The height of the top bar on a session page, measured on screen: the fixed cart starts just below it.
 const TOP_BAR_HEIGHT = '98px';
 
-// La marge au bord de la page est plus petite sur téléphone : une variable CSS la fait changer partout.
+// The margin at the edge of the page is smaller on a phone: a CSS variable changes it everywhere.
 const addPageEdge = ({ addBase, theme }) => {
   addBase({
     ':root': { '--spacing-edge': spacing.edgeOnPhone },
@@ -22,14 +22,14 @@ const addPageEdge = ({ addBase, theme }) => {
   });
 };
 
-// Les rayures de l'auvent, puis son bord festonné : un demi-rond par rayure, cerné de la couleur ink.
+// The stripes of the awning, then its scalloped edge: one half circle per stripe, outlined in the ink color.
 const STRIPE_WIDTH = 44;
 const STRIPE_PERIOD = 2 * STRIPE_WIDTH;
 const SCALLOP_RADIUS = STRIPE_WIDTH / 2;
 const SCALLOP_OUTLINE_WIDTH = 3;
-// La hauteur du bord : celle du demi-rond, plus un peu d'air sous lui.
+// The height of the edge: that of the half circle, plus a little air below it.
 const TRIM_HEIGHT = 24;
-// Un demi-pixel entre deux couleurs d'un dégradé évite un bord en escalier.
+// Half a pixel between two colors of a gradient avoids a jagged edge.
 const COLOR_BLEND_WIDTH = 0.5;
 
 const awning = `repeating-linear-gradient(90deg, ${colors.action} 0 ${STRIPE_WIDTH}px, ${colors.block} ${STRIPE_WIDTH}px ${STRIPE_PERIOD}px)`;
@@ -44,8 +44,8 @@ const awningTrim = `${scallop(SCALLOP_RADIUS, colors.action)}, ${scallop(STRIPE_
 const LINE_WIDTH = 2.5;
 const HARD_SHADOW_OFFSET = 3;
 
-// Le contour du ticket suit son bord déchiré : une bordure serait coupée par le masque,
-// alors quatre ombres décalées le dessinent, et la cinquième fait l'ombre dure.
+// The outline of the receipt follows its torn edge: the mask would cut a border,
+// so four offset shadows draw it, and the fifth makes the hard shadow.
 const receiptOutlineAndShadow = [
   `${LINE_WIDTH}px 0 0 ${colors.ink}`,
   `-${LINE_WIDTH}px 0 0 ${colors.ink}`,
@@ -54,10 +54,10 @@ const receiptOutlineAndShadow = [
   `${HARD_SHADOW_OFFSET}px ${HARD_SHADOW_OFFSET}px 0 ${colors.ink}`,
 ];
 
-// Le bord déchiré : des dents découpées en bas par un masque.
+// The torn edge: teeth cut out at the bottom by a mask.
 const TOOTH_WIDTH = 16;
-// Le dernier pixel de la boîte reste sans peinture et les dents finissent au-dessus : sinon, quand le bas du ticket
-// tombe entre deux pixels, Chromium laisse sous les dents une rangée que le contour redessine en lignes.
+// The last pixel of the box stays unpainted and the teeth end above it: otherwise, when the bottom of the receipt
+// falls between two pixels, Chromium leaves under the teeth a row that the outline redraws as lines.
 const UNPAINTED_HEIGHT = 1;
 const tornEdgeMask = `conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% top / ${TOOTH_WIDTH}px calc(100% - ${UNPAINTED_HEIGHT}px) repeat-x`;
 const addTornEdge = ({ addUtilities }) => {
@@ -71,8 +71,8 @@ const addTornEdge = ({ addUtilities }) => {
   });
 };
 
-// La confirmation d'une copie : le bloc s'enfonce, la pastille surgit un peu trop grande puis se pose, et s'efface avant de partir.
-// Les animations bougent avec translate et scale, qui laissent à la pastille son inclinaison (transform).
+// The confirmation of a copy: the block sinks, the sticker pops up a bit too big then settles, and fades before leaving.
+// The animations move with translate and scale, which leave the sticker its tilt (transform).
 const BLOCK_PRESS_DURATION = '250ms';
 const STICKER_POP_DURATION = '300ms';
 const stickerFade = `sticker-fade ${motion.copiedStickerDurationMs}ms forwards`;
@@ -96,7 +96,7 @@ const copyAnimations = {
   'sticker-pop-and-fade': `sticker-pop ${STICKER_POP_DURATION} ease-out, ${stickerFade}`,
 };
 
-// La confirmation d'un paiement : la mascotte grandit un peu trop puis se pose, et la pastille « Payé » surgit puis reste.
+// The confirmation of a payment: the mascot grows a bit too much then settles, and the "Paid" sticker pops up then stays.
 const MASCOT_BOUNCE_DURATION = '400ms';
 const paymentKeyframes = {
   'mascot-bounce': {
@@ -110,7 +110,7 @@ const paymentAnimations = {
   'sticker-pop': `sticker-pop ${STICKER_POP_DURATION} ease-out`,
 };
 
-// Le rebond du panier après un ajout : la ligne du ticket, ou le compte et le total de la barre, sautent puis se posent.
+// The bounce of the cart after an add: the receipt line, or the count and total of the bar, jump then settle.
 const cartKeyframes = {
   'cart-bounce': {
     '40%': { translate: '0 -6px' },
@@ -122,12 +122,12 @@ const cartAnimations = {
   'cart-bounce': `cart-bounce ${motion.cartBounceDurationMs}ms ease-out`,
 };
 
-// La mascotte d'accueil (welcome) salue deux fois du bras, puis reste immobile.
+// The welcome mascot (welcome) waves its arm twice, then stays still.
 const ARM_WAVE_DURATION = '700ms';
 const ARM_WAVE_COUNT = 2;
-// Les « z z z » de la mascotte endormie (asleep) montent et s'effacent, sans fin.
+// The "z z z" of the sleeping mascot (asleep) rise and fade, endlessly.
 const ZZZ_RISE_DURATION = '3s';
-// Le point d'interrogation de la mascotte perdue (lost) penche à gauche puis à droite, sans fin.
+// The question mark of the lost mascot (lost) tilts left then right, endlessly.
 const QUESTION_MARK_TILT_DURATION = '3s';
 const mascotKeyframes = {
   'arm-wave': {
@@ -151,7 +151,7 @@ const mascotAnimations = {
   'question-mark-tilt': `question-mark-tilt ${QUESTION_MARK_TILT_DURATION} ease-in-out infinite`,
 };
 
-// La secousse d'un bloc, de gauche à droite, quand une connexion échoue ou qu'un mot de la ligne de commande est faux.
+// The shake of a block, left to right, when a sign-in fails or a command line word is wrong.
 const SHAKE_DURATION = '400ms';
 const shakeKeyframes = {
   shake: {
@@ -166,7 +166,7 @@ const shakeAnimations = {
   shake: `shake ${SHAKE_DURATION} ease-in-out`,
 };
 
-// Le chargeur presque vide grossit et revient, sans fin, à un battement par seconde.
+// The nearly empty magazine grows and shrinks back, endlessly, at one beat per second.
 const LOW_MAGAZINE_PULSE_DURATION = '1s';
 const magazineKeyframes = {
   'magazine-low': {
@@ -177,7 +177,7 @@ const magazineAnimations = {
   'magazine-low': `magazine-low ${LOW_MAGAZINE_PULSE_DURATION} ease-in-out infinite`,
 };
 
-// Les frites du chargement sautent l'une après l'autre, sans fin : le délai de chacune est dans le composant.
+// The loading fries jump one after the other, endlessly: the delay of each is in the component.
 const FRY_JUMP_DURATION = '900ms';
 const loaderKeyframes = {
   'fry-jump': {
@@ -189,8 +189,8 @@ const loaderAnimations = {
   'fry-jump': `fry-jump ${FRY_JUMP_DURATION} ease-in-out infinite`,
 };
 
-// La pluie de frites d'une commande confirmée : chacune tombe de haut en bas en tournant.
-// Sa place, son délai, sa durée et ses angles sont dans le composant.
+// The fry rain of a confirmed order: each fry falls from top to bottom while turning.
+// Its place, delay, duration and angles are in the component.
 const rainKeyframes = {
   'fry-fall': {
     from: { transform: 'translateY(0) rotate(var(--fry-tilt))' },
@@ -198,7 +198,7 @@ const rainKeyframes = {
   },
 };
 const rainAnimations = {
-  // La durée est remplacée par celle de la frite. « both » garde la frite au-dessus de l'écran pendant son délai.
+  // The duration is replaced by that of the fry. "both" keeps the fry above the screen during its delay.
   'fry-fall': `fry-fall ${motion.fryRainDurationMs}ms linear both`,
 };
 
@@ -209,12 +209,11 @@ module.exports = {
     extend: {
       colors: {
         ...colors,
-        // Palette crème principale (plus épurée)
         cream: {
           50: '#FFFEF7',
           100: '#FFFBF0',
           200: '#FFF5E6',
-          300: '#FFEDCD', // Couleur crème principale existante
+          300: '#FFEDCD', // Main cream color
           400: '#FFE5B8',
           500: '#FFDDA3',
           600: '#F5D18E',
@@ -222,46 +221,43 @@ module.exports = {
           800: '#D4B16A',
           900: '#C09E58',
         },
-        // Couleurs principales - rouge chaleureux
         primary: {
           50: '#FEF2F2',
           100: '#FEE2E2',
           200: '#FECACA',
           300: '#FCA5A5',
           400: '#F87171',
-          500: '#EF4444', // Rouge principal
+          500: '#EF4444',
           600: '#DC2626',
           700: '#B91C1C',
           800: '#991B1B',
           900: '#7F1D1D',
         },
-        // Couleurs chaudes pour la navigation et accents
+        // Colors for the navigation bar and accents
         warm: {
           50: '#FDF8F6',
           100: '#F2E8E5',
           200: '#EADDD7',
           300: '#E0D1CC',
           400: '#D69E2E',
-          500: '#C05621', // Brun chaleureux pour navbar
+          500: '#C05621',
           600: '#B45309',
           700: '#9C4221',
           800: '#7C2D12',
           900: '#451A03',
         },
-        // Couleurs secondaires (jaune/orange adouci)
         secondary: {
           50: '#FFFBEB',
           100: '#FEF3C7',
           200: '#FDE68A',
           300: '#FCD34D',
-          400: '#FBBF24', // Jaune moins agressif
+          400: '#FBBF24',
           500: '#F59E0B',
           600: '#D97706',
           700: '#B45309',
           800: '#92400E',
           900: '#78350F',
         },
-        // Tons neutres épurés
         neutral: {
           50: '#FAFAFA',
           100: '#F5F5F5',
@@ -274,7 +270,6 @@ module.exports = {
           800: '#262626',
           900: '#171717',
         },
-        // États simplifiés
         success: {
           50: '#F0FDF4',
           100: '#DCFCE7',
@@ -292,7 +287,7 @@ module.exports = {
         warning: {
           50: '#FFFBEB',
           100: '#FEF3C7',
-          500: '#FBBF24', // Jaune adouci
+          500: '#FBBF24',
           600: '#D97706',
           700: '#B45309',
         }
