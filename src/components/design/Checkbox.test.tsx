@@ -3,7 +3,7 @@ import { Checkbox } from "./Checkbox";
 
 describe("Checkbox", () => {
   test("the box is found by its label, and a click on the label calls onChange", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(<Checkbox label="C'est la maison qui offre" checked={false} onChange={onChange} />);
 
     fireEvent.click(screen.getByText("C'est la maison qui offre"));

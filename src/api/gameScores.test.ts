@@ -1,10 +1,11 @@
 import { getFullScoreboard, getSessionPodium, requestGameToken, sendGameScore } from "./gameScores";
 import { ScoreRefusedError } from "./scoreRefusedError";
 import { supabase } from "./supabase";
+import type { Mock } from "vitest";
 
-jest.mock("./supabase", () => ({ supabase: { functions: { invoke: jest.fn() } } }));
+vi.mock("./supabase", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 
-const invoke = supabase.functions.invoke as jest.Mock;
+const invoke = supabase.functions.invoke as Mock;
 
 describe("requestGameToken", () => {
   test("the backend is asked to start a game of the session, and gives its token", async () => {

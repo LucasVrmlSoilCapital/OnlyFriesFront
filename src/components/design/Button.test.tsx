@@ -3,7 +3,7 @@ import { Button, ButtonLink } from "./Button";
 
 describe("Button", () => {
   test("a click on the button calls its action", () => {
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     render(<Button onClick={onClick}>Créer la session</Button>);
 
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -12,7 +12,7 @@ describe("Button", () => {
   });
 
   test("a click on a disabled button calls nothing", () => {
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     render(
       <Button disabled onClick={onClick}>
         Créer la session
@@ -25,7 +25,7 @@ describe("Button", () => {
   });
 
   test("a busy button shows the loading spinner and a click on it calls nothing", () => {
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     render(
       <Button busy onClick={onClick}>
         Créer la session

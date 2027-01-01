@@ -47,7 +47,7 @@ const usual = restaurant({
 });
 
 const fritzyAnswers = ({ nearby, restaurantById }: { nearby: unknown[]; restaurantById?: unknown }) => {
-  global.fetch = jest.fn().mockImplementation(async (url: string) => ({
+  global.fetch = vi.fn().mockImplementation(async (url: string) => ({
     ok: true,
     json: async () => ({ data: url.includes("?") ? nearby : restaurantById }),
   }));
@@ -55,11 +55,11 @@ const fritzyAnswers = ({ nearby, restaurantById }: { nearby: unknown[]; restaura
 
 describe("getFriteriesNear", () => {
   beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(new Date(2027, 0, 8, 10, 0));
+    vi.useFakeTimers().setSystemTime(new Date(2027, 0, 8, 10, 0));
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("each friterie near the position has its name, its town, its distance and whether it can take an order today", async () => {
@@ -89,7 +89,7 @@ describe("getFriteriesNear", () => {
   });
 
   test("an answer of Fritzy in error is a failure", async () => {
-    global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 503 });
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
 
     await expect(getFriteriesNear({ latitude: 50.6375, longitude: 4.6135 })).rejects.toThrow("503");
   });

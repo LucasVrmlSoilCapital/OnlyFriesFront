@@ -17,7 +17,7 @@ source_paths() {
   return 0
 }
 
-# ESLint and Jest can only read the source files that still exist.
+# ESLint and Vitest can only read the source files that still exist.
 source_files() {
   local path
   for path in $(source_paths "$@"); do
@@ -31,7 +31,7 @@ type_check() {
 }
 
 lint() {
-  (( $# == 0 )) || npx eslint "$@"
+  (( $# == 0 )) || npx eslint --max-warnings=0 "$@"
 }
 
 fix() {
@@ -39,13 +39,11 @@ fix() {
 }
 
 related_tests() {
-  (( $# == 0 )) || CI=true npx react-scripts test --watchAll=false --passWithNoTests --findRelatedTests "$@"
+  (( $# == 0 )) || npx vitest related --run --passWithNoTests "$@"
 }
 
-# The cache is deleted first because a stale one hides or invents warnings.
 build() {
-  rm -rf node_modules/.cache
-  CI=true npm run build
+  npm run build
 }
 
 mode="${1:-}"

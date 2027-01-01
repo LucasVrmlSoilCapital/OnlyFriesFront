@@ -145,8 +145,8 @@ describe("ConfirmationModal", () => {
   });
 
   test("Escape cancels the confirmation", () => {
-    const onConfirm = jest.fn();
-    const onCancel = jest.fn();
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
     render(
       <ConfirmationModal
         {...paymentConfirmationTexts}
@@ -162,8 +162,8 @@ describe("ConfirmationModal", () => {
   });
 
   test("a click outside the window cancels the confirmation", () => {
-    const onConfirm = jest.fn();
-    const onCancel = jest.fn();
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
     render(
       <ConfirmationModal
         {...paymentConfirmationTexts}
@@ -179,7 +179,7 @@ describe("ConfirmationModal", () => {
   });
 
   test("a click inside the window cancels nothing", () => {
-    const onCancel = jest.fn();
+    const onCancel = vi.fn();
     render(
       <ConfirmationModal
         {...paymentConfirmationTexts}
@@ -194,8 +194,8 @@ describe("ConfirmationModal", () => {
   });
 
   test("each action of the confirmation tells the caller which one the person chose", () => {
-    const onConfirm = jest.fn();
-    const onCancel = jest.fn();
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
     render(
       <ConfirmationModal
         {...paymentConfirmationTexts}
@@ -214,7 +214,7 @@ describe("ConfirmationModal", () => {
   });
 
   test("a drag that starts in the window and ends outside it cancels nothing", () => {
-    const onCancel = jest.fn();
+    const onCancel = vi.fn();
     render(
       <ConfirmationModal
         {...paymentConfirmationTexts}
@@ -233,7 +233,7 @@ describe("ConfirmationModal", () => {
   });
 
   test("a drag that starts outside the window and ends in it cancels nothing", () => {
-    const onCancel = jest.fn();
+    const onCancel = vi.fn();
     render(
       <ConfirmationModal
         {...paymentConfirmationTexts}
@@ -261,7 +261,7 @@ describe("MessageModal", () => {
   });
 
   test("the action of the message closes it", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<MessageModal {...missingCodeMessageTexts} onClose={onClose} />);
 
     userEvent.click(screen.getByRole("button", { name: "Fermer" }));
@@ -270,7 +270,7 @@ describe("MessageModal", () => {
   });
 
   test("Escape closes the message", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<MessageModal {...missingCodeMessageTexts} onClose={onClose} />);
 
     userEvent.keyboard("{esc}");
@@ -279,7 +279,7 @@ describe("MessageModal", () => {
   });
 
   test("a click outside the window closes the message", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<MessageModal {...missingCodeMessageTexts} onClose={onClose} />);
 
     userEvent.click(screen.getByTestId("modal-backdrop"));
@@ -328,7 +328,7 @@ describe("ModalWindow", () => {
       </ModalWindow>
     );
 
-    // Jest ne charge pas Tailwind : les classes sont le seul signe de la mise en page.
+    // Les tests ne chargent pas Tailwind : les classes sont le seul signe de la mise en page.
     const content = screen.getByTestId("modal-content");
     expect(screen.getByRole("dialog")).toHaveClass("flex", "flex-col", "max-h-full");
     expect(content).toHaveClass("min-h-0", "overflow-y-auto");

@@ -93,7 +93,8 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
     }
 
     while (pixelCount > pixelBudget) {
-      remove(canvases.keys().next().value);
+      const [oldestKey] = canvases.keys();
+      remove(oldestKey);
     }
 
     return canvas;

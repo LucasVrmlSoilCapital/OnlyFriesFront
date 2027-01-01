@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { getFullScoreboard, getSessionPodium, requestGameToken, sendGameScore } from "../../api/gameScores";
 import { ScoreRefusedError } from "../../api/scoreRefusedError";
@@ -7,12 +8,12 @@ import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
 import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
 
 let mockAudio: FakeAudio;
-jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
-jest.mock("../../api/gameScores", () => ({
-  getFullScoreboard: jest.fn(),
-  getSessionPodium: jest.fn(),
-  requestGameToken: jest.fn(),
-  sendGameScore: jest.fn(),
+vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
+vi.mock("../../api/gameScores", () => ({
+  getFullScoreboard: vi.fn(),
+  getSessionPodium: vi.fn(),
+  requestGameToken: vi.fn(),
+  sendGameScore: vi.fn(),
 }));
 
 const scoreboards = {
@@ -28,11 +29,11 @@ const scoreboards = {
 
 beforeEach(() => {
   mockAudio = createFakeAudio();
-  jest.mocked(getSessionPodium).mockReset().mockResolvedValue([]);
-  jest.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
-  jest.mocked(sendGameScore).mockReset().mockResolvedValue(scoreboards);
+  vi.mocked(getSessionPodium).mockReset().mockResolvedValue([]);
+  vi.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
+  vi.mocked(sendGameScore).mockReset().mockResolvedValue(scoreboards);
   // Sans réponse : seuls les tests du classement complet en donnent une.
-  jest.mocked(getFullScoreboard).mockReset().mockReturnValue(new Promise(() => {}));
+  vi.mocked(getFullScoreboard).mockReset().mockReturnValue(new Promise(() => {}));
 });
 
 // jsdom ne dessine pas : la scène est remplacée par une fausse partie que le test fait avancer.
@@ -46,7 +47,7 @@ const mockBoostsAtWork = [
   { kind: "mayo", secondsLeft: 6 },
   { kind: "samurai", secondsLeft: 4 },
 ];
-jest.mock("./GameStage", () => ({
+vi.mock("./GameStage", () => ({
   GameStage: ({
     isStarted,
     onStats,
@@ -62,7 +63,7 @@ jest.mock("./GameStage", () => ({
     onStats: (stats: object) => void;
     onGameOver: (score: number) => void;
   }) => {
-    const [stageNumber] = jest.requireActual<typeof import("react")>("react").useState(() => ++mockStageCount);
+    const [stageNumber] = useState(() => ++mockStageCount);
 
     return (
     <div>
@@ -242,11 +243,11 @@ describe("the podium of the session", () => {
 
   const receivePodiumAnswer = () =>
     act(async () => {
-      await jest.mocked(getSessionPodium).mock.results[0].value.catch(() => {});
+      await vi.mocked(getSessionPodium).mock.results[0].value.catch(() => {});
     });
 
   test("the block shows the best scores of the session with their names, before any game", async () => {
-    jest.mocked(getSessionPodium).mockResolvedValue([
+    vi.mocked(getSessionPodium).mockResolvedValue([
       { rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false },
       { rank: 2, name: null, accessoryIds: [], score: 700, isMe: false },
     ]);
@@ -261,7 +262,7 @@ describe("the podium of the session", () => {
   });
 
   test("each line of the podium shows the picture of its person", async () => {
-    jest.mocked(getSessionPodium).mockResolvedValue([
+    vi.mocked(getSessionPodium).mockResolvedValue([
       { rank: 1, name: "Grace Hopper", accessoryIds: ["crown"], score: 900, isMe: false },
       { rank: 2, name: "Ada Lovelace", accessoryIds: [], score: 700, isMe: false },
     ]);
@@ -275,7 +276,7 @@ describe("the podium of the session", () => {
   });
 
   test("the pictures of the podium are 40px", async () => {
-    jest.mocked(getSessionPodium).mockResolvedValue([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
+    vi.mocked(getSessionPodium).mockResolvedValue([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
 
     render(<GameLauncher sessionCode="OPEN01" />);
 
@@ -284,7 +285,7 @@ describe("the podium of the session", () => {
   });
 
   test("a line of the podium has 8px above and below its picture", async () => {
-    jest.mocked(getSessionPodium).mockResolvedValue([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
+    vi.mocked(getSessionPodium).mockResolvedValue([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 900, isMe: false }]);
 
     render(<GameLauncher sessionCode="OPEN01" />);
 
@@ -293,7 +294,7 @@ describe("the podium of the session", () => {
   });
 
   test("closing the game shows the podium with the scores made while it was open", async () => {
-    jest
+    vi
       .mocked(getSessionPodium)
       .mockResolvedValueOnce([])
       .mockResolvedValue([{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }]);
@@ -308,7 +309,7 @@ describe("the podium of the session", () => {
   });
 
   test("no podium shows when nobody played in the session", async () => {
-    jest.mocked(getSessionPodium).mockResolvedValue([]);
+    vi.mocked(getSessionPodium).mockResolvedValue([]);
 
     render(<GameLauncher sessionCode="OPEN01" />);
     await receivePodiumAnswer();
@@ -317,7 +318,7 @@ describe("the podium of the session", () => {
   });
 
   test("when the podium cannot be read, the block offers the game without it", async () => {
-    jest.mocked(getSessionPodium).mockRejectedValue(new Error("boom"));
+    vi.mocked(getSessionPodium).mockRejectedValue(new Error("boom"));
 
     render(<GameLauncher sessionCode="OPEN01" />);
     await receivePodiumAnswer();
@@ -345,7 +346,7 @@ describe("GameWindow", () => {
   });
 
   test("the start screen names the key that reloads the pot", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
 
     const dialog = screen.getByRole("dialog");
 
@@ -435,7 +436,7 @@ describe("GameWindow", () => {
   });
 
   test("a game shows the ketchup left as the level of a pot, with the number of shots above it", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "tirer six fois" }));
@@ -448,7 +449,7 @@ describe("GameWindow", () => {
   });
 
   test("during a reload the pot fills up from the shots left, and says it reloads", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
@@ -460,7 +461,7 @@ describe("GameWindow", () => {
   });
 
   test("the pot pulses from 6 shots left, and not before", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
     const pulse = "motion-safe:animate-ketchup-low";
 
@@ -474,7 +475,7 @@ describe("GameWindow", () => {
   });
 
   test("a pot that reloads does not pulse, even with few shots left", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
@@ -483,7 +484,7 @@ describe("GameWindow", () => {
   });
 
   test("the pot of ketchup is laid on the drawing", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
@@ -491,7 +492,7 @@ describe("GameWindow", () => {
   });
 
   test("the active sauces are laid on the drawing", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces" }));
@@ -501,7 +502,7 @@ describe("GameWindow", () => {
   });
 
   test("the upgrades held are laid on the drawing", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "améliorer la mascotte" }));
@@ -510,7 +511,7 @@ describe("GameWindow", () => {
   });
 
   test("the bosses' life bars are laid on the drawing", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "affronter le boss" }));
@@ -519,7 +520,7 @@ describe("GameWindow", () => {
   });
 
   test("no pot of ketchup shows outside a game", () => {
-    render(<GameWindow onClose={jest.fn()} />);
+    render(<GameWindow onClose={vi.fn()} />);
     expect(screen.queryByTestId("ketchup-pot")).not.toBeInTheDocument();
 
     loseAt840();
@@ -559,7 +560,7 @@ describe("GameWindow", () => {
   });
 
   test("during a game, Escape leaves the window open", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
@@ -569,7 +570,7 @@ describe("GameWindow", () => {
   });
 
   test("on the end screen, Escape closes the window", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
     loseAt840();
 
@@ -579,7 +580,7 @@ describe("GameWindow", () => {
   });
 
   test("quitting the game from the pause screen closes the window", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
@@ -638,7 +639,7 @@ describe("the scoreboards of the game window", () => {
     within(screen.getByRole("region", { name: boardName })).getAllByRole("listitem");
 
   test("Jouer starts a scored game of the session, and does not wait for the backend", () => {
-    jest.mocked(requestGameToken).mockReturnValue(new Promise(() => {}));
+    vi.mocked(requestGameToken).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
@@ -666,7 +667,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("each line of both scoreboards of the end screen shows the picture of its person", async () => {
-    jest.mocked(sendGameScore).mockResolvedValue({
+    vi.mocked(sendGameScore).mockResolvedValue({
       session: [{ rank: 1, name: "Grace Hopper", accessoryIds: ["crown"], score: 900, isMe: false }],
       allTime: [{ rank: 1, name: "Alan Turing", accessoryIds: ["moustache"], score: 5000, isMe: false }],
     });
@@ -738,7 +739,7 @@ describe("the scoreboards of the game window", () => {
 
   test("a score under the player's best of all time shows no badge, even as the best of this browser", async () => {
     localStorage.setItem(BEST_SCORE_KEY, "500");
-    jest.mocked(sendGameScore).mockResolvedValue({ session: [], allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 3000, isMe: true }] });
+    vi.mocked(sendGameScore).mockResolvedValue({ session: [], allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 3000, isMe: true }] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -749,7 +750,7 @@ describe("the scoreboards of the game window", () => {
 
   test("no badge shows while the score is being sent", () => {
     localStorage.setItem(BEST_SCORE_KEY, "500");
-    jest.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
+    vi.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -769,7 +770,7 @@ describe("the scoreboards of the game window", () => {
 
   test("with no scoreboard, a score that beats the best of this browser shows the badge", async () => {
     localStorage.setItem(BEST_SCORE_KEY, "500");
-    jest.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
+    vi.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -797,7 +798,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("the end screen of a game with no session shows the all-time scoreboard alone", async () => {
-    jest.mocked(sendGameScore).mockResolvedValue({ session: null, allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }] });
+    vi.mocked(sendGameScore).mockResolvedValue({ session: null, allTime: [{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }] });
     render(<GameWindow onClose={() => {}} />);
 
     loseAt840();
@@ -808,7 +809,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("a person the backend knows no name of shows as Anonyme", async () => {
-    jest.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, accessoryIds: [], score: 840, isMe: false }], allTime: [] });
+    vi.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, accessoryIds: [], score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -818,7 +819,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("a cheated game of another person shows their picture and the tag Tricheur, and no rank", async () => {
-    jest.mocked(sendGameScore).mockResolvedValue({
+    vi.mocked(sendGameScore).mockResolvedValue({
       session: [
         { rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true },
         { rank: null, name: "Alan Turing", accessoryIds: ["crown"], score: 9000, isMe: false },
@@ -837,7 +838,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("the end screen says that the score is refused, and shows the best score of this browser", async () => {
-    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    vi.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
     localStorage.setItem(BEST_SCORE_KEY, "2000");
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
@@ -850,7 +851,7 @@ describe("the scoreboards of the game window", () => {
 
   test("a refused score shows no new record badge, even as the best of this browser", async () => {
     localStorage.setItem(BEST_SCORE_KEY, "500");
-    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    vi.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -860,7 +861,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("when the score cannot be sent, the end screen says the scoreboard is unavailable and keeps the best score of this browser", async () => {
-    jest.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
+    vi.mocked(sendGameScore).mockRejectedValue(new Error("boom"));
     localStorage.setItem(BEST_SCORE_KEY, "2000");
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
@@ -871,7 +872,7 @@ describe("the scoreboards of the game window", () => {
   });
 
   test("a game the backend never started sends no score", async () => {
-    jest.mocked(requestGameToken).mockRejectedValue(new Error("not found"));
+    vi.mocked(requestGameToken).mockRejectedValue(new Error("not found"));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
@@ -882,7 +883,7 @@ describe("the scoreboards of the game window", () => {
 
   test("the answer about a game already replayed does not show on the next end screen", async () => {
     let answerFirstGame = () => {};
-    jest
+    vi
       .mocked(sendGameScore)
       .mockReturnValueOnce(new Promise((resolve) => (answerFirstGame = () => resolve(scoreboards))))
       .mockReturnValue(new Promise(() => {}));
@@ -921,7 +922,7 @@ describe("the full scoreboard of the end screen", () => {
   };
 
   test("lists every player with rank, picture, name and score, the player's line marked", async () => {
-    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    vi.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
 
@@ -937,7 +938,7 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("the window shows a loader while the scoreboard is being read", () => {
-    jest.mocked(getFullScoreboard).mockReturnValue(new Promise(() => {}));
+    vi.mocked(getFullScoreboard).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
 
@@ -947,7 +948,7 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("the window says so when the scoreboard cannot be read", async () => {
-    jest.mocked(getFullScoreboard).mockRejectedValue(new Error("not found"));
+    vi.mocked(getFullScoreboard).mockRejectedValue(new Error("not found"));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
 
@@ -959,8 +960,8 @@ describe("the full scoreboard of the end screen", () => {
 
   test("opened while the score is being sent, the window reads the scoreboard once the server has the score", async () => {
     let answerTheScore = () => {};
-    jest.mocked(sendGameScore).mockReturnValue(new Promise((resolve) => (answerTheScore = () => resolve(scoreboards))));
-    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    vi.mocked(sendGameScore).mockReturnValue(new Promise((resolve) => (answerTheScore = () => resolve(scoreboards))));
+    vi.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
     const fullScoreboard = openFullScoreboard();
@@ -973,8 +974,8 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("with a refused score, the window reads the scoreboard", async () => {
-    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
-    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    vi.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    vi.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
     await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.");
@@ -985,7 +986,7 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("each opening of the window reads the scoreboard again", async () => {
-    jest
+    vi
       .mocked(getFullScoreboard)
       .mockResolvedValueOnce([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 800, isMe: false }])
       .mockResolvedValue([{ rank: 1, name: "Linus Torvalds", accessoryIds: [], score: 900, isMe: false }]);
@@ -1002,7 +1003,7 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("its button closes the full scoreboard, and the end screen stays", async () => {
-    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    vi.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
     const fullScoreboard = openFullScoreboard();
@@ -1014,8 +1015,8 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("Escape closes the full scoreboard and leaves the game window open", async () => {
-    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
-    const onClose = jest.fn();
+    vi.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    const onClose = vi.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
     loseAt840();
     const fullScoreboard = openFullScoreboard();
@@ -1027,7 +1028,7 @@ describe("the full scoreboard of the end screen", () => {
   });
 
   test("the end screen has the button at once, while the score is being sent", () => {
-    jest.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
+    vi.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();

@@ -25,7 +25,7 @@ const ravier = {
 };
 
 const fritzyAnswers = (body: unknown) => {
-  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => body });
+  global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => body });
 };
 
 // Copie de la réponse sans le champ au bout du chemin, par exemple "data.0.price.regular".
@@ -77,8 +77,8 @@ describe("getMenu", () => {
   });
 
   test("an answer that is not JSON is refused as an unreadable menu", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    global.fetch = jest.fn().mockResolvedValue({
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => {
         throw new SyntaxError("Unexpected token < in JSON at position 0");
@@ -89,15 +89,15 @@ describe("getMenu", () => {
   });
 
   test("a call without network is not reported as an unreadable menu", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    global.fetch = jest.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    global.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
 
     await expect(getMenu("moustache-id")).rejects.not.toThrow(UnreadableMenuError);
   });
 
   test("an HTTP error is not reported as an unreadable menu", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) });
 
     await expect(getMenu("moustache-id")).rejects.not.toThrow(UnreadableMenuError);
   });
@@ -127,7 +127,7 @@ describe("getMenu", () => {
     "data.0.options.0.options.0.active",
     "data.0.options.0.options.0.price",
   ])("an answer without %s is refused as an unreadable menu", async (path) => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     fritzyAnswers(answerWithout(path));
 
     await expect(getMenu("moustache-id")).rejects.toThrow(UnreadableMenuError);

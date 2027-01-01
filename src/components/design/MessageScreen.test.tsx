@@ -19,7 +19,7 @@ describe("MessageScreen", () => {
   });
 
   test("the button asks to go to the start page", () => {
-    const onGoToStartPage = jest.fn();
+    const onGoToStartPage = vi.fn();
     render(<MessageScreen mascot={null} title="Rien ici" text="Repartez." onGoToStartPage={onGoToStartPage} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Retour à l'accueil" }));

@@ -9,16 +9,15 @@ const mockTables: Record<string, Row[]> = {};
 // La personne que porte le jeton de l'appel, ou null sans jeton valide
 let mockCallerId: string | null = null;
 
-jest.mock("jsr:@supabase/functions-js/edge-runtime.d.ts", () => ({}), { virtual: true });
-jest.mock(
+vi.mock("jsr:@supabase/functions-js/edge-runtime.d.ts", () => ({}));
+vi.mock(
   "jsr:@supabase/supabase-js@2",
   () => ({
     createClient: () => ({
       auth: { getUser: async () => ({ data: { user: mockCallerId && { id: mockCallerId } }, error: null }) },
       from: (table: string) => mockQuery(mockTables[table] ?? []),
     }),
-  }),
-  { virtual: true }
+  })
 );
 
 // Les seuls filtres dont la fonction se sert
@@ -42,7 +41,7 @@ const mockQuery = (rows: Row[]): MockQuery => ({
 
 let handle: (request: unknown) => Promise<Response>;
 
-beforeAll(() => {
+beforeAll(async () => {
   const deno = {
     env: { get: (name: string) => (name.endsWith("_KEYS") ? '{"default":"key"}' : "http://supabase") },
     serve: (handler: typeof handle) => {
@@ -50,7 +49,7 @@ beforeAll(() => {
     },
   };
   Object.assign(global, { Deno: deno });
-  require("../../supabase/functions/get_last_order/index");
+  await vi.importActual("../../supabase/functions/get_last_order/index");
 });
 
 const askLastOrder = async (callerId: string | null) => {

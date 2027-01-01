@@ -6,11 +6,13 @@ A web app to order fries as a group. One person creates a session, the others ad
 
 | Part | Where | Code |
 |------|-------|------|
-| Front (React, TypeScript, Tailwind, Create React App) | Vercel, `onlyfries-ashy.vercel.app` | `src/` |
+| Front (React, TypeScript, Tailwind, Vite) | Vercel, `onlyfries-ashy.vercel.app` | `src/` |
 | Logins, database, Edge Functions | Supabase, project `OnlyFries` (ref `hpgkbynnponcwemtvtpz`) | `supabase/` |
 | Menu, images and opening hours | Fritzy's public API | `src/api/menu.ts`, `src/api/restaurant.ts` |
 
 ## Run the front
+
+The front needs Node 22.13 or later.
 
 ```sh
 npm install
@@ -22,12 +24,13 @@ The front reads `REACT_APP_SUPABASE_URL` and `REACT_APP_SUPABASE_PUBLISHABLE_KEY
 ## Check before a merge
 
 ```sh
-rm -rf node_modules/.cache
-CI=true npm run build
-CI=true npm test -- --watchAll=false
+npm ci
+npm run lint
+npm run build
+npm test -- --run
 ```
 
-Vercel fails the build on any lint warning, such as an unused variable. `CI=true` gives the same result locally. Delete the cache first: a stale cache hides or invents warnings.
+Vercel runs `npm run build`, which fails on a type error. It does not lint: only `npm run lint` fails on a lint warning, such as an unused variable.
 
 ## Deploy the front
 

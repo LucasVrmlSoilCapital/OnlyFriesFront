@@ -6,18 +6,17 @@ import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "..
 import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
 import { drawnLayersOf, pictureOf } from "../components/design/testPictureLayers";
+import type { Mock } from "vitest";
 
-jest.mock("../api/menu");
-jest.mock("../api/restaurant");
-jest.mock("../api/sessions");
+vi.mock("../api/menu");
+vi.mock("../api/restaurant");
+vi.mock("../api/sessions");
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useParams: () => ({ sessionCode: "OPEN01" }),
-  }),
-  { virtual: true }
+  })
 );
 
 interface TestOrder {
@@ -96,13 +95,13 @@ const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre comma
 
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
-    (getMenu as jest.Mock).mockResolvedValue([]);
+    (getMenu as Mock).mockResolvedValue([]);
     // Une promesse jamais tenue : le nom de la friterie ne s'affiche pas.
-    (getRestaurant as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getRestaurant as Mock).mockReturnValue(new Promise(() => {}));
   });
 
   test("in an open session the owner can close the orders, and sees no Fritzy link and no confirmation yet", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -114,14 +113,14 @@ describe("SessionDetailsPage", () => {
   });
 
   test("after the closing the owner gets the Fritzy link of the paid orders and their own, the confirmation and the reopening", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
         orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
       ])
     );
-    (closeSession as jest.Mock).mockResolvedValue({});
+    (closeSession as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
     await clickCloseButton();
@@ -135,10 +134,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("reopening hides the Fritzy link and the confirmation, and offers the closing again", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (reopenSession as jest.Mock).mockResolvedValue({});
+    (reopenSession as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
     await clickReopenButton();
@@ -151,7 +150,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the Fritzy link and the total cover the paid orders and the owner's own order", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
@@ -170,7 +169,7 @@ describe("SessionDetailsPage", () => {
 
   test("a session of another friterie loads the menu of that friterie, and its Fritzy link orders from that friterie", async () => {
     const closed = closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closed.session, friterie_id: "moustache-id" } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closed.session, friterie_id: "moustache-id" } });
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -181,7 +180,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("a session with no friterie, as those created before the choice, uses the usual one", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -195,8 +194,8 @@ describe("SessionDetailsPage", () => {
 
   test("the page names the friterie of the session", async () => {
     const closed = closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closed.session, friterie_id: "moustache-id" } });
-    (getRestaurant as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({ session: { ...closed.session, friterie_id: "moustache-id" } });
+    (getRestaurant as Mock).mockResolvedValue({
       name: { fr: "Chez Moustache" },
       days: [],
       off_times: [],
@@ -211,8 +210,8 @@ describe("SessionDetailsPage", () => {
   });
 
   test("an order paid while the owner watches is added to the Fritzy link", async () => {
-    jest.useFakeTimers();
-    (getSession as jest.Mock).mockResolvedValue(
+    vi.useFakeTimers();
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
@@ -221,22 +220,22 @@ describe("SessionDetailsPage", () => {
     render(<SessionDetailsPage userId="owner" />);
     await screen.findByRole("link", { name: /Commander sur Fritzy/ });
 
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "bob", hasPaid: true, fritzyItemId: "bob-fries" }),
       ])
     );
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(itemIdsInFritzyLink()).toEqual(["owner-fries", "bob-fries"]);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("the owner of a closed session opens the help for a first order on Fritzy, then closes it", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     render(<SessionDetailsPage userId="owner" />);
@@ -249,7 +248,7 @@ describe("SessionDetailsPage", () => {
 
   test("a participant never sees the help for a first order on Fritzy", async () => {
     const ownOrder = orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" });
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { code: "OPEN01", is_ordered: false, is_closed: true, user_command: ownOrder, users_command: [] },
     });
 
@@ -260,7 +259,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the help says why the install is needed, and that it is done once on a computer", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     render(<SessionDetailsPage userId="owner" />);
@@ -275,7 +274,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the first step of the help installs Tampermonkey, with a link for Chrome and one for Firefox", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     render(<SessionDetailsPage userId="owner" />);
@@ -298,7 +297,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the second step of the help allows user scripts, on Chrome only", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     render(<SessionDetailsPage userId="owner" />);
@@ -311,7 +310,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the third step of the help installs the script from a link opened in a new tab", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     render(<SessionDetailsPage userId="owner" />);
@@ -329,7 +328,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("no quotation mark of the help can stand alone at the end or the start of a line", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
     render(<SessionDetailsPage userId="owner" />);
@@ -343,7 +342,7 @@ describe("SessionDetailsPage", () => {
 
   test("the participants are one list, each with one badge: paid, not paid, no order, or nothing to pay for the owner", async () => {
     const emptyOrder = { ...orderOf({ userId: "cleo", hasPaid: false, fritzyItemId: "cleo-fries" }), items: [] };
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
@@ -361,7 +360,7 @@ describe("SessionDetailsPage", () => {
   test("each person of the list shows their own picture, the plain head when they chose nothing", async () => {
     const ownerOrder = orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" });
     const adaOrder = orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" });
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([
         { ...ownerOrder, user_accessory_ids: [] },
         { ...adaOrder, user_accessory_ids: ["crown", "red-background"] },
@@ -377,7 +376,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the pictures of the list are 40px", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -389,7 +388,7 @@ describe("SessionDetailsPage", () => {
 
   test("each badge of a participant has the style of its status", async () => {
     const emptyOrder = { ...orderOf({ userId: "cleo", hasPaid: false, fritzyItemId: "cleo-fries" }), items: [] };
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
@@ -410,7 +409,7 @@ describe("SessionDetailsPage", () => {
 
   test("an owner without an order has the badge \"Pas de commande\", not \"Rien à payer\"", async () => {
     const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
-    (getSession as jest.Mock).mockResolvedValue(sessionWith([emptyOrder]));
+    (getSession as Mock).mockResolvedValue(sessionWith([emptyOrder]));
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -419,7 +418,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the owner's receipt is titled \"Votre commande\", a participant's receipt \"Commande\"", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
@@ -439,7 +438,7 @@ describe("SessionDetailsPage", () => {
       orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
       orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
     ]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...session, is_paid_by_company: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...session, is_paid_by_company: true } });
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -454,7 +453,7 @@ describe("SessionDetailsPage", () => {
   test("a participant sees only their own order", async () => {
     const ownOrder = orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" });
 
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { code: "OPEN01", is_ordered: false, user_command: ownOrder, users_command: [] },
     });
 
@@ -469,7 +468,7 @@ describe("SessionDetailsPage", () => {
   test("a participant with an empty cart sees no order", async () => {
     const emptyOrder = { ...orderOf({ userId: "ada", hasPaid: false, fritzyItemId: "ada-fries" }), items: [] };
 
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { code: "OPEN01", is_ordered: false, user_command: emptyOrder, users_command: [] },
     });
 
@@ -481,7 +480,7 @@ describe("SessionDetailsPage", () => {
   test("a participant who joined without ordering has no order shown, only their line in the list", async () => {
     const emptyOrder = { ...orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }), items: [] };
 
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), emptyOrder])
     );
 
@@ -498,7 +497,7 @@ describe("SessionDetailsPage", () => {
       orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
       orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
     ]);
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...session, created_at: "2026-12-18T11:00:00+00:00", is_ordered: true },
     });
 
@@ -524,7 +523,7 @@ describe("SessionDetailsPage", () => {
       ],
     };
     const adaOrder = { ...orderOf({ userId: "ada", hasPaid: false, fritzyItemId: "ada-fries" }), items: [chickenBurger] };
-    (getSession as jest.Mock).mockResolvedValue(sessionWith([adaOrder]));
+    (getSession as Mock).mockResolvedValue(sessionWith([adaOrder]));
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -540,7 +539,7 @@ describe("SessionDetailsPage", () => {
 
   test("the owner's order has no service fee, and a person without a name is shown by email", async () => {
     const ownOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), user_name: null };
-    (getSession as jest.Mock).mockResolvedValue(sessionWith([ownOrder]));
+    (getSession as Mock).mockResolvedValue(sessionWith([ownOrder]));
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -551,7 +550,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("only a paid order carries the Payé sticker", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
         orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
@@ -566,7 +565,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the Fritzy link is the main action of the total block and opens in a new tab", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -581,10 +580,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("closing the orders is a main button, reopening them a secondary one", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (closeSession as jest.Mock).mockResolvedValue({});
+    (closeSession as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
     expect(await screen.findByRole("button", { name: "Clôturer les commandes" })).toHaveClass("bg-action");
 
@@ -595,7 +594,7 @@ describe("SessionDetailsPage", () => {
 
   test("the order cannot be confirmed while the session has no order", async () => {
     const emptyOrder = { ...orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }), items: [] };
-    (getSession as jest.Mock).mockResolvedValue(closedSessionWith([emptyOrder]));
+    (getSession as Mock).mockResolvedValue(closedSessionWith([emptyOrder]));
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -604,10 +603,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("while the confirmation is being sent, the button says so and cannot be clicked again", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (setSessionIsOrdered as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (setSessionIsOrdered as Mock).mockReturnValue(new Promise(() => {}));
     render(<SessionDetailsPage userId="owner" />);
 
     fireEvent.click(await findConfirmButton());
@@ -617,10 +616,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("while the closing is being sent, its button cannot be clicked again", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (closeSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (closeSession as Mock).mockReturnValue(new Promise(() => {}));
     render(<SessionDetailsPage userId="owner" />);
 
     await clickCloseButton();
@@ -629,10 +628,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("while the reopening is being sent, its button cannot be clicked again", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (reopenSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (reopenSession as Mock).mockReturnValue(new Promise(() => {}));
     render(<SessionDetailsPage userId="owner" />);
 
     await clickReopenButton();
@@ -641,10 +640,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("after the confirmation the total block says the participants see it, and no longer offers to confirm or reopen", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
     fireEvent.click(await findConfirmButton());
@@ -656,14 +655,14 @@ describe("SessionDetailsPage", () => {
   });
 
   test("after the confirmation the owner keeps the Fritzy link with the same cart, under the message", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
         orderOf({ userId: "bob", hasPaid: false, fritzyItemId: "bob-fries" }),
       ])
     );
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
     fireEvent.click(await findConfirmButton());
@@ -675,10 +674,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("after the confirmation the owner still has the help for a first order on Fritzy", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
     fireEvent.click(await findConfirmButton());
@@ -689,7 +688,7 @@ describe("SessionDetailsPage", () => {
 
   test("a session ordered without a closing offers neither the closing nor the reopening", async () => {
     const { session } = sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...session, is_closed: false, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...session, is_closed: false, is_ordered: true } });
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -698,10 +697,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("a failed confirmation shows a red banner under the button and keeps the rest of the page", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (setSessionIsOrdered as jest.Mock).mockRejectedValue(new Error("Error setting session as ordered"));
+    (setSessionIsOrdered as Mock).mockRejectedValue(new Error("Error setting session as ordered"));
     render(<SessionDetailsPage userId="owner" />);
 
     fireEvent.click(await findConfirmButton());
@@ -716,11 +715,11 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the banner of a failed confirmation leaves at the next try", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (setSessionIsOrdered as jest.Mock).mockRejectedValueOnce(new Error("Error setting session as ordered"));
-    (setSessionIsOrdered as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (setSessionIsOrdered as Mock).mockRejectedValueOnce(new Error("Error setting session as ordered"));
+    (setSessionIsOrdered as Mock).mockReturnValue(new Promise(() => {}));
     render(<SessionDetailsPage userId="owner" />);
     fireEvent.click(await findConfirmButton());
     await screen.findByRole("alert");
@@ -731,10 +730,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("a failed closing shows a red banner in the total block and leaves the session open", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (closeSession as jest.Mock).mockRejectedValue(new Error("Error closing session"));
+    (closeSession as Mock).mockRejectedValue(new Error("Error closing session"));
     render(<SessionDetailsPage userId="owner" />);
 
     await clickCloseButton();
@@ -747,10 +746,10 @@ describe("SessionDetailsPage", () => {
   });
 
   test("a failed reopening shows a red banner in the total block and leaves the session closed", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (reopenSession as jest.Mock).mockRejectedValue(new Error("Error reopening session"));
+    (reopenSession as Mock).mockRejectedValue(new Error("Error reopening session"));
     render(<SessionDetailsPage userId="owner" />);
 
     await clickReopenButton();
@@ -763,11 +762,11 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the banner of a failed closing leaves at the next try", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (closeSession as jest.Mock).mockRejectedValueOnce(new Error("Error closing session"));
-    (closeSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (closeSession as Mock).mockRejectedValueOnce(new Error("Error closing session"));
+    (closeSession as Mock).mockReturnValue(new Promise(() => {}));
     render(<SessionDetailsPage userId="owner" />);
     await clickCloseButton();
     await screen.findByRole("alert");
@@ -778,11 +777,11 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the banner of a failed reopening leaves at the next try", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (reopenSession as jest.Mock).mockRejectedValueOnce(new Error("Error reopening session"));
-    (reopenSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (reopenSession as Mock).mockRejectedValueOnce(new Error("Error reopening session"));
+    (reopenSession as Mock).mockReturnValue(new Promise(() => {}));
     render(<SessionDetailsPage userId="owner" />);
     await clickReopenButton();
     await screen.findByRole("alert");
@@ -793,7 +792,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("on a phone the total block comes first, then the participants and the orders, under the title La session", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -809,7 +808,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("on desktop the orders are on the left, and the right column keeps the same width whatever it holds", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -820,7 +819,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the receipts fill as many columns as fit, without stretching a lone one, and align at the top", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -831,7 +830,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("on desktop the outline of the first receipt lines up with the blocks and the edges of the section", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -843,7 +842,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("from tablet width up the rows of receipts are far enough apart for the Payé sticker", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" })])
     );
 
@@ -853,7 +852,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the session details show nothing of the old style", async () => {
-    (getSession as jest.Mock).mockResolvedValue(
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([
         orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" }),
         orderOf({ userId: "ada", hasPaid: true, fritzyItemId: "ada-fries" }),
@@ -867,7 +866,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("the fries jump while the session details load", () => {
-    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getSession as Mock).mockReturnValue(new Promise(() => {}));
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -876,7 +875,7 @@ describe("SessionDetailsPage", () => {
   });
 
   test("details that cannot be loaded show a red banner that asks to reload the page", async () => {
-    (getSession as jest.Mock).mockRejectedValue(new Error("Error fetching session"));
+    (getSession as Mock).mockRejectedValue(new Error("Error fetching session"));
 
     render(<SessionDetailsPage userId="owner" />);
 
@@ -887,9 +886,9 @@ describe("SessionDetailsPage", () => {
   });
 
   test("when the call to Fritzy fails, a closed session shows a banner in place of the Fritzy button and keeps the rest", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
-    (getSession as jest.Mock).mockResolvedValue(
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -908,9 +907,9 @@ describe("SessionDetailsPage", () => {
   });
 
   test("when the menu cannot be read, the banner of a closed session says Fritzy changed it and to tell Max", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new UnreadableMenuError());
-    (getSession as jest.Mock).mockResolvedValue(
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new UnreadableMenuError());
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -922,9 +921,9 @@ describe("SessionDetailsPage", () => {
   });
 
   test("a failed menu shows no banner while the orders are open", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
-    (getSession as jest.Mock).mockResolvedValue(
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getSession as Mock).mockResolvedValue(
       sessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
 
@@ -935,12 +934,12 @@ describe("SessionDetailsPage", () => {
   });
 
   test("after the confirmation a failed menu keeps the same red banner", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
-    (getSession as jest.Mock).mockResolvedValue(
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    (getSession as Mock).mockResolvedValue(
       closedSessionWith([orderOf({ userId: "owner", hasPaid: false, fritzyItemId: "owner-fries" })])
     );
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<SessionDetailsPage userId="owner" />);
 
     fireEvent.click(await findConfirmButton());

@@ -6,22 +6,21 @@ import { NICKNAME_MAX_LENGTH } from "../../config/nickname";
 import { NICKNAME_MAX_LENGTH as backendNicknameMaxLength } from "../../../supabase/functions/_shared/accountName";
 import { drawnLayersOf } from "../design/testPictureLayers";
 import { AppTopBar } from "../layout";
+import type { Mock } from "vitest";
 
-jest.mock("../../api/supabase", () => ({
-  supabase: { auth: { getSession: jest.fn(), onAuthStateChange: jest.fn(), updateUser: jest.fn() } },
+vi.mock("../../api/supabase", () => ({
+  supabase: { auth: { getSession: vi.fn(), onAuthStateChange: vi.fn(), updateUser: vi.fn() } },
 }));
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useLocation: () => ({ pathname: "/" }),
-    useNavigate: () => jest.fn(),
-  }),
-  { virtual: true }
+    useNavigate: () => vi.fn(),
+  })
 );
 
-const auth = supabase.auth as unknown as Record<"getSession" | "onAuthStateChange" | "updateUser", jest.Mock>;
+const auth = supabase.auth as unknown as Record<"getSession" | "onAuthStateChange" | "updateUser", Mock>;
 
 // Comme Supabase : après une écriture réussie, il annonce le compte mis à jour.
 const signIn = (metadata: { full_name?: string; picture_accessories?: unknown }) => {

@@ -57,7 +57,7 @@ describe("GameStage", () => {
   });
 
   test("the pause screen has a button to quit the game", () => {
-    const onQuit = jest.fn();
+    const onQuit = vi.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onQuit={onQuit} />);
 
     fireEvent.blur(window);
@@ -76,7 +76,7 @@ describe("GameStage", () => {
   });
 
   test("the game window is told when the game pauses and when it resumes", () => {
-    const onPauseChange = jest.fn();
+    const onPauseChange = vi.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onPauseChange={onPauseChange} />);
 
     fireEvent.blur(window);
@@ -86,7 +86,7 @@ describe("GameStage", () => {
   });
 
   test("a game pauses when the tab is hidden", () => {
-    jest.spyOn(document, "hidden", "get").mockReturnValue(true);
+    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     render(startedStage);
 
     fireEvent(document, new Event("visibilitychange"));
@@ -118,14 +118,14 @@ const installFrameDriver = () => {
   installFakeCanvas();
   // jsdom n'a pas les polices que le décor attend.
   Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => Promise.resolve([]) } });
-  jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
 
   return () => act(() => frameCallbacks[frameCallbacks.length - 1]((now += 50)));
 };
 
 // jsdom ne met rien en page : le test dit la place que le canvas prend à l'écran.
 const giveCanvasScreenSize = (canvas: HTMLCanvasElement, { width, height }: { width: number; height: number }) => {
-  jest.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width, height } as DOMRect);
+  vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width, height } as DOMRect);
 };
 
 describe("a running GameStage", () => {
@@ -136,7 +136,7 @@ describe("a running GameStage", () => {
   });
 
   test("the letter e turns automatic shooting on, wherever its key is, and the game window is told", () => {
-    const onStats = jest.fn();
+    const onStats = vi.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
 
     fireEvent.keyDown(window, { key: "e", code: "KeyK" });
@@ -156,7 +156,7 @@ describe("a running GameStage", () => {
   });
 
   test("a key pressed during the pause does not count once the game resumes", () => {
-    const onStats = jest.fn();
+    const onStats = vi.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
 
     fireEvent.keyDown(window, { key: "Escape" });
@@ -173,16 +173,16 @@ describe("a running GameStage that waits for an upgrade", () => {
   const { createScene } = scene;
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     nextFrame = installFrameDriver();
     const waitingScene = {
       ...createScene(1),
       game: { ...gameWithPlayerAt({ x: 500, y: 500 }), upgradeOfferTicks: 0 },
     };
-    jest.spyOn(scene, "createScene").mockReturnValue(waitingScene);
+    vi.spyOn(scene, "createScene").mockReturnValue(waitingScene);
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   test("what is laid on the drawing stays under the upgrade choice", () => {
     render(
@@ -199,10 +199,10 @@ describe("a running GameStage that waits for an upgrade", () => {
   });
 
   test("the card picked gives its upgrade, and the choice closes", () => {
-    const onStats = jest.fn();
+    const onStats = vi.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);
     nextFrame();
-    act(() => jest.advanceTimersByTime(1000));
+    act(() => vi.advanceTimersByTime(1000));
 
     fireEvent.click(screen.getByRole("button", { name: /Long sprint/ }));
     nextFrame();

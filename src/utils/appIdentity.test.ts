@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "fs";
 import colors from "../config/colors.json";
 
-// Le navigateur lit ces fichiers tels quels : le test les lit dans public/, comme le site les sert.
-const readIndexPage = () => new DOMParser().parseFromString(readFileSync("public/index.html", "utf8"), "text/html");
+// Le test lit les sources de la page : index.html à la racine, les fichiers servis tels quels dans public/.
+const readIndexPage = () => new DOMParser().parseFromString(readFileSync("index.html", "utf8"), "text/html");
 const readManifest = () => JSON.parse(readFileSync("public/manifest.json", "utf8"));
 
 // Un PNG donne sa largeur et sa hauteur dans les octets 16 à 23.
@@ -73,7 +73,7 @@ describe("App identity", () => {
   });
 
   test("index.html and robots.txt keep none of Create React App's comments", () => {
-    const indexPageSource = readFileSync("public/index.html", "utf8");
+    const indexPageSource = readFileSync("index.html", "utf8");
     const robotsSource = readFileSync("public/robots.txt", "utf8");
 
     expect(indexPageSource).not.toContain("<!--");

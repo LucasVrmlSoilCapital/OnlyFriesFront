@@ -1,15 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NotFoundPage } from "./NotFoundPage";
 
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 describe("NotFoundPage", () => {

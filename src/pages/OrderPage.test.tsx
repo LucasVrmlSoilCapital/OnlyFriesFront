@@ -9,15 +9,15 @@ import { SessionClosedError } from "../api/sessionClosedError";
 import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { MenuItemOptionT, MenuItemT } from "../types/menu";
 import { PastItem } from "../types/session";
+import type { Mock } from "vitest";
 
-jest.mock("../api/menu");
-jest.mock("../api/orders");
-jest.mock("../api/restaurant");
-jest.mock("../api/sessions");
+vi.mock("../api/menu");
+vi.mock("../api/orders");
+vi.mock("../api/restaurant");
+vi.mock("../api/sessions");
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-const mockNavigate = jest.fn();
-jest.mock(
+const mockNavigate = vi.fn();
+vi.mock(
   "react-router-dom",
   () => ({
     Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
@@ -27,8 +27,7 @@ jest.mock(
     ),
     useParams: () => ({ sessionCode: "OPEN01" }),
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 const friesCategory = { id: "fries", name: { fr: "Frites" }, shorten: false };
@@ -117,22 +116,22 @@ const pastChoice = (groupId: string, choiceId: number, choiceName: string) => ({
 // Attend que la page ait reçu la dernière commande : avant cela, l'absence du bouton ne prouve rien
 const waitForLastOrder = async () => {
   await waitFor(() => expect(getLastOrder).toHaveBeenCalled());
-  await act(() => (getLastOrder as jest.Mock).mock.results[0].value);
+  await act(() => (getLastOrder as Mock).mock.results[0].value);
 };
 
 describe("OrderPage", () => {
   beforeEach(() => {
-    (getRestaurant as jest.Mock).mockImplementation(noAnswer);
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: null, users_command: [] } });
-    (getLastOrder as jest.Mock).mockResolvedValue([]);
+    (getRestaurant as Mock).mockImplementation(noAnswer);
+    (getSession as Mock).mockResolvedValue({ session: { user_command: null, users_command: [] } });
+    (getLastOrder as Mock).mockResolvedValue([]);
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("while the menu loads, the page shows the loading spinner", () => {
-    (getMenu as jest.Mock).mockImplementation(noAnswer);
+    (getMenu as Mock).mockImplementation(noAnswer);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -143,8 +142,8 @@ describe("OrderPage", () => {
   });
 
   test("when the call to Fritzy fails, the page says the menu is unavailable", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -155,8 +154,8 @@ describe("OrderPage", () => {
   });
 
   test("when the menu cannot be read, the page says Fritzy changed it and to tell Max", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new UnreadableMenuError());
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new UnreadableMenuError());
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -166,8 +165,8 @@ describe("OrderPage", () => {
   });
 
   test("when the menu cannot load, the cart stops loading", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -180,7 +179,7 @@ describe("OrderPage", () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, discountedPrice: 2.5, category: friesCategory, image: "cornet.png" });
     const hiddenItem = menuItem({ id: "secret", name: "Frite secrète", price: 1, category: friesCategory, hidden: true });
     const inactiveItem = menuItem({ id: "old", name: "Ancien ravier", price: 2, category: friesCategory, active: false });
-    (getMenu as jest.Mock).mockResolvedValue([cornet, hiddenItem, inactiveItem]);
+    (getMenu as Mock).mockResolvedValue([cornet, hiddenItem, inactiveItem]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -195,7 +194,7 @@ describe("OrderPage", () => {
 
   test("the tile of an item with options shows no line of options", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -205,7 +204,7 @@ describe("OrderPage", () => {
 
   test("Ajouter adds an item without options to the cart", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
@@ -216,7 +215,7 @@ describe("OrderPage", () => {
 
   test("Ajouter opens the options window for an item with options", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
@@ -228,7 +227,7 @@ describe("OrderPage", () => {
 
   test("the options window is a dialog with the name and description of the item and its groups of options", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", description: "Poulet pané", price: 4, category: friesCategory, options: [sauceOption, extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
@@ -246,7 +245,7 @@ describe("OrderPage", () => {
 
   test("the options window starts with a quantity of 1 and the price of the item as its total", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
@@ -258,7 +257,7 @@ describe("OrderPage", () => {
 
   test("the total of the options window follows the chosen options and the quantity", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
     const dialog = screen.getByRole("dialog");
@@ -280,7 +279,7 @@ describe("OrderPage", () => {
 
   test("Ajouter is disabled until each required group has a choice", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption, extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
     const dialog = screen.getByRole("dialog");
@@ -296,7 +295,7 @@ describe("OrderPage", () => {
 
   test("a group at its maximum disables the choices not taken, until a chosen one is removed", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
     const dialog = screen.getByRole("dialog");
@@ -314,7 +313,7 @@ describe("OrderPage", () => {
 
   test("Ajouter adds one cart line per unit with the chosen options and closes the options window", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
     const dialog = screen.getByRole("dialog");
@@ -333,7 +332,7 @@ describe("OrderPage", () => {
 
   test("Annuler adds nothing, and the next opening starts with no choice and a quantity of 1", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Fromage/ }));
@@ -353,7 +352,7 @@ describe("OrderPage", () => {
 
   test("Escape closes the options window without adding", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
 
@@ -366,7 +365,7 @@ describe("OrderPage", () => {
 
   test("a click on the dimmed page closes the options window without adding", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
 
@@ -379,7 +378,7 @@ describe("OrderPage", () => {
 
   test("a choice of the options window has the ink outline on keyboard focus", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
@@ -389,7 +388,7 @@ describe("OrderPage", () => {
 
   test("an item with no picture keeps the placeholder of the tile", async () => {
     const water = menuItem({ id: "water", name: "Eau plate", price: 2, category: friesCategory, image: "" });
-    (getMenu as jest.Mock).mockResolvedValue([water]);
+    (getMenu as Mock).mockResolvedValue([water]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -398,7 +397,7 @@ describe("OrderPage", () => {
   });
 
   test("the page has the page background", () => {
-    (getMenu as jest.Mock).mockImplementation(noAnswer);
+    (getMenu as Mock).mockImplementation(noAnswer);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -409,7 +408,7 @@ describe("OrderPage", () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     const andalouse = menuItem({ id: "andalouse", name: "Andalouse", price: 0.9, category: saucesCategory });
     const ravier = menuItem({ id: "ravier", name: "Petit ravier", price: 2.9, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet, andalouse, ravier]);
+    (getMenu as Mock).mockResolvedValue([cornet, andalouse, ravier]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -428,7 +427,7 @@ describe("OrderPage", () => {
   test("a chip shows only the group of its category", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     const andalouse = menuItem({ id: "andalouse", name: "Andalouse", price: 0.9, category: saucesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet, andalouse]);
+    (getMenu as Mock).mockResolvedValue([cornet, andalouse]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Sauces", pressed: false }));
@@ -441,7 +440,7 @@ describe("OrderPage", () => {
   test("a category with no item to show has no chip and no heading", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     const hiddenSauce = menuItem({ id: "secret", name: "Sauce secrète", price: 1, category: saucesCategory, hidden: true });
-    (getMenu as jest.Mock).mockResolvedValue([cornet, hiddenSauce]);
+    (getMenu as Mock).mockResolvedValue([cornet, hiddenSauce]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -451,10 +450,10 @@ describe("OrderPage", () => {
   });
 
   test("a session of another friterie shows the menu of that friterie", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { friterie_id: "moustache-id", user_command: null, users_command: [] },
     });
-    (getMenu as jest.Mock).mockResolvedValue([]);
+    (getMenu as Mock).mockResolvedValue([]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -462,8 +461,8 @@ describe("OrderPage", () => {
   });
 
   test("when the session cannot load, the page says so, not that Fritzy does not answer", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -473,17 +472,17 @@ describe("OrderPage", () => {
   });
 
   test("the page names the friterie of the session and says when that one is closed", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { friterie_id: "moustache-id", user_command: null, users_command: [] },
     });
-    (getRestaurant as jest.Mock).mockResolvedValue({
+    (getRestaurant as Mock).mockResolvedValue({
       name: { fr: "Chez Moustache" },
       days: [],
       off_times: [],
       isOnVacation: true,
       isTemporarilyClosed: false,
     });
-    (getMenu as jest.Mock).mockImplementation(noAnswer);
+    (getMenu as Mock).mockImplementation(noAnswer);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -494,14 +493,14 @@ describe("OrderPage", () => {
 
   test("when the friterie is closed, the banner shows the tag FERMÉ and the reopening message", async () => {
     // Le mardi 5 janvier 2027 à midi : la friterie n'ouvre que le mercredi.
-    jest.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
-    (getRestaurant as jest.Mock).mockResolvedValue({
+    vi.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
+    (getRestaurant as Mock).mockResolvedValue({
       days: [{ id: 3, hours: [{ from: 11.5, until: 13.5 }] }],
       off_times: [],
       isOnVacation: false,
       isTemporarilyClosed: false,
     });
-    (getMenu as jest.Mock).mockImplementation(noAnswer);
+    (getMenu as Mock).mockImplementation(noAnswer);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -512,7 +511,7 @@ describe("OrderPage", () => {
 
   test("an added dish makes its line of the receipt bounce", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
@@ -523,9 +522,9 @@ describe("OrderPage", () => {
 
   test("nothing bounces when the page opens with a saved order", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     const savedCornet = { id: 1, uuid_fritzy: "cornet", number: 1, extras: [] };
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { items: [savedCornet] }, users_command: [] } });
+    (getSession as Mock).mockResolvedValue({ session: { user_command: { items: [savedCornet] }, users_command: [] } });
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -536,7 +535,7 @@ describe("OrderPage", () => {
 
   test("a second add during the bounce plays the bounce of the cart bar again", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
     const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });
     fireEvent.click(addButton);
@@ -552,7 +551,7 @@ describe("OrderPage", () => {
 
   test("adding two units from the options window makes both new lines bounce", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [sauceOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
+    (getMenu as Mock).mockResolvedValue([burger]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Chicken burger" }));
     const dialog = screen.getByRole("dialog");
@@ -568,12 +567,12 @@ describe("OrderPage", () => {
 
   test("with reduced motion, nothing of the cart moves after an add", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
 
-    // Jest ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
+    // jsdom ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
     const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
     const summary = screen.getByTestId("cart-bar-summary");
     const animationsWithReducedMotion = [...Array.from(receiptLine.classList), ...Array.from(summary.classList)].filter(
@@ -583,10 +582,10 @@ describe("OrderPage", () => {
   });
 
   test("a person whose cart is refused because the session is closed is sent to the payment page", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (setItems as jest.Mock).mockRejectedValue(new SessionClosedError());
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (setItems as Mock).mockRejectedValue(new SessionClosedError());
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
 
@@ -598,9 +597,9 @@ describe("OrderPage", () => {
   });
 
   test("the owner with an empty cart gets a link to the page where they manage the session", async () => {
-    (getMenu as jest.Mock).mockImplementation(async () => []);
+    (getMenu as Mock).mockImplementation(async () => []);
     const ownerCommand = { user_id: "ada", items: [] };
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
+    (getSession as Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -609,10 +608,10 @@ describe("OrderPage", () => {
   });
 
   test("the owner gets the link to manage the session when the menu cannot load", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getMenu as jest.Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getMenu as Mock).mockRejectedValue(new Error("Impossible de charger le menu"));
     const ownerCommand = { user_id: "ada", items: [] };
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
+    (getSession as Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -621,9 +620,9 @@ describe("OrderPage", () => {
 
   test("a participant gets no link to manage the session", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     const savedCornet = { id: 1, uuid_fritzy: "cornet", number: 1, extras: [] };
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { items: [savedCornet] }, users_command: [] } });
+    (getSession as Mock).mockResolvedValue({ session: { user_command: { items: [savedCornet] }, users_command: [] } });
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -635,10 +634,10 @@ describe("OrderPage", () => {
 
   test("the owner with a saved order gets the link to manage the session", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
     const savedCornet = { id: 1, uuid_fritzy: "cornet", number: 1, extras: [] };
     const ownerCommand = { user_id: "ada", items: [savedCornet] };
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
+    (getSession as Mock).mockResolvedValue({ session: { user_command: ownerCommand, users_command: [ownerCommand] } });
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -649,8 +648,8 @@ describe("OrderPage", () => {
 
   test("a person with a past order and an empty cart gets the button to take it again", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -660,8 +659,8 @@ describe("OrderPage", () => {
 
   test("the only button to take the last order is in the empty cart, under its text", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -674,8 +673,8 @@ describe("OrderPage", () => {
 
   test("in a filled cart, the list of what was not added is above the lines", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("poulycroc", "Poulycroc")]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("poulycroc", "Poulycroc")]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -686,8 +685,8 @@ describe("OrderPage", () => {
   });
 
   test("when nothing could be added, the list of what was not added is in the empty cart, under the cart's text", async () => {
-    (getMenu as jest.Mock).mockResolvedValue([]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("poulycroc", "Poulycroc")]);
+    (getMenu as Mock).mockResolvedValue([]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("poulycroc", "Poulycroc")]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -700,8 +699,8 @@ describe("OrderPage", () => {
   test("the button fills the cart with the past items and options at today's prices, and sends nothing", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([cornet, burger]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet", { number: 2 }), pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 2, "Fromage")] })]);
+    (getMenu as Mock).mockResolvedValue([cornet, burger]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet", { number: 2 }), pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 2, "Fromage")] })]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -719,8 +718,8 @@ describe("OrderPage", () => {
   test("a line filled from the past order can be removed, then the cart is sent as any other", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
     const water = menuItem({ id: "water", name: "Eau plate", price: 2, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet, water]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("water", "Eau plate")]);
+    (getMenu as Mock).mockResolvedValue([cornet, water]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("water", "Eau plate")]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
@@ -734,8 +733,8 @@ describe("OrderPage", () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [{ ...extrasOption, required: false }] });
     const hiddenItem = menuItem({ id: "secret", name: "Frite secrète", price: 1, category: friesCategory, hidden: true });
     const inactiveItem = menuItem({ id: "old", name: "Ancien ravier", price: 2, category: friesCategory, active: false });
-    (getMenu as jest.Mock).mockResolvedValue([burger, hiddenItem, inactiveItem]);
-    (getLastOrder as jest.Mock).mockResolvedValue([
+    (getMenu as Mock).mockResolvedValue([burger, hiddenItem, inactiveItem]);
+    (getLastOrder as Mock).mockResolvedValue([
       pastItem("poulycroc", "Poulycroc"),
       pastItem("secret", "Frite secrète"),
       pastItem("old", "Ancien ravier"),
@@ -766,8 +765,8 @@ describe("OrderPage", () => {
   });
 
   test("an item gone from the menu that was on two lines is listed once", async () => {
-    (getMenu as jest.Mock).mockResolvedValue([]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("poulycroc", "Poulycroc"), pastItem("poulycroc", "Poulycroc")]);
+    (getMenu as Mock).mockResolvedValue([]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("poulycroc", "Poulycroc"), pastItem("poulycroc", "Poulycroc")]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -777,8 +776,8 @@ describe("OrderPage", () => {
 
   test("choices over the maximum of their group today are left out and listed", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [{ ...extrasOption, max: 1 }] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 2, "Fromage"), pastChoice("extras", 3, "Bacon")] })]);
+    (getMenu as Mock).mockResolvedValue([burger]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 2, "Fromage"), pastChoice("extras", 3, "Bacon")] })]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -790,8 +789,8 @@ describe("OrderPage", () => {
 
   test("an item whose required group has no past choice left is not added, and the page says to choose again", async () => {
     const burger = menuItem({ id: "burger", name: "Chicken burger", price: 4, category: friesCategory, options: [extrasOption] });
-    (getMenu as jest.Mock).mockResolvedValue([burger]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 9, "Cheddar")] })]);
+    (getMenu as Mock).mockResolvedValue([burger]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("burger", "Chicken burger", { extras: [pastChoice("extras", 9, "Cheddar")] })]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -803,8 +802,8 @@ describe("OrderPage", () => {
   test("the list reads without the spaces Fritzy leaves at the end of its names", async () => {
     const meatGroup = { ...extrasOption, name: { fr: "Option " } };
     const cervelas = menuItem({ id: "cervelas", name: "Cervelas ", price: 2.5, category: friesCategory, options: [meatGroup] });
-    (getMenu as jest.Mock).mockResolvedValue([cervelas]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cervelas", "Cervelas ", { extras: [pastChoice("extras", 9, "Tiède ")] })]);
+    (getMenu as Mock).mockResolvedValue([cervelas]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cervelas", "Cervelas ", { extras: [pastChoice("extras", 9, "Tiède ")] })]);
     render(<OrderPage user={{ id: "ada" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
@@ -815,8 +814,8 @@ describe("OrderPage", () => {
 
   test("an emptied cart gets the button again, and a second take replaces the list of what was not added", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("poulycroc", "Poulycroc")]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet"), pastItem("poulycroc", "Poulycroc")]);
     render(<OrderPage user={{ id: "ada" }} />);
     fireEvent.click(await screen.findByRole("button", { name: LAST_ORDER_BUTTON }));
 
@@ -828,7 +827,7 @@ describe("OrderPage", () => {
 
   test("a person with no past order gets no button", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -839,9 +838,9 @@ describe("OrderPage", () => {
 
   test("a person with a saved cart gets no button", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { items: [{ id: 1, uuid_fritzy: "cornet", number: 1, extras: [] }] }, users_command: [] } });
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getSession as Mock).mockResolvedValue({ session: { user_command: { items: [{ id: 1, uuid_fritzy: "cornet", number: 1, extras: [] }] }, users_command: [] } });
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -852,9 +851,9 @@ describe("OrderPage", () => {
 
   test("a person who has paid in this session never gets the button, even with an empty cart", async () => {
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getSession as jest.Mock).mockResolvedValue({ session: { user_command: { has_refund: true, items: [] }, users_command: [] } });
-    (getLastOrder as jest.Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getSession as Mock).mockResolvedValue({ session: { user_command: { has_refund: true, items: [] }, users_command: [] } });
+    (getLastOrder as Mock).mockResolvedValue([pastItem("cornet", "Grand cornet")]);
 
     render(<OrderPage user={{ id: "ada" }} />);
 
@@ -864,10 +863,10 @@ describe("OrderPage", () => {
   });
 
   test("when the last order cannot be read, the page works as usual with no button and no error", async () => {
-    const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
     const cornet = menuItem({ id: "cornet", name: "Grand cornet", price: 3.3, category: friesCategory });
-    (getMenu as jest.Mock).mockResolvedValue([cornet]);
-    (getLastOrder as jest.Mock).mockRejectedValue(new Error("Function not found"));
+    (getMenu as Mock).mockResolvedValue([cornet]);
+    (getLastOrder as Mock).mockRejectedValue(new Error("Function not found"));
     render(<OrderPage user={{ id: "ada" }} />);
 
     const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });

@@ -1,11 +1,12 @@
 import { closeSession, createSession, reopenSession } from "./sessions";
 import { supabase } from "./supabase";
+import type { Mock } from "vitest";
 
-jest.mock("./supabase", () => ({ supabase: { functions: { invoke: jest.fn() } } }));
+vi.mock("./supabase", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 
 describe("createSession", () => {
   test("the backend is asked for a session with the chosen friterie", async () => {
-    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: {}, error: null });
+    (supabase.functions.invoke as Mock).mockResolvedValue({ data: {}, error: null });
 
     await createSession({
       iban: "BE68539007547034",
@@ -27,7 +28,7 @@ describe("createSession", () => {
 
 describe("closeSession", () => {
   test("the backend is asked to close the given session", async () => {
-    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: {}, error: null });
+    (supabase.functions.invoke as Mock).mockResolvedValue({ data: {}, error: null });
 
     await closeSession("OPEN01");
 
@@ -37,7 +38,7 @@ describe("closeSession", () => {
   });
 
   test("a closing the backend refuses is reported as a failure", async () => {
-    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: null, error: { message: "refused" } });
+    (supabase.functions.invoke as Mock).mockResolvedValue({ data: null, error: { message: "refused" } });
 
     await expect(closeSession("OPEN01")).rejects.toThrow("Error closing session: refused");
   });
@@ -45,7 +46,7 @@ describe("closeSession", () => {
 
 describe("reopenSession", () => {
   test("the backend is asked to reopen the given session", async () => {
-    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: {}, error: null });
+    (supabase.functions.invoke as Mock).mockResolvedValue({ data: {}, error: null });
 
     await reopenSession("OPEN01");
 
@@ -55,7 +56,7 @@ describe("reopenSession", () => {
   });
 
   test("a reopening the backend refuses is reported as a failure", async () => {
-    (supabase.functions.invoke as jest.Mock).mockResolvedValue({ data: null, error: { message: "refused" } });
+    (supabase.functions.invoke as Mock).mockResolvedValue({ data: null, error: { message: "refused" } });
 
     await expect(reopenSession("OPEN01")).rejects.toThrow("Error reopening session: refused");
   });

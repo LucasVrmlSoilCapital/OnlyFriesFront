@@ -1,22 +1,21 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SessionRouter } from "./SessionRouter";
 import { getSession, joinSession } from "../../api/sessions";
+import type { Mock } from "vitest";
 
-jest.mock("../../api/sessions");
-jest.mock("../../pages/OrderPage", () => ({
+vi.mock("../../api/sessions");
+vi.mock("../../pages/OrderPage", () => ({
   OrderPage: () => <div>Menu</div>,
 }));
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
 let mockSessionCode = "";
-const mockNavigate = jest.fn();
-jest.mock(
+const mockNavigate = vi.fn();
+vi.mock(
   "react-router-dom",
   () => ({
     useParams: () => ({ sessionCode: mockSessionCode }),
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 const renderSessionPage = (sessionCode: string) => {
@@ -27,7 +26,7 @@ const renderSessionPage = (sessionCode: string) => {
 
 describe("SessionRouter", () => {
   test("a session code the backend does not know shows an error, not the menu", async () => {
-    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+    (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
     renderSessionPage("WRONG1");
 
@@ -36,7 +35,7 @@ describe("SessionRouter", () => {
   });
 
   test("a session that is not ordered yet shows the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: false, user_command: { items: [] } } });
+    (getSession as Mock).mockResolvedValue({ session: { is_ordered: false, user_command: { items: [] } } });
 
     renderSessionPage("OPEN01");
 
@@ -44,8 +43,8 @@ describe("SessionRouter", () => {
   });
 
   test("a person who opens the link of a session they have not joined joins it", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: false, user_command: null } });
-    (joinSession as jest.Mock).mockResolvedValue({ data: {} });
+    (getSession as Mock).mockResolvedValue({ session: { is_ordered: false, user_command: null } });
+    (joinSession as Mock).mockResolvedValue({ data: {} });
 
     renderSessionPage("OPEN01");
 
@@ -54,7 +53,7 @@ describe("SessionRouter", () => {
   });
 
   test("a person with items in an ordered session gets the confirmation page", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: true, user_command: { items: [{}] } } });
+    (getSession as Mock).mockResolvedValue({ session: { is_ordered: true, user_command: { items: [{}] } } });
 
     renderSessionPage("OPEN01");
 
@@ -64,7 +63,7 @@ describe("SessionRouter", () => {
   });
 
   test("a person without items in an ordered session is told it is too late", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { is_ordered: true, user_command: { items: [] } } });
+    (getSession as Mock).mockResolvedValue({ session: { is_ordered: true, user_command: { items: [] } } });
 
     renderSessionPage("OPEN01");
 
@@ -74,7 +73,7 @@ describe("SessionRouter", () => {
   });
 
   test("a person with items in a closed session gets the confirmation page instead of the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { is_closed: true, is_ordered: false, user_command: { items: [{}] } },
     });
 
@@ -87,7 +86,7 @@ describe("SessionRouter", () => {
   });
 
   test("a person who never joined a closed session is told it is too late, without joining it", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { is_closed: true, is_ordered: false, user_command: null },
     });
 
@@ -101,7 +100,7 @@ describe("SessionRouter", () => {
 
   test("the owner of a closed session gets their page, even with no items", async () => {
     const ownCommand = { user_id: "ada", has_refund: false, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { is_closed: true, is_ordered: false, user_command: ownCommand, users_command: [ownCommand] },
     });
 
@@ -114,7 +113,7 @@ describe("SessionRouter", () => {
 
   test("the owner of an ordered session gets their page, even with no items", async () => {
     const ownCommand = { user_id: "ada", has_refund: false, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { is_closed: false, is_ordered: true, user_command: ownCommand, users_command: [ownCommand] },
     });
 
@@ -126,7 +125,7 @@ describe("SessionRouter", () => {
   });
 
   test("a person whose order is paid gets the confirmation page instead of the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { is_ordered: false, user_command: { has_refund: true, items: [{}] } },
     });
 
@@ -139,7 +138,7 @@ describe("SessionRouter", () => {
   });
 
   test("while the session is checked, a yellow page shows the jumping fries and no text", () => {
-    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getSession as Mock).mockReturnValue(new Promise(() => {}));
 
     renderSessionPage("OPEN01");
 
@@ -149,7 +148,7 @@ describe("SessionRouter", () => {
   });
 
   test("a session that cannot be opened shows the lost mascot on a yellow page, with what to do", async () => {
-    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+    (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
     renderSessionPage("WRONG1");
 
@@ -161,7 +160,7 @@ describe("SessionRouter", () => {
   });
 
   test("the button of a session that cannot be opened goes back to the start page", async () => {
-    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+    (getSession as Mock).mockRejectedValue(new Error("Session not found"));
     renderSessionPage("WRONG1");
 
     fireEvent.click(await screen.findByRole("button", { name: "Retour à l'accueil" }));

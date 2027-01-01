@@ -5,24 +5,23 @@ import { createSession, joinSession } from "../api/sessions";
 import { useFriterie } from "../hooks/useFriterie";
 import { getFriteriesNear } from "../api/friteries";
 import { getBrowserPosition } from "../utils/browserPosition";
+import type { Mock } from "vitest";
 
-jest.mock("../api/auth");
-jest.mock("../api/sessions");
-jest.mock("../hooks/useFriterie");
-jest.mock("../api/friteries");
-jest.mock("../utils/browserPosition");
+vi.mock("../api/auth");
+vi.mock("../api/sessions");
+vi.mock("../hooks/useFriterie");
+vi.mock("../api/friteries");
+vi.mock("../utils/browserPosition");
 
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 
 const USUAL_FRITERIE_ID = "b5ce1d14-b4b4-493c-846b-eaab8a464240";
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 // Le mercredi 6 janvier 2027 à 11h30.
@@ -61,7 +60,7 @@ const openFriteriePicker = () => fireEvent.click(screen.getByRole("button", { na
 
 describe("StartPage", () => {
   beforeEach(() => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
   });
 
   afterEach(() => {
@@ -69,8 +68,8 @@ describe("StartPage", () => {
   });
 
   test("the owner can create a session the company pays for", async () => {
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
 
     fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
@@ -89,8 +88,8 @@ describe("StartPage", () => {
   });
 
   test("a new session uses the usual friterie, named in the create block, with no request for the position", async () => {
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -104,8 +103,8 @@ describe("StartPage", () => {
   });
 
   test("the owner sees the friteries near their position, each with its distance and whether it is open", async () => {
-    (getBrowserPosition as jest.Mock).mockResolvedValue({ latitude: 50.67, longitude: 4.61 });
-    (getFriteriesNear as jest.Mock).mockResolvedValue([moustache, usual, passion]);
+    (getBrowserPosition as Mock).mockResolvedValue({ latitude: 50.67, longitude: 4.61 });
+    (getFriteriesNear as Mock).mockResolvedValue([moustache, usual, passion]);
     render(<StartPage userId="owner" />);
 
     openFriteriePicker();
@@ -123,10 +122,10 @@ describe("StartPage", () => {
   });
 
   test("the friterie picked is named in the create block, is the one checked for opening, and goes in the session", async () => {
-    (getBrowserPosition as jest.Mock).mockResolvedValue({ latitude: 50.67, longitude: 4.61 });
-    (getFriteriesNear as jest.Mock).mockResolvedValue([moustache, usual]);
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    (getBrowserPosition as Mock).mockResolvedValue({ latitude: 50.67, longitude: 4.61 });
+    (getFriteriesNear as Mock).mockResolvedValue([moustache, usual]);
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     openFriteriePicker();
@@ -143,8 +142,8 @@ describe("StartPage", () => {
   });
 
   test("when the browser gives no position, the list is the one around the usual friterie, and says so", async () => {
-    (getBrowserPosition as jest.Mock).mockResolvedValue(null);
-    (getFriteriesNear as jest.Mock).mockResolvedValue([usual, moustache]);
+    (getBrowserPosition as Mock).mockResolvedValue(null);
+    (getFriteriesNear as Mock).mockResolvedValue([usual, moustache]);
     render(<StartPage userId="owner" />);
 
     openFriteriePicker();
@@ -157,7 +156,7 @@ describe("StartPage", () => {
   });
 
   test("the jumping fries show while the friteries are looked for", () => {
-    (getBrowserPosition as jest.Mock).mockImplementation(noAnswer);
+    (getBrowserPosition as Mock).mockImplementation(noAnswer);
     render(<StartPage userId="owner" />);
 
     openFriteriePicker();
@@ -166,11 +165,11 @@ describe("StartPage", () => {
   });
 
   test("when Fritzy does not list the friteries, the picker says so and a session can still be created", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getBrowserPosition as jest.Mock).mockResolvedValue(null);
-    (getFriteriesNear as jest.Mock).mockRejectedValue(new Error("Erreur HTTP: 503"));
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getBrowserPosition as Mock).mockResolvedValue(null);
+    (getFriteriesNear as Mock).mockRejectedValue(new Error("Erreur HTTP: 503"));
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     openFriteriePicker();
@@ -185,8 +184,8 @@ describe("StartPage", () => {
   });
 
   test("the beneficiary name is filled in again for the next session", async () => {
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     const { unmount } = render(<StartPage userId="owner" />);
     fireEvent.change(screen.getByLabelText("IBAN"), { target: { value: "BE68539007547034" } });
     fireEvent.change(screen.getByLabelText("Nom du bénéficiaire"), { target: { value: "Ada Lovelace" } });
@@ -217,7 +216,7 @@ describe("StartPage", () => {
   });
 
   test("the welcome mascot greets beside the title, with no closed banner, when the friterie is open", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: { isOrderableToday: true }, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: { isOrderableToday: true }, isFriterieStatusLoading: false });
 
     render(<StartPage userId="owner" />);
 
@@ -228,7 +227,7 @@ describe("StartPage", () => {
   });
 
   test("while the friterie status loads, no mascot shows yet", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: true });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: true });
 
     render(<StartPage userId="owner" />);
 
@@ -237,7 +236,7 @@ describe("StartPage", () => {
   });
 
   test("when Fritzy gives no status, the welcome mascot greets and no closed banner shows", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: null, isFriterieStatusLoading: false });
 
     render(<StartPage userId="owner" />);
 
@@ -246,7 +245,7 @@ describe("StartPage", () => {
   });
 
   test("when the friterie is closed, the asleep mascot takes the welcome one's place and a banner says when it reopens", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
 
     render(<StartPage userId="owner" />);
 
@@ -259,7 +258,7 @@ describe("StartPage", () => {
   });
 
   test("when the friterie is closed, asking for a session opens a confirmation and creates nothing yet", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -273,7 +272,7 @@ describe("StartPage", () => {
   });
 
   test("the confirmation only asks the question when the reopening date is unknown", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: closedWithUnknownReopening, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: closedWithUnknownReopening, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -284,7 +283,7 @@ describe("StartPage", () => {
   });
 
   test("Annuler closes the confirmation and creates nothing", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -297,7 +296,7 @@ describe("StartPage", () => {
   });
 
   test("Escape closes the confirmation and creates nothing", () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -310,9 +309,9 @@ describe("StartPage", () => {
   });
 
   test("confirming in the window creates the session", async () => {
-    (useFriterie as jest.Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: { code: "OPEN01" } });
+    (useFriterie as Mock).mockReturnValue({ friterieStatus: closedUntilWednesday, isFriterieStatusLoading: false });
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: { code: "OPEN01" } });
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -331,9 +330,9 @@ describe("StartPage", () => {
   });
 
   test("a failed creation shows a banner in the create block, not a browser dialog", async () => {
-    const browserAlert = jest.spyOn(window, "alert").mockImplementation(() => {});
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockRejectedValue(new Error("Error creating session"));
+    const browserAlert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockRejectedValue(new Error("Error creating session"));
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -346,8 +345,8 @@ describe("StartPage", () => {
   });
 
   test("an answer with no session code counts as a failed creation", async () => {
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockResolvedValue({ data: {} });
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockResolvedValue({ data: {} });
     render(<StartPage userId="owner" />);
 
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
@@ -358,8 +357,8 @@ describe("StartPage", () => {
   });
 
   test("the creation banner leaves at the next try", async () => {
-    (getUser as jest.Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
-    (createSession as jest.Mock).mockRejectedValueOnce(new Error("Error creating session")).mockImplementation(noAnswer);
+    (getUser as Mock).mockResolvedValue({ data: { user: { id: "owner" } } });
+    (createSession as Mock).mockRejectedValueOnce(new Error("Error creating session")).mockImplementation(noAnswer);
     render(<StartPage userId="owner" />);
     fillInNewSession({ iban: "BE68539007547034", beneficiaryName: "Ada Lovelace" });
     fireEvent.click(screen.getByRole("button", { name: "Créer la session" }));
@@ -384,7 +383,7 @@ describe("StartPage", () => {
   });
 
   test("a person can join a session with its code", async () => {
-    (joinSession as jest.Mock).mockResolvedValue({ data: {} });
+    (joinSession as Mock).mockResolvedValue({ data: {} });
     render(<StartPage userId="owner" />);
 
     typeSessionCode("FRITE7");
@@ -401,8 +400,8 @@ describe("StartPage", () => {
   });
 
   test("a failed join shows a banner in the join block, not a browser dialog", async () => {
-    const browserAlert = jest.spyOn(window, "alert").mockImplementation(() => {});
-    (joinSession as jest.Mock).mockRejectedValue(new Error("Error joining session"));
+    const browserAlert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    (joinSession as Mock).mockRejectedValue(new Error("Error joining session"));
     render(<StartPage userId="owner" />);
 
     typeSessionCode("FRITE0");
@@ -417,7 +416,7 @@ describe("StartPage", () => {
   });
 
   test("an answer with no data counts as a failed join", async () => {
-    (joinSession as jest.Mock).mockResolvedValue({ data: null });
+    (joinSession as Mock).mockResolvedValue({ data: null });
     render(<StartPage userId="owner" />);
 
     typeSessionCode("FRITE0");
@@ -428,7 +427,7 @@ describe("StartPage", () => {
   });
 
   test("the join banner leaves at the next try", async () => {
-    (joinSession as jest.Mock).mockRejectedValueOnce(new Error("Error joining session")).mockImplementation(noAnswer);
+    (joinSession as Mock).mockRejectedValueOnce(new Error("Error joining session")).mockImplementation(noAnswer);
     render(<StartPage userId="owner" />);
     typeSessionCode("FRITE0");
     fireEvent.click(screen.getByRole("button", { name: "Rejoindre la session" }));

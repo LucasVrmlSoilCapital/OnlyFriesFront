@@ -3,17 +3,16 @@ import { Cart } from "./Cart";
 import { setItems } from "../../api/orders";
 import { PaidOrderLockedError } from "../../api/paidOrderLockedError";
 import { CartItem } from "../../hooks/useCart";
+import type { Mock } from "vitest";
 
-jest.mock("../../api/orders");
+vi.mock("../../api/orders");
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useParams: () => ({ sessionCode: "OPEN01" }),
     useNavigate: () => () => {},
-  }),
-  { virtual: true }
+  })
 );
 
 const friesAt3Euros: CartItem = {
@@ -37,7 +36,7 @@ const friesAt3Euros: CartItem = {
 
 describe("Cart", () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("the cart bar shows the number of items and the total with the service fee", () => {
@@ -70,7 +69,7 @@ describe("Cart", () => {
 
     fireEvent.click(cartBar);
 
-    // Jest ne charge pas Tailwind : la classe est le seul signe que le panneau est affiché
+    // Les tests ne chargent pas Tailwind : la classe est le seul signe que le panneau est affiché
     expect(cartBar).toHaveAttribute("aria-expanded", "true");
     expect(cartPanel).not.toHaveClass("hidden");
 
@@ -128,7 +127,7 @@ describe("Cart", () => {
   });
 
   test("× on a line of the receipt removes that line from the cart", () => {
-    const onRemove = jest.fn();
+    const onRemove = vi.fn();
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={onRemove} isLoading={false} serviceFee={0.1} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Retirer Moyen ravier" }));
@@ -138,7 +137,7 @@ describe("Cart", () => {
 
   test("Valider ma commande sends the order and shows that it is sending", () => {
     // Une promesse jamais tenue : la commande est encore en cours d'envoi.
-    (setItems as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (setItems as Mock).mockReturnValue(new Promise(() => {}));
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
@@ -167,7 +166,7 @@ describe("Cart", () => {
   test("under 1024px the open cart fills the screen, and from 1024px the cart stays at the right", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    // Jest ne charge pas Tailwind : les classes sont le seul signe de la mise en page.
+    // Les tests ne chargent pas Tailwind : les classes sont le seul signe de la mise en page.
     expect(screen.getByTestId("cart-panel")).toHaveClass("fixed", "inset-0", "lg:flex", "lg:left-auto", "lg:top-top-bar");
   });
 
@@ -179,7 +178,7 @@ describe("Cart", () => {
   });
 
   test("validating a paid order says it can no longer be edited", async () => {
-    (setItems as jest.Mock).mockRejectedValue(new PaidOrderLockedError());
+    (setItems as Mock).mockRejectedValue(new PaidOrderLockedError());
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Valider ma commande" }));
@@ -200,12 +199,12 @@ describe("Cart", () => {
   });
 
   test("the bounce of the receipt line and of the cart bar ends after 400 ms", () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const addedFries = { ...friesAt3Euros, addRank: 1 };
     render(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
     act(() => {
-      jest.advanceTimersByTime(400);
+      vi.advanceTimersByTime(400);
     });
 
     const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
@@ -225,14 +224,14 @@ describe("Cart", () => {
   });
 
   test("removing a line makes nothing bounce", () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const addedFries = { ...friesAt3Euros, addRank: 1 };
     const secondAddedFries = { ...friesAt3Euros, uniqueId: "fries-2", addRank: 2 };
     const { rerender } = render(
       <Cart user={{ id: "ada" }} cart={[addedFries, secondAddedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />
     );
     act(() => {
-      jest.advanceTimersByTime(400);
+      vi.advanceTimersByTime(400);
     });
 
     rerender(<Cart user={{ id: "ada" }} cart={[addedFries]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);

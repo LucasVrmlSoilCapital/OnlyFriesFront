@@ -1,19 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TooLatePage } from "./TooLatePage";
 import { getSession } from "../api/sessions";
+import type { Mock } from "vitest";
 
-jest.mock("../api/sessions");
+vi.mock("../api/sessions");
 
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useParams: () => ({ sessionCode: "OPEN01" }),
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 const closedSession = {
@@ -26,7 +25,7 @@ const closedSession = {
 
 describe("TooLatePage", () => {
   beforeEach(() => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+    (getSession as Mock).mockResolvedValue({ session: closedSession });
   });
 
   test("a yellow page tells the person who closed the orders, with the sad mascot", async () => {
@@ -53,7 +52,7 @@ describe("TooLatePage", () => {
   });
 
   test("an owner without a name is named by their email", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, owner_name: null } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closedSession, owner_name: null } });
 
     render(<TooLatePage />);
 
@@ -61,7 +60,7 @@ describe("TooLatePage", () => {
   });
 
   test("while the session loads, the jumping fries show and no message", () => {
-    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getSession as Mock).mockReturnValue(new Promise(() => {}));
 
     render(<TooLatePage />);
 
@@ -71,8 +70,8 @@ describe("TooLatePage", () => {
   });
 
   test("when the session cannot load, the page invites the person to the next session without naming the owner", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    (getSession as jest.Mock).mockRejectedValue(new Error("Session not found"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
     render(<TooLatePage />);
 

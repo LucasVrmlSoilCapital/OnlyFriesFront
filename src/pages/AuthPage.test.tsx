@@ -2,24 +2,22 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { AuthApiError, AuthWeakPasswordError } from "@supabase/supabase-js";
 import { AuthPage } from "./AuthPage";
 
-const mockSignIn = jest.fn();
-const mockSignUp = jest.fn();
+const mockSignIn = vi.fn();
+const mockSignUp = vi.fn();
 
-jest.mock("../contexts/AuthContext", () => ({
+vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ user: null, signIn: mockSignIn, signUp: mockSignUp }),
 }));
 
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 let mockLocationState: { pathAfterLogin: string } | null;
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     useNavigate: () => mockNavigate,
     useLocation: () => ({ state: mockLocationState }),
-  }),
-  { virtual: true }
+  })
 );
 
 const authBlock = (title: string) => within(screen.getByRole("region", { name: title }));

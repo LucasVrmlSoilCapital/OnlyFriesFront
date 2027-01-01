@@ -3,7 +3,7 @@ import { Field } from "./Field";
 
 describe("Field", () => {
   test("the input is found by its label and calls onChange when its text changes", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(<Field label="Code de session" onChange={onChange} />);
 
     fireEvent.change(screen.getByLabelText("Code de session"), { target: { value: "VIDE24" } });

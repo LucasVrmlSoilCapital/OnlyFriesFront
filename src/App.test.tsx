@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 
-jest.mock("./api/supabase", () => ({ supabase: {} }));
-jest.mock("./contexts/AuthContext", () => ({
+vi.mock("./api/supabase", () => ({ supabase: {} }));
+vi.mock("./contexts/AuthContext", () => ({
   AuthProvider: ({ children }: { children: unknown }) => children,
   useAuth: () => ({ user: mockUser, loading: mockIsAuthLoading, signOut: mockSignOut }),
 }));
@@ -11,11 +11,10 @@ const camille = { id: "u-camille", email: "camille@example.com", user_metadata: 
 let mockUser: typeof camille | null;
 let mockPath: string;
 let mockIsAuthLoading: boolean;
-const mockNavigate = jest.fn();
-const mockSignOut = jest.fn();
+const mockNavigate = vi.fn();
+const mockSignOut = vi.fn();
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     Routes: ({ children }: { children: { props: { path: string; element: unknown } }[] }) =>
@@ -24,8 +23,7 @@ jest.mock(
     Navigate: ({ to }: { to: string }) => `Redirection vers ${to}`,
     useLocation: () => ({ pathname: mockPath }),
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 // Aucune route de ce test n'a ce chemin : la page reste vide et seule la barre du haut s'affiche.
@@ -66,7 +64,7 @@ describe("App", () => {
   });
 
   test("on a page of a session, the bar shows the code, and a click on it copies the link of the session", async () => {
-    const writeText = jest.fn().mockResolvedValue(undefined);
+    const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     mockPath = "/session/FRITE7/confirmation";
     render(<App />);

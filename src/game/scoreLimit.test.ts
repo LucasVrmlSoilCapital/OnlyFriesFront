@@ -21,6 +21,8 @@ const SAFE_SHARE_OF_LIMIT = 0.9;
 const LOWEST_BOT_POINTS_PER_SECOND = 10;
 // La durée d'une longue partie réelle, assez courte pour que le test reste rapide.
 const BOT_GAME_SECONDS = 10 * 60;
+// Calculer la partie du bot prend plus que les 5 secondes que Vitest laisse par défaut à un test, surtout sur une machine chargée.
+const BOT_TEST_TIMEOUT_MS = 60_000;
 
 const nearestEnemyPosition = ({ enemies, player }: GameState): Point | null => {
   let nearest: Point | null = null;
@@ -75,5 +77,5 @@ describe("score limit", () => {
     const pointsPerSecond = cholesterolScore / BOT_GAME_SECONDS;
     expect(pointsPerSecond).toBeGreaterThan(LOWEST_BOT_POINTS_PER_SECOND);
     expect(pointsPerSecond).toBeLessThan(SAFE_SHARE_OF_LIMIT * SCORE_LIMIT.highestPointsPerSecond);
-  });
+  }, BOT_TEST_TIMEOUT_MS);
 });

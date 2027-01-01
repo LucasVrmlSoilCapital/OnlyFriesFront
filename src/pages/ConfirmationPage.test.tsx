@@ -4,19 +4,19 @@ import { closeSession, getSession, reopenSession, setSessionIsOrdered } from "..
 import { setOrderIsPaid } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
 import { toDataURL } from "qrcode";
+import type { Mock } from "vitest";
 
-jest.mock("../api/sessions");
-jest.mock("../api/orders");
-jest.mock("../api/gameScores", () => ({ getSessionPodium: () => Promise.resolve([]) }));
-jest.mock("qrcode");
-jest.mock("../contexts/AuthContext", () => ({
+vi.mock("../api/sessions");
+vi.mock("../api/orders");
+vi.mock("../api/gameScores", () => ({ getSessionPodium: () => Promise.resolve([]) }));
+vi.mock("qrcode");
+vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "ada", email: "ada@example.com" } }),
 }));
 
-// Jest (Create React App) ne sait pas charger react-router-dom v7 : on le remplace ici.
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 let mockSessionCode = "OPEN01";
-jest.mock(
+vi.mock(
   "react-router-dom",
   () => ({
     Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
@@ -26,8 +26,7 @@ jest.mock(
     ),
     useParams: () => ({ sessionCode: mockSessionCode }),
     useNavigate: () => mockNavigate,
-  }),
-  { virtual: true }
+  })
 );
 
 // Positions dans le contenu d'un QR code SEPA
@@ -105,15 +104,15 @@ const confirmTheGroupOrder = async () =>
 describe("ConfirmationPage", () => {
   beforeEach(() => {
     localStorage.clear();
-    jest.spyOn(window, "confirm");
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
-    (toDataURL as jest.Mock).mockResolvedValue("data:image/png;base64,qr");
+    vi.spyOn(window, "confirm");
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+    (toDataURL as Mock).mockResolvedValue("data:image/png;base64,qr");
     givenScreen({ hasFinePointer: true, width: 1440 });
   });
 
   test("a person can pay by QR code and mark their order as paid before the session is ordered", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
@@ -125,42 +124,42 @@ describe("ConfirmationPage", () => {
   });
 
   test("the QR code carries the session code and the person as payment reference", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
     await screen.findByAltText("QR Code SEPA");
-    const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
+    const [qrPayload] = (toDataURL as Mock).mock.calls[0];
     expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 Ada Lovelace");
   });
 
   test("the payment reference shows the account email when the person has no name", async () => {
     const { user_name, ...commandWithoutUserName } = sessionNotOrderedYet.user_command;
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: commandWithoutUserName },
     });
 
     render(<ConfirmationPage userId="ada" />);
 
     await screen.findByAltText("QR Code SEPA");
-    const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
+    const [qrPayload] = (toDataURL as Mock).mock.calls[0];
     expect(qrPayload.split("\n")[REMITTANCE_LINE]).toBe("OnlyFries OPEN01 ada@example.com");
   });
 
   test("the QR code carries the beneficiary name of the session", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, beneficiary_name: "Grace Hopper" },
     });
 
     render(<ConfirmationPage userId="ada" />);
 
     await screen.findByAltText("QR Code SEPA");
-    const [qrPayload] = (toDataURL as jest.Mock).mock.calls[0];
+    const [qrPayload] = (toDataURL as Mock).mock.calls[0];
     expect(qrPayload.split("\n")[BENEFICIARY_NAME_LINE]).toBe("GRACE HOPPER");
   });
 
   test("a session the company pays for shows no payment step and no service fee", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_paid_by_company: true },
     });
 
@@ -173,7 +172,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an unpaid order is shown as left out once the session is ordered", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -187,7 +186,7 @@ describe("ConfirmationPage", () => {
 
   test("a paid order is confirmed once the session is ordered", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
     });
 
@@ -197,7 +196,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an order the company pays for is confirmed once the session is ordered", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, is_paid_by_company: true },
     });
 
@@ -207,7 +206,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the owner's own order is never shown as left out", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -216,7 +215,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a click on J'ai payé asks the person to confirm before anything is marked", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
@@ -230,7 +229,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an order stays unpaid and editable when the person cancels the confirmation", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
 
@@ -242,7 +241,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("Escape closes the confirmation and marks nothing", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
 
@@ -254,7 +253,7 @@ describe("ConfirmationPage", () => {
 
   test("a paid order offers no edit and says to contact the administrator", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
 
@@ -265,7 +264,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an unpaid order asks for the payment instead of reading as done", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -281,7 +280,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an unpaid order shows the mascot that asks for the payment", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -291,7 +290,7 @@ describe("ConfirmationPage", () => {
 
   test("a paid order shows the mascot that hugs a heart", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
 
@@ -302,7 +301,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an order left out shows the sad mascot", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -311,7 +310,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the payment of an unpaid order comes before the order summary", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -322,7 +321,7 @@ describe("ConfirmationPage", () => {
 
   test("a paid order reads as paid and waiting for the group order", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
 
@@ -334,7 +333,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an order the company pays for reads as added while the session is open", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_paid_by_company: true },
     });
 
@@ -345,28 +344,28 @@ describe("ConfirmationPage", () => {
   });
 
   test("a participant waiting on the page sees the group order being placed", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
 
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("heading", { name: "Commande payée !" });
 
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
     });
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(screen.getByRole("heading", { name: "Commande confirmée !" })).toBeInTheDocument();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("an unpaid order from before pay-first can still be paid once the session is ordered", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, created_at: "2026-12-18T11:00:00+00:00", is_ordered: true },
     });
 
@@ -392,7 +391,7 @@ describe("ConfirmationPage", () => {
         { group_uuid: "extras", group_name: { fr: "Suppléments" }, option_uuid: "extras", selection_id: 2, choice_name: { fr: "Fromage" }, qty: 1, price_unit: 0.5, price_total: 1 },
       ],
     };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: { ...sessionNotOrderedYet.user_command, items: [chickenBurger] } },
     });
 
@@ -413,7 +412,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an order to pay shows nothing of the old style", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
@@ -423,7 +422,7 @@ describe("ConfirmationPage", () => {
 
   test("a paid order that is sent shows nothing of the old style", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, user_command: paidCommand },
     });
 
@@ -434,7 +433,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the top of the owner's view shows nothing of the old style and keeps the instructions", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
@@ -450,7 +449,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("while the page loads, the jumping fries are alone in the middle of the yellow page", () => {
-    (getSession as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getSession as Mock).mockReturnValue(new Promise(() => {}));
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
@@ -462,7 +461,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the link back to the menu has its own place above the mascot, not over it", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -474,8 +473,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("while the payment is being marked, the button says so and cannot be clicked again", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockReturnValue(new Promise(() => {}));
     render(<ConfirmationPage userId="ada" />);
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
 
@@ -485,8 +484,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("the mascot bounces when the person confirms the payment", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
 
@@ -498,7 +497,7 @@ describe("ConfirmationPage", () => {
 
   test("the mascot stays still when the page opens on an order already paid", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
 
@@ -509,8 +508,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("a Payé sticker pops onto the order summary when the person confirms the payment", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
     fireEvent.click(await screen.findByRole("button", { name: "J'ai payé" }));
     expect(screen.queryByText("Payé")).not.toBeInTheDocument();
@@ -522,7 +521,7 @@ describe("ConfirmationPage", () => {
 
   test("the Payé sticker shows without animation when the page opens on an order already paid", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
     });
 
@@ -532,7 +531,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the payment request says how much to pay, to whom and on which account", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, beneficiary_name: "Grace Hopper" },
     });
 
@@ -545,7 +544,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the owner's page is yellow down to the bottom, around the session details too", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -556,7 +555,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("on the owner's page, the session section is wider than the top of the page", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -568,7 +567,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("on the owner's page, the link back to the menu starts on the left edge of the session section", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -579,7 +578,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("on a participant's page, the link back to the menu starts on the left edge of the column", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -588,8 +587,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("when the owner confirms, the mascot bounces into carrying the order and the title says it is placed", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
     expect(await screen.findByAltText("Bintje serre un cœur dans ses bras")).toBeInTheDocument();
 
@@ -603,7 +602,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an owner who opens a session already ordered sees no instructions and no link back to the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -613,7 +612,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an owner who opens a session already ordered sees the order carried, without the bounce", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...ownerSession, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -624,7 +623,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the owner of a closed session is told to order on Fritzy, and sees no instructions and no link back to the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -636,8 +635,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("the top of the page turns to closed when the owner closes the orders", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
-    (closeSession as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
+    (closeSession as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
@@ -648,8 +647,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("the top of the page turns back to open when the owner reopens the orders", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
-    (reopenSession as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
+    (reopenSession as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Rouvrir les commandes" }));
@@ -661,41 +660,41 @@ describe("ConfirmationPage", () => {
   });
 
   test("the top of the owner's page follows a closing made on another device", async () => {
-    jest.useFakeTimers();
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    vi.useFakeTimers();
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("button", { name: "Clôturer les commandes" });
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
 
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commandes clôturées");
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("the top of the owner's page follows a confirmation made on another device, without the bounce", async () => {
-    jest.useFakeTimers();
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
+    vi.useFakeTimers();
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("button", { name: "Confirmer que la commande est passée" });
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedOwnerSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closedOwnerSession, is_ordered: true } });
 
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Commande passée !");
     expect(screen.getByAltText("Bintje porte la commande dans un sac")).not.toHaveClass(
       "motion-safe:animate-mascot-bounce"
     );
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("a failed confirmation leaves the mascot and the title as they were", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
-    (setSessionIsOrdered as jest.Mock).mockRejectedValue(new Error("Error setting session as ordered"));
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
+    (setSessionIsOrdered as Mock).mockRejectedValue(new Error("Error setting session as ordered"));
     render(<ConfirmationPage userId="ada" />);
 
     await confirmTheGroupOrder();
@@ -707,7 +706,7 @@ describe("ConfirmationPage", () => {
 
   test("a participant who paid reads that the orders are closed and that the owner places the order", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, user_command: paidCommand } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closedSession, user_command: paidCommand } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -717,7 +716,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a participant who did not mark their order as paid reads that it is too late, with no way to pay", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+    (getSession as Mock).mockResolvedValue({ session: closedSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -735,7 +734,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an unpaid participant of a closed session gets no link back to the menu", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+    (getSession as Mock).mockResolvedValue({ session: closedSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -744,7 +743,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("in a closed session the company pays for, a participant reads the same texts as a participant who paid", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, is_paid_by_company: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closedSession, is_paid_by_company: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -754,7 +753,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an owner without a name is named by their email in a closed session", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, owner_name: null } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closedSession, owner_name: null } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -762,40 +761,40 @@ describe("ConfirmationPage", () => {
   });
 
   test("a participant waiting on the page sees the session closing", async () => {
-    jest.useFakeTimers();
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    vi.useFakeTimers();
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByAltText("QR Code SEPA");
 
-    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+    (getSession as Mock).mockResolvedValue({ session: closedSession });
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(screen.getByRole("heading", { name: "Trop tard, les commandes sont clôturées" })).toBeInTheDocument();
     expect(screen.queryByAltText("QR Code SEPA")).not.toBeInTheDocument();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("a participant waiting on the page can pay again once the session reopens", async () => {
-    jest.useFakeTimers();
-    (getSession as jest.Mock).mockResolvedValue({ session: closedSession });
+    vi.useFakeTimers();
+    (getSession as Mock).mockResolvedValue({ session: closedSession });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("heading", { name: "Trop tard, les commandes sont clôturées" });
 
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(await screen.findByAltText("QR Code SEPA")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "J'ai payé" })).toBeInTheDocument();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("a J'ai payé refused because the session is closed shows at once that it is too late", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockRejectedValue(new SessionClosedError());
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockRejectedValue(new SessionClosedError());
     render(<ConfirmationPage userId="ada" />);
 
     await confirmThePayment();
@@ -808,8 +807,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("a J'ai payé that fails for any reason other than a closed session shows a red banner under the button", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockRejectedValue(new Error("Error marking the order as paid"));
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockRejectedValue(new Error("Error marking the order as paid"));
     render(<ConfirmationPage userId="ada" />);
 
     await confirmThePayment();
@@ -821,20 +820,20 @@ describe("ConfirmationPage", () => {
   });
 
   test("the red banner of a failed J'ai payé leaves at the next try", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockRejectedValue(new Error("Error marking the order as paid"));
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockRejectedValue(new Error("Error marking the order as paid"));
     render(<ConfirmationPage userId="ada" />);
     await confirmThePayment();
     await screen.findByRole("alert");
 
-    (setOrderIsPaid as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (setOrderIsPaid as Mock).mockReturnValue(new Promise(() => {}));
     await confirmThePayment();
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   test("an order left out says to ask the owner for the money back", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...closedSession, is_ordered: true },
     });
 
@@ -848,7 +847,7 @@ describe("ConfirmationPage", () => {
 
   test("a participant with no cart in a closed session is sent to the too late page", async () => {
     const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...closedSession, user_command: emptyCommand } });
+    (getSession as Mock).mockResolvedValue({ session: { ...closedSession, user_command: emptyCommand } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -860,7 +859,7 @@ describe("ConfirmationPage", () => {
 
   test("an owner with no cart in a closed session stays on the page and can reopen the orders", async () => {
     const emptyCommand = { ...ownerSession.user_command, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...closedOwnerSession, user_command: emptyCommand, users_command: [emptyCommand] },
     });
 
@@ -872,7 +871,7 @@ describe("ConfirmationPage", () => {
 
   test("an owner with no cart in an ordered session stays on the page with the session details", async () => {
     const emptyCommand = { ...ownerSession.user_command, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...ownerSession, is_ordered: true, user_command: emptyCommand, users_command: [emptyCommand] },
     });
 
@@ -883,7 +882,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person who never joined an ordered session is sent to the too late page", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, is_ordered: true, user_command: null },
     });
 
@@ -895,7 +894,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("an unpaid order from before pay-first can still be paid once its closed session is ordered", async () => {
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...closedSession, created_at: "2026-12-18T11:00:00+00:00", is_ordered: true },
     });
 
@@ -907,7 +906,7 @@ describe("ConfirmationPage", () => {
 
   test("an owner who orders nothing reads that their session is open", async () => {
     const emptyCommand = { ...ownerSession.user_command, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...ownerSession, user_command: emptyCommand, users_command: [emptyCommand] },
     });
 
@@ -919,7 +918,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("while the session is open, an owner with an order reads that their order is added", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -934,11 +933,11 @@ describe("ConfirmationPage", () => {
   test("an owner who orders nothing closes the session and confirms the group order", async () => {
     const emptyCommand = { ...ownerSession.user_command, items: [] };
     const paidParticipantCommand = { ...ownerSession.user_command, user_id: "grace", user_name: "Grace Hopper", has_refund: true };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...ownerSession, user_command: emptyCommand, users_command: [emptyCommand, paidParticipantCommand] },
     });
-    (closeSession as jest.Mock).mockResolvedValue({});
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (closeSession as Mock).mockResolvedValue({});
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Clôturer les commandes" }));
@@ -950,7 +949,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person who has paid can play while the group order is not placed yet", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+    (getSession as Mock).mockResolvedValue({ session: paidSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -958,7 +957,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person who has paid can play once the group order is placed", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -966,8 +965,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person who has just paid gets the game at once", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
-    (setOrderIsPaid as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (setOrderIsPaid as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
 
     await confirmThePayment();
@@ -976,7 +975,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person who still has to pay has no game", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: sessionNotOrderedYet });
+    (getSession as Mock).mockResolvedValue({ session: sessionNotOrderedYet });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -985,7 +984,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the owner, who has nothing to pay, can play once their order is sent", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -993,7 +992,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("on the owner's page, the game comes below the session section", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: ownerSession });
+    (getSession as Mock).mockResolvedValue({ session: ownerSession });
 
     render(<ConfirmationPage userId="ada" />);
     const button = await screen.findByRole("button", { name: "Jouer en attendant" });
@@ -1003,7 +1002,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person in a session paid by the company can play once their order is sent", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_paid_by_company: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_paid_by_company: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -1012,7 +1011,7 @@ describe("ConfirmationPage", () => {
 
   test("the owner without an order of their own has no game", async () => {
     const emptyCommand = { ...sessionNotOrderedYet.user_command, items: [] };
-    (getSession as jest.Mock).mockResolvedValue({
+    (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: emptyCommand, users_command: [emptyCommand] },
     });
 
@@ -1024,7 +1023,7 @@ describe("ConfirmationPage", () => {
 
   test("a phone has no game", async () => {
     givenScreen({ hasFinePointer: false, width: 375 });
-    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+    (getSession as Mock).mockResolvedValue({ session: paidSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -1034,7 +1033,7 @@ describe("ConfirmationPage", () => {
 
   test("a touch tablet has no game, even with a wide screen", async () => {
     givenScreen({ hasFinePointer: false, width: 1440 });
-    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+    (getSession as Mock).mockResolvedValue({ session: paidSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -1044,7 +1043,7 @@ describe("ConfirmationPage", () => {
 
   test("a narrow window has no game, even with a mouse", async () => {
     givenScreen({ hasFinePointer: true, width: 800 });
-    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+    (getSession as Mock).mockResolvedValue({ session: paidSession });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -1053,8 +1052,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("a rain of fries falls when the owner confirms the group order", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: closedOwnerSession });
-    (setSessionIsOrdered as jest.Mock).mockResolvedValue({});
+    (getSession as Mock).mockResolvedValue({ session: closedOwnerSession });
+    (setSessionIsOrdered as Mock).mockResolvedValue({});
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("button", { name: "Confirmer que la commande est passée" });
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
@@ -1065,23 +1064,23 @@ describe("ConfirmationPage", () => {
   });
 
   test("a participant gets the rain when their open page learns that the order is placed", async () => {
-    jest.useFakeTimers();
-    (getSession as jest.Mock).mockResolvedValue({ session: paidSession });
+    vi.useFakeTimers();
+    (getSession as Mock).mockResolvedValue({ session: paidSession });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("heading", { name: "Commande payée !" });
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
 
     await act(async () => {
-      jest.advanceTimersByTime(POLLING_INTERVAL_MS);
+      vi.advanceTimersByTime(POLLING_INTERVAL_MS);
     });
 
     expect(screen.getByTestId("fry-rain")).toBeInTheDocument();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("a participant gets the rain when they open the page of a placed order", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -1089,7 +1088,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a participant left out of the group order gets no rain", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...sessionNotOrderedYet, is_ordered: true } });
 
     render(<ConfirmationPage userId="ada" />);
 
@@ -1099,7 +1098,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the rain does not fall again when the page is opened a second time", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
     const view = render(<ConfirmationPage userId="ada" />);
     await screen.findByTestId("fry-rain");
     view.unmount();
@@ -1112,7 +1111,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("the rain of one session does not take away the rain of another one", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
     mockSessionCode = "LAST01";
     const { unmount: leaveLastSessionPage } = render(<ConfirmationPage userId="ada" />);
     await screen.findByTestId("fry-rain");
@@ -1125,7 +1124,7 @@ describe("ConfirmationPage", () => {
   });
 
   test("a person who shares the browser with another one still gets their own rain", async () => {
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
     const { unmount: leaveGracePage } = render(<ConfirmationPage userId="grace" />);
     await screen.findByTestId("fry-rain");
     leaveGracePage();
@@ -1136,8 +1135,8 @@ describe("ConfirmationPage", () => {
   });
 
   test("the rain of a page in a hidden tab waits until the person looks at it", async () => {
-    const visibility = jest.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    (getSession as jest.Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    (getSession as Mock).mockResolvedValue({ session: { ...paidSession, is_ordered: true } });
     render(<ConfirmationPage userId="ada" />);
     await screen.findByRole("heading", { name: "Commande confirmée !" });
     await letEffectsRun();

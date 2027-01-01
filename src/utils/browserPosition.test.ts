@@ -6,7 +6,7 @@ const givenGeolocation = (getCurrentPosition: Geolocation["getCurrentPosition"])
 
 describe("getBrowserPosition", () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
     Reflect.deleteProperty(navigator, "geolocation");
   });
 
@@ -29,11 +29,11 @@ describe("getBrowserPosition", () => {
   });
 
   test("there is no position when the browser has not answered after ten seconds", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     givenGeolocation(() => {});
 
     const position = getBrowserPosition();
-    jest.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(10_000);
 
     await expect(position).resolves.toBeNull();
   });

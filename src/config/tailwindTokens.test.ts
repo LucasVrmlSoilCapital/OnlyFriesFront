@@ -1,5 +1,5 @@
 /**
- * @jest-environment node
+ * @vitest-environment node
  */
 const postcss = require("postcss");
 const tailwindcss = require("tailwindcss");

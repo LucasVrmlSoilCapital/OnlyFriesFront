@@ -3,7 +3,7 @@ import { playVoice } from "./synth";
 import { B4, C5, E5, G3, G4 } from "./tunes/notes";
 import { openWebAudio } from "./webAudio";
 
-jest.mock("./synth", () => ({ playSound: jest.fn(), playVoice: jest.fn() }));
+vi.mock("./synth", () => ({ playSound: vi.fn(), playVoice: vi.fn() }));
 
 /** Un contexte audio faux, dont le test avance l'horloge. */
 const installFakeAudioContext = () => {
@@ -24,7 +24,10 @@ const installFakeAudioContext = () => {
     resume: () => {},
     close: () => {},
   };
-  window.AudioContext = jest.fn(() => context) as unknown as typeof AudioContext;
+  // « function » et non une flèche : le code appelle new AudioContext().
+  window.AudioContext = vi.fn(function () {
+    return context;
+  }) as unknown as typeof AudioContext;
 
   return context;
 };
@@ -35,13 +38,13 @@ const advanceClock = (context: { currentTime: number }, seconds: number) => {
   const end = context.currentTime + seconds;
   while (context.currentTime < end) {
     context.currentTime += CLOCK_STEP_MS / 1000;
-    jest.advanceTimersByTime(CLOCK_STEP_MS);
+    vi.advanceTimersByTime(CLOCK_STEP_MS);
   }
 };
 
 /** Les notes de la mélodie, la seule voix carrée : leur instant en secondes et leur hauteur en hertz. */
 const melodyNotesBetween = (fromSeconds: number, toSeconds: number) =>
-  jest
+  vi
     .mocked(playVoice)
     .mock.calls.map(([, , voice, startAt]) => ({ wave: voice.wave, at: Number(startAt.toFixed(2)), hertz: voice.startHertz }))
     .filter(({ wave, at }) => wave === "square" && at >= fromSeconds && at < toSeconds)
@@ -49,7 +52,7 @@ const melodyNotesBetween = (fromSeconds: number, toSeconds: number) =>
 
 /** L'instant en secondes de la première voix qu'on entend encore : sa sortie n'est pas débranchée. */
 const firstHeardVoiceStart = () => {
-  const starts = jest
+  const starts = vi
     .mocked(playVoice)
     .mock.calls.filter(([, output]) => (output as unknown as { isConnected: boolean }).isConnected)
     .map(([, , , startAt]) => startAt);
@@ -59,7 +62,7 @@ const firstHeardVoiceStart = () => {
 
 /** Les voix jouées par un air pendant ses premières secondes. */
 const voicesOfTune = (tune: TuneName, seconds: number) => {
-  jest.mocked(playVoice).mockReset();
+  vi.mocked(playVoice).mockReset();
   const context = installFakeAudioContext();
   const audio = openWebAudio();
   audio.chooseTune(tune);
@@ -67,14 +70,14 @@ const voicesOfTune = (tune: TuneName, seconds: number) => {
   advanceClock(context, seconds);
   audio.stopMusic();
 
-  return jest.mocked(playVoice).mock.calls.map(([, , voice]) => voice);
+  return vi.mocked(playVoice).mock.calls.map(([, , voice]) => voice);
 };
 
 /** Les voix qu'un air lance à un instant donné, le tambour mis à part : forme d'onde, hauteur en hertz et niveau. */
 const notesStartingAt = (tune: TuneName, atSeconds: number) => {
   voicesOfTune(tune, atSeconds + 0.1);
 
-  return jest
+  return vi
     .mocked(playVoice)
     .mock.calls.filter(([, , voice, startAt]) => voice.wave !== "noise" && Number(startAt.toFixed(2)) === atSeconds)
     .map(([, , { wave, startHertz, level }]) => ({ wave, startHertz, level }));
@@ -84,11 +87,11 @@ const drumBeatCountOf = (tune: TuneName) => voicesOfTune(tune, 20).filter(({ wav
 
 describe("the music in the browser", () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.mocked(playVoice).mockReset();
+    vi.useFakeTimers();
+    vi.mocked(playVoice).mockReset();
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   test("a tune chosen while the music plays takes over on the next bar line, with no gap", () => {
     const context = installFakeAudioContext();

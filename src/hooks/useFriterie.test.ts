@@ -1,8 +1,9 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useFriterie } from "./useFriterie";
 import { getRestaurant } from "../api/restaurant";
+import type { Mock } from "vitest";
 
-jest.mock("../api/restaurant");
+vi.mock("../api/restaurant");
 
 const restaurantNamed = (name: string, { isOnVacation }: { isOnVacation: boolean }) => ({
   name: { fr: name },
@@ -27,7 +28,7 @@ describe("useFriterie", () => {
     const firstFriterieAnswer = pendingAnswer();
     const secondFriterieAnswer = pendingAnswer();
 
-    (getRestaurant as jest.Mock)
+    (getRestaurant as Mock)
       .mockReturnValueOnce(firstFriterieAnswer.promise)
       .mockReturnValueOnce(secondFriterieAnswer.promise);
     const { result, rerender } = renderHook((friterieId) => useFriterie(friterieId), { initialProps: "first-id" });
@@ -40,7 +41,7 @@ describe("useFriterie", () => {
   });
 
   test("the name and status of the previous friterie are forgotten while the next one loads", async () => {
-    (getRestaurant as jest.Mock)
+    (getRestaurant as Mock)
       .mockResolvedValueOnce(restaurantNamed("Passion Frites", { isOnVacation: true }))
       .mockReturnValueOnce(new Promise(() => {}));
     const { result, rerender } = renderHook((friterieId) => useFriterie(friterieId), { initialProps: "first-id" });

@@ -6,25 +6,25 @@ import { GameLauncher } from "./GameLauncher";
 import { HiddenGameLauncher } from "./HiddenGameLauncher";
 import { createFakeAudio } from "./sound/fakeAudio";
 
-jest.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
-jest.mock("../../api/gameScores", () => ({
+vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
+vi.mock("../../api/gameScores", () => ({
   getSessionPodium: () => Promise.resolve([]),
-  requestGameToken: jest.fn(),
-  sendGameScore: jest.fn(),
+  requestGameToken: vi.fn(),
+  sendGameScore: vi.fn(),
 }));
 // jsdom ne dessine pas : la scène du jeu n'est pas montée.
-jest.mock("./GameStage", () => ({ GameStage: () => null }));
+vi.mock("./GameStage", () => ({ GameStage: () => null }));
 
 // Note si le code de la fenêtre de jeu a été chargé.
 let mockIsGameCodeLoaded = false;
-jest.mock("./GameWindow", () => {
+vi.mock("./GameWindow", () => {
   mockIsGameCodeLoaded = true;
-  return jest.requireActual("./GameWindow");
+  return vi.importActual("./GameWindow");
 });
 
 // Charge d'avance le vrai code de la fenêtre de jeu : le charger à son ouverture pourrait dépasser l'attente de findByRole.
 // Cet appel ne passe pas par le mock : mockIsGameCodeLoaded reste à false jusqu'à ce que le lanceur charge la fenêtre.
-jest.requireActual("./GameWindow");
+await vi.importActual("./GameWindow");
 
 let mockAudio = createFakeAudio();
 
@@ -43,7 +43,7 @@ const enterCommand = (command: string) => userEvent.type(commandField(), `${comm
 beforeEach(() => {
   givenScreen({ canPlay: true });
   mockAudio = createFakeAudio();
-  jest.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
+  vi.mocked(requestGameToken).mockReset().mockResolvedValue("token-1");
 });
 
 describe("opening the command line", () => {
@@ -161,7 +161,7 @@ describe("when the game is on screen", () => {
   });
 });
 
-// Jest ne charge pas Tailwind : la classe est le seul signe de la secousse.
+// Les tests ne chargent pas Tailwind : la classe est le seul signe de la secousse.
 const SHAKE_CLASS = "motion-safe:animate-shake";
 
 describe("another word", () => {
@@ -230,7 +230,7 @@ const givenPageWithFocusedButton = () => {
 };
 
 describe("the look of the command line", () => {
-  // Jest ne charge pas Tailwind : les classes sont le seul signe de l'apparence.
+  // Les tests ne chargent pas Tailwind : les classes sont le seul signe de l'apparence.
   test("the window looks like a terminal: a dark background, light text in the receipt's monospace font, not put in capitals, and a > prompt", () => {
     render(<HiddenGameLauncher />);
 

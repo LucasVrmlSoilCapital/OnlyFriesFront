@@ -10,8 +10,8 @@ const copyLinkButtonName = "Copier le lien de la session FRITE7";
 
 describe("TopBar", () => {
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   test("the bar shows the mascot at 44px with the name OnlyFries", () => {
@@ -30,7 +30,7 @@ describe("TopBar", () => {
   });
 
   test("a click on the mascot and name asks for the start page", () => {
-    const onGoToStartPage = jest.fn();
+    const onGoToStartPage = vi.fn();
     render(<TopBar person={jeanWithoutName} onGoToStartPage={onGoToStartPage} />);
 
     fireEvent.click(screen.getByRole("button", { name: "OnlyFries" }));
@@ -39,7 +39,7 @@ describe("TopBar", () => {
   });
 
   test("with a session, one button shows its code, and a click on it asks for the copy of the session link", () => {
-    const onCopy = jest.fn();
+    const onCopy = vi.fn();
     render(<TopBar person={jeanWithoutName} session={{ code: "FRITE7", onCopy }} onGoToStartPage={doNothing} />);
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
@@ -58,7 +58,7 @@ describe("TopBar", () => {
   });
 
   test("after a copy, the sticker Copié ! shows for 1.5 seconds and a screen reader hears Copié", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
@@ -66,11 +66,11 @@ describe("TopBar", () => {
     await screen.findByText("Copié !");
     expect(screen.getByRole("status")).toHaveTextContent(/^Copié$/);
     act(() => {
-      jest.advanceTimersByTime(1499);
+      vi.advanceTimersByTime(1499);
     });
     expect(screen.getByText("Copié !")).toBeInTheDocument();
     act(() => {
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
     });
 
     expect(screen.queryByText("Copié !")).not.toBeInTheDocument();
@@ -86,18 +86,18 @@ describe("TopBar", () => {
   });
 
   test("a second click keeps the sticker for 1.5 more seconds", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     render(<TopBar person={jeanWithoutName} session={sessionWithWorkingCopy} onGoToStartPage={doNothing} />);
 
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await screen.findByText("Copié !");
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     await act(() => Promise.resolve());
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
 
     expect(screen.getByText("Copié !")).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe("TopBar", () => {
     fireEvent.click(screen.getByRole("button", { name: copyLinkButtonName }));
     const sticker = await screen.findByText("Copié !");
 
-    // Jest ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
+    // jsdom ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
     const animationsWithReducedMotion = [...Array.from(screen.getByTestId("session-block").classList), ...Array.from(sticker.classList)].filter(
       (className) => className.startsWith("animate-")
     );
@@ -149,7 +149,7 @@ describe("TopBar", () => {
   });
 
   test("when the copy fails, no sticker shows", async () => {
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const session = { code: "FRITE7", onCopy: () => Promise.reject(new Error("clipboard refused")) };
     render(<TopBar person={jeanWithoutName} session={session} onGoToStartPage={doNothing} />);
 
@@ -193,7 +193,7 @@ describe("TopBar", () => {
   });
 
   test("with a session, the name is hidden on a phone to leave room for the code", () => {
-    render(<TopBar person={jeanWithoutName} session={{ code: "FRITE7", onCopy: jest.fn() }} onGoToStartPage={doNothing} />);
+    render(<TopBar person={jeanWithoutName} session={{ code: "FRITE7", onCopy: vi.fn() }} onGoToStartPage={doNothing} />);
 
     expect(screen.getByText("OnlyFries")).toHaveClass("sr-only", "sm:not-sr-only");
   });
@@ -261,7 +261,7 @@ describe("TopBar", () => {
   });
 
   test("a click on Se déconnecter asks to sign the person out", () => {
-    const onSignOut = jest.fn();
+    const onSignOut = vi.fn();
     render(<TopBar person={{ ...jeanWithoutName, onSignOut }} onGoToStartPage={doNothing} />);
     fireEvent.click(screen.getByRole("button", { name: "jean@example.com" }));
 

@@ -77,7 +77,7 @@ describe("Receipt", () => {
       { id: "a", quantity: 1, name: "Grand cornet", linePrice: 3.3 },
       { id: "b", quantity: 2, name: "Brochette", linePrice: 9 },
     ];
-    const onRemoveLine = jest.fn();
+    const onRemoveLine = vi.fn();
 
     render(<Receipt title="Mon panier" lines={lines} serviceFee={0} total={12.3} onRemoveLine={onRemoveLine} />);
 

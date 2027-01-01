@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { FryRain } from "./FryRain";
 
 describe("FryRain", () => {
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   test("the rain is made of Bintje's fries", () => {
     render(<FryRain />);
@@ -15,15 +15,15 @@ describe("FryRain", () => {
   });
 
   test("the rain is gone after 3 seconds", () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     render(<FryRain />);
     act(() => {
-      jest.advanceTimersByTime(2999);
+      vi.advanceTimersByTime(2999);
     });
     expect(screen.getByTestId("fry-rain")).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
     });
 
     expect(screen.queryByTestId("fry-rain")).not.toBeInTheDocument();
