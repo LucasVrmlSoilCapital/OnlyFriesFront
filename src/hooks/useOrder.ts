@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CartItem } from './useCart';
+import { SelectedOption } from '../types/menu';
+import { findMenuGroup, getChosenChoiceName, getMenuName, toSavedName } from '../utils/menuName';
 import { setItems } from '../api/orders';
 import { PaidOrderLockedError } from '../api/paidOrderLockedError';
 import { SessionClosedError } from '../api/sessionClosedError';
@@ -18,28 +20,7 @@ export const useOrder = () => {
     try {
       setIsLoading(true);
 
-      const items = cart.map((cartItem) => {
-        const extras = cartItem.selectedOptions?.flatMap(option => 
-          option.choices.map(choice => ({
-            group_uuid: option.optionId,
-            group_name: { fr: option.optionName },
-            option_uuid: option.optionId,
-            selection_id: choice.choiceId,
-            choice_name: { fr: choice.choiceName },
-            qty: 1,
-            price_unit: choice.price
-          }))
-        ) || [];
-
-        return {
-          uuid_fritzy: cartItem.item.id,
-          name: cartItem.item.name?.["fr"] || "",
-          price: cartItem.item.price?.regular || 0,
-          number: cartItem.quantity,
-          comment: "",
-          extras: extras,
-        };
-      });
+      const items = cart.map(toOrderItem);
 
       await setItems(sessionCode, items);
       navigate(`/session/${sessionCode}/confirmation`);
@@ -62,4 +43,36 @@ export const useOrder = () => {
     isLoading,
     isOrderLocked
   };
-}; 
+};
+
+const toOrderItem = (cartItem: CartItem) => ({
+  uuid_fritzy: cartItem.item.id,
+  name: getMenuName(cartItem.item.name),
+  price: cartItem.item.price?.regular || 0,
+  number: cartItem.quantity,
+  comment: "",
+  extras: toOrderExtras(cartItem),
+});
+
+const toOrderExtras = ({ item, selectedOptions = [] }: CartItem) =>
+  selectedOptions.flatMap((selectedOption) => toGroupExtras(item, selectedOption));
+
+const toGroupExtras = (item: CartItem["item"], { optionId, optionName, choices }: SelectedOption) => {
+  const menuGroup = findMenuGroup(item.options, optionId);
+  const groupName = getMenuName(menuGroup?.name ?? { fr: optionName });
+
+  return choices.map(({ choiceId, choiceName, price }) => {
+    const chosenChoice = { groupId: optionId, choiceId, frenchName: choiceName };
+    const shownChoiceName = getChosenChoiceName(item.options, chosenChoice);
+
+    return {
+      group_uuid: optionId,
+      group_name: toSavedName(groupName),
+      option_uuid: optionId,
+      selection_id: choiceId,
+      choice_name: toSavedName(shownChoiceName),
+      qty: 1,
+      price_unit: price,
+    };
+  });
+};

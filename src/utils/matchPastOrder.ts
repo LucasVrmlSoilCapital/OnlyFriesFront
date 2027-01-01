@@ -1,7 +1,7 @@
 import { i18n } from "../i18n";
 import { MenuItemOptionT, MenuItemT, SelectedOption } from "../types/menu";
 import { PastItem } from "../types/session";
-import { getChosenChoiceName, getMenuName } from "./menuName";
+import { findMenuChoice, findMenuGroup, getChosenChoiceName, getFrenchName, getMenuName } from "./menuName";
 import { toSelectedOption } from "./toSelectedOption";
 
 export interface LineToAdd {
@@ -48,9 +48,9 @@ export const describeNotAdded = (notAdded: NotAdded[]): string[] => {
 const matchPastItem = (pastItem: PastItem, menu: MenuItemT[]): PastOrderMatch => {
   const item = menu.find(({ id }) => id === pastItem.uuid_fritzy);
   if (!item || !item.active || item.hidden) {
-    // The order holds only the French name. Fritzy's menu still lists an inactive or hidden item, so the English name
-    // comes from there.
-    const goneItemName = { fr: pastItem.name, en: item?.name.en ?? "" };
+    // The order holds the item's name only in the language of the person who ordered. Fritzy's menu still lists an
+    // inactive or hidden item, so its names come from there.
+    const goneItemName = item?.name ?? { fr: pastItem.name };
 
     return { linesToAdd: [], notAdded: [{ kind: "item", itemName: goneItemName }] };
   }
@@ -123,7 +123,9 @@ const describeLine = (notAdded: NotAdded): string => {
 };
 
 const describeChoice = ({ extra, options }: Extract<NotAdded, { kind: "choice" }>): string => {
-  const chosenChoice = { groupId: extra.group_uuid, choiceId: extra.selection_id, frenchName: extra.choice_name.fr };
+  const menuChoice = findMenuChoice(findMenuGroup(options, extra.group_uuid), extra.selection_id);
+  const frenchName = getFrenchName(extra.choice_name, menuChoice?.name);
+  const chosenChoice = { groupId: extra.group_uuid, choiceId: extra.selection_id, frenchName };
 
   return getChosenChoiceName(options, chosenChoice).trim();
 };

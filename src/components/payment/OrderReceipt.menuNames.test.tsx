@@ -52,4 +52,12 @@ describe("the menu names of OrderReceipt", () => {
 
     expect(screen.getByRole("listitem")).toHaveTextContent("Oignons frits (Garnitures)");
   });
+
+  test("in French, the receipt of an order saved in English shows the English names it holds", () => {
+    const item = friesWithOnions({ en: "Fried onions", fr: "Fried onions" }, { en: "Toppings", fr: "Toppings" });
+
+    renderIn("fr", receiptOf(item));
+
+    expect(screen.getByRole("listitem")).toHaveTextContent("Fried onions (Toppings)");
+  });
 });

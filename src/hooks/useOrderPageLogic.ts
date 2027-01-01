@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { useCart, useMenu, CartItem } from "../hooks";
 import { getServiceFee } from "../config/serviceFee";
 import { useLastOrder } from "./useLastOrder";
+import { findMenuChoice, findMenuGroup, getFrenchName } from "../utils/menuName";
 
 export const useOrderPageLogic = (user: any) => {
   const { sessionCode } = useParams();
@@ -59,7 +60,9 @@ export const useOrderPageLogic = (user: any) => {
           
           item.extras.forEach(extra => {
             const optionId = extra.group_uuid;
-            const optionName = extra.group_name.fr || extra.group_name.en || '';
+            const menuGroup = findMenuGroup(menuItem.options, optionId);
+            const menuChoice = findMenuChoice(menuGroup, extra.selection_id);
+            const optionName = getFrenchName(extra.group_name, menuGroup?.name);
             
             if (!selectedOptionsMap.has(optionId)) {
               selectedOptionsMap.set(optionId, {
@@ -71,7 +74,7 @@ export const useOrderPageLogic = (user: any) => {
             
             selectedOptionsMap.get(optionId)!.choices.push({
               choiceId: extra.selection_id,
-              choiceName: extra.choice_name.fr || extra.choice_name.en || '',
+              choiceName: getFrenchName(extra.choice_name, menuChoice?.name),
               price: extra.price_unit
             });
           });
