@@ -1,5 +1,7 @@
+import { useLayoutEffect } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { gameAwaitingOffer, gameWithPlayerAt, gameWithUpgrades } from "../../game/testGames";
+import { createBackdrop } from "./draw/drawScene";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 import * as scene from "./scene";
@@ -165,6 +167,38 @@ describe("a running GameStage", () => {
     nextFrame();
 
     expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ isAutoShootingOn: false }));
+  });
+});
+
+describe("a GameStage that appears", () => {
+  let canvases: ReturnType<typeof installFakeCanvas>;
+
+  beforeEach(() => {
+    installFrameDriver();
+    canvases = installFakeCanvas();
+  });
+
+  // Ses effets de mise en page s'exécutent juste avant la première image que le navigateur montre.
+  const LookBeforeFirstImage: React.FC<{ look: () => void; children: React.ReactNode }> = ({ look, children }) => {
+    useLayoutEffect(look, [look]);
+
+    return <>{children}</>;
+  };
+
+  test("the map is already drawn in the first image the browser shows", () => {
+    const [firstMapMark] = canvases.contextOf(createBackdrop(1)).picture();
+    let firstPicture: string[] = [];
+    const lookAtDrawing = () => {
+      firstPicture = [...canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu")).picture()];
+    };
+
+    render(
+      <LookBeforeFirstImage look={lookAtDrawing}>
+        <GameStage isStarted={false} isEndScreenShown={false} {...callbacks} />
+      </LookBeforeFirstImage>,
+    );
+
+    expect(firstPicture).toContain(firstMapMark);
   });
 });
 

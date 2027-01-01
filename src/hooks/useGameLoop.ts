@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GameState, isAwaitingUpgrade, UpgradeKind } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, gameKeyOf } from "../components/game/controls";
@@ -66,7 +66,8 @@ export const useGameLoop = (
     }
   }, [pause, resume]);
 
-  useEffect(() => {
+  // Un effet de mise en page : le navigateur attend la première image du jeu pour montrer le canvas.
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) {
@@ -98,6 +99,7 @@ export const useGameLoop = (
       frameRequest = requestAnimationFrame(playFrame);
     };
 
+    drawCurrentScene();
     frameRequest = requestAnimationFrame(playFrame);
 
     return () => cancelAnimationFrame(frameRequest);
