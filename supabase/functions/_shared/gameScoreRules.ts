@@ -101,12 +101,8 @@ export interface ScoreboardLine extends Omit<RankedScore, "rank"> {
  * quand elle est plus loin, puis le meilleur score triché de chaque autre personne, sans place. Les parties trichées
  * du joueur comptent comme les honnêtes. Les scores arrivent dans l'ordre où ils ont été faits.
  */
-export const rankScores = (scores: PlayerScore[], playerId: string): ScoreboardLine[] => {
-  const allRankedLines = rankedLines(scores, playerId);
-  const shownRankedLines = allRankedLines.filter((line) => line.rank <= LINES_PER_SCOREBOARD || line.isMe);
-
-  return [...shownRankedLines, ...unrankedCheatedLines(scores, playerId)];
-};
+export const rankScores = (scores: PlayerScore[], playerId: string): ScoreboardLine[] =>
+  rankFullScoreboard(scores, playerId).filter(isShownAtEndOfGame);
 
 /**
  * Le classement complet des scores reçus, vu par ce joueur : le meilleur score honnête de chaque personne avec sa place,
@@ -177,6 +173,9 @@ const highestScoreAfter = (elapsedMs: number): number => {
 
   return Math.floor(countedSeconds * HIGHEST_POINTS_PER_SECOND);
 };
+
+const isShownAtEndOfGame = ({ rank, isMe }: ScoreboardLine): boolean =>
+  rank === null || rank <= LINES_PER_SCOREBOARD || isMe;
 
 /** Les lignes qui ont une place, vues par ce joueur : les parties trichées des autres n'en font pas partie. */
 const rankedLines = (scores: PlayerScore[], playerId: string): RankedScore[] => {
