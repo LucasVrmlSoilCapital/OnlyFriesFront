@@ -168,6 +168,42 @@ describe("a running GameStage", () => {
   });
 });
 
+describe("Bintje and her pickle on a running GameStage", () => {
+  let nextFrame: () => void;
+  let canvases: ReturnType<typeof installFakeCanvas>;
+  const { createScene } = scene;
+  const game = gameWithPlayerAt({ x: 500, y: 500 });
+
+  beforeEach(() => {
+    nextFrame = installFrameDriver();
+    canvases = installFakeCanvas();
+  });
+
+  const pictureOfStage = (shownGame: typeof game) => {
+    vi.spyOn(scene, "createScene").mockReturnValue({ ...createScene(1), game: shownGame });
+    const { unmount } = render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+    nextFrame();
+    const picture = canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu")).picture();
+    unmount();
+
+    return picture;
+  };
+
+  test("she is drawn with her pickle while she has it", () => {
+    const pictureWithPickle = pictureOfStage(gameWithUpgrades(game, { pickle: 1 }));
+
+    expect(pictureWithPickle).not.toEqual(pictureOfStage(game));
+  });
+
+  test("she is drawn without her pickle while it is away", () => {
+    const gameWithUsedPickle = { ...gameWithUpgrades(game, { pickle: 1 }), player: { ...game.player, pickleReturnTicks: 600 } };
+
+    const pictureWhileAway = pictureOfStage(gameWithUsedPickle);
+
+    expect(pictureWhileAway).toEqual(pictureOfStage(game));
+  });
+});
+
 describe("a running GameStage that waits for an upgrade", () => {
   let nextFrame: () => void;
   const { createScene } = scene;

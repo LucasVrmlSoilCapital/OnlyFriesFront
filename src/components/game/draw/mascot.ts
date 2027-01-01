@@ -22,6 +22,8 @@ export interface MascotPose {
   isOnSamurai: boolean;
   /** Elle pleure, un nuage d'oignon collé à elle. */
   isCrying: boolean;
+  /** Son cornichon est là pour encaisser le prochain coup : il est dans sa main libre. */
+  hasPickle: boolean;
   /** Ticks écoulés depuis la fin de la partie. */
   ticksSinceOver: number;
 }
@@ -53,6 +55,8 @@ const CONE = "M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 
 const EYES = [99, 149];
 // Un pot vide est écrasé dans sa main : cela se voit sans la couleur.
 const EMPTY_POT_SQUASH = 0.62;
+// En radians.
+const PICKLE_TILT = -0.4;
 
 export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
   const { x, y, face, frame } = pose;
@@ -108,7 +112,7 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
       drawFries(ctx, frame, isWalking ? 3 : 1.2, face === "hurt" ? 10 : 0);
       drawCone(ctx);
       drawFace(ctx, face, frame);
-      drawFreeArm(ctx, face, stride);
+      drawFreeArm(ctx, { face, stride, hasPickle: pose.hasPickle });
       if (!potHold.isBehindBack) {
         drawPotArm(ctx, potHold);
       }
@@ -283,21 +287,49 @@ const drawFieryFace = (ctx: Ctx, frame: number) => {
   drawShape(ctx, new Path2D("M110 228q14 -12 28 0q-14 13 -28 0z"), PALETTE.ketchup, 2.5);
 };
 
-const drawFreeArm = (ctx: Ctx, face: MascotFace, stride: number) => {
-  const { path } = freeArmOf(face, stride);
+const drawFreeArm = (ctx: Ctx, { face, stride, hasPickle }: { face: MascotFace; stride: number; hasPickle: boolean }) => {
+  const { path, hand } = freeArmOf(face, stride);
 
   drawLimb(ctx, new Path2D(path), PALETTE.arm, 17);
+  if (hasPickle) {
+    drawPickle(ctx, hand);
+    // Les doigts passent devant le cornichon : elle le tient.
+    drawShape(ctx, ellipse(hand.x, hand.y, 14), PALETTE.arm);
+  }
 };
 
-const freeArmOf = (face: MascotFace, stride: number): { path: string } => {
+const freeArmOf = (face: MascotFace, stride: number): { path: string; hand: { x: number; y: number } } => {
   if (face === "hurt") {
-    return { path: "M80 224Q52 214 46 186" };
+    return { path: "M80 224Q52 214 46 186", hand: { x: 46, y: 186 } };
   }
   if (face === "happy") {
-    return { path: "M80 224Q50 210 52 176" };
+    return { path: "M80 224Q50 210 52 176", hand: { x: 52, y: 176 } };
   }
 
-  return { path: `M80 224Q${62 - stride * 8} 238 ${66 - stride * 22} 260` };
+  const hand = { x: 66 - stride * 22, y: 260 };
+
+  return { path: `M80 224Q${62 - stride * 8} 238 ${hand.x} ${hand.y}`, hand };
+};
+
+// Un gros cornichon tenu par le bas, penché vers l'extérieur.
+const drawPickle = (ctx: Ctx, hand: { x: number; y: number }) => {
+  withTransform(
+    ctx,
+    () => {
+      ctx.translate(hand.x, hand.y);
+      ctx.rotate(PICKLE_TILT);
+    },
+    () => {
+      drawShape(ctx, roundedBox(-25, -104, 50, 134, 25), PALETTE.broccoli);
+      strokeShape(ctx, new Path2D("M-9 -80Q-15 -40 -9 4"), 8, PALETTE.leafLight);
+      [
+        { x: 9, y: -82 },
+        { x: 5, y: -52 },
+        { x: 11, y: -24 },
+        { x: -1, y: -10 },
+      ].forEach(({ x, y }) => fillShape(ctx, ellipse(x, y, 5), PALETTE.leafLight));
+    },
+  );
 };
 
 // Le bras tient un pot de ketchup souple, tourné vers le point visé.

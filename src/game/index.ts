@@ -12,4 +12,4 @@ export { speedUpReceivedBy } from "./speedUp";
 export { isBloomed, sporeDamageLevelOf } from "./sporePatches";
 export * from "./state";
 export { stepGame } from "./stepGame";
-export { isAwaitingUpgrade, ketchupPotSize, potReloadTicks, sprintRunTicks, UPGRADE_KINDS } from "./upgrades";
+export { hasPickle, isAwaitingUpgrade, ketchupPotSize, potReloadTicks, sprintRunTicks, UPGRADE_KINDS } from "./upgrades";
