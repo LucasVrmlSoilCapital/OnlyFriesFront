@@ -124,7 +124,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
             onGameOver={endGame}
             onQuit={onClose}
           >
-            {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} potSize={ketchupPotSize(stats.upgrades.bigPot)} />}
+            {isGameInProgress && <KetchupPot shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} potSize={ketchupPotSize(stats.upgrades)} />}
             {isGameInProgress && <GameBoosts boosts={stats.boosts} />}
             {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} />}
             {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}

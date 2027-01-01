@@ -27,9 +27,17 @@ export const upgradeEffect = (kind: UpgradeKind, level: number): string => {
   }
 };
 
-/** Ce qu'une amélioration donne et coûte, en peu de mots. `null` pour une amélioration qui ne coûte rien. */
-export const upgradeTradeOff = (kind: UpgradeKind): string | null =>
-  kind === "bigPot" ? `${UPGRADES.bigPot.potSize} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s` : null;
+/** Ce qu'une amélioration tenue donne et coûte, en peu de mots. `null` pour celles que leur nom suffit à dire. */
+export const heldUpgradeSummary = (kind: UpgradeKind): string | null => {
+  switch (kind) {
+    case "bigPot":
+      return `${UPGRADES.bigPot.potSize} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
+    case "multiShot":
+    case "blast":
+    case "sprint":
+      return null;
+  }
+};
 
 // Avec la virgule des décimales françaises.
 const secondsText = (ticks: number): string => (ticks / TICKS_PER_SECOND).toLocaleString("fr-FR");

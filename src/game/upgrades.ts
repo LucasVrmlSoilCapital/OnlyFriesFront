@@ -46,7 +46,7 @@ export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRad
 /** Le temps de course que tient une jauge pleine. */
 export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks + sprintLevel * UPGRADES.sprint.addedRunTicks;
 
-export const ketchupPotSize = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize);
+export const ketchupPotSize = ({ bigPot }: GameState["upgrades"]): number => (bigPot > 0 ? UPGRADES.bigPot.potSize : KETCHUP.potSize);
 
 export const potReloadTicks = (bigPotLevel: number): number => (bigPotLevel > 0 ? UPGRADES.bigPot.reloadTicks : KETCHUP.reloadTicks);
 

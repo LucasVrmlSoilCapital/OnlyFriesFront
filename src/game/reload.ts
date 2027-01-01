@@ -8,7 +8,7 @@ export const reloadPot = (state: GameState, { isReloadKeyPressed }: TickInput): 
   if (player.reloadTicksLeft > 0) {
     return advanceReload(state);
   }
-  const isReloadAskedFor = isReloadKeyPressed && player.shotsLeft < ketchupPotSize(state.upgrades.bigPot);
+  const isReloadAskedFor = isReloadKeyPressed && player.shotsLeft < ketchupPotSize(state.upgrades);
   if (player.shotsLeft > 0 && !isReloadAskedFor) {
     return { state, events: [] };
   }
@@ -27,7 +27,7 @@ const advanceReload = (state: GameState): StepResult => {
   }
 
   return {
-    state: { ...state, player: { ...player, reloadTicksLeft, shotsLeft: ketchupPotSize(state.upgrades.bigPot) } },
+    state: { ...state, player: { ...player, reloadTicksLeft, shotsLeft: ketchupPotSize(state.upgrades) } },
     events: [{ type: "reloadEnded" }],
   };
 };

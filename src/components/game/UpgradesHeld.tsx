@@ -1,6 +1,6 @@
 import React from "react";
 import { GameState, UPGRADE_KINDS } from "../../game";
-import { upgradeName, upgradeTradeOff } from "./upgradeTexts";
+import { heldUpgradeSummary, upgradeName } from "./upgradeTexts";
 
 /** Les améliorations de la partie, sur la place : l'en-tête garde sa hauteur. */
 export const UpgradesHeld: React.FC<{ upgrades: GameState["upgrades"] }> = ({ upgrades }) => {
@@ -12,12 +12,12 @@ export const UpgradesHeld: React.FC<{ upgrades: GameState["upgrades"] }> = ({ up
   return (
     <ul aria-label="Améliorations" className="pointer-events-none absolute bottom-between left-between flex flex-col items-start gap-tight font-display">
       {heldKinds.map((kind) => {
-        const tradeOff = upgradeTradeOff(kind);
+        const summary = heldUpgradeSummary(kind);
 
         return (
           <li key={kind} className="rounded-sticker border-line border-ink bg-paper px-inside shadow-hard-sm">
             {upgradeName(kind, upgrades[kind])}
-            {tradeOff && ` : ${tradeOff}`}
+            {summary && ` : ${summary}`}
           </li>
         );
       })}
