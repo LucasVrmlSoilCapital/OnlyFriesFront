@@ -80,4 +80,6 @@ const bossLivesOf = (enemies: GameState["enemies"]): BossLife[] =>
 
 const activeBoostsOf = (boostTicks: GameState["boostTicks"]): ActiveBoost[] =>
   BOOST_KINDS.filter((kind) => boostTicks[kind] > 0)
-    .map((kind) => ({ kind, secondsLeft: Math.ceil(boostTicks[kind] / TICKS_PER_SECOND) }));
+    .map((kind) => ({ kind, secondsLeft: secondsLeftOf(boostTicks[kind]) }));
+
+const secondsLeftOf = (ticks: number): number => Math.ceil(ticks / TICKS_PER_SECOND);
