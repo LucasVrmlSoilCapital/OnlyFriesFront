@@ -330,7 +330,7 @@ export const DROPS = {
   friesVitamins: 20,
 };
 
-// Une partie qui dépasse ce rythme depuis son début est refusée. Des bots qui ne peuvent pas mourir l'atteignent à peine.
+// Une partie qui dépasse ce rythme depuis son début est marquée comme trichée. Des bots qui ne peuvent pas mourir l'atteignent à peine.
 export const SCORE_LIMIT = { highestPointsPerSecond: 25 };
 
 // Triés par score : le diagnostic d'une partie est le dernier dont la limite est atteinte.

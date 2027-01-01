@@ -15,7 +15,7 @@ const SQUARE_WALK: MoveDirection[] = [
 ];
 const TICKS_PER_SIDE = 45;
 
-// Si le bot dépasse cette part de la limite, le test échoue : une partie honnête risquerait alors d'être refusée.
+// Si le bot dépasse cette part de la limite, le test échoue : une partie honnête risquerait alors d'être marquée comme trichée.
 const SAFE_SHARE_OF_LIMIT = 0.9;
 // La moitié de ce que fait le bot aujourd'hui : sous ce rythme, il ne joue plus et le test ne prouve rien.
 const LOWEST_BOT_POINTS_PER_SECOND = 10;

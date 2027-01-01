@@ -9,6 +9,9 @@ const LONGEST_COUNTED_SECONDS = 2 * 60 * 60;
 // Chaque ennemi battu rapporte un multiple de ce nombre : un autre score ne vient pas du jeu.
 export const POINTS_STEP = 5;
 
+// La colonne `score` est un entier de 4 octets : un score plus grand ferait échouer l'enregistrement, et le tricheur le verrait.
+const LARGEST_STORABLE_SCORE = 2_147_483_647;
+
 const LINES_PER_SCOREBOARD = 5;
 
 const PLACES_ON_PODIUM = 3;
@@ -27,9 +30,12 @@ export interface EndOfGame {
   nowMs: number;
 }
 
-export type Refusal = "unknown_game" | "other_player" | "already_ended" | "invalid_score" | "score_not_multiple_of_5" | "score_too_high";
+export type Refusal = "unknown_game" | "other_player" | "already_ended" | "invalid_score";
 
-export type Verdict<Game extends StartedGame> = { refusal: Refusal } | { refusal: null; game: Game };
+/** Une fin de partie acceptée dit aussi le score à enregistrer et s'il prouve une triche. */
+export type Verdict<Game extends StartedGame> =
+  | { refusal: Refusal }
+  | { refusal: null; game: Game; score: number; isCheated: boolean };
 
 export const checkEndOfGame = <Game extends StartedGame>(
   game: Game | null,
@@ -47,14 +53,10 @@ export const checkEndOfGame = <Game extends StartedGame>(
   if (!isCount(score) || !isCount(wave)) {
     return { refusal: "invalid_score" };
   }
-  if (score % POINTS_STEP !== 0) {
-    return { refusal: "score_not_multiple_of_5" };
-  }
-  if (score > highestScoreAfter(nowMs - game.startedAtMs)) {
-    return { refusal: "score_too_high" };
-  }
 
-  return { refusal: null, game };
+  const isCheated = isProofOfCheat(score, nowMs - game.startedAtMs);
+
+  return { refusal: null, game, score: Math.min(score, LARGEST_STORABLE_SCORE), isCheated };
 };
 
 interface Membership {
@@ -156,6 +158,9 @@ export function withPeople(lines: ScoreboardLine[], people: Map<string, ShownPer
 
 const isCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+const isProofOfCheat = (score: number, elapsedMs: number): boolean =>
+  score % POINTS_STEP !== 0 || score > highestScoreAfter(elapsedMs);
 
 const highestScoreAfter = (elapsedMs: number): number => {
   const countedSeconds = Math.min(elapsedMs / 1000, LONGEST_COUNTED_SECONDS);

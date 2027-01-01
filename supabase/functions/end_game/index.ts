@@ -52,7 +52,8 @@ Deno.serve(async (req) => {
   const { data: ended, error: endError } = await supabase
     .from("game_score")
     .update({
-      score: body.score,
+      score: verdict.score,
+      is_cheated: verdict.isCheated,
       wave: body.wave,
       duration_seconds: durationSeconds,
       ended_at: now.toISOString(),

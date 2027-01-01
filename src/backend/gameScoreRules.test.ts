@@ -16,6 +16,12 @@ const endOfGame = { userId: "ada", score: 500, wave: 4, nowMs: secondsAfterStart
 
 const refusalOf = (...end: Parameters<typeof checkEndOfGame>) => checkEndOfGame(...end).refusal;
 
+const storedScoreOf = (...end: Parameters<typeof checkEndOfGame>) => {
+  const verdict = checkEndOfGame(...end);
+
+  return verdict.refusal === null ? { score: verdict.score, isCheated: verdict.isCheated } : null;
+};
+
 describe("the end of a game", () => {
   test("a plausible score of the player's own running game is accepted", () => {
     expect(refusalOf(runningGame, endOfGame)).toBeNull();
@@ -33,28 +39,37 @@ describe("the end of a game", () => {
     expect(refusalOf({ ...runningGame, isEnded: true }, endOfGame)).toBe("already_ended");
   });
 
-  test("a score above 25 points per second of the game is refused, a score at 25 is accepted", () => {
+  test("a score above 25 points per second of the game is cheated, a score at 25 is honest", () => {
     const tenSeconds = { ...endOfGame, nowMs: secondsAfterStart(10) };
 
-    expect(refusalOf(runningGame, { ...tenSeconds, score: 250 })).toBeNull();
-    expect(refusalOf(runningGame, { ...tenSeconds, score: 255 })).toBe("score_too_high");
+    expect(storedScoreOf(runningGame, { ...tenSeconds, score: 250 })).toEqual({ score: 250, isCheated: false });
+    expect(storedScoreOf(runningGame, { ...tenSeconds, score: 255 })).toEqual({ score: 255, isCheated: true });
   });
 
-  test("an honest game of one hour at 16 points per second is accepted", () => {
+  test("an honest game of one hour at 16 points per second is not cheated", () => {
     const oneHourLater = { ...endOfGame, nowMs: secondsAfterStart(3600) };
 
-    expect(refusalOf(runningGame, { ...oneHourLater, score: 57_600 })).toBeNull();
+    expect(storedScoreOf(runningGame, { ...oneHourLater, score: 57_600 })).toEqual({ score: 57_600, isCheated: false });
   });
 
   test("a game left open for more than two hours counts for two hours", () => {
     const tenHoursLater = { ...endOfGame, nowMs: secondsAfterStart(36_000) };
 
-    expect(refusalOf(runningGame, { ...tenHoursLater, score: 180_000 })).toBeNull();
-    expect(refusalOf(runningGame, { ...tenHoursLater, score: 180_005 })).toBe("score_too_high");
+    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 180_000 })).toEqual({ score: 180_000, isCheated: false });
+    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 180_005 })).toEqual({ score: 180_005, isCheated: true });
   });
 
-  test("a score that is not a multiple of 5 is refused", () => {
-    expect(refusalOf(runningGame, { ...endOfGame, score: 501 })).toBe("score_not_multiple_of_5");
+  test("a score that is not a multiple of 5 is cheated", () => {
+    expect(storedScoreOf(runningGame, { ...endOfGame, score: 501 })).toEqual({ score: 501, isCheated: true });
+  });
+
+  test("a cheated score too large for the database is stored as the largest it holds", () => {
+    const largestStorableScore = 2_147_483_647;
+
+    expect(storedScoreOf(runningGame, { ...endOfGame, score: 99_999_999_999 })).toEqual({
+      score: largestStorableScore,
+      isCheated: true,
+    });
   });
 
   test("a score or a wave that is not a whole number from zero is refused", () => {
