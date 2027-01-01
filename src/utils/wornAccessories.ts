@@ -15,6 +15,6 @@ export const wornAccessoriesOf = (accessoryIds: readonly string[]): WornAccessor
   return worn;
 };
 
-/** Les identifiants des accessoires gardés dans le compte. La personne peut écrire n'importe quoi dans son compte : une valeur qui n'est pas une liste donne une liste vide, et un identifiant inconnu est ignoré. */
+/** The ids of the accessories kept in the account. The person can write anything in their account: a value that is not a list gives an empty list, and an unknown id is ignored. */
 export const accountAccessoryIdsOf = (storedAccessories: unknown): AccessoryId[] =>
   Array.isArray(storedAccessories) ? Object.values(wornAccessoriesOf(storedAccessories)) : [];

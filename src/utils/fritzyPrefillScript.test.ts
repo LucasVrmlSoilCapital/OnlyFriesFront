@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 
-// Tampermonkey lance ce script sur app.fritzy.be : le test le lance de la même façon, dans la page de jsdom.
+// Tampermonkey runs this script on app.fritzy.be: the test runs it the same way, in the jsdom page.
 const runFritzyPrefillScript = () => {
   const script = readFileSync("public/fritzy-prefill.user.js", "utf8");
   // eslint-disable-next-line no-new-func

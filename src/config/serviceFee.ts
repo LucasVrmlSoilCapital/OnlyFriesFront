@@ -1,4 +1,4 @@
-// Compense les frais que Fritzy facture par commande au créateur de la session, qui lui ne les paie pas ici
+// Makes up for the fee Fritzy charges per order to the session's creator, who does not pay it here
 export const SERVICE_FEE_PER_PERSON = 0.1;
 
 interface ServiceFeeExemptions {

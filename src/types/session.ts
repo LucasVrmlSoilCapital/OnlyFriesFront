@@ -24,7 +24,7 @@ export interface UserCommand {
   user_id: string;
   user_email: string;
   user_name: string | null;
-  // Absent tant que la fonction get_session du serveur ne le donne pas
+  // Missing until the server's get_session function returns it
   user_accessory_ids?: string[];
   has_refund: boolean;
   items: Item[];
@@ -39,7 +39,7 @@ export interface SessionUser {
   has_paid: boolean;
 }
 
-// Ouverte, clôturée ou commandée
+// Open, closed or ordered
 export interface SessionState {
   isClosed: boolean;
   isOrdered: boolean;
@@ -51,14 +51,14 @@ export interface ReceivedSession {
   is_closed: boolean;
   is_ordered: boolean;
   is_paid_by_company: boolean;
-  // Absent ou null : la session utilise la friterie habituelle
+  // Missing or null: the session uses the usual friterie
   friterie_id?: string | null;
   owner_name: string | null;
   owner_iban: string;
   owner_email: string;
   beneficiary_name: string | null;
   user_command: UserCommand | null;
-  // Vide sauf pour le créateur de la session
+  // Empty except for the session's creator
   users_command: UserCommand[];
 }
 
@@ -70,11 +70,11 @@ export interface Session extends ReceivedSession {
   friterieId: string;
   isMainUser: boolean;
   users: SessionUser[];
-  // Commandes avec des articles : toutes pour le créateur de la session, seulement la sienne pour un participant
+  // Orders with items: all of them for the session's creator, only their own for a participant
   visibleCommandsWithItems: UserCommand[];
 }
 
-// Un article d'une commande passée, sans ses prix : ils viennent du menu du jour
+// An item of a past order, without its prices: they come from today's menu
 export type PastItem = Pick<Item, "uuid_fritzy" | "name" | "number"> & {
   extras: Pick<ItemExtra, "group_uuid" | "selection_id" | "choice_name">[];
 };

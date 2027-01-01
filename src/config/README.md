@@ -1,25 +1,25 @@
-# Configuration Supabase
+# Supabase configuration
 
-Pour utiliser l'authentification Supabase, vous devez créer un fichier `.env` à la racine de votre projet avec les variables suivantes :
+To use Supabase authentication, you must create a `.env` file at the root of your project with these variables:
 
 ```env
 REACT_APP_SUPABASE_URL=your_supabase_project_url
 REACT_APP_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
-## Comment obtenir ces clés :
+## How to get these keys:
 
-1. Allez sur [supabase.com](https://supabase.com)
-2. Créez un nouveau projet ou utilisez un projet existant
-3. Dans le tableau de bord de votre projet, allez dans Settings > API Keys
-4. Copiez votre "Project URL" et votre "publishable" key
-5. Remplacez les valeurs dans le fichier `.env`
+1. Go to [supabase.com](https://supabase.com)
+2. Create a new project or use an existing one
+3. In your project's dashboard, go to Settings > API Keys
+4. Copy your "Project URL" and your "publishable" key
+5. Replace the values in the `.env` file
 
-## Fonctionnalités implémentées :
+## Implemented features:
 
-- ✅ Inscription utilisateur
-- ✅ Connexion utilisateur
-- ✅ Déconnexion
-- ✅ Protection des routes
-- ✅ Gestion de l'état d'authentification
-- ✅ Interface utilisateur responsive 
+- User sign-up
+- User sign-in
+- Sign-out
+- Route protection
+- Authentication state management
+- Responsive user interface

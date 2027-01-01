@@ -1,9 +1,9 @@
 import { Position } from "../types/position";
 
-// Une personne qui ferme la demande d'autorisation sans répondre ne déclenche aucune réponse du navigateur.
+// A person who closes the permission request without answering triggers no answer from the browser.
 const POSITION_WAIT_MS = 10_000;
 
-/** Demande la position au navigateur. `null` quand elle est refusée, indisponible ou trop longue à venir. */
+/** Asks the browser for the position. `null` when it is refused, unavailable or too slow to come. */
 export const getBrowserPosition = (): Promise<Position | null> =>
   new Promise((resolve) => {
     if (!navigator.geolocation) {

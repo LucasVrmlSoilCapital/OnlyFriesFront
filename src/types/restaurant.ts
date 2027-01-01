@@ -1,6 +1,6 @@
 export type RestaurantOpeningT = {
   days: OpeningDayT[];
-  // Fritzy envoie null pour certaines friteries
+  // Fritzy sends null for some friteries
   off_times: OffTimeT[] | null;
   isOnVacation: boolean;
   isTemporarilyClosed: boolean;
@@ -15,7 +15,7 @@ export type RestaurantT = RestaurantOpeningT & {
 };
 
 export type RestaurantWithDistanceT = RestaurantT & {
-  // En kilomètres depuis la position demandée
+  // In kilometers from the requested position
   distance: number;
 };
 
@@ -28,13 +28,13 @@ export interface NearbyFriterie {
 }
 
 export type OpeningDayT = {
-  // Jour de la semaine, comme Date.getDay() : 0 = dimanche
+  // Day of the week, as in Date.getDay(): 0 = Sunday
   id: number;
   hours: OpeningPeriodT[];
 };
 
 export type OpeningPeriodT = {
-  // Heures décimales : 11.5 = 11h30
+  // Decimal hours: 11.5 = 11:30
   from: number;
   until: number;
 };

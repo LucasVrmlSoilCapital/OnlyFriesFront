@@ -1,9 +1,9 @@
-// À supprimer avec l'item `drop-old-session-payment`, une fois les anciennes commandes payées.
-// Supprimer aussi `OLD_SESSIONS_CREATED_BEFORE` dans la fonction `set_has_refund` et dans
+// To delete with the item `drop-old-session-payment`, once the old orders are paid.
+// Also delete `OLD_SESSIONS_CREATED_BEFORE` in the `set_has_refund` function and in
 // `supabase/functions/_shared/lastOrderRules.ts`.
-// Avant pay-first, on commandait d'abord et on payait ensuite : une commande non marquée payée
-// d'une telle session a été envoyée à la friterie et reste à payer.
-// Le 19/12/2026 convient comme limite : aucune vraie session entre cette date et la réouverture de la friterie.
+// Before pay-first, people ordered first and paid afterwards: an order of such a session
+// that is not marked as paid was sent to the friterie and is still to be paid.
+// 19/12/2026 works as the limit: no real session between that date and the reopening of the friterie.
 const OLD_SESSIONS_CREATED_BEFORE = new Date("2026-12-19T00:00:00+01:00");
 
 export const isSessionFromBeforePayFirst = (createdAt: string | undefined): boolean =>

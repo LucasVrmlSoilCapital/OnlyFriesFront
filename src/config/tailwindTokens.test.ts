@@ -73,8 +73,8 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/[^-]mask: conic-gradient\(from -45deg at bottom[^;]*50% top \/ 16px calc\(100% - 1px\) repeat-x/);
   });
 
-  // La dernière rangée d'un ticket dont le bas tombe entre deux pixels échappe au masque sous Chromium,
-  // et le contour la redessine en lignes.
+  // The last row of a receipt whose bottom falls between two pixels escapes the mask in Chromium,
+  // and the outline redraws it as lines.
   test("a torn paper is not painted on the last pixel of its box, below the teeth", async () => {
     const css = await compileCssFor("torn-bottom");
 

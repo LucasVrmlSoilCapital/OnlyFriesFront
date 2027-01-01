@@ -1,5 +1,5 @@
 export interface ScoreLine {
-  // `null` pour la partie trichée d'une autre personne : elle ne prend aucune place.
+  // `null` for another person's cheated game: it takes no rank.
   rank: number | null;
   name: string | null;
   accessoryIds: string[];
@@ -8,7 +8,7 @@ export interface ScoreLine {
 }
 
 export interface Scoreboards {
-  // `null` pour une partie jouée hors session.
+  // `null` for a game played outside a session.
   session: ScoreLine[] | null;
   allTime: ScoreLine[];
 }

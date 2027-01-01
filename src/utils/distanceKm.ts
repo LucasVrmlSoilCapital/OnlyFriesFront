@@ -2,7 +2,7 @@ import { Position } from "../types/position";
 
 const EARTH_RADIUS_KM = 6371;
 
-/** La distance à vol d'oiseau, par la formule de haversine. */
+/** The distance as the crow flies, by the haversine formula. */
 export const distanceKm = (origin: Position, destination: Position): number => {
   const latitudeGap = toRadians(destination.latitude - origin.latitude);
   const longitudeGap = toRadians(destination.longitude - origin.longitude);

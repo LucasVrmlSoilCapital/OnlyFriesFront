@@ -1,4 +1,4 @@
-// La friterie proposée par défaut, et celle des sessions créées quand on ne pouvait pas encore choisir la friterie.
+// The friterie offered by default, and that of sessions created when the friterie could not be chosen yet.
 export const USUAL_FRITERIE = {
   id: "b5ce1d14-b4b4-493c-846b-eaab8a464240",
   name: "Friterie de la gare",

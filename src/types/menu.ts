@@ -1,4 +1,4 @@
-// Pourquoi il n'y a pas de menu : l'appel à Fritzy a échoué, ou sa réponse ne se lit pas.
+// Why there is no menu: the call to Fritzy failed, or its answer cannot be read.
 export type MenuFailure = "unreachable" | "unreadable";
 
 export type MenuItemT = {

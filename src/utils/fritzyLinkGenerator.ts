@@ -10,7 +10,7 @@ interface UserWithItems {
 }
 
 /**
- * Génère un lien Fritzy avec les commandes pré-remplies
+ * A Fritzy link with the orders prefilled
  */
 export const generateFritzyLink = (
   usersWithItems: UserWithItems[],
@@ -28,7 +28,6 @@ export const generateFritzyLink = (
       value: [{
         id: friterieId,
         items: allItems.map(item => {
-          // Trouver l'item du menu pour récupérer les infos complètes
           const menuItem = menuData?.find((m: MenuItemT) => m.id === item.uuid_fritzy);
           
           return {
@@ -36,7 +35,6 @@ export const generateFritzyLink = (
             uuid: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
             qty: item.number,
             extras: item.extras.map(extra => {
-              // Trouver l'option et le choix dans le menu pour avoir tous les champs
               const menuOption = menuItem?.options.find((opt: MenuItemOptionT) => opt.id === extra.group_uuid);
               const menuChoice = menuOption?.options.find((choice: OptionChoiceT) => choice.id === extra.selection_id);
               
