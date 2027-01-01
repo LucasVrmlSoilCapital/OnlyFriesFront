@@ -305,7 +305,7 @@ describe("ConfirmationPage", () => {
     expect(setOrderIsPaid).not.toHaveBeenCalled();
   });
 
-  test("a paid order offers no edit and says to contact the administrator", async () => {
+  test("a paid order offers no edit and says to contact the admin", async () => {
     const paidCommand = { ...sessionNotOrderedYet.user_command, has_refund: true };
     (getSession as Mock).mockResolvedValue({
       session: { ...sessionNotOrderedYet, user_command: paidCommand },
@@ -313,7 +313,7 @@ describe("ConfirmationPage", () => {
 
     render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByText(/contact the session administrator/)).toBeInTheDocument();
+    expect(await screen.findByText(/contact the session admin/)).toBeInTheDocument();
     expect(screen.queryByText("Back to the menu")).not.toBeInTheDocument();
   });
 
@@ -387,7 +387,7 @@ describe("ConfirmationPage", () => {
       screen.getByText("Thanks for ordering on OnlyFries! Your order has been added to the session.")
     ).toBeInTheDocument();
     expect(
-      screen.getByText("The session administrator has to confirm that the group order has been placed.")
+      screen.getByText("The session admin has to confirm that the group order has been placed.")
     ).toBeInTheDocument();
     expect(screen.getByText("Checking automatically every 5 seconds...")).toBeInTheDocument();
   });
@@ -497,7 +497,7 @@ describe("ConfirmationPage", () => {
 
     const { container } = render(<ConfirmationPage userId="ada" />);
 
-    expect(await screen.findByRole("heading", { name: "Instructions for the administrator" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Instructions for the admin" })).toBeInTheDocument();
     expect(
       screen.getByText(
         "When everyone has ordered and paid, close the orders at the bottom of the page. The Fritzy link then appears."
@@ -691,7 +691,7 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     await screen.findByRole("heading", { name: SESSION_HEADING });
-    expect(screen.queryByRole("heading", { name: "Instructions for the administrator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions for the admin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
@@ -714,7 +714,7 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Orders closed");
     expect(screen.getByText("Place the order on Fritzy, then confirm it at the bottom of the page.")).toBeInTheDocument();
     expect(screen.getByAltText("Bintje hugs a heart")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Instructions for the administrator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions for the admin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
@@ -726,7 +726,7 @@ describe("ConfirmationPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: CLOSE_ORDERS_BUTTON }));
 
     expect(await screen.findByRole("heading", { name: "Orders closed" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Instructions for the administrator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructions for the admin" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Back to the menu" })).not.toBeInTheDocument();
   });
 
@@ -738,7 +738,7 @@ describe("ConfirmationPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: REOPEN_ORDERS_BUTTON }));
 
     expect(await screen.findByRole("heading", { name: "Order added!" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Instructions for the administrator" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Instructions for the admin" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to the menu" })).toBeInTheDocument();
     expect(screen.getByAltText("Bintje hugs a heart")).toBeInTheDocument();
   });
@@ -997,7 +997,7 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Your session is open");
-    expect(screen.getByText("You are the administrator of this session.")).toBeInTheDocument();
+    expect(screen.getByText("You are the admin of this session.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Order added!" })).not.toBeInTheDocument();
   });
 
@@ -1009,7 +1009,7 @@ describe("ConfirmationPage", () => {
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Order added!");
     expect(
       screen.getByText(
-        "Perfect! You are now the administrator of this session. Your order has been added."
+        "Perfect! You are now the admin of this session. Your order has been added."
       )
     ).toBeInTheDocument();
   });

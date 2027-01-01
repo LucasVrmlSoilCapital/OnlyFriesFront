@@ -261,11 +261,11 @@ export const en = {
       },
       sessionOpen: {
         title: "Your session is open",
-        text: "You are the administrator of this session.",
+        text: "You are the admin of this session.",
       },
       ownerOrderAdded: {
         title: "Order added!",
-        text: "Perfect! You are now the administrator of this session. Your order has been added.",
+        text: "Perfect! You are now the admin of this session. Your order has been added.",
       },
       leftOut: {
         title: "Order not included",
@@ -292,20 +292,20 @@ export const en = {
       registeredText: "Thanks for ordering on OnlyFries! Your order has been added to the session.",
     },
     ownerInstructions: {
-      title: "Instructions for the administrator",
+      title: "Instructions for the admin",
       text: "When everyone has ordered and paid, close the orders at the bottom of the page. The Fritzy link then appears.",
     },
     groupOrder: {
       placedTitle: "Order complete",
       awaitedTitle: "Waiting for confirmation",
-      awaitedText: "The session administrator has to confirm that the group order has been placed.",
+      awaitedText: "The session admin has to confirm that the group order has been placed.",
       automaticCheck: "Checking automatically every 5 seconds...",
       placedText: "Your order has been sent! You should get your delicious food soon.",
     },
     done: {
       title: "Perfect!",
       amountPaid: "You confirmed that you paid {{amount}}",
-      locked: "Your order can no longer be changed. For a change, contact the session administrator.",
+      locked: "Your order can no longer be changed. For a change, contact the session admin.",
       thanks: "Thanks for using OnlyFries!",
     },
     request: {
