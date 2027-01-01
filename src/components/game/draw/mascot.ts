@@ -284,13 +284,20 @@ const drawFieryFace = (ctx: Ctx, frame: number) => {
 };
 
 const drawFreeArm = (ctx: Ctx, face: MascotFace, stride: number) => {
+  const { path } = freeArmOf(face, stride);
+
+  drawLimb(ctx, new Path2D(path), PALETTE.arm, 17);
+};
+
+const freeArmOf = (face: MascotFace, stride: number): { path: string } => {
   if (face === "hurt") {
-    drawLimb(ctx, new Path2D("M80 224Q52 214 46 186"), PALETTE.arm, 17);
-  } else if (face === "happy") {
-    drawLimb(ctx, new Path2D("M80 224Q50 210 52 176"), PALETTE.arm, 17);
-  } else {
-    drawLimb(ctx, new Path2D(`M80 224Q${62 - stride * 8} 238 ${66 - stride * 22} 260`), PALETTE.arm, 17);
+    return { path: "M80 224Q52 214 46 186" };
   }
+  if (face === "happy") {
+    return { path: "M80 224Q50 210 52 176" };
+  }
+
+  return { path: `M80 224Q${62 - stride * 8} 238 ${66 - stride * 22} 260` };
 };
 
 // Le bras tient un pot de ketchup souple, tourné vers le point visé.
