@@ -338,6 +338,22 @@ describe("a running GameStage that waits for an upgrade", () => {
     expect(block.compareDocumentPosition(screen.getByText("Boss battu !"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  test("the title of the choice says that the friterie serves", () => {
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByText("La friterie vous sert. Une seule amélioration !")).toBeInTheDocument();
+  });
+
+  test("Agria is shown on the upgrade choice", () => {
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("img", { name: /^Agria/ })).toBeInTheDocument();
+  });
+
   test("the card picked gives its upgrade, and the choice closes", () => {
     const onStats = vi.fn();
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onStats={onStats} />);

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { GameState, UpgradeKind } from "../../game";
+import { Agria } from "../design";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { FOCUS_CLASSES } from "../design/focusClasses";
 import { upgradeEffect, upgradeName } from "./upgradeTexts";
@@ -25,16 +26,25 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, o
   }, []);
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-between bg-ink/60 p-inside">
-      <p className="font-display text-title uppercase text-paper">Boss battu !</p>
-      <p className="font-display text-heading text-paper">Choisissez une amélioration</p>
-      <ul className="flex flex-wrap items-stretch justify-center gap-between">
-        {offer.map((kind, index) => (
-          <li key={kind} className="flex w-52">
-            <UpgradeCard kind={kind} upgrades={upgrades} digit={index + 1} isArmed={isArmed} onChoose={onChoose} />
-          </li>
-        ))}
-      </ul>
+    <div className="absolute inset-0 flex overflow-y-auto bg-ink/60 px-tight sm:p-inside">
+      <div className="m-auto flex w-full flex-col items-center sm:w-auto">
+        {/* Sur téléphone, Agria est à côté du titre : avec Agria sous le titre, les trois cartes ne tiennent pas dans la fenêtre. */}
+        <div className="flex items-end justify-center gap-tight sm:flex-col sm:items-center sm:gap-0">
+          <div className="mb-tight text-center sm:mb-0">
+            <p className="font-display text-heading uppercase text-paper sm:text-title">Boss battu !</p>
+            <p className="font-display text-body text-paper sm:text-heading">La friterie vous sert. Une seule amélioration !</p>
+          </div>
+          {/* Le comptoir passe devant le pied d'Agria. */}
+          <Agria className="order-first h-[min(8rem,22cqh)] shrink-0 sm:order-none sm:h-[min(11rem,28cqh)]" />
+        </div>
+        <ul className="relative flex w-full flex-col items-stretch justify-center gap-tight rounded-block border-line border-ink bg-fry p-tight shadow-hard sm:w-auto sm:flex-row sm:gap-between sm:p-inside">
+          {offer.map((kind, index) => (
+            <li key={kind} className="flex sm:w-60">
+              <UpgradeCard kind={kind} upgrades={upgrades} digit={index + 1} isArmed={isArmed} onChoose={onChoose} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
@@ -53,11 +63,11 @@ const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, upgrades, digit, isArme
     type="button"
     disabled={!isArmed}
     onClick={() => onChoose(kind)}
-    className={`flex w-full flex-col items-center gap-tight p-between text-center hover:bg-page ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
+    className={`relative flex w-full flex-col items-center p-tight text-center text-note hover:bg-page sm:gap-tight sm:p-inside sm:text-body ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
   >
-    <span className="font-display text-heading">{upgradeName(kind, upgrades[kind] + 1)}</span>
+    <span className="font-display text-body sm:text-heading">{upgradeName(kind, upgrades[kind] + 1)}</span>
     <span>{upgradeEffect(kind, upgrades)}</span>
-    <span aria-hidden="true" className="mt-auto rounded-sticker border-line border-ink bg-paper px-inside font-display">
+    <span aria-hidden="true" className="absolute right-tight top-tight rounded-sticker border-line border-ink bg-paper px-tight font-display sm:static sm:mt-auto sm:px-inside">
       {digit}
     </span>
   </button>
