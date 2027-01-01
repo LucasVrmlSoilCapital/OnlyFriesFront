@@ -1,6 +1,5 @@
 import {
   checkEndOfGame,
-  HIGHEST_POINTS_PER_SECOND,
   isInSession,
   rankScoreboards,
   rankPodium,
@@ -41,11 +40,17 @@ describe("the end of a game", () => {
     expect(refusalOf(runningGame, { ...tenSeconds, score: 255 })).toBe("score_too_high");
   });
 
-  test("a game left open for hours counts for half an hour at most", () => {
-    const tenHoursLater = { ...endOfGame, nowMs: secondsAfterStart(36_000) };
-    const bestOfHalfAnHour = 1800 * HIGHEST_POINTS_PER_SECOND;
+  test("an honest game of one hour at 16 points per second is accepted", () => {
+    const oneHourLater = { ...endOfGame, nowMs: secondsAfterStart(3600) };
 
-    expect(refusalOf(runningGame, { ...tenHoursLater, score: bestOfHalfAnHour + 1 })).toBe("score_too_high");
+    expect(refusalOf(runningGame, { ...oneHourLater, score: 57_600 })).toBeNull();
+  });
+
+  test("a game left open for more than two hours counts for two hours", () => {
+    const tenHoursLater = { ...endOfGame, nowMs: secondsAfterStart(36_000) };
+
+    expect(refusalOf(runningGame, { ...tenHoursLater, score: 180_000 })).toBeNull();
+    expect(refusalOf(runningGame, { ...tenHoursLater, score: 180_005 })).toBe("score_too_high");
   });
 
   test("a score or a wave that is not a whole number from zero is refused", () => {

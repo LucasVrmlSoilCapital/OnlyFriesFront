@@ -4,7 +4,7 @@
 export const HIGHEST_POINTS_PER_SECOND = 25;
 
 // Un jeton gardé des heures n'ouvre pas un score sans limite.
-const LONGEST_COUNTED_SECONDS = 30 * 60;
+const LONGEST_COUNTED_SECONDS = 2 * 60 * 60;
 
 const LINES_PER_SCOREBOARD = 5;
 
