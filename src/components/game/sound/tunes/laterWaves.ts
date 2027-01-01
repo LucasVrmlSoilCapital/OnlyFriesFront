@@ -1,11 +1,11 @@
-import { STRUM } from "./accompaniments";
+import { STRUM } from "./arrangements";
 import { A4, A5, B4, B5, C5, C6, D5, E5, F5, G4, G5, REST } from "./notes";
 import { Tune } from "./tune";
 
 /** Un air joyeux original en do majeur, à 120 temps par minute. */
 export const LATER_WAVES_TUNE: Tune = {
   stepSeconds: 0.125,
-  accompaniment: STRUM,
+  arrangement: STRUM,
   bars: [
     {
       chord: "C",

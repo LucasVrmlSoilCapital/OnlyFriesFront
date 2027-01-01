@@ -1,11 +1,11 @@
-import { STRUM } from "./accompaniments";
+import { STRUM } from "./arrangements";
 import { A4, A5, B4, B5, C5, D4, D5, E4, E5, FS4, FS5, G4, G5, REST } from "./notes";
 import { Tune } from "./tune";
 
 /** Un air de country original, la mélodie pincée comme un banjo, à 107 temps par minute. */
 export const FIRST_WAVES_TUNE: Tune = {
   stepSeconds: 0.14,
-  accompaniment: STRUM,
+  arrangement: STRUM,
   bars: [
     {
       chord: "G",

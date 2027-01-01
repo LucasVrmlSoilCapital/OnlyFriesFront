@@ -1,4 +1,4 @@
-import { GALLOP } from "./accompaniments";
+import { GALLOP } from "./arrangements";
 import { BARON_TUNE } from "./baron";
 import { A4, A5, AS4, AS5, CS5, CS6, D5, D6, E5, F5, G5, REST } from "./notes";
 import { SPROUT_KING_TUNE } from "./sproutKing";
@@ -7,7 +7,7 @@ import { Tune } from "./tune";
 /** Le galop des deux boss, en ré mineur, à 136 temps par minute, avec la fanfare du Roi et la première phrase du menuet du Baron. */
 export const BOTH_BOSSES_TUNE: Tune = {
   stepSeconds: 0.11,
-  accompaniment: GALLOP,
+  arrangement: GALLOP,
   startsAtOnce: true,
   bars: [
     {

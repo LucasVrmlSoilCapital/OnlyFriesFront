@@ -1,28 +1,48 @@
-import { Accompaniment } from "./tune";
+import { Arrangement, Instrument } from "./tune";
+
+const BASS: Instrument = { wave: "triangle", pitchRatio: 1, level: 1 };
+// Une note pincée résonne sur les pas qui la suivent, comme une corde.
+const PLUCKED_MELODY: Pick<Arrangement, "melodyInstruments" | "melodyDurationInSteps"> = {
+  melodyInstruments: [{ wave: "square", pitchRatio: 1, level: 0.25 }],
+  melodyDurationInSteps: 4,
+};
 
 /** La basse sur le premier et le troisième temps, alternant tonique et quinte ; l'accord répond « tchak » sur les deux autres. */
-export const STRUM: Accompaniment = { bass: { 0: "root", 8: "fifth" }, bassDurationInSteps: 4, stepsWithChord: [4, 12], chordDurationInSteps: 2 };
+export const STRUM: Arrangement = {
+  bass: { 0: "root", 8: "fifth" },
+  bassInstrument: BASS,
+  bassDurationInSteps: 4,
+  stepsWithChord: [4, 12],
+  chordDurationInSteps: 2,
+  ...PLUCKED_MELODY,
+};
 
 /** Un pas de cortège : la basse martèle chaque demi-temps, l'accord marque le deuxième et le quatrième temps. */
-export const MARCH: Accompaniment = {
+export const MARCH: Arrangement = {
   bass: { 0: "root", 2: "root", 4: "fifth", 6: "root", 8: "root", 10: "root", 12: "fifth", 14: "root" },
+  bassInstrument: BASS,
   bassDurationInSteps: 2,
   stepsWithChord: [4, 12],
   chordDurationInSteps: 2,
+  ...PLUCKED_MELODY,
 };
 
 /** Une danse à trois temps : la basse sur chaque demi-temps, l'accord sur le deuxième et le troisième temps. */
-export const MINUET: Accompaniment = {
+export const MINUET: Arrangement = {
   bass: { 0: "root", 2: "root", 4: "fifth", 6: "root", 8: "fifth", 10: "root" },
+  bassInstrument: BASS,
   bassDurationInSteps: 2,
   stepsWithChord: [4, 8],
   chordDurationInSteps: 2,
+  ...PLUCKED_MELODY,
 };
 
 /** Un galop : la basse saute d'une octave à chaque demi-temps, l'accord tombe à contretemps. */
-export const GALLOP: Accompaniment = {
+export const GALLOP: Arrangement = {
   bass: { 0: "root", 2: "octave", 4: "root", 6: "octave", 8: "root", 10: "octave", 12: "root", 14: "octave" },
+  bassInstrument: BASS,
   bassDurationInSteps: 2,
   stepsWithChord: [2, 6, 10, 14],
   chordDurationInSteps: 2,
+  ...PLUCKED_MELODY,
 };

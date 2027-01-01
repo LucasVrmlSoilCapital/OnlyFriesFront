@@ -1,11 +1,11 @@
-import { MINUET } from "./accompaniments";
+import { MINUET } from "./arrangements";
 import { A4, A5, AS4, AS5, C5, C6, D5, D6, DS5, F5, FS4, FS5, G4, G5, REST } from "./notes";
 import { Tune } from "./tune";
 
 /** Le menuet du Baron Chicon, en sol mineur et à trois temps, à 115 temps par minute : une danse de cour sombre. */
 export const BARON_TUNE: Tune = {
   stepSeconds: 0.13,
-  accompaniment: MINUET,
+  arrangement: MINUET,
   startsAtOnce: true,
   bars: [
     {

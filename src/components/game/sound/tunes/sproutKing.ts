@@ -1,11 +1,11 @@
-import { MARCH } from "./accompaniments";
+import { MARCH } from "./arrangements";
 import { A4, A5, AS5, C6, CS5, CS6, D5, D6, E5, F5, G5, REST } from "./notes";
 import { Tune } from "./tune";
 
 /** La marche du Roi Chou, en ré mineur, à 100 temps par minute : des fanfares sur un pas de cortège. */
 export const SPROUT_KING_TUNE: Tune = {
   stepSeconds: 0.15,
-  accompaniment: MARCH,
+  arrangement: MARCH,
   startsAtOnce: true,
   bars: [
     {

@@ -29,7 +29,7 @@ const barLengths = ({ bars }: Tune) => Array.from(new Set(bars.map(({ melody }) 
 
 const loopSeconds = ({ bars, stepSeconds }: Tune) => bars.reduce((steps, { melody }) => steps + melody.length, 0) * stepSeconds;
 
-const stepsWithBassOf = ({ accompaniment }: Tune) => Object.keys(accompaniment.bass).map(Number);
+const stepsWithBassOf = ({ arrangement }: Tune) => Object.keys(arrangement.bass).map(Number);
 
 describe("the tunes", () => {
   test("the tune of the first waves is in G major", () => {

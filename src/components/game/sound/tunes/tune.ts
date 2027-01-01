@@ -20,18 +20,28 @@ export interface Bar {
   melody: number[];
 }
 
-/** Ce que la basse et l'accord jouent dans chaque mesure, pas par pas. */
-export interface Accompaniment {
+/** Un instrument : sa forme d'onde, sa hauteur par rapport à la note écrite et sa part du volume de la musique. */
+export interface Instrument {
+  wave: OscillatorType;
+  pitchRatio: number;
+  level: number;
+}
+
+/** Comment une mesure se joue : la basse et l'accord, pas par pas, et les instruments de la mélodie. */
+export interface Arrangement {
   /** La note de basse de chaque pas où la basse joue. */
   bass: Partial<Record<number, "root" | "fifth" | "octave">>;
+  bassInstrument: Instrument;
   bassDurationInSteps: number;
   stepsWithChord: number[];
   chordDurationInSteps: number;
+  melodyInstruments: Instrument[];
+  melodyDurationInSteps: number;
 }
 
 export interface Tune {
   stepSeconds: number;
-  accompaniment: Accompaniment;
+  arrangement: Arrangement;
   bars: Bar[];
   /** Choisi, l'air remplace aussitôt celui qui joue, sans attendre la barre de mesure. */
   startsAtOnce?: true;

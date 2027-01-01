@@ -3,13 +3,12 @@ import { playVoice } from "./synth";
 import { isReplacedAtOnceBy, positionAfter, positionToPlay, tuneStart } from "./tunePosition";
 import { TUNES } from "./tunes";
 import { REST } from "./tunes/notes";
-import { Bar, CHORDS, Tune } from "./tunes/tune";
+import { Bar, CHORDS, Instrument, Tune } from "./tunes/tune";
 import { MUSIC_VOLUME } from "./volumes";
 
 const SCHEDULE_EVERY_MS = 60;
 const SCHEDULE_AHEAD_SECONDS = 0.3;
-// Une note pincée résonne sur les pas qui la suivent, comme une corde.
-const PLUCK_STEPS = 4;
+const CHORD_INSTRUMENT: Instrument = { wave: "triangle", pitchRatio: 1, level: 0.45 };
 
 /**
  * Joue en boucle l'air choisi jusqu'à ce que la fonction renvoyée soit appelée. Un nouveau choix prend la suite sur la
@@ -59,20 +58,23 @@ const connectMusicOutput = (context: AudioContext): GainNode => {
 };
 
 const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, bar: Bar, stepInBar: number, startAt: number) => {
-  const play = (wave: OscillatorType, pitch: number, steps: number, level: number) =>
-    playVoice(context, output, { wave, delay: 0, duration: tune.stepSeconds * steps, startHertz: pitch, endHertz: pitch, level }, startAt, 1);
+  const play = ({ wave, pitchRatio, level }: Instrument, pitch: number, steps: number) => {
+    const hertz = pitch * pitchRatio;
+    playVoice(context, output, { wave, delay: 0, duration: tune.stepSeconds * steps, startHertz: hertz, endHertz: hertz, level }, startAt, 1);
+  };
 
-  const { bass, bassDurationInSteps, stepsWithChord, chordDurationInSteps } = tune.accompaniment;
+  const { bass, bassInstrument, bassDurationInSteps, stepsWithChord, chordDurationInSteps, melodyInstruments, melodyDurationInSteps } =
+    tune.arrangement;
   const { chord, ...bassPitches } = CHORDS[bar.chord];
   const bassNote = bass[stepInBar];
   if (bassNote !== undefined) {
-    play("triangle", bassPitches[bassNote], bassDurationInSteps, 1);
+    play(bassInstrument, bassPitches[bassNote], bassDurationInSteps);
   }
   if (stepsWithChord.includes(stepInBar)) {
-    chord.forEach((pitch) => play("triangle", pitch, chordDurationInSteps, 0.45));
+    chord.forEach((pitch) => play(CHORD_INSTRUMENT, pitch, chordDurationInSteps));
   }
   const pitch = bar.melody[stepInBar];
   if (pitch !== REST) {
-    play("square", pitch, PLUCK_STEPS, 0.25);
+    melodyInstruments.forEach((instrument) => play(instrument, pitch, melodyDurationInSteps));
   }
 };
