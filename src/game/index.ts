@@ -7,7 +7,6 @@ export { bossesOfWave, isBossWave } from "./bossTurns";
 export { lostLayersOf } from "./layers";
 export { isCrying } from "./onionClouds";
 export { canOpenSalvo } from "./salvo";
-export { highestPointsPerSecond } from "./scoreLimit";
 export { isInSight, sightCenter } from "./sight";
 export { speedUpReceivedBy } from "./speedUp";
 export { isBloomed, sporeDamageLevelOf } from "./sporePatches";

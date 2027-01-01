@@ -8,7 +8,6 @@ import {
   readSessionOfNewGame,
   withPeople,
 } from "../../supabase/functions/_shared/gameScoreRules";
-import { highestPointsPerSecond } from "../game";
 
 const STARTED_AT = Date.parse("2027-01-08T11:00:00Z");
 const secondsAfterStart = (seconds: number) => STARTED_AT + seconds * 1000;
@@ -17,12 +16,6 @@ const runningGame = { userId: "ada", startedAtMs: STARTED_AT, isEnded: false };
 const endOfGame = { userId: "ada", score: 500, wave: 4, nowMs: secondsAfterStart(60) };
 
 const refusalOf = (...end: Parameters<typeof checkEndOfGame>) => checkEndOfGame(...end).refusal;
-
-describe("the score limit of the backend", () => {
-  test("the backend allows as many points per second as the rules of the game", () => {
-    expect(HIGHEST_POINTS_PER_SECOND).toBe(highestPointsPerSecond());
-  });
-});
 
 describe("the end of a game", () => {
   test("a plausible score of the player's own running game is accepted", () => {
@@ -41,11 +34,11 @@ describe("the end of a game", () => {
     expect(refusalOf({ ...runningGame, isEnded: true }, endOfGame)).toBe("already_ended");
   });
 
-  test("a score higher than the elapsed time allows is refused", () => {
+  test("a score above 25 points per second of the game is refused, a score at 25 is accepted", () => {
     const tenSeconds = { ...endOfGame, nowMs: secondsAfterStart(10) };
 
-    expect(refusalOf(runningGame, { ...tenSeconds, score: 10 * HIGHEST_POINTS_PER_SECOND })).toBeNull();
-    expect(refusalOf(runningGame, { ...tenSeconds, score: 10 * HIGHEST_POINTS_PER_SECOND + 1 })).toBe("score_too_high");
+    expect(refusalOf(runningGame, { ...tenSeconds, score: 250 })).toBeNull();
+    expect(refusalOf(runningGame, { ...tenSeconds, score: 255 })).toBe("score_too_high");
   });
 
   test("a game left open for hours counts for half an hour at most", () => {

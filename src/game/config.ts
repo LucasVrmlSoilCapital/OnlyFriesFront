@@ -330,8 +330,8 @@ export const DROPS = {
   friesVitamins: 20,
 };
 
-// Un burger touche plusieurs ennemis à la fois : la limite de score par seconde compte double pour les couvrir.
-export const SCORE_LIMIT = { burgerFactor: 2 };
+// Une partie qui dépasse ce rythme depuis son début est refusée. Des bots qui ne peuvent pas mourir l'atteignent à peine.
+export const SCORE_LIMIT = { highestPointsPerSecond: 25 };
 
 // Triés par score : le diagnostic d'une partie est le dernier dont la limite est atteinte.
 export const DIAGNOSIS_TIERS = [

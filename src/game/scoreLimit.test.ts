@@ -1,8 +1,8 @@
-import { highestPointsPerSecond } from "./scoreLimit";
+import { HIGHEST_POINTS_PER_SECOND } from "../../supabase/functions/_shared/gameScoreRules";
+import { SCORE_LIMIT } from "./config";
 
 describe("score limit", () => {
-  test("the score limit is the fastest triple shot on the most rewarding enemy, doubled for the burgers", () => {
-    // Sauce samouraï : 12 tirs par seconde sans amélioration, 5 avec le triple tir, de trois giclées d'un point de dégât chacun. Piment : 30 points pour 4 points de vie.
-    expect(highestPointsPerSecond()).toBe(225);
+  test("the backend allows as many points per second as the settings of the game", () => {
+    expect(HIGHEST_POINTS_PER_SECOND).toBe(SCORE_LIMIT.highestPointsPerSecond);
   });
 });
