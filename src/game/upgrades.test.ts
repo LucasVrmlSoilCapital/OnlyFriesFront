@@ -1,5 +1,5 @@
 import { BURGER, ENEMIES, KETCHUP, PLAYER, TICKS_PER_SECOND, UPGRADES, VITAMINS } from "./config";
-import { GameState, UpgradeKind } from "./state";
+import { GameState } from "./state";
 import { addEnemy, gameAwaitingOffer, gameWithUpgrades, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 import { isAwaitingUpgrade } from "./upgrades";
 
@@ -127,17 +127,11 @@ describe("after a boss is beaten", () => {
   });
 });
 
-const gameWithUpgrade = (kind: UpgradeKind, level: number): GameState => {
-  const game = gameWithPlayerAt(center);
-
-  return { ...game, upgrades: { ...game.upgrades, [kind]: level } };
-};
-
 describe("the double shot", () => {
   const shoot = { ...IDLE, shootAt: east };
 
   test("sends two ketchup shots side by side", () => {
-    const { state } = play(gameWithUpgrade("multiShot", 1), 1, shoot);
+    const { state } = play(gameWithUpgrades(gameWithPlayerAt(center), { multiShot: 1 }), 1, shoot);
 
     const [first, second] = state.shots;
     expect(state.shots).toHaveLength(2);
@@ -147,13 +141,13 @@ describe("the double shot", () => {
   });
 
   test("waits longer between two shots", () => {
-    const { events } = play(gameWithUpgrade("multiShot", 1), 3 * KETCHUP.cooldownTicks, shoot);
+    const { events } = play(gameWithUpgrades(gameWithPlayerAt(center), { multiShot: 1 }), 3 * KETCHUP.cooldownTicks, shoot);
 
     expect(events.filter((event) => event.type === "shotFired")).toHaveLength(2);
   });
 
   test("sends three ketchup shots once picked twice", () => {
-    const { state } = play(gameWithUpgrade("multiShot", 2), 1, shoot);
+    const { state } = play(gameWithUpgrades(gameWithPlayerAt(center), { multiShot: 2 }), 1, shoot);
 
     expect(state.shots).toHaveLength(3);
     expect(new Set(state.shots.map((shot) => shot.id)).size).toBe(3);
@@ -173,7 +167,7 @@ describe("the bigger burger blast", () => {
 
   test("reaches an enemy that a blast without the upgrade misses", () => {
     const without = throwAtEast(gameWithPlayerAt(center));
-    const withUpgrade = throwAtEast(gameWithUpgrade("blast", 1));
+    const withUpgrade = throwAtEast(gameWithUpgrades(gameWithPlayerAt(center), { blast: 1 }));
 
     expect(without.state.enemies[0].health).toBe(ENEMIES.broccoli.health);
     expect(withUpgrade.state.enemies[0].health).toBe(ENEMIES.broccoli.health - BURGER.damage);
@@ -198,7 +192,7 @@ describe("the longer sprint", () => {
 
   // Les ticks de course d'une jauge pleine : la mascotte revient à sa place à chaque tick, loin des bords.
   const runningTicks = (level: number) => {
-    let game = gameWithUpgrade("sprint", level);
+    let game = gameWithUpgrades(gameWithPlayerAt(center), { sprint: level });
     let ticks = 0;
 
     for (let tick = 0; tick < 10 * TICKS_PER_SECOND; tick++) {
