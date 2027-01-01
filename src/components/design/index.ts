@@ -1,3 +1,4 @@
+export { Agria } from './Agria';
 export { AsleepMascot } from './AsleepMascot';
 export { Badge } from './Badge';
 export { Banner } from './Banner';
