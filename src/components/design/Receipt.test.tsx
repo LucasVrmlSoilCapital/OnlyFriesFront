@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Receipt } from "./Receipt";
+import { runTestsInFrench } from "../../testLanguage";
+
+runTestsInFrench();
 
 describe("Receipt", () => {
   test("the receipt shows its title", () => {
@@ -28,7 +31,7 @@ describe("Receipt", () => {
     render(<Receipt title="Mon panier" lines={lines} serviceFee={0.1} total={5} onRemoveLine={() => {}} />);
 
     expect(screen.getByTestId("receipt-fee")).toHaveTextContent("Frais de service Fritzy0,10 €");
-    // Le total reçu diffère de la somme des lignes et des frais : le ticket ne le recalcule pas.
+    // The given total differs from the sum of the lines and the fee: the receipt does not recompute it.
     expect(screen.getByTestId("receipt-total")).toHaveTextContent("Total5,00 €");
   });
 

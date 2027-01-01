@@ -7,6 +7,7 @@ import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { UserCommand } from "../types/session";
 import { drawnLayersOf, pictureOf } from "../components/design/testPictureLayers";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../testLanguage";
 
 vi.mock("../api/menu");
 vi.mock("../api/restaurant");
@@ -64,7 +65,7 @@ const participantLines = () =>
     .getAllByRole("listitem")
     .map((line) => line.textContent);
 
-// Les classes et les signes de l'ancien style : dégradés, couleurs hors des tokens, emojis.
+// The classes and signs of the old style: gradients, colors outside the tokens, emojis.
 const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|warm|secondary|neutral|success|error|warning)-|\p{Extended_Pictographic}/u;
 
 const confirmButtonName = "Confirmer que la commande est passée";
@@ -93,10 +94,12 @@ const helpSteps = (help: HTMLElement) => within(help).getAllByRole("listitem");
 
 const findReceipts = () => screen.findAllByRole("region", { name: /^(Votre commande|Commande)$/ });
 
+runTestsInFrench();
+
 describe("SessionDetailsPage", () => {
   beforeEach(() => {
     (getMenu as Mock).mockResolvedValue([]);
-    // Une promesse jamais tenue : le nom de la friterie ne s'affiche pas.
+    // A promise that never settles: the friterie's name does not show.
     (getRestaurant as Mock).mockReturnValue(new Promise(() => {}));
   });
 
@@ -335,7 +338,7 @@ describe("SessionDetailsPage", () => {
 
     const help = await openFritzySetupHelp();
 
-    // Seule une espace insécable empêche la coupure : toHaveTextContent la confondrait avec une espace simple.
+    // Only a non-breaking space prevents the line break: toHaveTextContent would not tell it from a plain space.
     expect(help.textContent).toContain("«\u00a0Autoriser les scripts utilisateur\u00a0»");
     expect(help.textContent).not.toMatch(/« | »/);
   });

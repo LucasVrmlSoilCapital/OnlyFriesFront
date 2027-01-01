@@ -7,6 +7,9 @@ const LANGUAGES = ["en", "fr"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 
+// The locale Intl uses to write numbers and dates in each language.
+export const FORMAT_LOCALES: Record<Language, string> = { en: "en-IE", fr: "fr-BE" };
+
 const CHOSEN_LANGUAGE_STORAGE_KEY = "onlyfries.language";
 
 const isLanguage = (value: string | null): value is Language => LANGUAGES.includes(value as Language);

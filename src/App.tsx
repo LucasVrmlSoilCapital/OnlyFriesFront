@@ -6,6 +6,7 @@ import { FriesLoader } from "./components/design";
 import { HiddenGameLauncher } from "./components/game";
 import "./App.css";
 import { Route, Routes } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { 
   StartPage, 
   AuthPage, 
@@ -19,9 +20,11 @@ export type UserT = {
   id: string;
 };
 
-// Composant interne qui utilise le contexte d'auth
+// Inner component that uses the auth context
 const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
+  // Renders the whole app again at a change of language: prices and distances have no subscription of their own.
+  useTranslation();
 
   if (loading) {
     return (
@@ -37,13 +40,13 @@ const AppContent: React.FC = () => {
       {user && <HiddenGameLauncher />}
       <div className="App flex flex-1 flex-col">
         <Routes>
-          {/* Route publique pour l'authentification */}
+          {/* Public route for authentication */}
           <Route path="/auth" element={<AuthPage />} />
 
-          {/* Route publique : les styles de l'application */}
+          {/* Public route: the styles of the app */}
           <Route path="/design" element={<DesignPage />} />
           
-          {/* Routes protégées */}
+          {/* Protected routes */}
           <Route
             path="/"
             element={

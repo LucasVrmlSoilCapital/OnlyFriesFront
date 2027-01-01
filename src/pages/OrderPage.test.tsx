@@ -10,6 +10,7 @@ import { UnreadableMenuError } from "../api/unreadableMenuError";
 import { MenuItemOptionT, MenuItemT } from "../types/menu";
 import { PastItem } from "../types/session";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../testLanguage";
 
 vi.mock("../api/menu");
 vi.mock("../api/orders");
@@ -47,7 +48,7 @@ const sauceOption = {
   shorten: false,
 };
 
-// Groupe obligatoire, deux choix au plus. Il propose un choix gratuit, deux payants et un inactif.
+// Required group, two choices at most. It offers one free choice, two paid ones and one inactive one.
 const extrasOption = {
   id: "extras",
   restaurant: "friterie",
@@ -94,12 +95,12 @@ const menuItem = ({ id, name, price, discountedPrice = 0, category, image = "", 
   sort: "1",
 });
 
-// Une promesse jamais tenue : la réponse n'arrive pas pendant le test.
+// A promise that never settles: the answer does not arrive during the test.
 const noAnswer = () => new Promise<never>(() => {});
 
 const LAST_ORDER_BUTTON = "Comme la dernière fois";
 
-// Un article de la dernière commande, tel que le serveur le rend
+// An item of the last order, as the server returns it
 const pastItem = (menuItemId: string, name: string, { number = 1, extras = [] as PastItem["extras"] } = {}): PastItem => ({
   uuid_fritzy: menuItemId,
   name,
@@ -113,11 +114,13 @@ const pastChoice = (groupId: string, choiceId: number, choiceName: string) => ({
   choice_name: { fr: choiceName },
 });
 
-// Attend que la page ait reçu la dernière commande : avant cela, l'absence du bouton ne prouve rien
+// Waits until the page has the last order: before that, a missing button proves nothing
 const waitForLastOrder = async () => {
   await waitFor(() => expect(getLastOrder).toHaveBeenCalled());
   await act(() => (getLastOrder as Mock).mock.results[0].value);
 };
+
+runTestsInFrench();
 
 describe("OrderPage", () => {
   beforeEach(() => {
@@ -135,7 +138,7 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    // Le panier a aussi son indicateur : on cherche celui du menu.
+    // The cart has its own indicator too: look for the one of the menu.
     const menuLoading = screen.getByTestId("menu-loading");
     expect(within(menuLoading).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
     expect(within(menuLoading).getByText("Chargement du menu...")).toBeInTheDocument();
@@ -492,7 +495,7 @@ describe("OrderPage", () => {
   });
 
   test("when the friterie is closed, the banner shows the tag FERMÉ and the reopening message", async () => {
-    // Le mardi 5 janvier 2027 à midi : la friterie n'ouvre que le mercredi.
+    // Tuesday 5 January 2027 at noon: the friterie only opens on Wednesdays.
     vi.useFakeTimers().setSystemTime(new Date(2027, 0, 5, 12, 0));
     (getRestaurant as Mock).mockResolvedValue({
       days: [{ id: 3, hours: [{ from: 11.5, until: 13.5 }] }],
@@ -543,7 +546,7 @@ describe("OrderPage", () => {
 
     fireEvent.click(addButton);
 
-    // Une animation CSS ne repart que sur un nouvel élément.
+    // A CSS animation only restarts on a new element.
     const secondSummary = screen.getByTestId("cart-bar-summary");
     expect(secondSummary).not.toBe(firstSummary);
     expect(secondSummary).toHaveClass("motion-safe:animate-cart-bounce");
@@ -572,7 +575,7 @@ describe("OrderPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Ajouter Grand cornet" }));
 
-    // jsdom ne lit pas les media queries : une animation sans motion-safe jouerait aussi avec les mouvements réduits.
+    // jsdom does not read media queries: an animation without motion-safe would also play with reduced motion.
     const receiptLine = within(screen.getByRole("region", { name: "Mon panier" })).getByRole("listitem");
     const summary = screen.getByTestId("cart-bar-summary");
     const animationsWithReducedMotion = [...Array.from(receiptLine.classList), ...Array.from(summary.classList)].filter(
@@ -626,7 +629,7 @@ describe("OrderPage", () => {
 
     render(<OrderPage user={{ id: "ada" }} />);
 
-    // La ligne du panier montre que la session est chargée : le lien d'un propriétaire serait déjà affiché.
+    // The cart line shows that the session is loaded: an owner's link would already be shown.
     const cart = await screen.findByRole("region", { name: "Mon panier" });
     await within(cart).findByRole("listitem");
     expect(screen.queryByRole("link", { name: "Gérer la session" })).not.toBeInTheDocument();
@@ -738,7 +741,7 @@ describe("OrderPage", () => {
       pastItem("poulycroc", "Poulycroc"),
       pastItem("secret", "Frite secrète"),
       pastItem("old", "Ancien ravier"),
-      // L'ananas n'est plus actif, le cheddar et le groupe des sauces n'existent plus
+      // The pineapple is no longer active, the cheddar and the group of sauces no longer exist
       pastItem("burger", "Chicken burger", {
         extras: [
           pastChoice("extras", 4, "Ananas"),
@@ -872,7 +875,7 @@ describe("OrderPage", () => {
     const addButton = await screen.findByRole("button", { name: "Ajouter Grand cornet" });
 
     await waitFor(() => expect(logError).toHaveBeenCalled());
-    // Le panier est encore vide : seul l'échec de la lecture peut cacher le bouton
+    // The cart is still empty: only the failed read can hide the button
     expect(screen.queryByRole("button", { name: LAST_ORDER_BUTTON })).not.toBeInTheDocument();
 
     fireEvent.click(addButton);

@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Tile } from "./Tile";
+import { runTestsInFrench } from "../../testLanguage";
+
+runTestsInFrench();
 
 describe("Tile", () => {
   test("the tile shows the name of the item and its price on a sticker", () => {

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { drawnLayersOf } from "../components/design/testPictureLayers";
 import { ACCESSORY_GROUPS } from "../config/accessories";
 import { DesignPage } from "./DesignPage";
+import { runTestsInFrench } from "../testLanguage";
 
 const colorTokens = [
   { name: "page", role: "Le fond de page, jaune frite", hex: "#FFC72C" },
@@ -60,6 +61,8 @@ const exampleNamesOutsideButtonAnimatedMascotAndReceiptSections = [
   "receipt-paid",
   "modal-confirmation", "modal-message", "modal-options",
 ];
+
+runTestsInFrench();
 
 describe("DesignPage", () => {
   test("each color is listed with its name, role and hex value", () => {

@@ -5,6 +5,7 @@ import { setOrderIsPaid } from "../api/orders";
 import { SessionClosedError } from "../api/sessionClosedError";
 import { toDataURL } from "qrcode";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../testLanguage";
 
 vi.mock("../api/sessions");
 vi.mock("../api/orders");
@@ -29,7 +30,7 @@ vi.mock(
   })
 );
 
-// Positions dans le contenu d'un QR code SEPA
+// Positions in the content of a SEPA QR code
 const BENEFICIARY_NAME_LINE = 5;
 const REMITTANCE_LINE = 10;
 
@@ -46,7 +47,7 @@ const friesAt3Euros = {
   extras: [],
 };
 
-// Les classes et les signes de l'ancien style : dégradés, couleurs hors des tokens, emojis.
+// The classes and signs of the old style: gradients, colors outside the tokens, emojis.
 const OLD_STYLE_PATTERN = /gradient|text-brand|(bg|text|border)-(cream|primary|warm|secondary|neutral|success|error|warning)-|\p{Extended_Pictographic}/u;
 
 const sessionNotOrderedYet = {
@@ -66,14 +67,14 @@ const sessionNotOrderedYet = {
   users_command: [],
 };
 
-// Ada crée la session : sa commande est aussi dans celles que seul le propriétaire reçoit.
+// Ada creates the session: her order is also among those only the owner receives.
 const ownerSession = { ...sessionNotOrderedYet, users_command: [sessionNotOrderedYet.user_command] };
 
 const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "Grace Hopper" };
 
 const closedOwnerSession = { ...ownerSession, is_closed: true };
 
-// jsdom n'a pas de matchMedia : l'écran répond à la requête sur le pointeur et sur la largeur minimale.
+// jsdom has no matchMedia: the screen answers the query about the pointer and the minimum width.
 const givenScreen = ({ hasFinePointer, width }: { hasFinePointer: boolean; width: number }) => {
   window.matchMedia = (query: string) => {
     const [, minimumWidth = "0"] = query.match(/min-width: (\d+)px/) ?? [];
@@ -95,11 +96,13 @@ const confirmThePayment = async () => {
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "J'ai payé" }));
 };
 
-// La pluie part d'un effet, après l'affichage du titre : avant de dire qu'il ne pleut pas, on laisse les effets passer.
+// The rain starts in an effect, after the title shows: before saying it does not rain, let the effects run.
 const letEffectsRun = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
 
 const confirmTheGroupOrder = async () =>
   fireEvent.click(await screen.findByRole("button", { name: "Confirmer que la commande est passée" }));
+
+runTestsInFrench();
 
 describe("ConfirmationPage", () => {
   beforeEach(() => {
@@ -572,7 +575,7 @@ describe("ConfirmationPage", () => {
     render(<ConfirmationPage userId="ada" />);
 
     await screen.findByRole("heading", { name: "La session" });
-    // Même largeur, même marge et même centrage que la section : les deux bords gauches coïncident.
+    // Same width, margin and centering as the section: both left edges match.
     expect(screen.getByTestId("back-to-menu")).toHaveClass("mx-auto", "w-full", "max-w-6xl", "px-edge", "text-left");
     expect(screen.getByTestId("back-to-menu")).toContainElement(screen.getByRole("link", { name: "Retour au menu" }));
   });

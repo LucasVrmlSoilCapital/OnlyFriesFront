@@ -6,6 +6,7 @@ import { useFriterie } from "../hooks/useFriterie";
 import { getFriteriesNear } from "../api/friteries";
 import { getBrowserPosition } from "../utils/browserPosition";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../testLanguage";
 
 vi.mock("../api/auth");
 vi.mock("../api/sessions");
@@ -24,7 +25,7 @@ vi.mock(
   })
 );
 
-// Le mercredi 6 janvier 2027 à 11h30.
+// Wednesday 6 January 2027 at 11:30.
 const closedUntilWednesday = { isOrderableToday: false, reopensAt: new Date(2027, 0, 6, 11, 30) };
 
 const closedWithUnknownReopening = { isOrderableToday: false, reopensAt: null };
@@ -57,6 +58,8 @@ const moustache = { id: "moustache-id", name: "Chez Moustache", city: "Ottignies
 const passion = { id: "passion-id", name: "Passion Frites", city: "Walhain", distanceKm: 7.06, isOrderableToday: false };
 
 const openFriteriePicker = () => fireEvent.click(screen.getByRole("button", { name: "Choisir une autre friterie" }));
+
+runTestsInFrench();
 
 describe("StartPage", () => {
   beforeEach(() => {

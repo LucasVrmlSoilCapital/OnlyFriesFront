@@ -4,6 +4,7 @@ import { setItems } from "../../api/orders";
 import { PaidOrderLockedError } from "../../api/paidOrderLockedError";
 import { CartItem } from "../../hooks/useCart";
 import type { Mock } from "vitest";
+import { runTestsInFrench } from "../../testLanguage";
 
 vi.mock("../../api/orders");
 
@@ -33,6 +34,8 @@ const friesAt3Euros: CartItem = {
   },
   selectedOptions: [],
 };
+
+runTestsInFrench();
 
 describe("Cart", () => {
   afterEach(() => {
@@ -69,7 +72,7 @@ describe("Cart", () => {
 
     fireEvent.click(cartBar);
 
-    // Les tests ne chargent pas Tailwind : la classe est le seul signe que le panneau est affiché
+    // The tests do not load Tailwind: the class is the only sign that the panel is shown
     expect(cartBar).toHaveAttribute("aria-expanded", "true");
     expect(cartPanel).not.toHaveClass("hidden");
 
@@ -136,7 +139,7 @@ describe("Cart", () => {
   });
 
   test("Valider ma commande sends the order and shows that it is sending", () => {
-    // Une promesse jamais tenue : la commande est encore en cours d'envoi.
+    // A promise that never settles: the order is still being sent.
     (setItems as Mock).mockReturnValue(new Promise(() => {}));
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
@@ -166,7 +169,7 @@ describe("Cart", () => {
   test("under 1024px the open cart fills the screen, and from 1024px the cart stays at the right", () => {
     render(<Cart user={{ id: "ada" }} cart={[friesAt3Euros]} onRemove={() => {}} isLoading={false} serviceFee={0.1} />);
 
-    // Les tests ne chargent pas Tailwind : les classes sont le seul signe de la mise en page.
+    // The tests do not load Tailwind: the classes are the only sign of the layout.
     expect(screen.getByTestId("cart-panel")).toHaveClass("fixed", "inset-0", "lg:flex", "lg:left-auto", "lg:top-top-bar");
   });
 

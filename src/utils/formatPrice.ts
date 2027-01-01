@@ -1,3 +1,8 @@
-const PRICE_FORMAT = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" });
+import { FORMAT_LOCALES, getLanguage, type Language } from "../i18n";
 
-export const formatPrice = (price: number): string => PRICE_FORMAT.format(price);
+const createPriceFormat = (language: Language) =>
+  new Intl.NumberFormat(FORMAT_LOCALES[language], { style: "currency", currency: "EUR" });
+
+const PRICE_FORMATS: Record<Language, Intl.NumberFormat> = { en: createPriceFormat("en"), fr: createPriceFormat("fr") };
+
+export const formatPrice = (price: number): string => PRICE_FORMATS[getLanguage()].format(price);
