@@ -1,4 +1,4 @@
-import { BigLeaf, BossKind, BURGER, Drop, DropKind, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
+import { BigLeaf, BossKind, BURGER, Drop, DropKind, DROPS, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
 import { arrivalOf, BOSS_TEXTS } from "../bossTexts";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
@@ -9,6 +9,8 @@ import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
 const BURGER_ARC_HEIGHT = 150;
+// Un objet qui clignote est montré pendant ce nombre de ticks, puis caché pendant autant de ticks.
+const TICKS_PER_BLINK_STATE = 10;
 // Le nombre de formes de flaque différentes : deux légumes peuvent avoir la même.
 const PUDDLE_SHAPE_COUNT = 8;
 // De combien de pixels une flaque s'élargit et se resserre.
@@ -159,7 +161,11 @@ export const drawThrownBurger = (ctx: Ctx, { thrownFrom, target, ticksLeft, blas
 };
 
 /** Un objet à ramasser : il flotte au-dessus d'un halo. */
-export const drawDrop = (ctx: Ctx, { id, kind, position }: Drop, frame: number) => {
+export const drawDrop = (ctx: Ctx, { id, kind, position, ticksLeft }: Drop, frame: number) => {
+  if (isBlinkedOut(ticksLeft)) {
+    return;
+  }
+
   const { x, y } = toView(position);
   const lift = 14 + Math.sin(frame * 0.1 + id) * 5;
   const pulse = 1 + Math.sin(frame * 0.15 + id) * 0.12;
@@ -555,6 +561,10 @@ const drawTarget = (ctx: Ctx, target: Point, blastRadius: number, frame: number)
     },
   );
 };
+
+// Compté en ticks de la partie, et non en images : le clignotement s'arrête avec elle.
+const isBlinkedOut = (ticksLeft: number | null): boolean =>
+  ticksLeft !== null && ticksLeft < DROPS.friesBlinkingTicks && Math.floor(ticksLeft / TICKS_PER_BLINK_STATE) % 2 === 1;
 
 const drawFriesBox = (ctx: Ctx, x: number, y: number) => {
   [-9, -2, 5].forEach((offset, index) => drawShape(ctx, roundedBox(x + offset - 1, y - 34 + (index % 2) * 5, 7, 22, 2), PALETTE.fry, LINE));
