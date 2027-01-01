@@ -12,6 +12,15 @@ describe("the figures shown during a game", () => {
     expect(boosts).toEqual([{ kind: "samurai", secondsLeft: 3 }]);
   });
 
+  test("a used pickle shows the seconds before its return, rounded up", () => {
+    const game = createGame(1);
+    const player = { ...game.player, pickleReturnTicks: 2 * TICKS_PER_SECOND + 1 };
+
+    const { pickleReturnSeconds } = statsOf({ ...game, player });
+
+    expect(pickleReturnSeconds).toBe(3);
+  });
+
   test("the life of the boss shows while it stands", () => {
     const escorted = addEnemy(createGame(1), "broccoli", { x: 900, y: 900 });
     const game = addEnemy(escorted, "sprout", { x: 100, y: 100 });

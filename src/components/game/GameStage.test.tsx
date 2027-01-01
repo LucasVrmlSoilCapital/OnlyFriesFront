@@ -224,6 +224,16 @@ describe("a running GameStage that waits for an upgrade", () => {
     expect(screen.getByRole("button").textContent).toBe("Double sauceLa mayo et la samouraï durent 12 s au lieu de 8 s1");
   });
 
+  test("the pickle card says what it gives and what it costs", () => {
+    const game = gameAwaitingOffer(gameWithPlayerAt({ x: 500, y: 500 }), ["pickle"]);
+    vi.mocked(scene.createScene).mockReturnValue({ ...createScene(1), game });
+    render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
+
+    nextFrame();
+
+    expect(screen.getByRole("button").textContent).toBe("CornichonIl encaisse un coup à votre place, mais il met 20 s à revenir1");
+  });
+
   test("what is laid on the drawing stays under the upgrade choice", () => {
     render(
       <GameStage isStarted isEndScreenShown={false} {...callbacks}>
@@ -248,7 +258,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 1, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0 } }));
     expect(screen.queryByRole("button", { name: /Long sprint/ })).not.toBeInTheDocument();
   });
 
@@ -273,7 +283,7 @@ describe("a running GameStage that waits for an upgrade", () => {
     nextFrame();
     nextFrame();
 
-    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0, doubleSauce: 0 } }));
+    expect(onStats).toHaveBeenLastCalledWith(expect.objectContaining({ upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 1, salt: 0, doubleSauce: 0, pickle: 0 } }));
   });
 
   test("a click in the first moment picks nothing, so that a player who was shooting does not choose by accident", () => {

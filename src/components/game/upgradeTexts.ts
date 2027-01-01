@@ -1,4 +1,5 @@
 import { BOOSTS, GameState, KETCHUP, ketchupPotSize, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
+import { GameStats } from "./stats";
 
 const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   multiShot: ["Double tir", "Triple tir"],
@@ -7,6 +8,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   bigPot: ["Grand pot"],
   salt: ["Sel"],
   doubleSauce: ["Double sauce"],
+  pickle: ["Cornichon"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -33,11 +35,16 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
     case "doubleSauce":
       // Les deux sauces durent aussi longtemps l'une que l'autre.
       return `La mayo et la samouraï durent ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s au lieu de ${secondsText(BOOSTS.mayo.ticks)} s`;
+    case "pickle":
+      return `Il encaisse un coup à votre place, mais il met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
   }
 };
 
 /** Ce qu'une amélioration tenue donne et coûte, en peu de mots. */
-export const heldUpgradeSummary = (kind: UpgradeKind, upgrades: GameState["upgrades"]): string | null => {
+export const heldUpgradeSummary = (
+  kind: UpgradeKind,
+  { upgrades, pickleReturnSeconds }: Pick<GameStats, "upgrades" | "pickleReturnSeconds">,
+): string | null => {
   switch (kind) {
     case "bigPot":
       return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
@@ -45,6 +52,10 @@ export const heldUpgradeSummary = (kind: UpgradeKind, upgrades: GameState["upgra
       return `${UPGRADES.salt.shotDamage} dégâts par giclée, mais ${ketchupPotSize(upgrades)} tirs par pot`;
     case "doubleSauce":
       return `mayo et samouraï de ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s`;
+    case "pickle":
+      return pickleReturnSeconds > 0
+        ? `de retour dans ${pickleReturnSeconds} s`
+        : `encaisse un coup, mais met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
     case "multiShot":
     case "blast":
     case "sprint":

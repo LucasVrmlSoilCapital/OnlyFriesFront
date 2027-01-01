@@ -1,5 +1,5 @@
-import { CORN_KERNEL, ENEMIES, PLAYER, VITAMINS } from "./config";
-import { addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { CORN_KERNEL, ENEMIES, PLAYER, TICKS_PER_SECOND, VITAMINS } from "./config";
+import { addEnemy, gameWithPlayerAt, gameWithUpgrades, IDLE, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 
@@ -49,6 +49,41 @@ describe("vitamins", () => {
 
     expect(protectedRun.state.player.vitamins).toBe(ENEMIES.carrot.contactDamage);
     expect(nextTick.state.player.vitamins).toBe(2 * ENEMIES.carrot.contactDamage);
+  });
+
+  test("the pickle takes the first hit, and the next one fills the vitamin bar", () => {
+    const game = gameWithUpgrades(addEnemy(gameWithPlayerAt(center), "carrot", { x: 510, y: 500 }), { pickle: 1 });
+
+    const firstHit = play(game, 1);
+    const protectedRun = play(firstHit.state, PLAYER.protectionTicks - 1);
+    const secondHit = play(protectedRun.state, 1);
+
+    expect(firstHit.state.player.vitamins).toBe(0);
+    expect(firstHit.events).toEqual([]);
+    expect(protectedRun.state.player.vitamins).toBe(0);
+    expect(secondHit.state.player.vitamins).toBe(ENEMIES.carrot.contactDamage);
+  });
+
+  test("a used pickle comes back 20 s later and takes a hit again", () => {
+    const game = gameWithUpgrades(addEnemy(gameWithPlayerAt(center), "carrot", { x: 510, y: 500 }), { pickle: 1 });
+    const gameWithUsedPickle = play(game, 1).state;
+    const calmGame = { ...gameWithUsedPickle, enemies: [], ticksBeforeNextWave: 10_000 };
+
+    const later = play(calmGame, 20 * TICKS_PER_SECOND - 1).state;
+    const { state } = play(addEnemy(later, "carrot", { x: 510, y: 500 }), 1);
+
+    expect(state.player.vitamins).toBe(0);
+  });
+
+  test("a used pickle is still away just before 20 s", () => {
+    const game = gameWithUpgrades(addEnemy(gameWithPlayerAt(center), "carrot", { x: 510, y: 500 }), { pickle: 1 });
+    const gameWithUsedPickle = play(game, 1).state;
+    const calmGame = { ...gameWithUsedPickle, enemies: [], ticksBeforeNextWave: 10_000 };
+
+    const later = play(calmGame, 20 * TICKS_PER_SECOND - 2).state;
+    const { state } = play(addEnemy(later, "carrot", { x: 510, y: 500 }), 1);
+
+    expect(state.player.vitamins).toBe(ENEMIES.carrot.contactDamage);
   });
 
   test("a full vitamin bar ends the game", () => {

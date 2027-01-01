@@ -3,7 +3,7 @@ import { nextRandom } from "./random";
 import { GameState, StepResult, UpgradeKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle"];
 
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
@@ -37,6 +37,9 @@ export const offerUpgrade = (state: GameState): StepResult => {
 
   return { state: { ...state, upgradeOfferTicks: tickDown(state.upgradeOfferTicks) }, events: [] };
 };
+
+export const hasPickle = ({ upgrades, player }: Pick<GameState, "upgrades" | "player">): boolean =>
+  upgrades.pickle > 0 && player.pickleReturnTicks === 0;
 
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 

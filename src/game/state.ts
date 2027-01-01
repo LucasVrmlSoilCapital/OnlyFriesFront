@@ -32,7 +32,7 @@ export interface TickInput {
 }
 
 /** Une amélioration proposée après un boss battu. */
-export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce";
+export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle";
 
 export interface Player {
   position: Point;
@@ -47,6 +47,8 @@ export interface Player {
   burgerCount: number;
   vitamins: number;
   protectedTicks: number;
+  /** Les ticks avant le retour du cornichon usé, zéro quand aucun retour ne court. */
+  pickleReturnTicks: number;
   /** De zéro à `SPRINT.refillTicks`. */
   sprintGauge: number;
   /** `null` tant qu'elle n'a pas touché de plaque éclose, et de nouveau après une seconde hors de toute plaque éclose. */

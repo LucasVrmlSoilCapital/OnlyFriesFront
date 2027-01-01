@@ -25,6 +25,8 @@ export interface GameStats {
   /** Les boss au combat, dans leur ordre d'arrivée. */
   bosses: BossLife[];
   upgrades: GameState["upgrades"];
+  /** Les secondes avant le retour du cornichon usé, zéro quand aucun retour ne court. */
+  pickleReturnSeconds: number;
   isAutoShootingOn: boolean;
   /** Ce qu'il reste de la jauge de sprint. */
   sprintPercent: number;
@@ -59,6 +61,7 @@ export const statsOf = (
   boosts: activeBoostsOf(boostTicks),
   bosses: bossLivesOf(enemies),
   upgrades,
+  pickleReturnSeconds: secondsLeftOf(player.pickleReturnTicks),
   isAutoShootingOn,
   sprintPercent: steppedPercentOf(player.sprintGauge, SPRINT.refillTicks, SPRINT_PERCENT_STEP),
 });
