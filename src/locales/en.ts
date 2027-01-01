@@ -151,6 +151,10 @@ export const en = {
 
   // session
   session: {
+    openFailure: {
+      title: "Cannot open session {{code}}",
+      text: "Check the code or try again later.",
+    },
   },
 
   // order

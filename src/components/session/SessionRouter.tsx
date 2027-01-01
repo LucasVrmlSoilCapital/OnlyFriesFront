@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { getSession, joinSession } from '../../api/sessions';
 import { parseSession } from '../../api/parseSession';
 import { LostMascot, MessageScreen } from '../design';
@@ -26,16 +27,16 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
         setHasSessionLoadFailed(false);
         const session = parseSession(await getSession(sessionCode));
 
-        // Une commande payée est verrouillée : pas de retour au menu
+        // A paid order is locked: no way back to the menu
         if (session.user_command?.has_refund) {
           navigate(`/session/${sessionCode}/confirmation`, { replace: true });
           return;
         }
 
-        // Tant que les commandes sont ouvertes, afficher la page de commande
+        // While the orders are open, show the order page
         const isOrderingOver = session.is_closed || session.is_ordered;
         if (!isOrderingOver) {
-          // Une personne arrivée par le lien de la session n'a pas encore de commande
+          // A person who came through the session link has no order yet
           if (!session.user_command) {
             await joinSession(sessionCode);
           }
@@ -44,7 +45,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
           return;
         }
 
-        // Une fois les commandes clôturées ou passées, le propriétaire gère la session depuis sa page, même sans items
+        // Once the orders are closed or placed, the owner manages the session from their page, even with no items
         const userHasItems = session.user_command?.items && session.user_command.items.length > 0;
 
         if (session.isMainUser || userHasItems) {
@@ -54,7 +55,7 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
         }
 
       } catch (error) {
-        console.error("❌ Erreur lors de la vérification du statut:", error);
+        console.error("❌ Error while checking the session status:", error);
         setHasSessionLoadFailed(true);
       } finally {
         setIsLoading(false);
@@ -76,18 +77,22 @@ export const SessionRouter: React.FC<SessionRouterProps> = ({ user }) => {
     return <OrderPage user={user} />;
   }
 
-  // Ce cas ne devrait pas arriver car on redirige, mais on retourne un loader au cas où
+  // Should not happen, because we redirect: show a loader just in case
   return <LoadingScreen testId="session-loading-screen" />;
 };
 
 const SessionErrorScreen: React.FC<{ sessionCode: string | undefined; onGoToStartPage: () => void }> = ({
   sessionCode,
   onGoToStartPage,
-}) => (
-  <MessageScreen
-    mascot={<LostMascot className="mx-auto h-40" />}
-    title={`Impossible d'ouvrir la session ${sessionCode}`}
-    text="Vérifiez le code ou réessayez plus tard."
-    onGoToStartPage={onGoToStartPage}
-  />
-);
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <MessageScreen
+      mascot={<LostMascot className="mx-auto h-40" />}
+      title={t("session.openFailure.title", { code: sessionCode })}
+      text={t("session.openFailure.text")}
+      onGoToStartPage={onGoToStartPage}
+    />
+  );
+};

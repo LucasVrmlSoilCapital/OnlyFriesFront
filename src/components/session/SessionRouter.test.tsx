@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SessionRouter } from "./SessionRouter";
 import { getSession, joinSession } from "../../api/sessions";
 import type { Mock } from "vitest";
-import { runTestsInFrench } from "../../testLanguage";
 
 vi.mock("../../api/sessions");
 vi.mock("../../pages/OrderPage", () => ({
@@ -25,15 +24,13 @@ const renderSessionPage = (sessionCode: string) => {
   return render(<SessionRouter user={{ id: "ada" }} />);
 };
 
-runTestsInFrench();
-
 describe("SessionRouter", () => {
   test("a session code the backend does not know shows an error, not the menu", async () => {
     (getSession as Mock).mockRejectedValue(new Error("Session not found"));
 
     renderSessionPage("WRONG1");
 
-    expect(await screen.findByText("Impossible d'ouvrir la session WRONG1")).toBeInTheDocument();
+    expect(await screen.findByText("Cannot open session WRONG1")).toBeInTheDocument();
     expect(screen.queryByText("Menu")).not.toBeInTheDocument();
   });
 
@@ -147,7 +144,7 @@ describe("SessionRouter", () => {
 
     expect(screen.getByTestId("session-loading-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
     expect(screen.getAllByTestId("fry")).toHaveLength(3);
-    expect(screen.queryByText(/Vérification/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Checking/)).not.toBeInTheDocument();
   });
 
   test("a session that cannot be opened shows the lost mascot on a yellow page, with what to do", async () => {
@@ -155,9 +152,9 @@ describe("SessionRouter", () => {
 
     renderSessionPage("WRONG1");
 
-    expect(await screen.findByRole("heading", { name: "Impossible d'ouvrir la session WRONG1" })).toBeInTheDocument();
-    expect(screen.getByText("Vérifiez le code ou réessayez plus tard.")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Bintje a perdu son chemin" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Cannot open session WRONG1" })).toBeInTheDocument();
+    expect(screen.getByText("Check the code or try again later.")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Bintje is lost" })).toBeInTheDocument();
     expect(screen.getByTestId("question-mark")).toHaveClass("motion-safe:animate-question-mark-tilt");
     expect(screen.getByTestId("message-screen")).toHaveClass("-mt-6", "pt-6", "flex-1", "bg-page");
   });
@@ -166,7 +163,7 @@ describe("SessionRouter", () => {
     (getSession as Mock).mockRejectedValue(new Error("Session not found"));
     renderSessionPage("WRONG1");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Retour à l'accueil" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back to the start page" }));
 
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });

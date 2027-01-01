@@ -153,6 +153,10 @@ export const fr: typeof en = {
 
   // session
   session: {
+    openFailure: {
+      title: "Impossible d'ouvrir la session {{code}}",
+      text: "Vérifiez le code ou réessayez plus tard.",
+    },
   },
 
   // order
