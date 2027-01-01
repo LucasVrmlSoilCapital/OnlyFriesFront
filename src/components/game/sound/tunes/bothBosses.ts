@@ -1,15 +1,51 @@
-import { GALLOP } from "./arrangements";
-import { BARON_TUNE } from "./baron";
-import { A4, A5, AS4, AS5, CS5, CS6, D5, D6, E5, F5, G5, REST } from "./notes";
-import { SPROUT_KING_TUNE } from "./sproutKing";
-import { Tune } from "./tune";
+import { ALARM, GALLOP } from "./arrangements";
+import { BARON_THEME } from "./baron";
+import { A3, A4, A5, AS4, AS5, CS4, CS5, CS6, D3, D5, D6, DS3, E5, F5, G5, GS3, REST } from "./notes";
+import { SPROUT_KING_THEME } from "./sproutKing";
+import { Bar, Tune } from "./tune";
 
-/** Le galop des deux boss, en ré mineur, à 136 temps par minute, avec la fanfare du Roi et la première phrase du menuet du Baron. */
+const BOTH_BOSSES_ALARM: Bar[] = [
+  {
+    chord: "Dm",
+    arrangement: ALARM,
+    melody: [
+      D3, REST, REST, REST, GS3, REST, REST, REST,
+      D3, REST, REST, REST, GS3, REST, REST, REST,
+    ],
+  },
+  {
+    chord: "Eb",
+    arrangement: ALARM,
+    melody: [
+      DS3, REST, REST, REST, A3, REST, REST, REST,
+      DS3, REST, REST, REST, A3, REST, REST, REST,
+    ],
+  },
+  {
+    chord: "Dm",
+    arrangement: ALARM,
+    melody: [
+      D3, REST, D3, REST, DS3, REST, DS3, REST,
+      D3, REST, D3, REST, DS3, REST, DS3, REST,
+    ],
+  },
+  {
+    chord: "A",
+    arrangement: ALARM,
+    melody: [
+      GS3, REST, A3, REST, GS3, REST, A3, REST,
+      CS4, REST, REST, REST, GS3, REST, REST, REST,
+    ],
+  },
+];
+
+/** Le galop des deux boss, en ré mineur, à 150 temps par minute : une longue alarme, puis la fanfare du Roi et la première phrase du menuet du Baron. */
 export const BOTH_BOSSES_TUNE: Tune = {
-  stepSeconds: 0.11,
+  stepSeconds: 0.1,
   arrangement: GALLOP,
   startsAtOnce: true,
   bars: [
+    ...BOTH_BOSSES_ALARM,
     {
       chord: "Dm",
       melody: [
@@ -38,7 +74,7 @@ export const BOTH_BOSSES_TUNE: Tune = {
         CS6, REST, A5, REST, E5, REST, CS5, REST,
       ],
     },
-    ...SPROUT_KING_TUNE.bars.slice(0, 2),
+    ...SPROUT_KING_THEME.slice(0, 2),
     {
       chord: "Dm",
       melody: [
@@ -53,7 +89,7 @@ export const BOTH_BOSSES_TUNE: Tune = {
         CS6, REST, REST, REST, A5, REST, REST, REST,
       ],
     },
-    ...BARON_TUNE.bars.slice(0, 4),
+    ...BARON_THEME.slice(0, 4),
     {
       chord: "Bb",
       melody: [

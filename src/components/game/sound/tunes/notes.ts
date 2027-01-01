@@ -1,4 +1,10 @@
 // Les notes de la mélodie, en hertz. « S » marque un dièse.
+export const D3 = 147;
+export const DS3 = 156;
+export const G3 = 196;
+export const GS3 = 208;
+export const A3 = 220;
+export const CS4 = 277;
 export const D4 = 294;
 export const E4 = 330;
 export const FS4 = 370;

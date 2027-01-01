@@ -1,5 +1,5 @@
 import { playVoice } from "./synth";
-import { B4, C5, D5, E5, G4 } from "./tunes/notes";
+import { B4, C5, E5, G3, G4 } from "./tunes/notes";
 import { openWebAudio } from "./webAudio";
 
 jest.mock("./synth", () => ({ playSound: jest.fn(), playVoice: jest.fn() }));
@@ -112,6 +112,6 @@ describe("the music in the browser", () => {
 
     audio.startMusic();
 
-    expect(melodyNotesBetween(0, 0.3)).toEqual([[0, D5]]);
+    expect(melodyNotesBetween(0, 0.3)).toEqual([[0, G3]]);
   });
 });

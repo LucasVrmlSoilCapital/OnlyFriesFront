@@ -46,3 +46,21 @@ export const GALLOP: Arrangement = {
   chordDurationInSteps: 2,
   ...PLUCKED_MELODY,
 };
+
+const ALARM_MELODY: Pick<Arrangement, "melodyInstruments" | "melodyDurationInSteps"> = {
+  melodyInstruments: [
+    { wave: "square", pitchRatio: 1, level: 0.7 },
+    { wave: "sawtooth", pitchRatio: 0.5, level: 0.8 },
+  ],
+  melodyDurationInSteps: 6,
+};
+
+/** L'alarme d'un boss : des sonneries graves et tenues sur une basse qui bat chaque demi-temps, sans accord. */
+export const ALARM: Arrangement = {
+  bass: { 0: "root", 2: "root", 4: "root", 6: "root", 8: "root", 10: "root", 12: "root", 14: "root" },
+  bassInstrument: BASS,
+  bassDurationInSteps: 2,
+  stepsWithChord: [],
+  chordDurationInSteps: 2,
+  ...ALARM_MELODY,
+};

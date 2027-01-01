@@ -64,7 +64,7 @@ const scheduleStep = (context: BaseAudioContext, output: AudioNode, tune: Tune, 
   };
 
   const { bass, bassInstrument, bassDurationInSteps, stepsWithChord, chordDurationInSteps, melodyInstruments, melodyDurationInSteps } =
-    tune.arrangement;
+    bar.arrangement ?? tune.arrangement;
   const { chord, ...bassPitches } = CHORDS[bar.chord];
   const bassNote = bass[stepInBar];
   if (bassNote !== undefined) {

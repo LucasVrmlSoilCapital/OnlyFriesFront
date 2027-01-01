@@ -18,6 +18,8 @@ export const CHORDS = {
 export interface Bar {
   chord: keyof typeof CHORDS;
   melody: number[];
+  /** Remplace l'arrangement de l'air le temps de cette mesure. */
+  arrangement?: Arrangement;
 }
 
 /** Un instrument : sa forme d'onde, sa hauteur par rapport à la note écrite et sa part du volume de la musique. */
