@@ -123,4 +123,4 @@ Cheated games and the full list go live with one migration, the merge of the fro
 2. Merge the front.
 3. Deploy `end_game`, `get_session_podium` and `get_full_scoreboard`.
 
-The three functions use the column `game_score.is_cheated`, so they fail when they are deployed before the migration. A front merged after the deploys shows `null.` before a cheated score. Until the deploys, a score that proves a cheat is refused as before, and the end screen has no button "Tout le classement".
+The three functions use the column `game_score.is_cheated`, so they fail when they are deployed before the migration. A front merged after the deploys shows `null.` before a cheated score. Until the deploys, a score that proves a cheat is refused as before, and the window of the button "Tout le classement" says that the scoreboard is not available.

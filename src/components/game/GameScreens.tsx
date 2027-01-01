@@ -67,8 +67,7 @@ export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...r
           <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
         </div>
         <div className="flex justify-center gap-tight">
-          {/* Demandé après l'envoi du score : le classement complet compte la partie qui finit. */}
-          {scoreboard.status !== "sending" && <FullScoreboard />}
+          <FullScoreboard isScoreSending={scoreboard.status === "sending"} />
           <Button onClick={onReplay} autoFocus>
             Rejouer
           </Button>

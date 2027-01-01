@@ -2,22 +2,31 @@ import { useEffect, useState } from "react";
 import { getFullScoreboard } from "../api/gameScores";
 import { ScoreLine } from "../types/gameScore";
 
-/** `null` tant que le serveur n'a pas donné le classement. */
-export const useFullScoreboard = (): ScoreLine[] | null => {
-  const [scoreLines, setScoreLines] = useState<ScoreLine[] | null>(null);
+export type FullScoreboardRead = { state: "loading" } | { state: "failed" } | { state: "loaded"; scoreLines: ScoreLine[] };
+
+/**
+ * Lit le classement complet au montage. Si le score est en cours d'envoi, attend la fin de l'envoi, pour que le classement
+ * compte ce score.
+ */
+export const useFullScoreboard = (isScoreSending: boolean): FullScoreboardRead => {
+  const [fullScoreboardRead, setFullScoreboardRead] = useState<FullScoreboardRead>({ state: "loading" });
 
   useEffect(() => {
+    if (isScoreSending) {
+      return;
+    }
+
     const fetchFullScoreboard = async () => {
       try {
-        setScoreLines(await getFullScoreboard());
+        setFullScoreboardRead({ state: "loaded", scoreLines: await getFullScoreboard() });
       } catch (err) {
-        // Le classement complet n'est qu'un plus : sans lui, l'écran de fin garde ses classements.
         console.error("Erreur lors de la récupération du classement complet:", err);
+        setFullScoreboardRead({ state: "failed" });
       }
     };
 
     fetchFullScoreboard();
-  }, []);
+  }, [isScoreSending]);
 
-  return scoreLines;
+  return fullScoreboardRead;
 };

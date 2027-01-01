@@ -914,8 +914,8 @@ describe("the full scoreboard of the end screen", () => {
     { rank: null, name: "Tony Hoare", accessoryIds: [], score: 9000, isMe: false },
   ];
 
-  const openFullScoreboard = async () => {
-    fireEvent.click(await screen.findByRole("button", { name: "Tout le classement" }));
+  const openFullScoreboard = () => {
+    fireEvent.click(screen.getByRole("button", { name: "Tout le classement" }));
 
     return screen.getByRole("dialog", { name: "Tout le classement" });
   };
@@ -925,9 +925,9 @@ describe("the full scoreboard of the end screen", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
 
-    const fullScoreboard = await openFullScoreboard();
+    const fullScoreboard = openFullScoreboard();
 
-    const lines = within(fullScoreboard).getAllByRole("listitem");
+    const lines = await within(fullScoreboard).findAllByRole("listitem");
     expect(lines).toHaveLength(9);
     expect(lines[0]).toHaveTextContent("1. Grace Hopper800");
     expect(drawnLayersOf(lines[0])).toEqual(["layer-head", "layer-crown"]);
@@ -936,11 +936,76 @@ describe("the full scoreboard of the end screen", () => {
     expect(lines[8]).toHaveTextContent("Tony HoareTricheur9000");
   });
 
+  test("the window shows a loader while the scoreboard is being read", () => {
+    jest.mocked(getFullScoreboard).mockReturnValue(new Promise(() => {}));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+
+    const fullScoreboard = openFullScoreboard();
+
+    expect(within(fullScoreboard).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+  });
+
+  test("the window says so when the scoreboard cannot be read", async () => {
+    jest.mocked(getFullScoreboard).mockRejectedValue(new Error("not found"));
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+
+    const fullScoreboard = openFullScoreboard();
+
+    expect(await within(fullScoreboard).findByRole("alert")).toHaveTextContent("Le classement n'est pas disponible");
+    expect(within(fullScoreboard).queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+  });
+
+  test("opened while the score is being sent, the window reads the scoreboard once the server has the score", async () => {
+    let answerTheScore = () => {};
+    jest.mocked(sendGameScore).mockReturnValue(new Promise((resolve) => (answerTheScore = () => resolve(scoreboards))));
+    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+    const fullScoreboard = openFullScoreboard();
+    expect(getFullScoreboard).not.toHaveBeenCalled();
+    expect(within(fullScoreboard).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+
+    await act(async () => answerTheScore());
+
+    expect(await within(fullScoreboard).findAllByRole("listitem")).toHaveLength(9);
+  });
+
+  test("with a refused score, the window reads the scoreboard", async () => {
+    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
+    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+    await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.");
+
+    const fullScoreboard = openFullScoreboard();
+
+    expect(await within(fullScoreboard).findAllByRole("listitem")).toHaveLength(9);
+  });
+
+  test("each opening of the window reads the scoreboard again", async () => {
+    jest
+      .mocked(getFullScoreboard)
+      .mockResolvedValueOnce([{ rank: 1, name: "Grace Hopper", accessoryIds: [], score: 800, isMe: false }])
+      .mockResolvedValue([{ rank: 1, name: "Linus Torvalds", accessoryIds: [], score: 900, isMe: false }]);
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+    loseAt840();
+    await screen.findByRole("region", { name: "Depuis toujours" });
+    const firstWindow = openFullScoreboard();
+    await within(firstWindow).findByRole("listitem");
+    fireEvent.click(within(firstWindow).getByRole("button", { name: "Fermer" }));
+
+    const secondWindow = openFullScoreboard();
+
+    expect(await within(secondWindow).findByRole("listitem")).toHaveTextContent("1. Linus Torvalds900");
+  });
+
   test("its button closes the full scoreboard, and the end screen stays", async () => {
     jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
-    const fullScoreboard = await openFullScoreboard();
+    const fullScoreboard = openFullScoreboard();
 
     fireEvent.click(within(fullScoreboard).getByRole("button", { name: "Fermer" }));
 
@@ -953,7 +1018,7 @@ describe("the full scoreboard of the end screen", () => {
     const onClose = jest.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
     loseAt840();
-    const fullScoreboard = await openFullScoreboard();
+    const fullScoreboard = openFullScoreboard();
 
     fireEvent.keyDown(fullScoreboard, { key: "Escape" });
 
@@ -961,36 +1026,20 @@ describe("the full scoreboard of the end screen", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  test("when the full scoreboard cannot be read, the end screen has no button for it and keeps its scoreboards", async () => {
-    jest.mocked(getFullScoreboard).mockRejectedValue(new Error("not found"));
-    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-
-    loseAt840();
-    await screen.findByRole("region", { name: "Depuis toujours" });
-    await act(async () => {
-      await jest.mocked(getFullScoreboard).mock.results[0].value.catch(() => {});
-    });
-
-    expect(screen.queryByRole("button", { name: "Tout le classement" })).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Cette session" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Rejouer" })).toBeInTheDocument();
-  });
-
-  test("a refused score still gets the button of the full scoreboard", async () => {
-    jest.mocked(sendGameScore).mockRejectedValue(new ScoreRefusedError());
-    jest.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
-    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-
-    loseAt840();
-
-    expect(await screen.findByRole("button", { name: "Tout le classement" })).toBeInTheDocument();
-  });
-
-  test("the full scoreboard is not read while the score is being sent", async () => {
+  test("the end screen has the button at once, while the score is being sent", () => {
     jest.mocked(sendGameScore).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
+
+    expect(screen.getByRole("button", { name: "Tout le classement" })).toBeInTheDocument();
+  });
+
+  test("the full scoreboard is not read until its window is opened", async () => {
+    render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
+
+    loseAt840();
+    await screen.findByRole("region", { name: "Depuis toujours" });
 
     expect(getFullScoreboard).not.toHaveBeenCalled();
   });
