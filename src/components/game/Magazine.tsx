@@ -1,6 +1,7 @@
 import React from "react";
 import { WeaponKind } from "../../game";
 import { STICKER_CLASSES } from "../design/stickerClasses";
+import { ForkPackDrawing } from "./ForkPackDrawing";
 import { KetchupPotDrawing } from "./KetchupPotDrawing";
 import { GameStats } from "./stats";
 import { upgradeName } from "./upgradeTexts";
@@ -15,7 +16,7 @@ const COUNT_MIN_WIDTH_CLASSES = "min-w-[calc(var(--magazine-height)*2/3)]";
 
 type MagazineProps = Pick<GameStats, "shotsLeft" | "reloadPercent"> & {
   magazineSize: number;
-  /** L'arme qui tire du pot, `null` tant que la mascotte tire le ketchup. */
+  /** L'arme qui tire avec un chargeur, `null` tant que la mascotte tire le ketchup. */
   weapon: Exclude<WeaponKind, "fricadelle"> | null;
 };
 
@@ -50,7 +51,7 @@ export const Magazine: React.FC<MagazineProps> = ({ shotsLeft, reloadPercent, ma
         aria-valuetext={isReloading ? "Recharge en cours" : undefined}
         className="block"
       >
-        <KetchupPotDrawing level={level} weapon={weapon} />
+        {weapon === "picAFrites" ? <ForkPackDrawing level={level} /> : <KetchupPotDrawing level={level} />}
       </span>
     </div>
   );

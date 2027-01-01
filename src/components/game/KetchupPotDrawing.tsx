@@ -4,17 +4,12 @@ import { PALETTE } from "./draw/pen";
 // Le corps du pot, sous son bec : son niveau y monte et y descend.
 const BODY = "M30 40H70Q94 44 94 68V126Q94 146 74 146H26Q6 146 6 126V68Q6 44 30 40Z";
 
-// La fourchette à frites, debout sur l'étiquette du pot.
-const FRY_FORK = "M46 124L43 98L40 74H47L49 92H51L53 74H60L57 98L54 124Z";
-
 interface KetchupPotDrawingProps {
   /** Entre 0 et 1 : la part du pot qui est pleine. */
   level: number;
-  /** L'arme qui tire du pot, `null` tant que la mascotte tire le ketchup. */
-  weapon: "picAFrites" | null;
 }
 
-export const KetchupPotDrawing: React.FC<KetchupPotDrawingProps> = ({ level, weapon }) => {
+export const KetchupPotDrawing: React.FC<KetchupPotDrawingProps> = ({ level }) => {
   const bodyId = useId();
 
   return (
@@ -39,14 +34,8 @@ export const KetchupPotDrawing: React.FC<KetchupPotDrawingProps> = ({ level, wea
       </g>
       <path d={BODY} fill="none" />
       <circle cx="50" cy="100" r="21" fill={PALETTE.block} />
-      {weapon === "picAFrites" ? (
-        <path data-testid="pot-label-fork" d={FRY_FORK} fill={PALETTE.cone} strokeWidth="3" transform="rotate(25 50 99)" />
-      ) : (
-        <>
-          <circle cx="50" cy="103" r="11" fill={PALETTE.ketchup} strokeWidth="3" />
-          <path d="M43 92l7 4l7 -4M50 96v-7" fill="none" stroke={PALETTE.leaf} strokeWidth="4" strokeLinecap="round" />
-        </>
-      )}
+      <circle cx="50" cy="103" r="11" fill={PALETTE.ketchup} strokeWidth="3" />
+      <path d="M43 92l7 4l7 -4M50 96v-7" fill="none" stroke={PALETTE.leaf} strokeWidth="4" strokeLinecap="round" />
     </svg>
   );
 };

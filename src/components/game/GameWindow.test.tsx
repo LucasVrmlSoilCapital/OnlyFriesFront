@@ -125,6 +125,15 @@ vi.mock("./GameStage", () => ({
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 6, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockPicAFritesOnly, pickleReturnSeconds: 0 })}>
         prendre le pic à frites
       </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 6, burgers: 2, boosts: [], bosses: [], shotsLeft: 24, reloadPercent: null, upgrades: mockPicAFritesOnly, pickleReturnSeconds: 0 })}>
+        remplir le paquet de fourchettes
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 6, burgers: 2, boosts: [], bosses: [], shotsLeft: 12, reloadPercent: null, upgrades: mockPicAFritesOnly, pickleReturnSeconds: 0 })}>
+        vider la moitié du paquet de fourchettes
+      </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 6, burgers: 2, boosts: [], bosses: [], shotsLeft: 6, reloadPercent: 50, upgrades: mockPicAFritesOnly, pickleReturnSeconds: 0 })}>
+        recharger le paquet de fourchettes à moitié
+      </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 6, burgers: 2, boosts: [], bosses: [], shotsLeft: 18, reloadPercent: null, upgrades: mockFricadelleAndPotUpgrades, pickleReturnSeconds: 0 })}>
         prendre la fricadelle
       </button>
@@ -561,14 +570,44 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.75)" });
   });
 
-  test("the pot shows the Pic à frites once it is held", () => {
+  test("a pack of forks takes the place of the pot once she holds the Pic à frites", () => {
     render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le pic à frites" }));
 
     expect(screen.getByRole("meter", { name: "Pic à frites" })).toHaveAttribute("aria-valuenow", "18");
-    expect(screen.getByTestId("pot-label-fork")).toBeInTheDocument();
+    expect(screen.getAllByTestId("fork-in-pack")).not.toHaveLength(0);
+    expect(screen.queryByTestId("ketchup-level")).not.toBeInTheDocument();
+  });
+
+  test("a full pack holds 6 forks", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "remplir le paquet de fourchettes" }));
+
+    expect(screen.getAllByTestId("fork-in-pack")).toHaveLength(6);
+  });
+
+  test("a half empty pack holds half of its forks", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "vider la moitié du paquet de fourchettes" }));
+
+    expect(screen.getAllByTestId("fork-in-pack")).toHaveLength(3);
+  });
+
+  test("during a reload the pack fills up from the forks left", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "recharger le paquet de fourchettes à moitié" }));
+
+    // De 6 tirs sur 24, la moitié du chemin vers le paquet plein : un peu moins de 4 fourchettes sur 6, donc 4.
+    expect(screen.getAllByTestId("fork-in-pack")).toHaveLength(4);
+    expect(screen.getByTestId("magazine")).toHaveTextContent("Recharge…");
   });
 
   test("during a reload the pot fills up from the shots left, and says it reloads", () => {
