@@ -3,15 +3,25 @@ import { nextRandom } from "./random";
 import { GameState, StepResult, UpgradeKind, WeaponKind } from "./state";
 import { tickDown } from "./tickDown";
 
-export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili", "picAFrites"];
+export const UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "blast", "sprint", "bigPot", "salt", "doubleSauce", "pickle", "tartare", "piliPili", "picAFrites", "fricadelle"];
 
-const WEAPON_KINDS: WeaponKind[] = ["picAFrites"];
+const WEAPON_KINDS: WeaponKind[] = ["picAFrites", "fricadelle"];
+
+// Les cartes qui agissent sur le pot de ketchup ou sur ses giclées.
+const POT_UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "bigPot", "salt"];
 
 export const isWeapon = (kind: UpgradeKind): kind is WeaponKind => (WEAPON_KINDS as UpgradeKind[]).includes(kind);
 
 /** `null` tant que la mascotte tire le ketchup. */
 export const heldWeapon = (upgrades: GameState["upgrades"]): WeaponKind | null =>
   WEAPON_KINDS.find((kind) => upgrades[kind] > 0) ?? null;
+
+/** La mascotte qui tient la fricadelle n'a plus de pot. */
+export const hasPot = (upgrades: GameState["upgrades"]): boolean => heldWeapon(upgrades) !== "fricadelle";
+
+/** Vrai pour une carte du pot, qui ne fait rien à une mascotte sans pot. */
+export const isIdleUpgrade = (kind: UpgradeKind, upgrades: GameState["upgrades"]): boolean =>
+  !hasPot(upgrades) && POT_UPGRADE_KINDS.includes(kind);
 
 export const isAwaitingUpgrade = ({ isOver, upgradeOfferTicks }: GameState): boolean => !isOver && upgradeOfferTicks === 0;
 
@@ -128,5 +138,5 @@ const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): b
     return false;
   }
 
-  return upgrades[kind] < UPGRADES.highestLevels[kind];
+  return !isIdleUpgrade(kind, upgrades) && upgrades[kind] < UPGRADES.highestLevels[kind];
 };

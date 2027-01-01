@@ -32,7 +32,7 @@ export interface TickInput {
 }
 
 /** Une arme qui remplace la giclée de ketchup jusqu'à la fin de la partie. */
-export type WeaponKind = "picAFrites";
+export type WeaponKind = "picAFrites" | "fricadelle";
 
 /** Une carte proposée après un boss battu : une amélioration ou une arme. */
 export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili" | WeaponKind;

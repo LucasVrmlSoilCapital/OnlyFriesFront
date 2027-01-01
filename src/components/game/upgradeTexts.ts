@@ -1,4 +1,4 @@
-import { BOOSTS, GameState, KETCHUP, ketchupPotSize, SPRINT, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
+import { BOOSTS, GameState, isIdleUpgrade, KETCHUP, ketchupPotSize, SPRINT, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
 import { GameStats } from "./stats";
 
 const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
@@ -12,6 +12,7 @@ const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
   tartare: ["Tartare"],
   piliPili: ["Pili-pili"],
   picAFrites: ["Pic à frites"],
+  fricadelle: ["Fricadelle"],
 };
 
 /** Le nom d'une amélioration au niveau `level`, à partir de 1. */
@@ -46,6 +47,8 @@ export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]
       return `Le sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s au lieu de ${secondsText(SPRINT.refillTicks)} s`;
     case "picAFrites":
       return `Remplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
+    case "fricadelle":
+      return `Remplace le ketchup : la fricadelle fait ${UPGRADES.fricadelle.damage} dégâts à l'aller et ${UPGRADES.fricadelle.damage} au retour, mais vous la relancez seulement quand elle est revenue`;
   }
 };
 
@@ -54,6 +57,10 @@ export const heldUpgradeSummary = (
   kind: UpgradeKind,
   { upgrades, pickleReturnSeconds }: Pick<GameStats, "upgrades" | "pickleReturnSeconds">,
 ): string | null => {
+  if (isIdleUpgrade(kind, upgrades)) {
+    return "sans effet avec la Fricadelle";
+  }
+
   switch (kind) {
     case "bigPot":
       return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
@@ -71,6 +78,8 @@ export const heldUpgradeSummary = (
       return `le sprint brûle les légumes, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s`;
     case "picAFrites":
       return `traverse les légumes, mais tire ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
+    case "fricadelle":
+      return `${UPGRADES.fricadelle.damage} dégâts à l'aller et ${UPGRADES.fricadelle.damage} au retour, mais un seul lancer à la fois`;
     case "multiShot":
     case "blast":
     case "sprint":
