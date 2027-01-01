@@ -348,6 +348,8 @@ export const DROPS = {
   mayoChance: 0.03,
   samuraiChance: 0.03,
   friesVitamins: 20,
+  // Le temps que des frites restent sur la place avant de disparaître.
+  friesLastingTicks: 30 * TICKS_PER_SECOND,
 };
 
 // Une partie qui dépasse ce rythme depuis son début est marquée comme trichée. Des bots qui ne peuvent pas mourir l'atteignent à peine.

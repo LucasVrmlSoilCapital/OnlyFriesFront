@@ -1,6 +1,6 @@
 import { DROPS, ENEMIES, KETCHUP, PLAYER } from "./config";
-import { Drop, GameState, Point } from "./state";
-import { addDrop, addEnemy, gameWithPlayerAt, IDLE, play } from "./testGames";
+import { Drop, EnemyKind, GameState, Point } from "./state";
+import { addDrop, addEnemy, gameAwaitingOffer, gameWithPlayerAt, IDLE, play } from "./testGames";
 
 const center = { x: 500, y: 500 };
 
@@ -19,6 +19,22 @@ const dropsOverSeeds = (seedCount: number): Drop[] => {
   const seeds = Array.from({ length: seedCount }, (_, index) => index + 1);
 
   return seeds.flatMap((seed) => shootLastHit({ ...start, randomState: seed }, position).state.drops);
+};
+
+// La partie au tick où ce légume, déjà sans vie, tombe et lâche des frites loin de la mascotte, sans vague à venir
+// avant longtemps.
+const gameWithFriesDroppedBy = (kind: EnemyKind): GameState => {
+  const start = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 100_000 }, kind, { x: 800, y: 500 });
+  const gameWithDefeatedEnemy = { ...start, enemies: [{ ...start.enemies[0], health: 0 }] };
+
+  for (let seed = 1; seed <= 100; seed++) {
+    const { state } = play({ ...gameWithDefeatedEnemy, randomState: seed }, 1);
+    if (state.drops.some((drop) => drop.kind === "fries")) {
+      return state;
+    }
+  }
+
+  throw new Error("aucune graine ne fait tomber de frites");
 };
 
 describe("beaten enemies", () => {
@@ -81,6 +97,44 @@ describe("drops", () => {
     const { state } = play(game, 1);
 
     expect(state.player.vitamins).toBe(0);
+  });
+
+  test("fries left on the map vanish once their time is up", () => {
+    const game = gameWithFriesDroppedBy("carrot");
+
+    const gameBeforeTimeIsUp = play(game, DROPS.friesLastingTicks - 1).state;
+    const gameOnceTimeIsUp = play(gameBeforeTimeIsUp, 1).state;
+
+    expect(gameBeforeTimeIsUp.drops.map((drop) => drop.kind)).toEqual(["fries"]);
+    expect(gameOnceTimeIsUp.drops).toEqual([]);
+  });
+
+  test("the fries of a beaten boss stay as long as those of any other vegetable", () => {
+    const game = gameWithFriesDroppedBy("sprout");
+
+    const [fries] = game.drops;
+
+    expect(fries.ticksLeft).toBe(DROPS.friesLastingTicks);
+  });
+
+  test("a burger, a mayo and a samurai sauce left on the map stay until picked up", () => {
+    const start = { ...gameWithPlayerAt(center), ticksBeforeNextWave: 100_000 };
+    const withBurger = addDrop(start, "burger", { x: 800, y: 500 });
+    const withMayo = addDrop(withBurger, "mayo", { x: 800, y: 600 });
+    const game = addDrop(withMayo, "samurai", { x: 800, y: 700 });
+
+    const { state } = play(game, DROPS.friesLastingTicks + 1);
+
+    expect(state.drops.map((drop) => drop.kind)).toEqual(["burger", "mayo", "samurai"]);
+  });
+
+  test("the time of fries stops while the game waits for the choice of an upgrade", () => {
+    const withFries = addDrop(gameWithPlayerAt(center), "fries", { x: 800, y: 500 });
+    const game = gameAwaitingOffer(withFries, ["multiShot"]);
+
+    const { state } = play(game, DROPS.friesLastingTicks + 1);
+
+    expect(state.drops).toEqual(game.drops);
   });
 
   test("picking up a burger adds a grenade", () => {

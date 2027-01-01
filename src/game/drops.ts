@@ -3,6 +3,19 @@ import { DROPS, ENEMIES, PLAYER } from "./config";
 import { circlesTouch } from "./geometry";
 import { nextRandom } from "./random";
 import { BoostKind, Drop, DropKind, GameEvent, GameState, Player, StepResult } from "./state";
+import { tickDown } from "./tickDown";
+
+export const createDrop = ({ id, kind, position }: Omit<Drop, "ticksLeft">): Drop => {
+  const ticksLeft = kind === "fries" ? DROPS.friesLastingTicks : null;
+
+  return { id, kind, position, ticksLeft };
+};
+
+export const wearOffDrops = (state: GameState): StepResult => {
+  const drops = state.drops.map(ageDrop).filter((drop) => drop.ticksLeft !== 0);
+
+  return { state: { ...state, drops }, events: [] };
+};
 
 export const removeDefeatedEnemies = (state: GameState): StepResult => {
   let { randomState, nextId, cholesterolScore } = state;
@@ -19,7 +32,7 @@ export const removeDefeatedEnemies = (state: GameState): StepResult => {
     randomState = roll.randomState;
     const dropKind = isBoss ? sureDropFor(roll.value) : dropKindFor(roll.value);
     if (dropKind !== null) {
-      drops.push({ id: nextId++, kind: dropKind, position });
+      drops.push(createDrop({ id: nextId++, kind: dropKind, position }));
     }
   }
 
@@ -49,6 +62,9 @@ export const pickUpDrops = (state: GameState): StepResult => {
 
   return { state: { ...state, player, boostTicks, drops }, events };
 };
+
+const ageDrop = (drop: Drop): Drop =>
+  drop.ticksLeft === null ? drop : { ...drop, ticksLeft: tickDown(drop.ticksLeft) };
 
 // Les chances se suivent sur l'intervalle de 0 à 1 : un tirage au-delà de leur somme ne lâche rien.
 const DROP_CHANCES: { kind: DropKind; chance: number }[] = [

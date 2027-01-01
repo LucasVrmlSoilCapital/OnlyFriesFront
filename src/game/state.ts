@@ -341,6 +341,8 @@ export interface Drop {
   id: number;
   kind: DropKind;
   position: Point;
+  /** Les ticks avant que l'objet disparaisse, `null` quand il reste jusqu'à ce qu'on le ramasse. */
+  ticksLeft: number | null;
 }
 
 /**

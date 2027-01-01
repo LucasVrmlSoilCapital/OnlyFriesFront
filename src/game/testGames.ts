@@ -1,5 +1,6 @@
 import { WAVES } from "./config";
 import { createGame } from "./createGame";
+import { createDrop } from "./drops";
 import { createEnemy } from "./enemies";
 import { stepGame } from "./stepGame";
 import { DropKind, EnemyKind, GameEvent, GameState, Point, StepResult, TickInput, UpgradeKind } from "./state";
@@ -24,7 +25,7 @@ export const addEnemy = (game: GameState, kind: EnemyKind, position: Point): Gam
 };
 
 export const addDrop = (game: GameState, kind: DropKind, position: Point): GameState => {
-  const drop = { id: game.nextId, kind, position };
+  const drop = createDrop({ id: game.nextId, kind, position });
 
   return { ...game, nextId: game.nextId + 1, drops: [...game.drops, drop] };
 };

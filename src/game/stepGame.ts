@@ -5,7 +5,7 @@ import { flyBurgers, throwBurger } from "./burgers";
 import { unleashDefeatPowers } from "./defeatPowers";
 import { throwFireBalls } from "./fireBalls";
 import { burnInFireTrails, dissipateFireTrails, layFireTrails } from "./fireTrails";
-import { pickUpDrops, removeDefeatedEnemies } from "./drops";
+import { pickUpDrops, removeDefeatedEnemies, wearOffDrops } from "./drops";
 import { fireGuns, moveEnemies } from "./enemies";
 import { callGuard } from "./guard";
 import { moveOnionClouds, releaseOnionClouds } from "./onionClouds";
@@ -65,6 +65,9 @@ const TICK_PHASES: TickPhase[] = [
   releaseOnionClouds,
   // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
   offerUpgrade,
+  // Avant que les vaincus quittent la partie : des frites tombées pendant ce tick gardent toute leur durée pour les
+  // ticks suivants.
+  wearOffDrops,
   removeDefeatedEnemies,
   // Avant le ramassage : un bonus pris pendant ce tick garde toute sa durée pour les ticks suivants.
   wearOffBoosts,
