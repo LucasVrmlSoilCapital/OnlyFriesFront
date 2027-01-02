@@ -4,7 +4,7 @@ import { drawFields } from "./fields";
 import { ISO_SCALE, toView } from "../projection";
 import { drawRailway, drawTrain } from "./railway";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
-import { SpriteBox, SpriteCache } from "./spriteCache";
+import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 
 // La couleur du trottoir autour de la place.
@@ -99,7 +99,7 @@ export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number)
   // Le train d'abord : la friterie le cache en partie.
   drawTrain(ctx, spriteCache, frame);
   // La friterie et les panneaux ne bougent pas : une image de chacun est gardée.
-  spriteCache.draw(ctx, { key: "stand", box: STAND_BOX, paint: drawStand }, { x: 0, y: 0, isMirrored: false });
+  spriteCache.draw(ctx, keptStand(), { x: 0, y: 0, isMirrored: false });
   drawGarland(ctx, frame);
   drawPennants(ctx, frame);
   drawSteam(ctx, frame);
@@ -107,7 +107,10 @@ export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number)
 };
 
 /** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
-export const drawProp = (ctx: Ctx, spriteCache: SpriteCache, { kind, position, radius }: Prop, frame: number) => {
+export const drawProp = (ctx: Ctx, spriteCache: SpriteCache, prop: Prop, frame: number) =>
+  spriteCache.draw(ctx, keptProp(prop, frame), { ...toView(prop.position), isMirrored: false });
+
+const keptProp = ({ kind, position, radius }: Prop, frame: number): KeptDrawing => {
   const width = radius * FLOOR_RADIUS;
   const sauce = position.x < MAP.width / 2 ? "KETCHUP" : "MAYO";
   const { box, loopTicks } = PROP_PICTURES[kind];
@@ -129,16 +132,30 @@ export const drawProp = (ctx: Ctx, spriteCache: SpriteCache, { kind, position, r
     }
   };
 
-  spriteCache.draw(ctx, { key, box, paint }, { ...toView(position), isMirrored: false });
+  return { key, box, paint };
 };
 
-const drawKeptBoard = (ctx: Ctx, spriteCache: SpriteCache, board: Board) => {
-  const { position, lines } = board;
+const keptStand = (): KeptDrawing => ({ key: "stand", box: STAND_BOX, paint: drawStand });
+
+const drawKeptBoard = (ctx: Ctx, spriteCache: SpriteCache, board: Board) =>
+  spriteCache.draw(ctx, keptBoard(board), { ...toView(board.position), isMirrored: false });
+
+const keptBoard = (board: Board): KeptDrawing => {
   const atOrigin = { ...board, position: { x: 0, y: 0 } };
-  const sprite = { key: lines.join(" "), box: boardBox(board), paint: (spriteCtx: Ctx) => drawBoard(spriteCtx, atOrigin) };
 
-  spriteCache.draw(ctx, sprite, { ...toView(position), isMirrored: false });
+  return { key: board.lines.join(" "), box: boardBox(board), paint: (ctx) => drawBoard(ctx, atOrigin) };
 };
+
+/** La friterie, les panneaux et les décors de la place dans chacune de leurs poses, pour les tracer d'avance. */
+export const sceneryDrawings = (): KeptDrawing[] => [
+  keptStand(),
+  ...BOARDS.map(keptBoard),
+  ...MAP.props.flatMap((prop) => {
+    const poseCount = Math.max(1, Math.ceil(PROP_PICTURES[prop.kind].loopTicks / PROP_TICKS_PER_POSE));
+
+    return Array.from({ length: poseCount }, (_, index) => keptProp(prop, index * PROP_TICKS_PER_POSE));
+  }),
+];
 
 // Le panneau penche avec son bord : sa droite monte ou descend de la moitié de sa largeur.
 const boardBox = ({ width, edge }: Board): SpriteBox => {

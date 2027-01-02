@@ -1,6 +1,6 @@
 import { EnemyKind } from "../../../game";
 import { EnemyFace } from "../scene";
-import { SpriteBox, SpriteCache } from "./spriteCache";
+import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawBlob, drawLimb, drawShape, ellipse, fillShape, INK, PALETTE, star, strokeShape, withTransform, SHADOW } from "./pen";
 
 export interface VegetablePose {
@@ -85,7 +85,10 @@ export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) =>
 };
 
 /** Comme `drawVegetable`, avec une image gardée d'une pose à l'autre : pour une foule. */
-export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: EnemyKind, pose: VegetablePose) => {
+export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: EnemyKind, pose: VegetablePose) =>
+  spriteCache.draw(ctx, keptVegetable(kind, pose), { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
+
+const keptVegetable = (kind: EnemyKind, pose: VegetablePose): KeptDrawing => {
   const { face, isWalking, isStuck, isSwollen, lostLayers, isThrowing } = pose;
   const time = timeOf(pose) % LOOP_TICKS;
   const poseTime = time - (time % TICKS_PER_POSE);
@@ -94,7 +97,15 @@ export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: Enem
   // Le dessin tourné vers la gauche est le miroir de l'autre : une seule image sert aux deux.
   const paint = (spriteCtx: Ctx) => drawVegetable(spriteCtx, kind, { ...pose, x: 0, y: 0, facing: 1, frame: poseTime, seed: 0 });
 
-  spriteCache.draw(ctx, { key, standInGroup: appearance, box: VEGETABLES[kind].box, paint }, { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
+  return { key, standInGroup: appearance, box: VEGETABLES[kind].box, paint };
+};
+
+/** Les poses de la marche de chaque légume, pour les tracer d'avance. */
+export const walkingVegetableDrawings = (): KeptDrawing[] => {
+  const walking: VegetablePose = { x: 0, y: 0, face: "angry", facing: 1, frame: 0, seed: 0, isWalking: true, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false };
+  const frames = Array.from({ length: LOOP_TICKS / TICKS_PER_POSE }, (_, index) => index * TICKS_PER_POSE);
+
+  return (Object.keys(VEGETABLES) as EnemyKind[]).flatMap((kind) => frames.map((frame) => keptVegetable(kind, { ...walking, frame })));
 };
 
 /** La hauteur du haut du dessin d'un légume, mesurée depuis ses pieds : une marque posée là passe au-dessus de sa tête. */

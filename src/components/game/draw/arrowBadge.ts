@@ -1,6 +1,7 @@
+import { ENEMIES, EnemyKind } from "../../../game";
 import { Arrow } from "../arrows";
 import { Ctx, drawShape, ellipse, PALETTE, polygon, strokeShape, withTransform } from "./pen";
-import { SpriteCache } from "./spriteCache";
+import { KeptDrawing, SpriteCache } from "./spriteCache";
 import { drawVegetable } from "./vegetables";
 
 const BADGE_RADIUS = 22;
@@ -11,13 +12,16 @@ const BOSS_HEAD_SCALE = 0.25;
 // Le petit pois est bien plus petit que les autres : sans grossissement, son médaillon paraît vide.
 const PEA_HEAD_SCALE = 0.55;
 
+// De combien de pixels le médaillon d'un boss bat, en plus et en moins.
+const BOSS_BADGE_PULSE = 3;
+
 // Le trait du médaillon déborde de son cercle, plus large pour un boss.
 const BADGE_MARGIN = 3;
 
 /** Un médaillon avec la tête du légume, et une pointe tournée vers l'ennemi. */
 export const drawArrow = (ctx: Ctx, spriteCache: SpriteCache, { x, y, angle, kind, isBoss }: Arrow, frame: number) => {
   // En pixels entiers : un médaillon de boss, qui bat, n'a ainsi que quelques tailles à garder.
-  const radius = isBoss ? Math.round(BOSS_BADGE_RADIUS + Math.sin(frame * 0.2) * 3) : BADGE_RADIUS;
+  const radius = isBoss ? Math.round(BOSS_BADGE_RADIUS + Math.sin(frame * 0.2) * BOSS_BADGE_PULSE) : BADGE_RADIUS;
 
   withTransform(
     ctx,
@@ -32,11 +36,26 @@ export const drawArrow = (ctx: Ctx, spriteCache: SpriteCache, { x, y, angle, kin
   );
 
   // Découper la tête du légume à chaque image coûte trop cher à la carte graphique quand les flèches sont nombreuses.
-  const reach = radius + BADGE_MARGIN;
-  const box = { left: -reach, right: reach, top: -reach, bottom: reach };
-  const paint = (spriteCtx: Ctx) => drawBadge(spriteCtx, { kind, isBoss, radius });
-  spriteCache.draw(ctx, { key: `arrow ${kind} ${radius}`, box, paint }, { x, y, isMirrored: false });
+  spriteCache.draw(ctx, keptBadge({ kind, isBoss, radius }), { x, y, isMirrored: false });
 };
+
+const keptBadge = (badge: Pick<Arrow, "kind" | "isBoss"> & { radius: number }): KeptDrawing => {
+  const reach = badge.radius + BADGE_MARGIN;
+  const box = { left: -reach, right: reach, top: -reach, bottom: reach };
+
+  return { key: `arrow ${badge.kind} ${badge.radius}`, box, paint: (ctx) => drawBadge(ctx, badge) };
+};
+
+/** Les médaillons de chaque légume, à toutes leurs tailles, pour les tracer d'avance. */
+export const badgeDrawings = (): KeptDrawing[] =>
+  (Object.keys(ENEMIES) as EnemyKind[]).flatMap((kind) => {
+    const { isBoss } = ENEMIES[kind];
+    const radii = isBoss
+      ? Array.from({ length: 2 * BOSS_BADGE_PULSE + 1 }, (_, index) => BOSS_BADGE_RADIUS - BOSS_BADGE_PULSE + index)
+      : [BADGE_RADIUS];
+
+    return radii.map((radius) => keptBadge({ kind, isBoss, radius }));
+  });
 
 // Le centre du médaillon est en (0, 0).
 const drawBadge = (ctx: Ctx, { kind, isBoss, radius }: Pick<Arrow, "kind" | "isBoss"> & { radius: number }) => {

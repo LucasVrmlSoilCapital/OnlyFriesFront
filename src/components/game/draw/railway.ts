@@ -2,7 +2,7 @@
 import { toView } from "../projection";
 import { TRAIN_LENGTH, trainHeadAt } from "../train";
 import { Ctx, drawShape, ellipse, fillShape, noise, PALETTE, roundedBox, strokeShape, withTransform } from "./pen";
-import { SpriteCache } from "./spriteCache";
+import { KeptDrawing, SpriteCache } from "./spriteCache";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
 
 const LINE = 2.5;
@@ -40,11 +40,18 @@ export const drawTrain = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => 
   // La locomotive et les wagons gardent leur image. La fumée et les patates bougent : elles sont redessinées à
   // chaque fois. L'ordre va du plus loin au plus près.
   const place = { ...trainAnchor(head), isMirrored: false };
-  spriteCache.draw(ctx, { key: "locomotive", box: LOCOMOTIVE_BOX, paint: paintFromHead(drawLocomotive) }, place);
+  spriteCache.draw(ctx, keptLocomotive(), place);
   drawSmoke(ctx, head, frame);
   drawPotatoes(ctx, head + 250, frame);
-  spriteCache.draw(ctx, { key: "wagons", box: WAGONS_BOX, paint: paintFromHead(drawWagons) }, place);
+  spriteCache.draw(ctx, keptWagons(), place);
 };
+
+const keptLocomotive = (): KeptDrawing => ({ key: "locomotive", box: LOCOMOTIVE_BOX, paint: paintFromHead(drawLocomotive) });
+
+const keptWagons = (): KeptDrawing => ({ key: "wagons", box: WAGONS_BOX, paint: paintFromHead(drawWagons) });
+
+/** Les deux parties du train, pour les tracer d'avance. */
+export const trainDrawings = (): KeptDrawing[] => [keptLocomotive(), keptWagons()];
 
 const drawTrack = (ctx: Ctx) => {
   const { fromX, toX, fromY, toY } = TRACK;
