@@ -11,4 +11,4 @@ export const BOSS_TEXT_KEYS = {
 } as const satisfies Record<BossKind, Record<string, ParseKeys>>;
 
 /** The key of what the banner announces when these bosses arrive. */
-export const arrivalKeyOf = (bosses: BossKind[]) => (bosses.length > 1 ? "game.bosses.duoArrival" : BOSS_TEXT_KEYS[bosses[0]].arrivalKey);
+export const arrivalKeyOf = (bosses: BossKind[]): ParseKeys => (bosses.length > 1 ? "game.bosses.duoArrival" : BOSS_TEXT_KEYS[bosses[0]].arrivalKey);

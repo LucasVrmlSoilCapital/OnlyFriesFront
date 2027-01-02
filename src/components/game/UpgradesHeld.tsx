@@ -13,14 +13,14 @@ export const UpgradesHeld: React.FC<Pick<GameStats, "upgrades" | "pickleReturnSe
   }
 
   return (
-    <ul aria-label={t("game.upgradesHeld.label")} className={`pointer-events-none absolute left-between flex flex-col items-start gap-tight font-display ${isAboveBossBars ? "bottom-20" : "bottom-between"}`}>
+    <ul aria-label={t("game.upgradesHeld.label")} className={`pointer-events-none absolute left-between flex flex-col items-start gap-tight font-display max-sm:hidden ${isAboveBossBars ? "bottom-20" : "bottom-between"}`}>
       {heldKinds.map((kind) => {
         const name = upgradeName(kind, upgrades[kind], upgrades);
         const summary = heldUpgradeSummary(kind, { upgrades, pickleReturnSeconds });
 
         return (
           <li key={kind} className="rounded-sticker border-line border-ink bg-paper px-inside shadow-hard-sm">
-            {summary ? t("game.upgradesHeld.line", { name, summary }) : name}
+            {summary ? t("game.upgradesHeld.nameWithSummary", { name, summary }) : name}
           </li>
         );
       })}

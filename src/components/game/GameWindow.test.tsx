@@ -101,6 +101,9 @@ vi.mock("./GameStage", () => ({
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], bosses: mockWoundedBossAlone, upgrades: mockNoUpgrades })}>
         affronter le boss
       </button>
+      <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 5, burgers: 2, boosts: [], bosses: mockWoundedBossAlone, upgrades: mockPickleOnly, pickleReturnSeconds: 0 })}>
+        affronter le boss avec le cornichon
+      </button>
       <button onClick={() => onStats({ vitamins: 0, score: 0, wave: 15, burgers: 2, boosts: [], bosses: mockWoundedDuo, upgrades: mockNoUpgrades })}>
         affronter le duo
       </button>
@@ -503,7 +506,7 @@ describe("GameWindow", () => {
     expect(await screen.findByText("Arrows or WASD: move")).toBeInTheDocument();
   });
 
-  test("with a layout that moves on neither, the help names both", async () => {
+  test("the help names ZQSD and WASD when the keyboard has neither on the move keys", async () => {
     givenKeyboardLayout({ KeyW: ",", KeyA: "a", KeyS: "o", KeyD: "e" });
 
     await act(async () => {
@@ -904,6 +907,15 @@ describe("GameWindow", () => {
     fireEvent.click(screen.getByRole("button", { name: "améliorer la mascotte" }));
 
     expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByRole("list", { name: "Upgrades" }));
+  });
+
+  test("while a boss fights, the upgrades held stay above its life bar", () => {
+    render(<GameWindow onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "affronter le boss avec le cornichon" }));
+
+    expect(screen.getByRole("list", { name: "Upgrades" })).toHaveClass("bottom-20");
   });
 
   test("the bosses' life bars are laid on the drawing", () => {

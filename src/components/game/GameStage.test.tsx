@@ -423,7 +423,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("WeaponFry forkReplaces the ketchup: the shot goes through every vegetable in its line, but fires 2 times less often1");
+    expect(screen.getByRole("button").textContent).toBe("WeaponFry forkReplaces the ketchup: the shot goes through every vegetable in its line, but you shoot 2 times less often1");
   });
 
   test("the card of the Fricadelle is marked as a weapon, and says what it gives and what it costs", () => {
@@ -453,7 +453,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Fork pushEach vegetable gone through is pushed back, except bosses, but forks fire less often1");
+    expect(screen.getByRole("button").textContent).toBe("Fork pushEach vegetable gone through is pushed back, except bosses, but you throw forks less often1");
   });
 
   test("the double shot card counts forks with the Pic à frites", () => {
@@ -528,7 +528,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByText("The friterie serves you. Only one choice!")).toBeInTheDocument();
+    expect(screen.getByText("The friterie serves you. Pick only one!")).toBeInTheDocument();
   });
 
   test("Agria is shown on the upgrade choice", () => {

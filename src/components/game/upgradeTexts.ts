@@ -3,7 +3,7 @@ import { BOOSTS, GameState, heldWeapon, isIdleUpgrade, KETCHUP, ketchupPotSize, 
 import { GameStats } from "./stats";
 import { FORMAT_LOCALES, getLanguage, i18n } from "../../i18n";
 
-// Of each level.
+// The name keys of each upgrade, one per level, from level 1.
 const UPGRADE_NAME_KEYS = {
   multiShot: ["game.upgrades.multiShot.name.level1", "game.upgrades.multiShot.name.level2"],
   blast: ["game.upgrades.blast.name.level1", "game.upgrades.blast.name.level2"],
@@ -87,7 +87,7 @@ export const heldUpgradeSummary = (
   { upgrades, pickleReturnSeconds }: Pick<GameStats, "upgrades" | "pickleReturnSeconds">,
 ): string | null => {
   if (isIdleUpgrade(kind, upgrades)) {
-    return i18n.t("game.upgradesHeld.idle");
+    return i18n.t("game.upgradesHeld.noEffectWithFricadelle");
   }
 
   switch (kind) {

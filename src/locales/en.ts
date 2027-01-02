@@ -656,7 +656,7 @@ export const en = {
     },
     controls: {
       move: "Arrows or {{keys}}: move",
-      eitherMoveKeys: "ZQSD or WASD",
+      moveEitherLayout: "Arrows or ZQSD or WASD: move",
       sprint: "Hold Shift: sprint",
       aim: "Mouse: aim",
       shoot: "Click: shoot ketchup",
@@ -699,14 +699,14 @@ export const en = {
     },
     upgradeChoice: {
       title: "Boss beaten!",
-      instruction: "The friterie serves you. Only one choice!",
+      instruction: "The friterie serves you. Pick only one!",
       weaponTag: "Weapon",
       agria: "Agria, the owner of the friterie, arms crossed",
     },
     upgradesHeld: {
       label: "Upgrades",
-      line: "{{name}}: {{summary}}",
-      idle: "no effect with the Fricadelle",
+      nameWithSummary: "{{name}}: {{summary}}",
+      noEffectWithFricadelle: "no effect with the Fricadelle",
     },
     upgrades: {
       multiShot: {
@@ -763,7 +763,7 @@ export const en = {
       },
       picAFrites: {
         name: "Fry fork",
-        effect: "Replaces the ketchup: the shot goes through every vegetable in its line, but fires {{factor}} times less often",
+        effect: "Replaces the ketchup: the shot goes through every vegetable in its line, but you shoot {{factor}} times less often",
         summary: "goes through the vegetables, but fires {{factor}} times less often",
       },
       fricadelle: {
@@ -778,7 +778,7 @@ export const en = {
       },
       forkPush: {
         name: "Fork push",
-        effect: "Each vegetable gone through is pushed back, except bosses, but forks fire less often",
+        effect: "Each vegetable gone through is pushed back, except bosses, but you throw forks less often",
         summary: "pushes the vegetables back, but fires even less often",
       },
     },

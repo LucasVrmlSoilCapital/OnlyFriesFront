@@ -13,7 +13,7 @@ export const BossBars: React.FC<{ bosses: BossLife[] }> = ({ bosses }) => {
   const widthClassName = bosses.length > 1 ? "w-2/5 sm:w-[min(25%,50%-10.5rem)]" : "w-2/5";
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-between flex justify-center gap-between font-display">
+    <div className="pointer-events-none absolute inset-x-0 bottom-between flex justify-center gap-between font-display max-sm:flex-col max-sm:items-start max-sm:gap-tight max-sm:pl-tight">
       {bosses.map(({ kind, health, maxHealth }) => {
         const { nameKey } = BOSS_TEXT_KEYS[kind];
         const name = t(nameKey);

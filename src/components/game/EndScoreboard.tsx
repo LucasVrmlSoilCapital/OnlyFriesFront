@@ -1,3 +1,4 @@
+import type { ParseKeys } from "i18next";
 import React from "react";
 import { ScoreboardState } from "../../hooks/useGameScoreboard";
 import { ScoreTable } from "./ScoreTable";
@@ -7,7 +8,7 @@ const MESSAGE_KEYS = {
   sending: "game.scoreboard.sending",
   refused: "game.scoreboard.refused",
   unavailable: "game.scoreboard.unavailable",
-} as const;
+} as const satisfies Record<string, ParseKeys>;
 
 interface EndScoreboardProps {
   scoreboard: ScoreboardState;

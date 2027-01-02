@@ -658,7 +658,7 @@ export const fr: typeof en = {
     },
     controls: {
       move: "Flèches ou {{keys}} : se déplacer",
-      eitherMoveKeys: "ZQSD ou WASD",
+      moveEitherLayout: "Flèches ou ZQSD ou WASD : se déplacer",
       sprint: "Maj (Shift) tenue : sprinter",
       aim: "Souris : viser",
       shoot: "Clic : tirer du ketchup",
@@ -707,8 +707,8 @@ export const fr: typeof en = {
     },
     upgradesHeld: {
       label: "Améliorations",
-      line: "{{name}} : {{summary}}",
-      idle: "sans effet avec la Fricadelle",
+      nameWithSummary: "{{name}} : {{summary}}",
+      noEffectWithFricadelle: "sans effet avec la Fricadelle",
     },
     upgrades: {
       multiShot: {

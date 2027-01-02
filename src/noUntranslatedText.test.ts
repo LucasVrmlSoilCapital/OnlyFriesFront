@@ -124,7 +124,7 @@ describe("The lint on texts written in the code", () => {
   });
 
   test("passes an SVG path and a name written in code", async () => {
-    const source = "export const paint = (x: number) => [new Path2D(`M${x} 0h7`), \"ArrowUp\"];";
+    const source = "export const paint = (x: number) => [new Path2D(`M${x} ${x} l 5 5`), \"ArrowUp\"];";
 
     const messages = await findUntranslatedTexts(source, "src/components/game/example.ts");
 

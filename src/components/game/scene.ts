@@ -150,7 +150,7 @@ export const createScene = (seed: number): Scene => {
   };
 };
 
-/** A frame before the game starts: nothing is played, the characters live. */
+/** A frame before the game starts: no tick of the rules is played, but the characters are animated. */
 export const advanceIdleScene = (scene: Scene): Scene => ({ ...scene, frame: scene.frame + 1 });
 
 export const advanceScene = (scene: Scene, input: TickInput): Scene => {

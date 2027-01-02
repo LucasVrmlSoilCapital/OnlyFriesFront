@@ -75,7 +75,6 @@ const closedSession = { ...sessionNotOrderedYet, is_closed: true, owner_name: "G
 
 const closedOwnerSession = { ...ownerSession, is_closed: true };
 
-// The game does not read its texts from the language files yet, so this button stays in French.
 const PLAY_WHILE_WAITING_BUTTON = "Play while you wait";
 
 const SESSION_HEADING = "The session";

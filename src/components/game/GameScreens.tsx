@@ -1,3 +1,4 @@
+import type { ParseKeys } from "i18next";
 import React from "react";
 import { getDiagnosisTier } from "../../game";
 import { Button } from "../design";
@@ -21,13 +22,13 @@ const CONTROL_TEXT_KEYS = [
   "game.controls.burger",
   "game.controls.autoShoot",
   "game.controls.pause",
-] as const;
+] as const satisfies readonly ParseKeys[];
 
 export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => {
   const { t } = useTranslation();
   const moveKeys = useMoveKeys();
   const controls = [
-    t("game.controls.move", { keys: moveKeys ?? t("game.controls.eitherMoveKeys") }),
+    moveKeys ? t("game.controls.move", { keys: moveKeys }) : t("game.controls.moveEitherLayout"),
     ...CONTROL_TEXT_KEYS.map((key) => t(key)),
   ];
 
