@@ -37,7 +37,7 @@ const givenScreen = ({ canPlay }: { canPlay: boolean }) => {
 
 const pressSlash = (target: Element = document.body) => fireEvent.keyDown(target, { key: "/" });
 
-const commandField = () => screen.getByRole("textbox", { name: "Commande" });
+const commandField = () => screen.getByRole("textbox", { name: "Command" });
 
 const enterCommand = (command: string) => userEvent.type(commandField(), `${command}{enter}`);
 
@@ -53,7 +53,7 @@ describe("opening the command line", () => {
 
     const isSlashTyped = pressSlash();
 
-    expect(screen.getByRole("dialog", { name: "Ligne de commande" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Command line" })).toBeInTheDocument();
     expect(commandField()).toHaveFocus();
     expect(commandField()).toHaveValue("");
     expect(isSlashTyped).toBe(false);
@@ -105,7 +105,7 @@ describe("when / opens nothing", () => {
 
     pressSlash(screen.getByRole("button", { name: "OK" }));
 
-    expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Command line" })).not.toBeInTheDocument();
   });
 
   test("with Ctrl or Cmd held, / stays a shortcut of the browser", () => {
@@ -137,8 +137,8 @@ describe("the secret word", () => {
 
     enterCommand("  BinTje ");
 
-    expect(screen.getByRole("dialog", { name: "Frites contre légumes" })).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Fries versus vegetables" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Command line" })).not.toBeInTheDocument();
 
     fireEvent.click(await findPlayButton());
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
@@ -153,12 +153,12 @@ describe("when the game is on screen", () => {
         <GameLauncher sessionCode="OPEN01" />
       </>
     );
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
-    await screen.findByRole("dialog", { name: "Frites contre légumes" });
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
+    await screen.findByRole("dialog", { name: "Fries versus vegetables" });
 
     pressSlash();
 
-    expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Command line" })).not.toBeInTheDocument();
   });
 });
 
@@ -176,7 +176,7 @@ describe("another word", () => {
     expect(commandField()).toHaveValue("");
     expect(screen.getByRole("dialog")).toHaveClass(SHAKE_CLASS);
     expect(screen.getByRole("status")).toHaveClass("sr-only");
-    expect(screen.getByRole("dialog").textContent).toBe("commande introuvable : frites>");
+    expect(screen.getByRole("dialog").textContent).toBe("command not found: frites>");
   });
 
   test("a screen reader is told that a word is wrong, and aide is no exception", () => {
@@ -185,14 +185,14 @@ describe("another word", () => {
 
     enterCommand(" Aide ");
 
-    expect(screen.getByRole("status").textContent).toBe("commande introuvable : Aide");
+    expect(screen.getByRole("status").textContent).toBe("command not found: Aide");
   });
 
   test("the same wrong word typed again shakes the window again and is announced again", () => {
     render(<HiddenGameLauncher />);
     pressSlash();
     enterCommand("frites");
-    const firstAnnouncement = screen.getByText("commande introuvable : frites");
+    const firstAnnouncement = screen.getByText("command not found: frites");
     // Une animation CSS ne repart que si sa classe est retirée puis remise.
     const classChanges = new MutationObserver(() => {});
     classChanges.observe(screen.getByRole("dialog"), { attributeFilter: ["class"], attributeOldValue: true });
@@ -202,7 +202,7 @@ describe("another word", () => {
     const classesBeforeEachChange = classChanges.takeRecords().map(({ oldValue }) => oldValue);
     expect(classesBeforeEachChange).toContainEqual(expect.not.stringContaining(SHAKE_CLASS));
     expect(screen.getByRole("dialog")).toHaveClass(SHAKE_CLASS);
-    expect(screen.getByText("commande introuvable : frites")).not.toBe(firstAnnouncement);
+    expect(screen.getByText("command not found: frites")).not.toBe(firstAnnouncement);
   });
 
   test("Enter on an empty line shakes nothing and announces nothing", () => {
@@ -257,10 +257,10 @@ describe("the look of the command line", () => {
 
     pressSlash();
 
-    expect(screen.getByRole("dialog", { name: "Ligne de commande" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Command line" })).toBeInTheDocument();
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.queryByText("Ligne de commande")).not.toBeInTheDocument();
+    expect(screen.queryByText("Command line")).not.toBeInTheDocument();
   });
 });
 
@@ -306,7 +306,7 @@ describe("once the game is there", () => {
     enterCommand("bintje");
 
     expect(await findPlayButton()).toHaveFocus();
-    expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 });
 
@@ -337,7 +337,7 @@ describe("closing", () => {
 
     await findPlayButton();
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(button).toHaveFocus();

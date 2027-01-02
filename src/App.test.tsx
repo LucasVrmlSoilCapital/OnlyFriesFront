@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
-import { runTestsInFrench } from "./testLanguage";
 
 vi.mock("./api/supabase", () => ({ supabase: {} }));
 vi.mock("./contexts/AuthContext", () => ({
@@ -30,7 +29,6 @@ vi.mock(
 // No route of this test has this path: the page stays empty and only the top bar shows.
 const sessionPath = "/session/FRITE7";
 
-runTestsInFrench();
 
 describe("App", () => {
   beforeEach(() => {
@@ -46,7 +44,7 @@ describe("App", () => {
 
     render(<App />);
 
-    expect(screen.getByRole("heading", { name: "Les styles d'OnlyFries" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "The OnlyFries styles" })).toBeInTheDocument();
   });
 
   test("the top bar stays at the top of the screen when the page scrolls", () => {
@@ -73,8 +71,8 @@ describe("App", () => {
     render(<App />);
     expect(screen.getByRole("banner")).toHaveTextContent("FRITE7");
 
-    fireEvent.click(screen.getByRole("button", { name: "Copier le lien de la session FRITE7" }));
-    await screen.findByText("Copié !");
+    fireEvent.click(screen.getByRole("button", { name: "Copy the link of session FRITE7" }));
+    await screen.findByText("Copied!");
 
     expect(writeText).toHaveBeenCalledWith("http://localhost/session/FRITE7");
   });
@@ -85,7 +83,7 @@ describe("App", () => {
 
     render(<App />);
 
-    expect(screen.queryByRole("button", { name: /Copier le lien/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Copy the link/ })).not.toBeInTheDocument();
   });
 
   test("for a signed-in person, the account block shows the name and the email", () => {
@@ -95,7 +93,7 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
 
-    const block = screen.getByRole("group", { name: "Mon compte" });
+    const block = screen.getByRole("group", { name: "My account" });
     expect(block).toHaveTextContent("Camille Dupont");
     expect(block).toHaveTextContent("camille@example.com");
   });
@@ -106,7 +104,7 @@ describe("App", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Camille Dupont" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Se déconnecter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/"));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
@@ -127,7 +125,7 @@ describe("App", () => {
 
     fireEvent.keyDown(document.body, { key: "/" });
 
-    expect(screen.getByRole("dialog", { name: "Ligne de commande" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Command line" })).toBeInTheDocument();
   });
 
   test("for a person who is not signed in, / opens nothing", () => {
@@ -146,7 +144,7 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getByTestId("loading-screen")).toHaveClass("min-h-screen", "items-center", "justify-center", "bg-page");
-    expect(screen.getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
     expect(screen.getAllByTestId("fry")).toHaveLength(3);
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });

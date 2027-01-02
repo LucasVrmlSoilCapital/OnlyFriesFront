@@ -8,4 +8,5 @@ const GAME_OPENING_TIMEOUT_MS = 3000;
 export const waitForGameCode = () => act(() => new Promise((resolve) => setTimeout(resolve, GAME_CODE_ARRIVAL_MS)));
 
 /** Le bouton Jouer, une fois l'indicateur de chargement parti. */
-export const findPlayButton = () => screen.findByRole("button", { name: "Jouer" }, { timeout: GAME_OPENING_TIMEOUT_MS });
+// eslint-disable-next-line local/no-untranslated-text -- the text a test looks for
+export const findPlayButton = () => screen.findByRole("button", { name: "Play" }, { timeout: GAME_OPENING_TIMEOUT_MS });

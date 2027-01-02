@@ -4,10 +4,10 @@ import { getFullScoreboard, getSessionPodium, requestGameToken, sendGameScore } 
 import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
+import { renderIn } from "../../testLanguage";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
 import { findPlayButton, waitForGameCode } from "./testGameCode";
 import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
-import { runTestsInFrench } from "../../testLanguage";
 
 let mockAudio: FakeAudio;
 vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
@@ -188,7 +188,7 @@ vi.mock("./GameStage", () => ({
 const BEST_SCORE_KEY = "onlyfries.game.bestScore";
 
 const loseAt840 = () => {
-  fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
   fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
 };
 
@@ -213,7 +213,6 @@ const givenResizableScreen = () => {
   };
 };
 
-runTestsInFrench();
 
 describe("GameLauncher", () => {
   beforeEach(() => {
@@ -224,35 +223,35 @@ describe("GameLauncher", () => {
   test("the intro of the game calls the mascot Bintje", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    expect(screen.getByText("Les légumes attaquent la friterie. Bintje a besoin de vous.")).toBeInTheDocument();
+    expect(screen.getByText("The vegetables are attacking the friterie. Bintje needs you.")).toBeInTheDocument();
   });
 
   test("a click on the button shows the window with a loader at once, before the game is there", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
-    const gameWindow = screen.getByRole("dialog", { name: "Frites contre légumes" });
-    expect(within(gameWindow).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
+    const gameWindow = screen.getByRole("dialog", { name: "Fries versus vegetables" });
+    expect(within(gameWindow).getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
   });
 
   // In some browsers a click does not give the button the focus. Neither does it in jsdom.
   test("closing the game window gives the focus back to its button", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    const button = screen.getByRole("button", { name: "Jouer en attendant" });
+    const button = screen.getByRole("button", { name: "Play while you wait" });
     fireEvent.click(button);
 
     await findPlayButton();
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
 
     expect(button).toHaveFocus();
   });
 
   test("a game opened from the button is a game of the session", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
     fireEvent.click(await findPlayButton());
 
@@ -262,7 +261,7 @@ describe("GameLauncher", () => {
   test("narrowing the window during a game keeps the game open", async () => {
     const screenSize = givenResizableScreen();
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
     fireEvent.click(await findPlayButton());
 
     screenSize.narrow();
@@ -273,7 +272,7 @@ describe("GameLauncher", () => {
 
   test("Escape closes the game window even when the focus left it", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
     await findPlayButton();
 
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -284,17 +283,17 @@ describe("GameLauncher", () => {
   test("the button opens the game window, and the close button closes it", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
     await findPlayButton();
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   test("Escape closes the game window", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
     await findPlayButton();
 
@@ -313,9 +312,9 @@ describe("the game window during its loading", () => {
 
   test("the close button closes it, and the game does not open after", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
     await waitForGameCode();
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -324,7 +323,7 @@ describe("the game window during its loading", () => {
 
   test("Escape closes it", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
     fireEvent.keyDown(document.body, { key: "Escape" });
     await waitForGameCode();
@@ -334,9 +333,9 @@ describe("the game window during its loading", () => {
 
   test("Tab keeps the focus in the window during the loading", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
-    const closeButton = screen.getByRole("button", { name: "Fermer le jeu" });
+    const closeButton = screen.getByRole("button", { name: "Close the game" });
     closeButton.focus();
 
     const isTabLeftToBrowser = fireEvent.keyDown(closeButton, { key: "Tab" });
@@ -347,18 +346,18 @@ describe("the game window during its loading", () => {
   test("the focus is in the window during the loading", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
     expect(screen.getByRole("dialog")).toHaveFocus();
   });
 
   test("closing during the loading gives the focus back to the button", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
-    const button = screen.getByRole("button", { name: "Jouer en attendant" });
+    const button = screen.getByRole("button", { name: "Play while you wait" });
     button.focus();
     fireEvent.click(button);
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
 
     expect(button).toHaveFocus();
   });
@@ -367,7 +366,7 @@ describe("the game window during its loading", () => {
   test("the loader sits on a light cover over the whole dark frame", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
     expect(screen.getByTestId("game-frame").firstElementChild).toHaveClass("absolute", "inset-0", "bg-block");
   });
@@ -389,10 +388,10 @@ describe("the podium of the session", () => {
 
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    const podium = await screen.findByRole("region", { name: "Session podium" });
     const [first, second] = within(podium).getAllByRole("listitem");
     expect(first).toHaveTextContent("1. Grace Hopper900");
-    expect(second).toHaveTextContent("2. Anonyme700");
+    expect(second).toHaveTextContent("2. Anonymous700");
     expect(getSessionPodium).toHaveBeenCalledWith("OPEN01");
   });
 
@@ -404,7 +403,7 @@ describe("the podium of the session", () => {
 
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    const podium = await screen.findByRole("region", { name: "Session podium" });
     const [first, second] = within(podium).getAllByRole("listitem");
     expect(drawnLayersOf(first)).toEqual(["layer-head", "layer-crown"]);
     expect(drawnLayersOf(second)).toEqual(["layer-head"]);
@@ -415,7 +414,7 @@ describe("the podium of the session", () => {
 
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    const podium = await screen.findByRole("region", { name: "Session podium" });
     expect(pictureOf(within(podium).getByRole("listitem"))).toHaveClass("h-10", "w-10");
   });
 
@@ -424,7 +423,7 @@ describe("the podium of the session", () => {
 
     render(<GameLauncher sessionCode="OPEN01" />);
 
-    const podium = await screen.findByRole("region", { name: "Podium de la session" });
+    const podium = await screen.findByRole("region", { name: "Session podium" });
     expect(within(podium).getByRole("listitem")).toHaveClass("py-tight");
   });
 
@@ -435,14 +434,14 @@ describe("the podium of the session", () => {
       .mockResolvedValue([{ rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true }]);
 
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 
     await findPlayButton();
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
 
-    const podium = await screen.findByRole("region", { name: "Podium de la session" });
-    expect(podium).toHaveTextContent("1. Ada Lovelace (vous)840");
+    const podium = await screen.findByRole("region", { name: "Session podium" });
+    expect(podium).toHaveTextContent("1. Ada Lovelace (you)840");
   });
 
   test("no podium shows when nobody played in the session", async () => {
@@ -451,7 +450,7 @@ describe("the podium of the session", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     await receivePodiumAnswer();
 
-    expect(screen.queryByRole("region", { name: "Podium de la session" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Session podium" })).not.toBeInTheDocument();
   });
 
   test("when the podium cannot be read, the block offers the game without it", async () => {
@@ -460,26 +459,66 @@ describe("the podium of the session", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     await receivePodiumAnswer();
 
-    expect(screen.getByRole("button", { name: "Jouer en attendant" })).toBeEnabled();
-    expect(screen.queryByRole("region", { name: "Podium de la session" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Play while you wait" })).toBeEnabled();
+    expect(screen.queryByRole("region", { name: "Session podium" })).not.toBeInTheDocument();
   });
 });
 
 describe("GameWindow", () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => Reflect.deleteProperty(navigator, "keyboard"));
+
+  const givenKeyboardLayout = (letters: Record<string, string>) => {
+    const keyboard = { getLayoutMap: () => Promise.resolve(new Map(Object.entries(letters))) };
+    Object.defineProperty(navigator, "keyboard", { configurable: true, value: keyboard });
+  };
 
   test("the start screen names the controls, and the game waits", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
-    const dialog = screen.getByRole("dialog", { name: "Frites contre légumes" });
-    expect(dialog).toHaveTextContent("Flèches ou ZQSD : se déplacer");
-    expect(dialog).toHaveTextContent("Souris : viser");
-    expect(dialog).toHaveTextContent("Clic : tirer du ketchup");
-    expect(dialog).toHaveTextContent("Clic droit ou barre d'espace : lancer un burger");
-    expect(dialog).toHaveTextContent("E : tir automatique, pour jouer sans souris");
-    expect(dialog).toHaveTextContent("Maj (Shift) tenue : sprinter");
-    expect(dialog).toHaveTextContent("Échap : mettre en pause");
+    const dialog = screen.getByRole("dialog", { name: "Fries versus vegetables" });
+    expect(dialog).toHaveTextContent("Arrows or ZQSD or WASD: move");
+    expect(dialog).toHaveTextContent("Mouse: aim");
+    expect(dialog).toHaveTextContent("Click: shoot ketchup");
+    expect(dialog).toHaveTextContent("Right click or space bar: throw a burger");
+    expect(dialog).toHaveTextContent("E: auto-fire, to play without a mouse");
+    expect(dialog).toHaveTextContent("Hold Shift: sprint");
+    expect(dialog).toHaveTextContent("Esc: pause");
     expect(screen.getByText("partie en attente")).toBeInTheDocument();
+  });
+
+  test("the help names ZQSD for a player whose keyboard has those letters on the move keys", async () => {
+    givenKeyboardLayout({ KeyW: "z", KeyA: "q", KeyS: "s", KeyD: "d" });
+
+    render(<GameWindow onClose={vi.fn()} />);
+
+    expect(await screen.findByText("Arrows or ZQSD: move")).toBeInTheDocument();
+  });
+
+  test("the help names WASD for a player whose keyboard has those letters on the move keys", async () => {
+    givenKeyboardLayout({ KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d" });
+
+    render(<GameWindow onClose={vi.fn()} />);
+
+    expect(await screen.findByText("Arrows or WASD: move")).toBeInTheDocument();
+  });
+
+  test("with a layout that moves on neither, the help names both", async () => {
+    givenKeyboardLayout({ KeyW: ",", KeyA: "a", KeyS: "o", KeyD: "e" });
+
+    await act(async () => {
+      render(<GameWindow onClose={vi.fn()} />);
+    });
+
+    expect(screen.getByText("Arrows or ZQSD or WASD: move")).toBeInTheDocument();
+  });
+
+  test("the help is in French for a French player", async () => {
+    givenKeyboardLayout({ KeyW: "z", KeyA: "q", KeyS: "s", KeyD: "d" });
+
+    renderIn("fr", <GameWindow onClose={vi.fn()} />);
+
+    expect(await screen.findByText("Flèches ou ZQSD\u00a0: se déplacer", { normalizer: (text) => text })).toBeInTheDocument();
   });
 
   test("the start screen names the key that reloads the pot", () => {
@@ -487,7 +526,7 @@ describe("GameWindow", () => {
 
     const dialog = screen.getByRole("dialog");
 
-    expect(dialog).toHaveTextContent("R : recharger le pot de ketchup");
+    expect(dialog).toHaveTextContent("R: refill the ketchup pot");
   });
 
   test("the room the drawing leaves around it is dark", () => {
@@ -502,19 +541,19 @@ describe("GameWindow", () => {
   test("one click on Jouer starts the game", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     expect(screen.getByText("partie en cours")).toBeInTheDocument();
-    expect(screen.queryByText("Souris : viser")).not.toBeInTheDocument();
+    expect(screen.queryByText("Mouse: aim")).not.toBeInTheDocument();
   });
 
   test("during a game, a right click opens no browser menu, on the drawing, around it or on the bar above", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     const opensMenuOnDrawing = fireEvent.contextMenu(screen.getByText("partie en cours"));
     const opensMenuAroundDrawing = fireEvent.contextMenu(screen.getByTestId("game-frame"));
-    const opensMenuOnBar = fireEvent.contextMenu(screen.getByRole("heading", { name: "Frites contre légumes" }));
+    const opensMenuOnBar = fireEvent.contextMenu(screen.getByRole("heading", { name: "Fries versus vegetables" }));
 
     expect([opensMenuOnDrawing, opensMenuAroundDrawing, opensMenuOnBar]).toEqual([false, false, false]);
   });
@@ -532,19 +571,19 @@ describe("GameWindow", () => {
 
   test("a game shows the vitamin bar, the cholesterol score, the wave and the burgers held", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
 
-    expect(screen.getByRole("meter", { name: "Vitamines" })).toHaveAttribute("aria-valuenow", "35");
-    expect(screen.getByTestId("game-score")).toHaveTextContent("Cholestérol 120");
-    expect(screen.getByTestId("game-wave")).toHaveTextContent("Vague 3");
+    expect(screen.getByRole("meter", { name: "Vitamins" })).toHaveAttribute("aria-valuenow", "35");
+    expect(screen.getByTestId("game-score")).toHaveTextContent("Cholesterol 120");
+    expect(screen.getByTestId("game-wave")).toHaveTextContent("Wave 3");
     expect(screen.getByTestId("game-burgers")).toHaveTextContent("Burgers 2");
   });
 
   test("a game shows what is left of the sprint gauge", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
 
@@ -553,28 +592,28 @@ describe("GameWindow", () => {
 
   test("the screen says when automatic shooting is on", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
-    expect(screen.queryByText("Tir auto (E)")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(screen.queryByText("Auto-fire (E)")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "allumer le tir automatique" }));
 
-    expect(screen.getByText("Tir auto (E)")).toBeInTheDocument();
+    expect(screen.getByText("Auto-fire (E)")).toBeInTheDocument();
   });
 
   test("an active sauce shows its effect and the seconds it has left", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces" }));
 
     const [mayo, samurai] = screen.getAllByTestId("game-boost");
-    expect(mayo).toHaveTextContent("Mayonnaise : légumes ralentis 6 s");
-    expect(samurai).toHaveTextContent("Samouraï : tir en rafale 4 s");
+    expect(mayo).toHaveTextContent("Mayonnaise: veggies slowed 6 s");
+    expect(samurai).toHaveTextContent("Samurai: rapid fire 4 s");
   });
 
   test("a game shows the ketchup left as the level of a pot, with the number of shots above it", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "tirer six fois" }));
 
@@ -587,18 +626,18 @@ describe("GameWindow", () => {
 
   test("a pack of forks takes the place of the pot once she holds the Pic à frites", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le pic à frites" }));
 
-    expect(screen.getByRole("meter", { name: "Pic à frites" })).toHaveAttribute("aria-valuenow", "18");
+    expect(screen.getByRole("meter", { name: "Fry fork" })).toHaveAttribute("aria-valuenow", "18");
     expect(screen.getAllByTestId("fork-in-pack")).not.toHaveLength(0);
     expect(screen.queryByTestId("ketchup-level")).not.toBeInTheDocument();
   });
 
   test("a full pack holds 6 forks", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "remplir le paquet de fourchettes" }));
 
@@ -607,7 +646,7 @@ describe("GameWindow", () => {
 
   test("a half empty pack holds half of its forks", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "vider la moitié du paquet de fourchettes" }));
 
@@ -616,30 +655,30 @@ describe("GameWindow", () => {
 
   test("during a reload the pack fills up from the forks left", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "recharger le paquet de fourchettes à moitié" }));
 
     // De 6 tirs sur 24, la moitié du chemin vers le paquet plein : un peu moins de 4 fourchettes sur 6, donc 4.
     expect(screen.getAllByTestId("fork-in-pack")).toHaveLength(4);
-    expect(screen.getByTestId("magazine")).toHaveTextContent("Recharge…");
+    expect(screen.getByTestId("magazine")).toHaveTextContent("Refilling…");
   });
 
   test("during a reload the pot fills up from the shots left, and says it reloads", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
 
-    expect(screen.getByTestId("magazine")).toHaveTextContent("Recharge…");
-    expect(screen.getByRole("meter", { name: "Ketchup" })).toHaveAttribute("aria-valuetext", "Recharge en cours");
+    expect(screen.getByTestId("magazine")).toHaveTextContent("Refilling…");
+    expect(screen.getByRole("meter", { name: "Ketchup" })).toHaveAttribute("aria-valuetext", "Refilling");
     // From 6 shots out of 24, half of the way to the full pot.
     expect(screen.getByTestId("ketchup-level")).toHaveStyle({ transform: "scaleY(0.625)" });
   });
 
   test("the pot pulses from 6 shots left, and not before", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
     const pulse = "motion-safe:animate-magazine-low";
 
     fireEvent.click(screen.getByRole("button", { name: "garder sept tirs" }));
@@ -653,7 +692,7 @@ describe("GameWindow", () => {
 
   test("a pot that reloads does not pulse, even with few shots left", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "recharger à moitié" }));
 
@@ -663,14 +702,14 @@ describe("GameWindow", () => {
   test("the pot of ketchup is laid on the drawing", () => {
     render(<GameWindow onClose={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByTestId("magazine"));
   });
 
   test("the pot of ketchup holds 36 shots with the big pot", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "tirer dix-huit fois avec le grand pot" }));
 
@@ -680,38 +719,38 @@ describe("GameWindow", () => {
 
   test("the big pot held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "tirer dix-huit fois avec le grand pot" }));
 
-    const [bigPotItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(bigPotItem).toHaveTextContent("Grand pot : 36 tirs, mais recharge en 1,5 s");
+    const [bigPotItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(bigPotItem).toHaveTextContent("Big pot: 36 shots, but refills in 1.5 s");
   });
 
   test("the salt held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "tirer huit fois avec le sel" }));
 
-    const [saltItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(saltItem).toHaveTextContent("Sel : 2 dégâts par giclée, mais 16 tirs par pot");
+    const [saltItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(saltItem).toHaveTextContent("Salt: 2 damage per squirt, but 16 shots per pot");
   });
 
   test("the big pot and the salt, held together, both say the pot holds 24 shots", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "tirer douze fois avec le grand pot salé" }));
 
-    const [bigPotItem, saltItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(bigPotItem).toHaveTextContent("Grand pot : 24 tirs, mais recharge en 1,5 s");
-    expect(saltItem).toHaveTextContent("Sel : 2 dégâts par giclée, mais 24 tirs par pot");
+    const [bigPotItem, saltItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(bigPotItem).toHaveTextContent("Big pot: 24 shots, but refills in 1.5 s");
+    expect(saltItem).toHaveTextContent("Salt: 2 damage per squirt, but 24 shots per pot");
   });
 
   test("the active sauces are laid on the drawing", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces" }));
 
@@ -721,7 +760,7 @@ describe("GameWindow", () => {
 
   test("the gauge of a sauce with 6 s left is half full with the double sauce", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces avec la double sauce" }));
 
@@ -731,71 +770,71 @@ describe("GameWindow", () => {
 
   test("the double sauce held says what it gives", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "ramasser les sauces avec la double sauce" }));
 
-    const [doubleSauceItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(doubleSauceItem).toHaveTextContent("Double sauce : mayo et samouraï de 12 s");
+    const [doubleSauceItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(doubleSauceItem).toHaveTextContent("Double sauce: 12 s mayo and samurai");
   });
 
   test("the pickle held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le cornichon" }));
 
-    const [pickleItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(pickleItem).toHaveTextContent("Cornichon : encaisse un coup, mais met 20 s à revenir");
+    const [pickleItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(pickleItem).toHaveTextContent("Pickle: takes a hit, but needs 20 s to come back");
   });
 
   test("the tartare held says what it gives", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le tartare" }));
 
-    const [tartareItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(tartareItem).toHaveTextContent("Tartare : flaques de 3 s qui ralentissent les légumes");
+    const [tartareItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(tartareItem).toHaveTextContent("Tartare: 3 s puddles that slow the vegetables");
   });
 
   test("the pili-pili held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le pili-pili" }));
 
-    const [piliPiliItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(piliPiliItem).toHaveTextContent("Pili-pili : le sprint brûle les légumes, mais la jauge se remplit en 9 s");
+    const [piliPiliItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(piliPiliItem).toHaveTextContent("Pili-pili: sprinting burns the vegetables, but the gauge refills in 9 s");
   });
 
   test("the Pic à frites held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le pic à frites" }));
 
-    const [picAFritesItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(picAFritesItem).toHaveTextContent("Pic à frites : traverse les légumes, mais tire 2 fois moins souvent");
+    const [picAFritesItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(picAFritesItem).toHaveTextContent("Fry fork: goes through the vegetables, but fires 2 times less often");
   });
 
   test("with the Pic à frites, the salt and the big pot held speak of forks and of their pack", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "saler le grand paquet de fourchettes" }));
 
-    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
     expect(items.map((item) => item.textContent)).toEqual([
-      "Grand paquet : 24 tirs, mais recharge en 1,5 s",
-      "Sel : 2 dégâts par fourchette, mais 24 tirs par paquet",
-      "Pic à frites : traverse les légumes, mais tire 2 fois moins souvent",
+      "Big pack: 24 shots, but refills in 1.5 s",
+      "Salt: 2 damage per fork, but 24 shots per pack",
+      "Fry fork: goes through the vegetables, but fires 2 times less often",
     ]);
   });
 
   test("the screen shows the Fricadelle in place of the pot once she holds it", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle" }));
 
@@ -805,75 +844,75 @@ describe("GameWindow", () => {
 
   test("the Fricadelle held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle" }));
 
-    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toContain("Fricadelle : 4 dégâts à l'aller et 4 au retour, mais un seul lancer à la fois");
+    const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toContain("Fricadelle: 4 damage out and 4 back, but one throw at a time");
   });
 
   test("the cards of the pot held with the Fricadelle say they do nothing", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle" }));
 
-    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
+    const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
     expect(items.map((item) => item.textContent)).toEqual([
-      "Double tir : sans effet avec la Fricadelle",
-      "Grand pot : sans effet avec la Fricadelle",
-      "Sel : sans effet avec la Fricadelle",
-      "Fricadelle : 4 dégâts à l'aller et 4 au retour, mais un seul lancer à la fois",
+      "Double shot: no effect with the fricadelle",
+      "Big pot: no effect with the fricadelle",
+      "Salt: no effect with the fricadelle",
+      "Fricadelle: 4 damage out and 4 back, but one throw at a time",
     ]);
   });
 
   test("the Fricadelle spéciale held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle spéciale" }));
 
-    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toContain("Fricadelle spéciale : éclate au bout de son vol, mais revient plus lentement");
+    const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toContain("Special fricadelle: bursts at the end of its flight, but comes back more slowly");
   });
 
   test("the Coup de fourchette held says what it gives and what it costs", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre le coup de fourchette" }));
 
-    const items = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toContain("Coup de fourchette : repousse les légumes, mais tire encore moins souvent");
+    const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toContain("Fork shove: pushes the vegetables back, but fires even less often");
   });
 
   test("a used pickle shows when it comes back", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "user le cornichon" }));
 
-    const [pickleItem] = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(pickleItem).toHaveTextContent("Cornichon : de retour dans 12 s");
+    const [pickleItem] = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(pickleItem).toHaveTextContent("Pickle: back in 12 s");
   });
 
   test("the upgrades held are laid on the drawing", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "améliorer la mascotte" }));
 
-    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByRole("list", { name: "Améliorations" }));
+    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByRole("list", { name: "Upgrades" }));
   });
 
   test("the bosses' life bars are laid on the drawing", () => {
     render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "affronter le boss" }));
 
-    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByRole("meter", { name: "Le Roi Chou" }));
+    expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByRole("meter", { name: "King Sprout" }));
   });
 
   test("no pot of ketchup shows outside a game", () => {
@@ -887,39 +926,39 @@ describe("GameWindow", () => {
 
   test("the boss has its own life bar while it stands", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "affronter le boss" }));
 
-    const bar = screen.getByRole("meter", { name: "Le Roi Chou" });
+    const bar = screen.getByRole("meter", { name: "King Sprout" });
     expect(bar).toHaveAttribute("aria-valuenow", "45");
     expect(bar).toHaveAttribute("aria-valuemax", "60");
   });
 
   test("each boss of the duo has its own life bar", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "affronter le duo" }));
 
-    expect(screen.getByRole("meter", { name: "Le Roi Chou" })).toHaveAttribute("aria-valuenow", "45");
-    expect(screen.getByRole("meter", { name: "Le Baron Chicon" })).toHaveAttribute("aria-valuenow", "70");
+    expect(screen.getByRole("meter", { name: "King Sprout" })).toHaveAttribute("aria-valuenow", "45");
+    expect(screen.getByRole("meter", { name: "Baron Chicory" })).toHaveAttribute("aria-valuenow", "70");
   });
 
   test("a game shows the upgrades the player holds, with the level of an upgrade picked twice", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "améliorer la mascotte" }));
 
-    const held = within(screen.getByRole("list", { name: "Améliorations" })).getAllByRole("listitem");
-    expect(held.map((item) => item.textContent)).toEqual(["Double tir", "Méga burger ×2"]);
+    const held = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
+    expect(held.map((item) => item.textContent)).toEqual(["Double shot", "Mega burger ×2"]);
   });
 
   test("during a game, Escape leaves the window open", () => {
     const onClose = vi.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.keyDown(window, { key: "Escape" });
 
@@ -939,7 +978,7 @@ describe("GameWindow", () => {
   test("quitting the game from the pause screen closes the window", () => {
     const onClose = vi.fn();
     render(<GameWindow sessionCode="OPEN01" onClose={onClose} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "quitter depuis la pause" }));
 
@@ -952,8 +991,8 @@ describe("GameWindow", () => {
     loseAt840();
 
     const endScreen = screen.getByTestId("game-end-screen");
-    expect(endScreen).toHaveTextContent("Overdose de vitamines !Cholestérol840Petit gras sous surveillance");
-    expect(within(endScreen).getByText("Cholestérol")).not.toHaveClass("sr-only");
+    expect(endScreen).toHaveTextContent("Vitamin overdose!Cholesterol840Bit of fat, under watch");
+    expect(within(endScreen).getByText("Cholesterol")).not.toHaveClass("sr-only");
   });
 
   test("the end screen says the vegetables won", () => {
@@ -962,9 +1001,9 @@ describe("GameWindow", () => {
     loseAt840();
 
     const endScreen = screen.getByTestId("game-end-screen");
-    expect(endScreen).toHaveTextContent("Overdose de vitamines !");
+    expect(endScreen).toHaveTextContent("Vitamin overdose!");
     expect(endScreen).not.toHaveTextContent("Les légumes vous ont eu.");
-    expect(endScreen).not.toHaveTextContent("bonne santé");
+    expect(endScreen).not.toHaveTextContent("you are healthy");
   });
 
   test("a better score becomes the best score kept in this browser", () => {
@@ -981,7 +1020,7 @@ describe("GameWindow", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
 
-    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replay" }));
 
     expect(screen.queryByTestId("game-end-screen")).not.toBeInTheDocument();
     expect(screen.getByText("partie en cours")).toBeInTheDocument();
@@ -992,11 +1031,11 @@ describe("GameWindow", () => {
     givenResizableScreen();
     mockArtRefs = [];
     render(<GameLauncher sessionCode="OPEN01" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
     await findPlayButton();
     loseAt840();
 
-    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replay" }));
 
     expect(mockArtRefs).toHaveLength(2);
     expect(mockArtRefs[0]).toMatchObject({ current: expect.objectContaining({ pixelRatio: 1 }) });
@@ -1014,7 +1053,7 @@ describe("the scoreboards of the game window", () => {
     vi.mocked(requestGameToken).mockReturnValue(new Promise(() => {}));
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     expect(requestGameToken).toHaveBeenCalledWith("OPEN01");
     expect(screen.getByText("partie en cours")).toBeInTheDocument();
@@ -1022,20 +1061,20 @@ describe("the scoreboards of the game window", () => {
 
   test("the end screen sends the score and shows both scoreboards, the player's line marked", async () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
     fireEvent.click(screen.getByRole("button", { name: "jouer un moment" }));
 
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
     expect(sendGameScore).toHaveBeenCalledWith({ token: "token-1", score: 840, wave: 3 });
-    const [first, mine] = linesOf("Cette session");
+    const [first, mine] = linesOf("This session");
     expect(first).toHaveTextContent("1. Grace Hopper900");
     expect(first).not.toHaveAttribute("aria-current");
-    expect(mine).toHaveTextContent("2. Ada Lovelace (vous)840");
+    expect(mine).toHaveTextContent("2. Ada Lovelace (you)840");
     expect(mine).toHaveAttribute("aria-current", "true");
-    expect(linesOf("Depuis toujours")[0]).toHaveTextContent("1. alan@example.com5000");
-    expect(linesOf("Depuis toujours")[1]).toHaveTextContent("8. Ada Lovelace (vous)840");
+    expect(linesOf("All time")[0]).toHaveTextContent("1. alan@example.com5000");
+    expect(linesOf("All time")[1]).toHaveTextContent("8. Ada Lovelace (you)840");
   });
 
   test("each line of both scoreboards of the end screen shows the picture of its person", async () => {
@@ -1044,46 +1083,46 @@ describe("the scoreboards of the game window", () => {
       allTime: [{ rank: 1, name: "Alan Turing", accessoryIds: ["moustache"], score: 5000, isMe: false }],
     });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(drawnLayersOf(linesOf("Cette session")[0])).toEqual(["layer-head", "layer-crown"]);
-    expect(drawnLayersOf(linesOf("Depuis toujours")[0])).toEqual(["layer-head", "layer-moustache"]);
+    expect(drawnLayersOf(linesOf("This session")[0])).toEqual(["layer-head", "layer-crown"]);
+    expect(drawnLayersOf(linesOf("All time")[0])).toEqual(["layer-head", "layer-moustache"]);
   });
 
   test("the pictures of the end screen are 32px", async () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(pictureOf(linesOf("Cette session")[0])).toHaveClass("h-8", "w-8");
-    expect(pictureOf(linesOf("Depuis toujours")[0])).toHaveClass("h-8", "w-8");
+    expect(pictureOf(linesOf("This session")[0])).toHaveClass("h-8", "w-8");
+    expect(pictureOf(linesOf("All time")[0])).toHaveClass("h-8", "w-8");
   });
 
   test("a line of each end screen scoreboard has 8px above and below its picture", async () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(linesOf("Cette session")[0]).toHaveClass("py-tight");
-    expect(linesOf("Depuis toujours")[0]).toHaveClass("py-tight");
+    expect(linesOf("This session")[0]).toHaveClass("py-tight");
+    expect(linesOf("All time")[0]).toHaveClass("py-tight");
   });
 
   test("on the end screen, the player's own line stays visible without a scroll", async () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    const [otherPlayerLine, ownLine] = linesOf("Cette session");
-    const ownAllTimeLine = linesOf("Depuis toujours")[1];
+    const [otherPlayerLine, ownLine] = linesOf("This session");
+    const ownAllTimeLine = linesOf("All time")[1];
     expect(ownLine).toHaveClass("sticky", "bottom-0");
     expect(ownAllTimeLine).toHaveClass("sticky", "bottom-0");
     expect(otherPlayerLine).not.toHaveClass("sticky");
@@ -1094,9 +1133,9 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(screen.getByTestId("game-end-screen")).not.toHaveTextContent("Meilleur score");
+    expect(screen.getByTestId("game-end-screen")).not.toHaveTextContent("Best score");
   });
 
   test("a score that beats the player's best shows the new record badge", async () => {
@@ -1104,9 +1143,9 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(screen.getByText("Nouveau record !")).toBeInTheDocument();
+    expect(screen.getByText("New record!")).toBeInTheDocument();
   });
 
   test("a score under the player's best of all time shows no badge, even as the best of this browser", async () => {
@@ -1115,9 +1154,9 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+    expect(screen.queryByText("New record!")).not.toBeInTheDocument();
   });
 
   test("no badge shows while the score is being sent", () => {
@@ -1127,7 +1166,7 @@ describe("the scoreboards of the game window", () => {
 
     loseAt840();
 
-    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+    expect(screen.queryByText("New record!")).not.toBeInTheDocument();
   });
 
   test("a score under the best of this browser shows no badge, even as the player's best of all time", async () => {
@@ -1135,9 +1174,9 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+    expect(screen.queryByText("New record!")).not.toBeInTheDocument();
   });
 
   test("with no scoreboard, a score that beats the best of this browser shows the badge", async () => {
@@ -1146,25 +1185,25 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByText("Le classement n'est pas disponible pour le moment.");
+    await screen.findByText("The scoreboard is not available at the moment.");
 
-    expect(screen.getByText("Nouveau record !")).toBeInTheDocument();
+    expect(screen.getByText("New record!")).toBeInTheDocument();
   });
 
   test("Rejouer sits under the scoreboards", async () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    const board = await screen.findByRole("region", { name: "Depuis toujours" });
+    const board = await screen.findByRole("region", { name: "All time" });
 
-    const replayButton = screen.getByRole("button", { name: "Rejouer" });
+    const replayButton = screen.getByRole("button", { name: "Replay" });
     expect(board.compareDocumentPosition(replayButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("without a session code, Jouer starts a game with no session", () => {
     render(<GameWindow onClose={() => {}} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
   });
@@ -1174,23 +1213,23 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Depuis toujours" });
+    await screen.findByRole("region", { name: "All time" });
 
-    expect(linesOf("Depuis toujours")[0]).toHaveTextContent("1. Ada Lovelace (vous)840");
-    expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
+    expect(linesOf("All time")[0]).toHaveTextContent("1. Ada Lovelace (you)840");
+    expect(screen.queryByRole("region", { name: "This session" })).not.toBeInTheDocument();
   });
 
-  test("a person the backend knows no name of shows as Anonyme", async () => {
+  test("a person the backend knows no name of shows as Anonymous", async () => {
     vi.mocked(sendGameScore).mockResolvedValue({ session: [{ rank: 1, name: null, accessoryIds: [], score: 840, isMe: false }], allTime: [] });
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    expect(linesOf("Cette session")[0]).toHaveTextContent("1. Anonyme840");
+    expect(linesOf("This session")[0]).toHaveTextContent("1. Anonymous840");
   });
 
-  test("a cheated game of another person shows their picture and the tag Tricheur, and no rank", async () => {
+  test("a cheated game of another person shows their picture and the tag Cheater, and no rank", async () => {
     vi.mocked(sendGameScore).mockResolvedValue({
       session: [
         { rank: 1, name: "Ada Lovelace", accessoryIds: [], score: 840, isMe: true },
@@ -1201,12 +1240,12 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Cette session" });
+    await screen.findByRole("region", { name: "This session" });
 
-    const [rankedLine, cheatedLine] = linesOf("Cette session");
-    expect(cheatedLine.textContent).toBe("Alan TuringTricheur9000");
+    const [rankedLine, cheatedLine] = linesOf("This session");
+    expect(cheatedLine.textContent).toBe("Alan TuringCheater9000");
     expect(drawnLayersOf(cheatedLine)).toEqual(["layer-head", "layer-crown"]);
-    expect(rankedLine).not.toHaveTextContent("Tricheur");
+    expect(rankedLine).not.toHaveTextContent("Cheater");
   });
 
   test("the end screen says that the score is refused, and shows the best score of this browser", async () => {
@@ -1216,9 +1255,9 @@ describe("the scoreboards of the game window", () => {
 
     loseAt840();
 
-    expect(await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.")).toBeInTheDocument();
-    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 2000");
-    expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
+    expect(await screen.findByText("The server refused this score: it does not go on the scoreboard.")).toBeInTheDocument();
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Best score: 2000");
+    expect(screen.queryByRole("region", { name: "This session" })).not.toBeInTheDocument();
   });
 
   test("a refused score shows no new record badge, even as the best of this browser", async () => {
@@ -1227,9 +1266,9 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.");
+    await screen.findByText("The server refused this score: it does not go on the scoreboard.");
 
-    expect(screen.queryByText("Nouveau record !")).not.toBeInTheDocument();
+    expect(screen.queryByText("New record!")).not.toBeInTheDocument();
   });
 
   test("when the score cannot be sent, the end screen says the scoreboard is unavailable and keeps the best score of this browser", async () => {
@@ -1239,8 +1278,8 @@ describe("the scoreboards of the game window", () => {
 
     loseAt840();
 
-    expect(await screen.findByText("Le classement n'est pas disponible pour le moment.")).toBeInTheDocument();
-    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Meilleur score : 2000");
+    expect(await screen.findByText("The scoreboard is not available at the moment.")).toBeInTheDocument();
+    expect(screen.getByTestId("game-end-screen")).toHaveTextContent("Best score: 2000");
   });
 
   test("a game the backend never started sends no score", async () => {
@@ -1249,7 +1288,7 @@ describe("the scoreboards of the game window", () => {
 
     loseAt840();
 
-    expect(await screen.findByText("Le classement n'est pas disponible pour le moment.")).toBeInTheDocument();
+    expect(await screen.findByText("The scoreboard is not available at the moment.")).toBeInTheDocument();
     expect(sendGameScore).not.toHaveBeenCalled();
   });
 
@@ -1262,13 +1301,13 @@ describe("the scoreboards of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
     await waitFor(() => expect(sendGameScore).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replay" }));
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
 
     await act(async () => answerFirstGame());
 
-    expect(screen.getByText("Envoi du score…")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Cette session" })).not.toBeInTheDocument();
+    expect(screen.getByText("Sending the score…")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "This session" })).not.toBeInTheDocument();
   });
 });
 
@@ -1288,9 +1327,9 @@ describe("the full scoreboard of the end screen", () => {
   ];
 
   const openFullScoreboard = () => {
-    fireEvent.click(screen.getByRole("button", { name: "Tout le classement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Full scoreboard" }));
 
-    return screen.getByRole("dialog", { name: "Tout le classement" });
+    return screen.getByRole("dialog", { name: "Full scoreboard" });
   };
 
   test("lists every player with rank, picture, name and score, the player's line marked", async () => {
@@ -1304,9 +1343,9 @@ describe("the full scoreboard of the end screen", () => {
     expect(lines).toHaveLength(9);
     expect(lines[0]).toHaveTextContent("1. Grace Hopper800");
     expect(drawnLayersOf(lines[0])).toEqual(["layer-head", "layer-crown"]);
-    expect(lines[5]).toHaveTextContent("6. Ada Lovelace (vous)300");
+    expect(lines[5]).toHaveTextContent("6. Ada Lovelace (you)300");
     expect(lines[5]).toHaveAttribute("aria-current", "true");
-    expect(lines[8]).toHaveTextContent("Tony HoareTricheur9000");
+    expect(lines[8]).toHaveTextContent("Tony HoareCheater9000");
   });
 
   test("the window shows a loader while the scoreboard is being read", () => {
@@ -1316,7 +1355,7 @@ describe("the full scoreboard of the end screen", () => {
 
     const fullScoreboard = openFullScoreboard();
 
-    expect(within(fullScoreboard).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(within(fullScoreboard).getByRole("status", { name: "Loading" })).toBeInTheDocument();
   });
 
   test("the window says so when the scoreboard cannot be read", async () => {
@@ -1326,8 +1365,8 @@ describe("the full scoreboard of the end screen", () => {
 
     const fullScoreboard = openFullScoreboard();
 
-    expect(await within(fullScoreboard).findByRole("alert")).toHaveTextContent("Le classement n'est pas disponible");
-    expect(within(fullScoreboard).queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
+    expect(await within(fullScoreboard).findByRole("alert")).toHaveTextContent("The scoreboard is not available");
+    expect(within(fullScoreboard).queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 
   test("opened while the score is being sent, the window reads the scoreboard once the server has the score", async () => {
@@ -1338,7 +1377,7 @@ describe("the full scoreboard of the end screen", () => {
     loseAt840();
     const fullScoreboard = openFullScoreboard();
     expect(getFullScoreboard).not.toHaveBeenCalled();
-    expect(within(fullScoreboard).getByRole("status", { name: "Chargement" })).toBeInTheDocument();
+    expect(within(fullScoreboard).getByRole("status", { name: "Loading" })).toBeInTheDocument();
 
     await act(async () => answerTheScore());
 
@@ -1350,7 +1389,7 @@ describe("the full scoreboard of the end screen", () => {
     vi.mocked(getFullScoreboard).mockResolvedValue(eightPlayersWithOneCheatedGame);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
-    await screen.findByText("Le serveur a refusé ce score : il n'entre pas au classement.");
+    await screen.findByText("The server refused this score: it does not go on the scoreboard.");
 
     const fullScoreboard = openFullScoreboard();
 
@@ -1364,10 +1403,10 @@ describe("the full scoreboard of the end screen", () => {
       .mockResolvedValue([{ rank: 1, name: "Linus Torvalds", accessoryIds: [], score: 900, isMe: false }]);
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     loseAt840();
-    await screen.findByRole("region", { name: "Depuis toujours" });
+    await screen.findByRole("region", { name: "All time" });
     const firstWindow = openFullScoreboard();
     await within(firstWindow).findByRole("listitem");
-    fireEvent.click(within(firstWindow).getByRole("button", { name: "Fermer" }));
+    fireEvent.click(within(firstWindow).getByRole("button", { name: "Close" }));
 
     const secondWindow = openFullScoreboard();
 
@@ -1380,9 +1419,9 @@ describe("the full scoreboard of the end screen", () => {
     loseAt840();
     const fullScoreboard = openFullScoreboard();
 
-    fireEvent.click(within(fullScoreboard).getByRole("button", { name: "Fermer" }));
+    fireEvent.click(within(fullScoreboard).getByRole("button", { name: "Close" }));
 
-    expect(screen.queryByRole("dialog", { name: "Tout le classement" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Full scoreboard" })).not.toBeInTheDocument();
     expect(screen.getByTestId("game-end-screen")).toBeInTheDocument();
   });
 
@@ -1395,7 +1434,7 @@ describe("the full scoreboard of the end screen", () => {
 
     fireEvent.keyDown(fullScoreboard, { key: "Escape" });
 
-    expect(screen.queryByRole("dialog", { name: "Tout le classement" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Full scoreboard" })).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -1405,14 +1444,14 @@ describe("the full scoreboard of the end screen", () => {
 
     loseAt840();
 
-    expect(screen.getByRole("button", { name: "Tout le classement" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Full scoreboard" })).toBeInTheDocument();
   });
 
   test("the full scoreboard is not read until its window is opened", async () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
 
     loseAt840();
-    await screen.findByRole("region", { name: "Depuis toujours" });
+    await screen.findByRole("region", { name: "All time" });
 
     expect(getFullScoreboard).not.toHaveBeenCalled();
   });
@@ -1425,7 +1464,7 @@ describe("the sound of the game window", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
     const isPlayingBeforeClick = mockAudio.state.isMusicPlaying;
 
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     expect(isPlayingBeforeClick).toBe(false);
     expect(mockAudio.state.isMusicPlaying).toBe(true);
@@ -1433,7 +1472,7 @@ describe("the sound of the game window", () => {
 
   test("what happens in the game is heard", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
     fireEvent.click(screen.getByRole("button", { name: "prendre un coup" }));
 
@@ -1442,12 +1481,12 @@ describe("the sound of the game window", () => {
 
   test("the mute button turns the sound off and back on", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Couper le son" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mute the sound" }));
     fireEvent.click(screen.getByRole("button", { name: "prendre un coup" }));
     const playedWhileMuted = [...mockAudio.played];
-    fireEvent.click(screen.getByRole("button", { name: "Remettre le son" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn the sound back on" }));
 
     expect(playedWhileMuted).toEqual([]);
     expect(mockAudio.state.isMusicPlaying).toBe(true);
@@ -1455,11 +1494,11 @@ describe("the sound of the game window", () => {
 
   test("Rejouer brings the music of a new game", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
     fireEvent.click(screen.getByRole("button", { name: "perdre à 840" }));
     const isPlayingOnEndScreen = mockAudio.state.isMusicPlaying;
 
-    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replay" }));
 
     expect(isPlayingOnEndScreen).toBe(false);
     expect(mockAudio.state.isMusicPlaying).toBe(true);

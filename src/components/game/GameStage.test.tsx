@@ -6,6 +6,7 @@ import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameStage } from "./GameStage";
 import { Magazine } from "./Magazine";
 import * as scene from "./scene";
+import { i18n } from "../../i18n";
 
 const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {}, onPauseChange: () => {}, onQuit: () => {} };
 const startedStage = <GameStage isStarted isEndScreenShown={false} {...callbacks} />;
@@ -20,20 +21,20 @@ describe("GameStage", () => {
     render(startedStage);
 
     fireEvent.blur(window);
-    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Reprendre" }));
+    expect(screen.getByText("Game paused")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
 
-    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+    expect(screen.queryByText("Game paused")).not.toBeInTheDocument();
   });
 
   test("Escape pauses a game, and Escape again resumes it", () => {
     render(startedStage);
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+    expect(screen.getByText("Game paused")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
 
-    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+    expect(screen.queryByText("Game paused")).not.toBeInTheDocument();
   });
 
   test("holding Escape down does not pause and resume in turn", () => {
@@ -42,7 +43,7 @@ describe("GameStage", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.keyDown(window, { key: "Escape", repeat: true });
 
-    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+    expect(screen.getByText("Game paused")).toBeInTheDocument();
   });
 
   test("what is laid on the drawing stays under the pause screen", () => {
@@ -56,7 +57,7 @@ describe("GameStage", () => {
 
     // Ce qui suit dans la page est peint par-dessus.
     const block = screen.getByText("bloc posé");
-    expect(block.compareDocumentPosition(screen.getByText("Jeu en pause"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(block.compareDocumentPosition(screen.getByText("Game paused"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("the pause screen has a button to quit the game", () => {
@@ -64,7 +65,7 @@ describe("GameStage", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onQuit={onQuit} />);
 
     fireEvent.blur(window);
-    fireEvent.click(screen.getByRole("button", { name: "Quitter le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quit the game" }));
 
     expect(onQuit).toHaveBeenCalled();
   });
@@ -72,7 +73,7 @@ describe("GameStage", () => {
   test("the drawing takes all the room it has, with no width limit", () => {
     render(startedStage);
 
-    const canvas = screen.getByLabelText("Le terrain de jeu");
+    const canvas = screen.getByLabelText("The playing field");
 
     expect(canvas).toHaveClass("h-full", "w-full", "object-contain");
     expect(canvas.style.maxWidth).toBe("");
@@ -83,7 +84,7 @@ describe("GameStage", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} onPauseChange={onPauseChange} />);
 
     fireEvent.blur(window);
-    fireEvent.click(screen.getByRole("button", { name: "Reprendre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
 
     expect(onPauseChange.mock.calls).toEqual([[false], [true], [false]]);
   });
@@ -94,7 +95,7 @@ describe("GameStage", () => {
 
     fireEvent(document, new Event("visibilitychange"));
 
-    expect(screen.getByText("Jeu en pause")).toBeInTheDocument();
+    expect(screen.getByText("Game paused")).toBeInTheDocument();
   });
 
   test("losing the focus on the end screen does not pause the game", () => {
@@ -102,7 +103,7 @@ describe("GameStage", () => {
 
     fireEvent.blur(window);
 
-    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+    expect(screen.queryByText("Game paused")).not.toBeInTheDocument();
   });
 
   test("a game that has not started does not pause", () => {
@@ -110,7 +111,7 @@ describe("GameStage", () => {
 
     fireEvent.blur(window);
 
-    expect(screen.queryByText("Jeu en pause")).not.toBeInTheDocument();
+    expect(screen.queryByText("Game paused")).not.toBeInTheDocument();
   });
 });
 
@@ -150,7 +151,7 @@ describe("a running GameStage", () => {
 
   test("the drawing has one canvas pixel for each screen pixel it covers", () => {
     render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
-    const canvas = screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu");
+    const canvas = screen.getByLabelText<HTMLCanvasElement>("The playing field");
     giveCanvasScreenSize(canvas, { width: 1680, height: 1100 });
 
     nextFrame();
@@ -202,7 +203,7 @@ describe("a GameStage that appears", () => {
     const [firstMapMark] = canvases.contextOf(drawing.createBackdrop(1)).picture();
     let firstPicture: string[] = [];
     const lookAtDrawing = () => {
-      firstPicture = [...canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu")).picture()];
+      firstPicture = [...canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("The playing field")).picture()];
     };
 
     render(
@@ -241,7 +242,7 @@ describe("a GameStage that keeps what it drew for the next game", () => {
     const measure = vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, ...size } as DOMRect);
     const { unmount } = render(stage);
     measure.mockRestore();
-    const canvas = screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu");
+    const canvas = screen.getByLabelText<HTMLCanvasElement>("The playing field");
     giveCanvasScreenSize(canvas, size);
     nextFrame();
 
@@ -255,6 +256,22 @@ describe("a GameStage that keeps what it drew for the next game", () => {
     showStage({ width: 1600, height: 978 });
 
     expect(createBackdrop).toHaveBeenCalledTimes(1);
+  });
+
+  test("a change of language draws the map again, with its signs in the new language", () => {
+    const canvases = installFakeCanvas();
+    const createBackdrop = vi.spyOn(drawing, "createBackdrop");
+    const { canvas } = showStage({ width: 1600, height: 978 });
+
+    act(() => {
+      i18n.changeLanguage("fr");
+    });
+    nextFrame();
+
+    const picture = canvases.contextOf(canvas).picture().join();
+    expect(createBackdrop).toHaveBeenCalledTimes(2);
+    expect(picture).toContain("GARE");
+    expect(picture).not.toContain("STATION");
   });
 
   // Ce qui s'affiche en haut de la fenêtre pendant la partie rapetisse un peu le dessin.
@@ -292,7 +309,7 @@ describe("Bintje and her pickle on a running GameStage", () => {
     vi.spyOn(scene, "createScene").mockReturnValue({ ...createScene(1), game: shownGame });
     const { unmount } = render(<GameStage isStarted isEndScreenShown={false} {...callbacks} />);
     nextFrame();
-    const picture = canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu")).picture();
+    const picture = canvases.contextOf(screen.getByLabelText<HTMLCanvasElement>("The playing field")).picture();
     unmount();
 
     return picture;
@@ -336,7 +353,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("SelChaque giclée fait 2 dégâts au lieu de 1, mais le pot tient 16 tirs au lieu de 241");
+    expect(screen.getByRole("button").textContent).toBe("SaltEach squirt does 2 damage instead of 1, but the pot holds 16 shots instead of 241");
   });
 
   test("the salt card counts the shots of the big pot already held", () => {
@@ -346,7 +363,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button")).toHaveTextContent("le pot tient 24 tirs au lieu de 36");
+    expect(screen.getByRole("button")).toHaveTextContent("the pot holds 24 shots instead of 36");
   });
 
   test("the big pot card gives the pot sizes with the salt already held", () => {
@@ -356,7 +373,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button")).toHaveTextContent("24 tirs par pot au lieu de 16");
+    expect(screen.getByRole("button")).toHaveTextContent("24 shots per pot instead of 16");
   });
 
   test("the double sauce card says what it gives", () => {
@@ -366,7 +383,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Double sauceLa mayo et la samouraï durent 12 s au lieu de 8 s1");
+    expect(screen.getByRole("button").textContent).toBe("Double sauceMayo and samurai last 12 s instead of 8 s1");
   });
 
   test("the pickle card says what it gives and what it costs", () => {
@@ -376,7 +393,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("CornichonIl encaisse un coup à votre place, mais il met 20 s à revenir1");
+    expect(screen.getByRole("button").textContent).toBe("PickleIt takes a hit for you, but needs 20 s to come back1");
   });
 
   test("the tartare card says what it gives", () => {
@@ -386,7 +403,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("TartareChaque légume battu laisse pendant 3 s une flaque qui ralentit les légumes, mais pas les boss1");
+    expect(screen.getByRole("button").textContent).toBe("TartareEach beaten vegetable leaves a puddle for 3 s that slows the vegetables, but not the bosses1");
   });
 
   test("the pili-pili card says what it gives and what it costs", () => {
@@ -396,7 +413,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Pili-piliLe sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en 9 s au lieu de 6 s1");
+    expect(screen.getByRole("button").textContent).toBe("Pili-piliSprinting leaves a fire that burns the vegetables, not you, but the gauge refills in 9 s instead of 6 s1");
   });
 
   test("the card of the Pic à frites is marked as a weapon, and says what it gives and what it costs", () => {
@@ -406,7 +423,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("ArmePic à fritesRemplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part 2 fois moins souvent1");
+    expect(screen.getByRole("button").textContent).toBe("WeaponFry forkReplaces the ketchup: the shot goes through every vegetable in its line, but fires 2 times less often1");
   });
 
   test("the card of the Fricadelle is marked as a weapon, and says what it gives and what it costs", () => {
@@ -416,7 +433,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("ArmeFricadelleRemplace le ketchup : la fricadelle fait 4 dégâts à l'aller et 4 au retour, mais vous la relancez seulement quand elle est revenue1");
+    expect(screen.getByRole("button").textContent).toBe("WeaponFricadelleReplaces the ketchup: the fricadelle does 4 damage on the way out and 4 on the way back, but you only throw it again once it is back1");
   });
 
   test("the card of the Fricadelle spéciale says what it gives and what it costs", () => {
@@ -426,7 +443,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Fricadelle spécialeAu bout de son vol, la fricadelle éclate et fait 2 dégâts tout autour, mais elle revient plus lentement1");
+    expect(screen.getByRole("button").textContent).toBe("Special fricadelleAt the end of its flight, the fricadelle bursts and does 2 damage all around, but comes back more slowly1");
   });
 
   test("the card of the Coup de fourchette says what it gives and what it costs", () => {
@@ -436,7 +453,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Coup de fourchetteChaque légume traversé recule, sauf les boss, mais les fourchettes partent moins souvent1");
+    expect(screen.getByRole("button").textContent).toBe("Fork shoveEach vegetable gone through is pushed back, except bosses, but forks fire less often1");
   });
 
   test("the double shot card counts forks with the Pic à frites", () => {
@@ -446,7 +463,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Double tir2 fourchettes à chaque tir, mais moins souvent1");
+    expect(screen.getByRole("button").textContent).toBe("Double shot2 forks per shot, but less often1");
   });
 
   test("the salt card speaks of forks and of their pack with the Pic à frites", () => {
@@ -456,7 +473,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("SelChaque fourchette fait 2 dégâts au lieu de 1, mais le paquet tient 16 tirs au lieu de 241");
+    expect(screen.getByRole("button").textContent).toBe("SaltEach fork does 2 damage instead of 1, but the pack holds 16 shots instead of 241");
   });
 
   test("the big pot is a big pack with the Pic à frites", () => {
@@ -466,7 +483,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Grand paquet36 tirs par paquet au lieu de 24, mais la recharge prend 1,5 s au lieu de 1 s1");
+    expect(screen.getByRole("button").textContent).toBe("Big pack36 shots per pack instead of 24, but refilling takes 1.5 s instead of 1 s1");
   });
 
   test("the card of an upgrade is not marked as a weapon", () => {
@@ -474,7 +491,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.queryByText("Arme")).not.toBeInTheDocument();
+    expect(screen.queryByText("Weapon")).not.toBeInTheDocument();
   });
 
   test("what is laid on the drawing stays under the upgrade choice", () => {
@@ -488,7 +505,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     // Ce qui suit dans la page est peint par-dessus.
     const block = screen.getByText("bloc posé");
-    expect(block.compareDocumentPosition(screen.getByText("Boss battu !"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(block.compareDocumentPosition(screen.getByText("Boss beaten!"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("on a phone, the ketchup pot is hidden during the upgrade choice", () => {
@@ -511,7 +528,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByText("La friterie vous sert. Un seul choix !")).toBeInTheDocument();
+    expect(screen.getByText("The friterie serves you. Only one choice!")).toBeInTheDocument();
   });
 
   test("Agria is shown on the upgrade choice", () => {
@@ -543,8 +560,8 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     const cards = screen.getAllByRole("button");
     expect(cards.map((card) => card.textContent)).toEqual([
-      "Long sprintLa jauge tient 3 secondes de course1",
-      "Grand pot36 tirs par pot au lieu de 24, mais la recharge prend 1,5 s au lieu de 1 s2",
+      "Long sprintA full sprint gauge lasts 3 seconds1",
+      "Big pot36 shots per pot instead of 24, but refilling takes 1.5 s instead of 1 s2",
     ]);
   });
 

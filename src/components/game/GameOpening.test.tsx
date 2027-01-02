@@ -3,7 +3,6 @@ import * as drawing from "./draw/drawScene";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameLauncher } from "./GameLauncher";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
-import { runTestsInFrench } from "../../testLanguage";
 
 let mockAudio: FakeAudio;
 vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
@@ -25,11 +24,11 @@ const advance = (milliseconds: number) => act(() => vi.advanceTimersByTimeAsync(
 
 const openGame = () => {
   render(<GameLauncher sessionCode="OPEN01" />);
-  fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play while you wait" }));
 };
 
-const loader = () => screen.queryByRole("status", { name: "Chargement" });
-const playButton = () => screen.queryByRole("button", { name: "Jouer" });
+const loader = () => screen.queryByRole("status", { name: "Loading" });
+const playButton = () => screen.queryByRole("button", { name: "Play" });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"] });
@@ -44,7 +43,6 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers());
 
-runTestsInFrench();
 
 describe("opening the game", () => {
   // La préparation occupe le navigateur : commencée trop tôt, elle empêcherait de peindre l'indicateur.
@@ -111,7 +109,7 @@ describe("opening the game", () => {
     giveFont();
     await advance(200);
 
-    fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the game" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

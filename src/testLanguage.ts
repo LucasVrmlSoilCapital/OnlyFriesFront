@@ -7,9 +7,3 @@ export const renderIn = (language: Language, ui: ReactElement): RenderResult => 
   return render(ui);
 };
 
-/** Every test of the file runs in French. */
-export const runTestsInFrench = (): void => {
-  beforeEach(() => {
-    i18n.changeLanguage("fr");
-  });
-};

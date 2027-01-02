@@ -106,15 +106,15 @@ describe("the signs on the map", () => {
   test("say the four jokes of the square, beside the price board", () => {
     const written = writtenIn(pictureAfter(sceneWithoutShot));
 
-    expect(written).toContain("LÉGUME DU JOUR : LA POMME DE TERRE");
-    expect(written).toContain("GARANTI SANS VITAMINES DEPUIS 1987");
-    expect(written).toContain("5 FRUITS ET LÉGUMES PAR JOUR ? PAS ICI.");
-    expect(written).toContain("SALADE : EN RUPTURE DEPUIS L'OUVERTURE");
-    expect(written).toContain("FRITES 3,00 SAUCE 0,90 SALADE 0,00");
+    expect(written).toContain("VEG OF THE DAY: THE POTATO");
+    expect(written).toContain("GUARANTEED VITAMIN-FREE SINCE 1987");
+    expect(written).toContain("5 FRUIT AND VEG A DAY? NOT HERE.");
+    expect(written).toContain("SALAD: SOLD OUT SINCE OPENING DAY");
+    expect(written).toContain("FRIES 3.00 SAUCE 0.90 SALAD 0.00");
   });
 
   test("praise the living soil beside the potato fields", () => {
-    expect(writtenIn(pictureAfter(sceneWithoutShot))).toContain("SOL VIVANT, FRITES HEUREUSES");
+    expect(writtenIn(pictureAfter(sceneWithoutShot))).toContain("LIVING SOIL, HAPPY FRIES");
   });
 
   test("no longer protest against vegetables", () => {
@@ -128,21 +128,21 @@ describe("the banner of a wave", () => {
   const bannerOf = (wave: number) => writtenIn(pictureAfter({ ...sceneWithoutShot, effects: [{ type: "wave", wave, age: 20 }] }));
 
   test.each([
-    { wave: 1, newcomer: "la carotte" },
-    { wave: 2, newcomer: "le brocoli" },
-    { wave: 3, newcomer: "le maïs" },
-    { wave: 4, newcomer: "la tomate" },
-    { wave: 6, newcomer: "les petits pois" },
-    { wave: 7, newcomer: "le piment" },
-    { wave: 8, newcomer: "l'oignon" },
-    { wave: 11, newcomer: "le champignon" },
-    { wave: 13, newcomer: "l'ail" },
+    { wave: 1, newcomer: "the carrot" },
+    { wave: 2, newcomer: "the broccoli" },
+    { wave: 3, newcomer: "the corn" },
+    { wave: 4, newcomer: "the tomato" },
+    { wave: 6, newcomer: "the peas" },
+    { wave: 7, newcomer: "the chili" },
+    { wave: 8, newcomer: "the onion" },
+    { wave: 11, newcomer: "the mushroom" },
+    { wave: 13, newcomer: "the garlic" },
   ])("names the newcomer of wave $wave", ({ wave, newcomer }) => {
-    expect(bannerOf(wave)).toContain(`Nouveau : ${newcomer} !`);
+    expect(bannerOf(wave)).toContain(`New: ${newcomer}!`);
   });
 
   test("names no newcomer once every kind has come", () => {
-    expect(bannerOf(14)).not.toContain("Nouveau");
+    expect(bannerOf(14)).not.toContain("New:");
   });
 });
 
@@ -150,11 +150,11 @@ describe("the banner of the bosses", () => {
   const bannerOf = (bosses: BossKind[]) => writtenIn(pictureAfter({ ...sceneWithoutShot, effects: [{ type: "boss", bosses, age: 20 }] }));
 
   test("announces a boss that comes alone", () => {
-    expect(bannerOf(["sprout"])).toContain("Le Roi Chou arrive !");
+    expect(bannerOf(["sprout"])).toContain("King Sprout is here!");
   });
 
   test("announces the two bosses that come together", () => {
-    expect(bannerOf(["sprout", "endive"])).toContain("Le Roi et le Baron arrivent !");
+    expect(bannerOf(["sprout", "endive"])).toContain("King and Baron are here!");
   });
 });
 
@@ -193,7 +193,7 @@ describe("what a frame shows of the larger map", () => {
   test("has the station behind the friterie", () => {
     const written = writtenIn(canvases.contextOf(createBackdrop(1)).picture());
 
-    expect(written).toContain("GARE");
+    expect(written).toContain("STATION");
   });
 
   // Le train est fait de bien plus de formes que ce qui change d'une image à l'autre dans le reste du décor.
