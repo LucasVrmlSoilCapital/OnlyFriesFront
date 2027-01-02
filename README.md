@@ -30,7 +30,7 @@ The app speaks English and French, with [i18next](https://www.i18next.com) and [
 - A key says what the text is for, not what it says: `order.cart.open`, not `order.seeTheCart`.
 - A whole sentence is one entry. Never glue a sentence from pieces.
 - In French, the app makes the space before `:` `!` `?` `;` and inside `« »` unbreakable (`src/i18n.ts`), so write a plain space in `fr.ts`. A test that compares such a text exactly, as a button name or with `toBe`, writes that space as `\u00a0`.
-- `npm run lint` fails on a text written in the code (`eslint-rules/noUntranslatedText.mjs`). It reads every string between tags and in an attribute a person reads. Elsewhere it only sees a string written like a text: it starts with a capital followed by lower case letters, holds an accent, or is a sentence with final punctuation. A lower case text with none of these, kept outside the tags, passes. It skips log lines and the message of an `Error` the code creates, because nobody reads them on the screen. The folders of `NOT_YET_TRANSLATED_FOLDERS` in `eslint.config.mjs` are skipped. For a text that is the same in every language, such as a font's name, disable the rule on its line and say why.
+- `npm run lint` fails on a text written in the code (`eslint-rules/noUntranslatedText.mjs`). It reads every string between tags and in an attribute a person reads. Elsewhere it only sees a string written like a text: it starts with a capital followed by lower case letters, holds an accent, or is a sentence with final punctuation. A lower case text with none of these, kept outside the tags, passes. It skips log lines and the message of an `Error` the code creates, because nobody reads them on the screen. It also passes an SVG path and a name written in code such as `ArrowUp`. The folders of `NO_SHOWN_TEXT_FOLDERS` in `eslint.config.mjs` are skipped. For a text that is the same in every language, such as a font's name, disable the rule on its line and say why.
 
 ### Get a text
 
@@ -92,7 +92,6 @@ A sentence with a bold or styled part stays one entry, with a named tag, and goe
 Tests run in English by default. A test asserts the English text written out, never the key nor a value read from `en.ts`. `src/testLanguage.ts` has the two ways to ask for French:
 
 - `renderIn("fr", <Page />)` for one test.
-- `runTestsInFrench()` at the top of a file, for a page whose texts are not in the language files yet. Remove it when you translate the page.
 
 ## Check before a merge
 

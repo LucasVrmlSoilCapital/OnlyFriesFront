@@ -4,6 +4,7 @@ import { SHOT_HEIGHT, toMap, VIEW } from "./projection";
 
 // Une touche du jeu est soit la lettre tapée, soit le code, qui désigne la place de la touche.
 // Z, Q, S et D déplacent la mascotte. W et A aussi, pour jouer avec WASD sur un clavier QWERTY.
+/* eslint-disable local/no-untranslated-text -- names of keys, as the browser gives them */
 const DIRECTION_KEYS = {
   up: ["ArrowUp", "z", "w"],
   down: ["ArrowDown", "s"],
@@ -23,6 +24,7 @@ const CARD_KEYS = new Map<string, number>(
     [`Numpad${cardIndex + 1}`, cardIndex],
   ]).flat(),
 );
+/* eslint-enable local/no-untranslated-text */
 
 const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, RELOAD_KEY, ...SPRINT_KEYS, ...Array.from(CARD_KEYS.keys())];
 

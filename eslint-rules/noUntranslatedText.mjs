@@ -38,6 +38,13 @@ const CAPITALS_THEN_LOWER_CASE = /^\s*\p{Lu}+\s+\p{Ll}/u;
 const ACCENTED_LETTER = /[^\P{L}A-Za-z]/u;
 const SENTENCE_END = /\p{L}{2,}\s+\p{L}{2,}.*[.!?…]\s*$/u;
 
+// The drawing of an SVG path: "M0 0q7 6 14 -1z", with the interpolated numbers left out.
+const SVG_PATH = /^\s*M[\s\d.,MmLlHhVvQqCcSsTtAaZz-]*$/;
+// A name written in code, such as the key code "ArrowUp".
+const CODE_NAME = /^\p{Lu}\p{Ll}+\p{Lu}\p{L}*$/u;
+
+const isWrittenAsCode = (text) => SVG_PATH.test(text) || CODE_NAME.test(text);
+
 const hasLetters = (text) => /\p{L}/u.test(text);
 
 const withoutBrandNames = (text) => text.replace(BRAND_NAMES, "");
@@ -118,7 +125,7 @@ export const noUntranslatedText = {
       }
 
       const isHidden = isCodeOnly(node) || context.sourceCode.getAncestors(node).some(isForDevelopersOnly);
-      if (!isHidden && looksLikeText(textWithoutBrandNames)) {
+      if (!isHidden && !isWrittenAsCode(textWithoutBrandNames) && looksLikeText(textWithoutBrandNames)) {
         report(node, writtenText);
       }
     };

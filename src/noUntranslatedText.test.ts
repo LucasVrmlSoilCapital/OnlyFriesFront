@@ -113,13 +113,29 @@ describe("The lint on texts written in the code", () => {
     expect(messages).toEqual([]);
   });
 
-  test("skips the game, whose code does not read its texts from the language files yet", async () => {
+  test("reports a text of the game, in its rules and in its components", async () => {
     const source = `export const Example = () => <p>Partie terminée</p>;`;
 
     const inGameRules = await findUntranslatedTexts(source, "src/game/Example.tsx");
     const inGameComponents = await findUntranslatedTexts(source, "src/components/game/Example.tsx");
 
-    expect(inGameRules).toEqual([]);
-    expect(inGameComponents).toEqual([]);
+    expect(inGameRules).toEqual([reported("Partie terminée")]);
+    expect(inGameComponents).toEqual([reported("Partie terminée")]);
+  });
+
+  test("passes an SVG path and a name written in code", async () => {
+    const source = "export const paint = (x: number) => [new Path2D(`M${x} 0h7`), \"ArrowUp\"];";
+
+    const messages = await findUntranslatedTexts(source, "src/components/game/example.ts");
+
+    expect(messages).toEqual([]);
+  });
+
+  test("passes the chord names of the tunes", async () => {
+    const source = `export const chords = ["Gm", "Eb"];`;
+
+    const messages = await findUntranslatedTexts(source, "src/components/game/sound/tunes/example.ts");
+
+    expect(messages).toEqual([]);
   });
 });
