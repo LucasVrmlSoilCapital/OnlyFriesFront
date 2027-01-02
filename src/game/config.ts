@@ -370,9 +370,9 @@ export const SCORE_LIMIT = { highestPointsPerSecond: 34 };
 
 // Sorted by score: a game's diagnosis is the last one whose limit is reached.
 export const DIAGNOSIS_TIERS = [
-  { minimumScore: 0, diagnosis: "Artères impeccables" },
-  { minimumScore: 500, diagnosis: "Petit gras sous surveillance" },
-  { minimumScore: 1200, diagnosis: "Sang légèrement mayonnaise" },
-  { minimumScore: 2400, diagnosis: "Artères bien tartinées" },
-  { minimumScore: 4500, diagnosis: "Appelez un cardiologue" },
-];
+  { minimumScore: 0, tier: "tier1" },
+  { minimumScore: 500, tier: "tier2" },
+  { minimumScore: 1200, tier: "tier3" },
+  { minimumScore: 2400, tier: "tier4" },
+  { minimumScore: 4500, tier: "tier5" },
+] as const;

@@ -1,7 +1,7 @@
 export { BOOST_KINDS, boostDurationTicks } from "./boosts";
 export * from "./config";
 export { createGame } from "./createGame";
-export { getDiagnosis } from "./diagnosis";
+export { getDiagnosisTier } from "./diagnosis";
 export { flownShare, isAirborne } from "./jump";
 export { bossesOfWave, isBossWave } from "./bossTurns";
 export { lostLayersOf } from "./layers";

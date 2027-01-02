@@ -1,36 +1,36 @@
 import { DIAGNOSIS_TIERS } from "./config";
-import { getDiagnosis } from "./diagnosis";
+import { getDiagnosisTier } from "./diagnosis";
 
-describe("getDiagnosis", () => {
+describe("getDiagnosisTier", () => {
   test("a score of zero gets the lowest diagnosis", () => {
-    expect(getDiagnosis(0)).toBe("Artères impeccables");
+    expect(getDiagnosisTier(0)).toBe("tier1");
   });
 
   test("a huge score gets the highest diagnosis", () => {
-    expect(getDiagnosis(1_000_000)).toBe("Appelez un cardiologue");
+    expect(getDiagnosisTier(1_000_000)).toBe("tier5");
   });
 
   test("a diagnosis starts at its score limit and not before", () => {
     const [, second] = DIAGNOSIS_TIERS;
 
-    expect(getDiagnosis(second.minimumScore - 1)).toBe("Artères impeccables");
-    expect(getDiagnosis(second.minimumScore)).toBe(second.diagnosis);
+    expect(getDiagnosisTier(second.minimumScore - 1)).toBe("tier1");
+    expect(getDiagnosisTier(second.minimumScore)).toBe(second.tier);
   });
 
   test("the diagnoses start at 0, 500, 1200, 2400 and 4500", () => {
-    expect(getDiagnosis(499)).toBe("Artères impeccables");
-    expect(getDiagnosis(500)).toBe("Petit gras sous surveillance");
-    expect(getDiagnosis(1199)).toBe("Petit gras sous surveillance");
-    expect(getDiagnosis(1200)).toBe("Sang légèrement mayonnaise");
-    expect(getDiagnosis(2399)).toBe("Sang légèrement mayonnaise");
-    expect(getDiagnosis(2400)).toBe("Artères bien tartinées");
-    expect(getDiagnosis(4499)).toBe("Artères bien tartinées");
-    expect(getDiagnosis(4500)).toBe("Appelez un cardiologue");
+    expect(getDiagnosisTier(499)).toBe("tier1");
+    expect(getDiagnosisTier(500)).toBe("tier2");
+    expect(getDiagnosisTier(1199)).toBe("tier2");
+    expect(getDiagnosisTier(1200)).toBe("tier3");
+    expect(getDiagnosisTier(2399)).toBe("tier3");
+    expect(getDiagnosisTier(2400)).toBe("tier4");
+    expect(getDiagnosisTier(4499)).toBe("tier4");
+    expect(getDiagnosisTier(4500)).toBe("tier5");
   });
 
   // The simulated player's median scores over 200 games, rounded: 460 for a beginner, 1870 for a good one.
   test("a good game gets a higher diagnosis than a beginner's", () => {
-    const tierRank = (score: number) => DIAGNOSIS_TIERS.findIndex(({ diagnosis }) => diagnosis === getDiagnosis(score));
+    const tierRank = (score: number) => DIAGNOSIS_TIERS.findIndex(({ tier }) => tier === getDiagnosisTier(score));
 
     const beginnerRank = tierRank(460);
     const goodRank = tierRank(1870);
