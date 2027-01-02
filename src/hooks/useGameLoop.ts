@@ -3,7 +3,7 @@ import { GameState, isAwaitingUpgrade, UpgradeKind } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, gameKeyOf } from "../components/game/controls";
 import { drawScene, FrameView } from "../components/game/draw/drawScene";
-import { createGameArt, drawingScaleIn, fitsPixelRatio, GameArt, pixelRatioOf, SCENERY_FONT } from "../components/game/draw/gameArt";
+import { createGameArt, drawingScaleIn, isStillUsable, GameArt, pixelRatioOf, SCENERY_FONT } from "../components/game/draw/gameArt";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
@@ -126,7 +126,7 @@ const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, a
   /** Returns the scenery and the kept drawings that fit the asked pixel ratio: those of `artRef`, or new ones, which replace them there. */
   const keepArtFor = (neededPixelRatio: number): GameArt => {
     const kept = artRef.current;
-    const art = kept && fitsPixelRatio(kept, neededPixelRatio) ? kept : createGameArt(neededPixelRatio);
+    const art = kept && isStillUsable(kept, neededPixelRatio) ? kept : createGameArt(neededPixelRatio);
     artRef.current = art;
 
     return art;

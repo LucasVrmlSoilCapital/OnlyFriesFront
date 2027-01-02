@@ -1,5 +1,7 @@
+import type { ParseKeys } from "i18next";
 import { BigLeaf, BossKind, BURGER, Drop, DropKind, DROPS, ENEMIES, Enemy, EnemyShot, Jump, JumpPower, ONION_LAYERS, Point, Shot, ThrownBurger, WAVES } from "../../../game";
-import { arrivalOf, BOSS_TEXTS } from "../bossTexts";
+import { arrivalKeyOf, BOSS_TEXT_KEYS } from "../bossTexts";
+import { i18n } from "../../../i18n";
 import { toView, SHOT_HEIGHT, VIEW } from "../projection";
 import { Effect, EFFECT_TICKS, SplatKind, Stain } from "../scene";
 import { drawFricadelle } from "./fricadelle";
@@ -60,11 +62,11 @@ const FRICADELLE_SPECIALE_COLORS = [PALETTE.mayo, PALETTE.ketchup, PALETTE.paper
 // La hauteur des traits d'un légume poussé, au-dessus du sol.
 const PUSH_STREAKS_HEIGHT = 22;
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
-const PICKUP_SHOUTS: Record<DropKind, { text: string; color: string } | null> = {
+const PICKUP_SHOUTS: Record<DropKind, { textKey: ParseKeys; color: string } | null> = {
   fries: null,
   burger: null,
-  mayo: { text: "MAYO !", color: PALETTE.mayo },
-  samurai: { text: "SAMOURAÏ !", color: PALETTE.samurai },
+  mayo: { textKey: "game.shouts.mayoPickup", color: PALETTE.mayo },
+  samurai: { textKey: "game.shouts.samuraiPickup", color: PALETTE.samurai },
 };
 
 export const drawStain = (ctx: Ctx, { id, position, splat, size }: Stain) => {
@@ -709,7 +711,7 @@ const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "
   drawBurst(ctx, position, 34, [DEBRIS_COLORS[kind], PALETTE.leafLight], isBoss ? 30 : 9, isBoss ? 150 : 50, burst);
   if (isBoss) {
     // Le type d'un légume dont le réglage dit qu'il est un boss.
-    drawShout(ctx, BOSS_TEXTS[kind as BossKind].fall, x, y - 130 - burst * 30, 40, 1 - burst * burst, PALETTE.page);
+    drawShout(ctx, i18n.t(BOSS_TEXT_KEYS[kind as BossKind].fallKey), x, y - 130 - burst * 30, 40, 1 - burst * burst, PALETTE.page);
   }
 };
 
@@ -755,7 +757,7 @@ const drawSlam = (ctx: Ctx, position: Point, radius: number, progress: number) =
     },
   );
   drawPuffs(ctx, x, y - 20, progress, width);
-  drawShout(ctx, "BOUM !", x, y - 120 - progress * 20, 46 * Math.min(1, progress * 5), 1 - progress * progress);
+  drawShout(ctx, i18n.t("game.shouts.bossSlam"), x, y - 120 - progress * 20, 46 * Math.min(1, progress * 5), 1 - progress * progress);
 };
 
 const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) => {
@@ -776,7 +778,7 @@ const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) 
   );
   drawBurst(ctx, position, 30, INGREDIENT_COLORS, 16, radius * FLOOR_RADIUS * 1.2, progress);
   drawPuffs(ctx, x, y - 20, progress, width);
-  drawShout(ctx, "SPLOTCH !", x, y - 80 - progress * 20, 38 * Math.min(1, progress * 5), 1 - progress * progress);
+  drawShout(ctx, i18n.t("game.shouts.burgerBlast"), x, y - 80 - progress * 20, 38 * Math.min(1, progress * 5), 1 - progress * progress);
 };
 
 // Une flaque qui s'étend jusqu'au bord de l'éclat, et des morceaux qui giclent.
@@ -822,7 +824,7 @@ const drawSparkle = (ctx: Ctx, position: Point, kind: DropKind, progress: number
   const { x, y } = toView(position, 30);
   const shout = PICKUP_SHOUTS[kind];
   if (shout !== null) {
-    drawShout(ctx, shout.text, x, y - 100 - progress * 24, 34 * Math.min(1, progress * 6), 1 - progress * progress, shout.color);
+    drawShout(ctx, i18n.t(shout.textKey), x, y - 100 - progress * 24, 34 * Math.min(1, progress * 6), 1 - progress * progress, shout.color);
   }
 
   for (let index = 0; index < 6; index++) {
@@ -832,33 +834,33 @@ const drawSparkle = (ctx: Ctx, position: Point, kind: DropKind, progress: number
   }
 };
 
-// Le nom que la bannière donne à un type d'ennemi à sa première vague. Le boss a sa propre bannière.
-const NEWCOMER_NAMES: Record<keyof typeof WAVES.enemies, string> = {
-  carrot: "la carotte",
-  broccoli: "le brocoli",
-  corn: "le maïs",
-  tomato: "la tomate",
-  peapod: "les petits pois",
-  chili: "le piment",
-  onion: "l'oignon",
-  mushroom: "le champignon",
-  garlic: "l'ail",
-};
+// What the banner says of an enemy at its first wave. The boss has its own banner.
+const NEWCOMER_TEXT_KEYS = {
+  carrot: "game.newcomers.carrot",
+  broccoli: "game.newcomers.broccoli",
+  corn: "game.newcomers.corn",
+  tomato: "game.newcomers.tomato",
+  peapod: "game.newcomers.peapod",
+  chili: "game.newcomers.chili",
+  onion: "game.newcomers.onion",
+  mushroom: "game.newcomers.mushroom",
+  garlic: "game.newcomers.garlic",
+} as const satisfies Record<keyof typeof WAVES.enemies, ParseKeys>;
 
 const drawWaveBanner = (ctx: Ctx, wave: number, age: number, progress: number) => {
-  drawRibbon(ctx, `Vague ${wave}`, 142, age, progress);
+  drawRibbon(ctx, i18n.t("game.waveBanner", { wave }), 142, age, progress);
 
-  const newcomer = newcomerOf(wave);
-  if (newcomer) {
-    drawNewcomerLabel(ctx, `Nouveau : ${newcomer} !`, ribbonY(age, progress) + 52);
+  const newcomerKey = newcomerKeyOf(wave);
+  if (newcomerKey) {
+    drawNewcomerLabel(ctx, i18n.t(newcomerKey), ribbonY(age, progress) + 52);
   }
 };
 
-const newcomerOf = (wave: number): string | undefined => {
-  const kinds = Object.keys(NEWCOMER_NAMES) as (keyof typeof NEWCOMER_NAMES)[];
+const newcomerKeyOf = (wave: number) => {
+  const kinds = Object.keys(NEWCOMER_TEXT_KEYS) as (keyof typeof NEWCOMER_TEXT_KEYS)[];
   const kind = kinds.find((each) => WAVES.enemies[each].firstWave === wave);
 
-  return kind && NEWCOMER_NAMES[kind];
+  return kind && NEWCOMER_TEXT_KEYS[kind];
 };
 
 // Une étiquette sous le ruban de la vague.
@@ -874,13 +876,13 @@ const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
 
 // Plus large et par-dessus la bannière de la vague : le boss se présente.
 const drawBossBanner = (ctx: Ctx, bosses: BossKind[], age: number, progress: number) =>
-  drawRibbon(ctx, arrivalOf(bosses), bosses.length > 1 ? 290 : 230, age, progress);
+  drawRibbon(ctx, i18n.t(arrivalKeyOf(bosses)), bosses.length > 1 ? 290 : 230, age, progress);
 
 // Les feuilles du Baron volent tout autour de lui.
 const drawShedding = (ctx: Ctx, position: Point, progress: number) => {
   drawBurst(ctx, position, 60, [PALETTE.chicon, PALETTE.chiconLeaf, PALETTE.chiconShade], 18, 170, progress);
   const { x, y } = toView(position, 170);
-  drawShout(ctx, "IL SE DÉPOUILLE !", x, y - progress * 20, 34, 1 - progress * progress, PALETTE.page);
+  drawShout(ctx, i18n.t("game.shouts.shedding"), x, y - progress * 20, 34, 1 - progress * progress, PALETTE.page);
 };
 
 // La bannière arrive vite, reste, puis repart vers le haut.

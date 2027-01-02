@@ -1,3 +1,4 @@
+import type { ParseKeys } from "i18next";
 import { MAP, Point, Prop } from "../../../game";
 import { BACKDROP_AREA } from "../camera";
 import { drawFields } from "./fields";
@@ -6,6 +7,7 @@ import { drawRailway, drawTrain } from "./railway";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
 import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
+import { i18n } from "../../../i18n";
 
 // La couleur du trottoir autour de la place.
 const STREET_COLOR = "#B98C63";
@@ -35,7 +37,8 @@ interface Board {
   width: number;
   fill: string;
   ink: string;
-  lines: string[];
+  /** The text of the board, one line of the board per line of the text. */
+  textKey: ParseKeys;
   fontSize: number;
   firstLineY: number;
   lineHeight: number;
@@ -49,7 +52,7 @@ const MENU_BOARD: Board = {
   width: 132,
   fill: "#3E4A41",
   ink: PALETTE.paper,
-  lines: ["FRITES 3,00", "SAUCE 0,90", "SALADE 0,00"],
+  textKey: "game.signs.menuBoard",
   fontSize: 17,
   firstLineY: -116,
   lineHeight: 24,
@@ -61,12 +64,12 @@ const JOKE_BOARD = { width: 170, fontSize: 18, firstLineY: -116, lineHeight: 24 
 
 const BOARDS: Board[] = [
   MENU_BOARD,
-  { ...JOKE_BOARD, position: { x: -30, y: 1540 }, edge: "left", fill: PALETTE.block, ink: PALETTE.ink, lines: ["LÉGUME DU JOUR :", "LA POMME", "DE TERRE"] },
-  { ...JOKE_BOARD, position: { x: 1350, y: -30 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ketchup, lines: ["GARANTI", "SANS VITAMINES", "DEPUIS 1987"] },
-  { ...JOKE_BOARD, width: 186, position: { x: -30, y: 260 }, edge: "left", fill: "#3E4A41", ink: PALETTE.paper, lines: ["5 FRUITS ET LÉGUMES", "PAR JOUR ?", "PAS ICI."] },
+  { ...JOKE_BOARD, position: { x: -30, y: 1540 }, edge: "left", fill: PALETTE.block, ink: PALETTE.ink, textKey: "game.signs.vegetableOfTheDayBoard" },
+  { ...JOKE_BOARD, position: { x: 1350, y: -30 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ketchup, textKey: "game.signs.noVitaminsBoard" },
+  { ...JOKE_BOARD, width: 186, position: { x: -30, y: 260 }, edge: "left", fill: "#3E4A41", ink: PALETTE.paper, textKey: "game.signs.fiveADayBoard" },
   // Au bord de la bande de couvert, assez loin de la place pour ne pas la recouvrir.
-  { ...JOKE_BOARD, position: { x: 870, y: 2250 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ink, lines: ["SOL VIVANT,", "FRITES HEUREUSES"], firstLineY: -105, lineHeight: 30 },
-  { ...JOKE_BOARD, position: { x: 330, y: -30 }, edge: "right", fill: PALETTE.block, ink: PALETTE.ink, lines: ["SALADE :", "EN RUPTURE DEPUIS", "L'OUVERTURE"] },
+  { ...JOKE_BOARD, position: { x: 870, y: 2250 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ink, textKey: "game.signs.livingSoilBoard", firstLineY: -105, lineHeight: 30 },
+  { ...JOKE_BOARD, position: { x: 330, y: -30 }, edge: "right", fill: PALETTE.block, ink: PALETTE.ink, textKey: "game.signs.saladBoard" },
 ];
 
 // La place de chaque décor autour de son pied, et la durée au bout de laquelle son mouvement se répète,
@@ -107,7 +110,7 @@ export const sceneryDrawings = (): KeptDrawing[] => [keptStand(), ...BOARDS.map(
 
 const keptProp = ({ kind, position, radius }: Prop, frame: number): KeptDrawing => {
   const width = radius * FLOOR_RADIUS;
-  const sauce = position.x < MAP.width / 2 ? "KETCHUP" : "MAYO";
+  const sauce = position.x < MAP.width / 2 ? "ketchup" : "mayo";
   const { box, loopTicks } = PROP_PICTURES[kind];
   const poseTime = loopTicks === 0 ? 0 : (frame % loopTicks) - (frame % loopTicks) % PROP_TICKS_PER_POSE;
   const key = [kind, width, kind === "barrel" ? sauce : "", poseTime].join(" ");
@@ -144,7 +147,7 @@ const drawKeptBoard = (ctx: Ctx, spriteCache: SpriteCache, board: Board) =>
 const keptBoard = (board: Board): KeptDrawing => {
   const atOrigin = { ...board, position: { x: 0, y: 0 } };
 
-  return { key: board.lines.join(" "), box: boardBox(board), paint: (ctx) => drawBoard(ctx, atOrigin) };
+  return { key: board.textKey, box: boardBox(board), paint: (ctx) => drawBoard(ctx, atOrigin) };
 };
 
 // Le panneau penche avec son bord : sa droite monte ou descend de la moitié de sa largeur.
@@ -336,7 +339,7 @@ const drawSteam = (ctx: Ctx, frame: number) => {
   });
 };
 
-const drawBoard = (ctx: Ctx, { position, edge, width, fill, ink, lines, fontSize, firstLineY, lineHeight, strikesLastLine }: Board) => {
+const drawBoard = (ctx: Ctx, { position, edge, width, fill, ink, textKey, fontSize, firstLineY, lineHeight, strikesLastLine }: Board) => {
   const base = toView(position);
   const slope = edge === "right" ? 0.5 : -0.5;
   withTransform(
@@ -351,6 +354,7 @@ const drawBoard = (ctx: Ctx, { position, edge, width, fill, ink, lines, fontSize
       ctx.fillStyle = ink;
       ctx.font = `${fontSize}px "Lilita One", sans-serif`;
       ctx.textAlign = "center";
+      const lines = i18n.t(textKey).split("\n");
       lines.forEach((line, index) => ctx.fillText(line, width / 2, firstLineY + index * lineHeight, width - 12));
       if (strikesLastLine) {
         strokeShape(ctx, new Path2D("M22 -75L110 -73"), 2, PALETTE.ketchup);
@@ -359,10 +363,10 @@ const drawBoard = (ctx: Ctx, { position, edge, width, fill, ink, lines, fontSize
   );
 };
 
-const drawSauceBarrel = (ctx: Ctx, width: number, sauce: "KETCHUP" | "MAYO") => {
+const drawSauceBarrel = (ctx: Ctx, width: number, sauce: "ketchup" | "mayo") => {
   const depth = width / 2;
   const height = 66;
-  const color = sauce === "KETCHUP" ? PALETTE.ketchup : PALETTE.page;
+  const color = sauce === "ketchup" ? PALETTE.ketchup : PALETTE.page;
   const body = new Path2D(
     `M${-width} ${-height}Q${-width - 8} ${-height / 2} ${-width} 0A${width} ${depth} 0 0 0 ${width} 0Q${width + 8} ${-height / 2} ${width} ${-height}Z`,
   );
@@ -381,7 +385,7 @@ const drawSauceBarrel = (ctx: Ctx, width: number, sauce: "KETCHUP" | "MAYO") => 
   ctx.font = '16px "Lilita One", sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(sauce, 0, -height / 2 + 9, width * 1.3);
+  ctx.fillText(i18n.t(`game.signs.${sauce}Barrel`), 0, -height / 2 + 9, width * 1.3);
 };
 
 const drawTable = (ctx: Ctx, width: number, frame: number) => {
@@ -587,9 +591,10 @@ const drawSign = (ctx: Ctx) => {
       ctx.lineWidth = 6;
       ctx.lineJoin = "round";
       ctx.strokeStyle = PALETTE.ink;
-      ctx.strokeText("FRITERIE ONLYFRIES", 0, 0, 215);
+      const name = i18n.t("game.signs.stand");
+      ctx.strokeText(name, 0, 0, 215);
       ctx.fillStyle = PALETTE.paper;
-      ctx.fillText("FRITERIE ONLYFRIES", 0, 0, 215);
+      ctx.fillText(name, 0, 0, 215);
     },
   );
 };
@@ -606,7 +611,7 @@ const drawSack = (ctx: Ctx, x: number, y: number, size: number) => {
       ctx.fillStyle = PALETTE.ink;
       ctx.font = '15px "Lilita One", sans-serif';
       ctx.textAlign = "center";
-      ctx.fillText("PATATES", 0, 12);
+      ctx.fillText(i18n.t("game.signs.sack"), 0, 12);
     },
   );
 };

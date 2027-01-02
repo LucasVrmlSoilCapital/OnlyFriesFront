@@ -3,6 +3,7 @@ import { runInSlices } from "../runInSlices";
 import { createBackdrop, startBackdrop } from "./drawScene";
 import { drawingsToPaintAhead } from "./keptDrawings";
 import { createSpriteCache, KeptDrawing, PIXEL_BUDGET, pixelCountOf, SpriteCache } from "./spriteCache";
+import { getLanguage, Language } from "../../../i18n";
 
 /** La police des textes dessinés sur le décor. */
 export const SCENERY_FONT = '20px "Lilita One"';
@@ -14,22 +15,25 @@ const LOWEST_SHOWN_SHARE = 0.8;
 /** Ce qui est dessiné d'avance à une densité de pixels : le décor fixe et les dessins gardés. */
 export interface GameArt {
   pixelRatio: number;
+  /** The language its texts are written in. */
+  language: Language;
   backdrop: HTMLCanvasElement;
   spriteCache: SpriteCache;
 }
 
 export const createGameArt = (pixelRatio: number): GameArt => ({
   pixelRatio,
+  language: getLanguage(),
   backdrop: createBackdrop(pixelRatio),
   spriteCache: createSpriteCache(pixelRatio),
 });
 
 /**
- * Dit si ce qui est dessiné reste bon pour la densité que l'écran demande. Un peu trop de pixels ne se voit pas :
- * refaire le dessin figerait la partie.
+ * Whether what is drawn can still be shown: its texts are in the language shown, and it is good for the pixel ratio
+ * the screen asks for. A few pixels too many do not show, and drawing again would freeze the game.
  */
-export const fitsPixelRatio = ({ pixelRatio }: GameArt, neededPixelRatio: number): boolean =>
-  neededPixelRatio <= pixelRatio && neededPixelRatio >= pixelRatio * LOWEST_SHOWN_SHARE;
+export const isStillUsable = ({ pixelRatio, language }: GameArt, neededPixelRatio: number): boolean =>
+  language === getLanguage() && neededPixelRatio <= pixelRatio && neededPixelRatio >= pixelRatio * LOWEST_SHOWN_SHARE;
 
 /** La densité de pixels que demande un canvas à cette place : autant que l'écran en montre, jusqu'à HIGHEST_PIXEL_RATIO. */
 export const pixelRatioOf = (canvas: Element): number => {
@@ -51,6 +55,7 @@ export const prepareGameArt = async (warmUpCanvas: HTMLCanvasElement, signal: Ab
   await document.fonts?.load(SCENERY_FONT).catch(() => []);
 
   const pixelRatio = pixelRatioOf(warmUpCanvas);
+  const language = getLanguage();
   const backdrop = startBackdrop(pixelRatio);
   const spriteCache = createSpriteCache(pixelRatio);
   // Les dessins sont posés sur un canvas de la page : la carte graphique les trace ainsi au fil des images, et non
@@ -64,7 +69,7 @@ export const prepareGameArt = async (warmUpCanvas: HTMLCanvasElement, signal: Ab
     : [];
   await runInSlices([...backdrop.steps, ...spriteSteps], signal);
 
-  return { pixelRatio, backdrop: backdrop.canvas, spriteCache };
+  return { pixelRatio, language, backdrop: backdrop.canvas, spriteCache };
 };
 
 // Les premiers dessins à tracer qui tiennent ensemble dans la mémoire des dessins gardés : un de plus en chasserait un

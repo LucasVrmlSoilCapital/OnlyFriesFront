@@ -1,15 +1,14 @@
+import type { ParseKeys } from "i18next";
 import { BossKind } from "../../game";
 
-const SPROUT_TEXTS = { name: "Le Roi Chou", arrival: "Le Roi Chou arrive !", fall: "LE ROI EST TOMBÉ !" };
-const ENDIVE_TEXTS = { name: "Le Baron Chicon", arrival: "Le Baron Chicon arrive !", fall: "LE BARON EST TOMBÉ !" };
+const SPROUT_TEXT_KEYS = { nameKey: "game.bosses.sprout.name", arrivalKey: "game.bosses.sprout.arrival", fallKey: "game.bosses.sprout.fall" } as const;
+const ENDIVE_TEXT_KEYS = { nameKey: "game.bosses.endive.name", arrivalKey: "game.bosses.endive.arrival", fallKey: "game.bosses.endive.fall" } as const;
 
-export const BOSS_TEXTS: Record<BossKind, { name: string; arrival: string; fall: string }> = {
-  sprout: SPROUT_TEXTS,
-  endive: ENDIVE_TEXTS,
-  endiveHeart: ENDIVE_TEXTS,
-};
+export const BOSS_TEXT_KEYS = {
+  sprout: SPROUT_TEXT_KEYS,
+  endive: ENDIVE_TEXT_KEYS,
+  endiveHeart: ENDIVE_TEXT_KEYS,
+} as const satisfies Record<BossKind, Record<string, ParseKeys>>;
 
-const DUO_ARRIVAL = "Le Roi et le Baron arrivent !";
-
-/** Ce que la bannière annonce quand ces boss arrivent. */
-export const arrivalOf = (bosses: BossKind[]): string => (bosses.length > 1 ? DUO_ARRIVAL : BOSS_TEXTS[bosses[0]].arrival);
+/** The key of what the banner announces when these bosses arrive. */
+export const arrivalKeyOf = (bosses: BossKind[]) => (bosses.length > 1 ? "game.bosses.duoArrival" : BOSS_TEXT_KEYS[bosses[0]].arrivalKey);

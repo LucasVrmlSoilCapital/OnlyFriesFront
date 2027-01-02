@@ -4,6 +4,7 @@ import { TRAIN_LENGTH, trainHeadAt } from "../train";
 import { Ctx, drawShape, ellipse, fillShape, noise, PALETTE, roundedBox, strokeShape, withTransform } from "./pen";
 import { KeptDrawing, SpriteCache } from "./spriteCache";
 import { flatQuad, wallAlongX, wallAlongY } from "./walls";
+import { i18n } from "../../../i18n";
 
 const LINE = 2.5;
 const TRACK = { fromX: -310, toX: -228, fromY: -1200, toY: 3000 };
@@ -84,6 +85,9 @@ const drawStation = (ctx: Ctx) => {
   drawClock(ctx);
 };
 
+// A little less than the width of the sign.
+const STATION_SIGN_TEXT_WIDTH = 86;
+
 const drawStationSign = (ctx: Ctx) => {
   const { toX, fromY, toY, height } = STATION;
   const middle = (fromY + toY) / 2;
@@ -102,7 +106,7 @@ const drawStationSign = (ctx: Ctx) => {
       ctx.font = '24px "Lilita One", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("GARE", 0, 0);
+      ctx.fillText(i18n.t("game.signs.station"), 0, 0, STATION_SIGN_TEXT_WIDTH);
     },
   );
 };
