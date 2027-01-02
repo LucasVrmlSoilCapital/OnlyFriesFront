@@ -702,6 +702,7 @@ export const fr: typeof en = {
       title: "Boss battu !",
       instruction: "Choisissez une amélioration",
       atHighestLevel: "Déjà au maximum",
+      agria: "Agria, la patronne de la friterie, les bras croisés",
     },
     upgradesHeld: {
       label: "Améliorations",

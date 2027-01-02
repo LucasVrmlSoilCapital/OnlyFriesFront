@@ -3,6 +3,7 @@ import * as drawing from "./draw/drawScene";
 import { installFakeCanvas } from "./draw/fakeCanvas";
 import { GameLauncher } from "./GameLauncher";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
+import { runTestsInFrench } from "../../testLanguage";
 
 let mockAudio: FakeAudio;
 vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
@@ -42,6 +43,8 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.useRealTimers());
+
+runTestsInFrench();
 
 describe("opening the game", () => {
   // La préparation occupe le navigateur : commencée trop tôt, elle empêcherait de peindre l'indicateur.

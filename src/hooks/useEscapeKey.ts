@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-/** Appelle onPress à la touche Échap, même quand le focus est sorti de la fenêtre ouverte. */
+/** Calls onPress on the Escape key, even when the focus has left the open window. */
 export const useEscapeKey = (onPress: () => void, isListening: boolean) => {
   useEffect(() => {
     if (!isListening) {

@@ -700,6 +700,7 @@ export const en = {
       title: "Boss beaten!",
       instruction: "Choose an upgrade",
       atHighestLevel: "Already maxed",
+      agria: "Agria, the owner of the friterie, arms crossed",
     },
     upgradesHeld: {
       label: "Upgrades",
