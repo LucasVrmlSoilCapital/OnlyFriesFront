@@ -2,7 +2,10 @@ import { ENEMIES } from "./config";
 import { distanceBetween } from "./geometry";
 import { Enemy, SpeedUpPower } from "./state";
 
-/** Le pouvoir d'un ail assez proche pour accélérer ce légume, `null` sans un tel ail. Plusieurs ails ne s'ajoutent pas. */
+/**
+ * The power of a garlic close enough to speed up this vegetable, `null` with no such garlic. Several garlics do not add
+ * up.
+ */
 export const speedUpReceivedBy = (enemy: Enemy, enemies: Enemy[]): SpeedUpPower | null => {
   const { isBoss, power } = ENEMIES[enemy.kind];
   if (isBoss || power?.type === "speedUp") {
@@ -19,7 +22,7 @@ export const speedUpReceivedBy = (enemy: Enemy, enemies: Enemy[]): SpeedUpPower 
   return null;
 };
 
-/** Le pouvoir d'accélération de `other` quand `enemy` est à sa portée. */
+/** The speed-up power of `other` when `enemy` is within its reach. */
 const speedUpReaching = (other: Enemy, enemy: Enemy): SpeedUpPower | null => {
   const { power } = ENEMIES[other.kind];
   if (power?.type !== "speedUp") {

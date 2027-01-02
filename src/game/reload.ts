@@ -2,7 +2,7 @@ import { GameState, StepResult, TickInput } from "./state";
 import { tickDown } from "./tickDown";
 import { hasPot, ketchupPotSize, potReloadTicks } from "./upgrades";
 
-/** Recharge le pot : de lui-même quand il est vide, à la demande du joueur quand il est entamé. */
+/** Refills the pot: by itself when it is empty, at the player's request when it is partly used. */
 export const reloadPot = (state: GameState, { isReloadKeyPressed }: TickInput): StepResult => {
   const { player } = state;
   if (!hasPot(state.upgrades)) {

@@ -5,21 +5,21 @@ import { nextRandom } from "./random";
 import { Enemy, FlyingOnionCloud, GameEvent, GameState, OnionCloud, Point, StepResult, StuckOnionCloud } from "./state";
 import { tickDown } from "./tickDown";
 
-/** La mascotte pleure tant qu'un nuage est collé à elle : ses tirs partent alors à côté de sa visée. */
+/** The mascot cries while a cloud is stuck to her: her shots then go off beside her aim. */
 export const isCrying = ({ onionClouds }: GameState): boolean => onionClouds.some(({ phase }) => phase === "stuck");
 
-/** La vitesse d'un tir qui part à côté de la visée, d'un écart tiré au hasard. */
+/** The velocity of a shot that goes off beside the aim, by a randomly drawn offset. */
 export const scatterVelocity = (velocity: Point, randomState: number): { velocity: Point; randomState: number } => {
   const roll = nextRandom(randomState);
   const deviation = (2 * roll.value - 1) * ONION_CLOUD.scatter;
-  // Sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
+  // With no angle: sine and cosine can differ from one engine to another.
   const aim = { x: velocity.x - velocity.y * deviation, y: velocity.y + velocity.x * deviation };
   const speed = distanceBetween({ x: 0, y: 0 }, velocity);
 
   return { velocity: vectorTowards({ x: 0, y: 0 }, aim, speed), randomState: roll.randomState };
 };
 
-/** Les nuages collés à la mascotte s'usent, et ceux en vol avancent vers elle : l'un d'eux qui la touche s'y colle. */
+/** The clouds stuck to the mascot wear off, and those in flight move toward her: one that touches her sticks to her. */
 export const moveOnionClouds = (state: GameState): StepResult => {
   const { position } = state.player;
   const onionClouds: OnionCloud[] = [];
@@ -44,7 +44,7 @@ export const moveOnionClouds = (state: GameState): StepResult => {
   return { state: { ...state, onionClouds }, events };
 };
 
-/** Un oignon lâche son seul nuage, là où il se tient, quand il perd sa première couche, même du coup qui le tue. */
+/** An onion lets go its only cloud, where it stands, when it loses its first layer, even from the hit that kills it. */
 export const releaseOnionClouds = (state: GameState): StepResult => {
   const releasers = state.enemies.filter(isDueToReleaseCloud);
   const clouds: OnionCloud[] = releasers.map(({ position }, index) => ({ id: state.nextId + index, phase: "flying", position }));

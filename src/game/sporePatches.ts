@@ -4,16 +4,16 @@ import { positionAfter } from "./player";
 import { GameState, SporeExposure, SporePatch, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
-/** Passée l'alerte, la plaque est éclose : ses spores font monter les vitamines. */
+/** Once the warning is over, the patch has hatched: its spores raise the vitamins. */
 export const isBloomed = ({ ticksLeft }: SporePatch): boolean => ticksLeft <= SPORE_PATCH.bloomTicks;
 
-/** Zéro hors des spores, un à l'entrée, puis un de plus à chaque seconde passée dedans. */
+/** Zero outside the spores, one on entering, then one more for each second spent inside. */
 export const sporeDamageLevelOf = (exposure: SporeExposure | null): number => {
   if (exposure === null || exposure.ticksOutside > 0) {
     return 0;
   }
 
-  // La première seconde dans les spores va du premier au soixantième tick.
+  // The first second in the spores goes from the first to the sixtieth tick.
   return 1 + Math.floor((exposure.ticksInside - 1) / TICKS_PER_SECOND);
 };
 
@@ -22,7 +22,9 @@ export const dissipateSporePatches = (state: GameState): StepResult => ({
   events: [],
 });
 
-/** Un champignon prêt sème, de toute distance, une plaque là où la mascotte sera à l'éclosion si elle continue ainsi. */
+/**
+ * A ready mushroom sows, from any distance, a patch where the mascot will be at hatching if she carries on this way.
+ */
 export const sowSporePatches = (state: GameState): StepResult => {
   let { nextId } = state;
   const sporePatches = [...state.sporePatches];
@@ -49,8 +51,8 @@ export const sowSporePatches = (state: GameState): StepResult => {
 };
 
 /**
- * Dans une plaque éclose, les vitamines montent, d'autant plus vite que la mascotte y a passé de temps, même sous la
- * protection qui suit un coup. Plusieurs plaques ne s'additionnent pas.
+ * In a hatched patch, the vitamins rise, faster the more time the mascot has spent there, even under the protection
+ * that follows a hit. Several patches do not stack.
  */
 export const breatheSpores = (state: GameState): StepResult => {
   const { player } = state;

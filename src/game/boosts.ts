@@ -6,7 +6,7 @@ export const BOOST_KINDS = Object.keys(BOOSTS) as BoostKind[];
 
 export const isBoost = (kind: DropKind): kind is BoostKind => (BOOST_KINDS as DropKind[]).includes(kind);
 
-/** Lance l'effet d'un bonus : le reprendre repart pour toute sa durée. */
+/** Starts the effect of a boost: taking it again restarts its full duration. */
 export const startBoost = (
   boostTicks: GameState["boostTicks"],
   kind: BoostKind,
@@ -16,7 +16,7 @@ export const startBoost = (
   [kind]: boostDurationTicks(kind, doubleSauceLevel),
 });
 
-/** Le temps que dure l'effet d'un bonus ramassé. */
+/** How long the effect of a picked up boost lasts. */
 export const boostDurationTicks = (kind: BoostKind, doubleSauceLevel: number): number =>
   doubleSauceLevel > 0 ? UPGRADES.doubleSauce.sauceTicks : BOOSTS[kind].ticks;
 

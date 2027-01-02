@@ -2,7 +2,7 @@ import { ENEMIES, FIRE_BALL } from "./config";
 import { burstShotsFrom } from "./shotBurst";
 import { Enemy, EnemyShot, GameEvent, GameState, Point, StepResult } from "./state";
 
-/** Un piment lance ses boules de feu tout autour de lui au dernier tick de sa charge. */
+/** A chili throws its fire balls all around it on the last tick of its dash. */
 export const throwFireBalls = (state: GameState): StepResult => {
   const throwers = state.enemies.filter(isEndingFireDash);
   const balls = throwers.flatMap(({ position }) => fireBallsFrom(position)).map((ball, index) => ({ id: state.nextId + index, ...ball }));

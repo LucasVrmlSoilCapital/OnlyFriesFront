@@ -24,59 +24,59 @@ import { GameState, StepResult, TickInput } from "./state";
 
 type TickPhase = (state: GameState, input: TickInput) => StepResult;
 
-// L'ordre compte : une phase voit ce que les précédentes ont fait pendant le même tick.
+// The order matters: a phase sees what the previous ones did during the same tick.
 const TICK_PHASES: TickPhase[] = [
   movePlayer,
   fireWeapon,
-  // Après le tir : le pot vidé pendant ce tick commence à se recharger aussitôt.
+  // After shooting: the pot emptied during this tick starts refilling right away.
   reloadPot,
   throwBurger,
   advanceDuoTurn,
   moveEnemies,
   separateEnemies,
-  // Avant les nouveaux feux : un feu posé pendant ce tick garde toute sa durée pour les ticks suivants.
+  // Before the new fires: a fire laid during this tick keeps its full duration for the following ticks.
   dissipateFireTrails,
-  // Après les bousculades : le feu est posé là où le piment se trouve vraiment.
+  // After the pushing apart: the fire is laid where the chili really is.
   layFireTrails,
-  // Comme pour la traînée du piment, les vieux feux s'en vont avant le nouveau.
+  // As with the chili's trail, the old fires go before the new one.
   dissipatePiliPiliFlames,
   layPiliPiliFlames,
   throwFireBalls,
   fireGuns,
-  // Avant les nouvelles plaques : une plaque semée pendant ce tick garde toute sa durée pour les ticks suivants.
+  // Before the new patches: a patch sown during this tick keeps its full duration for the following ticks.
   dissipateSporePatches,
   sowSporePatches,
   moveShots,
   flyBurgers,
   moveEnemyShots,
   moveBigLeaves,
-  // Avant la garde, les feuilles perdues et les pouvoirs : ils voient aussi les dégâts du feu.
+  // Before the guard, the lost leaves and the powers: they see the fire damage too.
   burnInPiliPiliFlames,
   callGuard,
   shedLeaves,
   unleashDefeatPowers,
-  // Avant les nouvelles flaques : une flaque laissée pendant ce tick garde toute sa durée pour les ticks suivants.
+  // Before the new puddles: a puddle left during this tick keeps its full duration for the following ticks.
   dissipateTartarePuddles,
-  // Avant que les vaincus quittent la partie : leur place dit où tombent les flaques.
+  // Before the beaten ones leave the game: their position says where the puddles fall.
   leaveTartarePuddles,
-  // Avant les nouveaux nuages : un nuage lâché pendant ce tick est encore à la place de son oignon.
+  // Before the new clouds: a cloud let go during this tick is still where its onion is.
   moveOnionClouds,
-  // Avant que les vaincus quittent la partie : un oignon battu par le coup qui lui prend sa première couche lâche son nuage.
+  // Before the beaten ones leave the game: an onion beaten by the hit that takes its first layer lets go its cloud.
   releaseOnionClouds,
-  // Avant que les vaincus quittent la partie : un boss parmi eux donne droit à une amélioration.
+  // Before the beaten ones leave the game: a boss among them earns the player an upgrade.
   offerUpgrade,
-  // Avant que les vaincus quittent la partie : un objet tombé pendant ce tick garde toute sa durée pour les ticks
-  // suivants.
+  // Before the beaten ones leave the game: an object dropped during this tick keeps its full duration for the following
+  // ticks.
   wearOffDrops,
   removeDefeatedEnemies,
-  // Avant le ramassage : un bonus pris pendant ce tick garde toute sa durée pour les ticks suivants.
+  // Before picking up: a boost taken during this tick keeps its full duration for the following ticks.
   wearOffBoosts,
   pickUpDrops,
   hurtPlayer,
   breatheSpores,
   burnInFireTrails,
   advanceWaves,
-  // Après la vague : ses ennemis arrivent dès ce tick.
+  // After the wave: its enemies arrive on this very tick.
   admitWaitingEnemies,
   endGameWhenFull,
 ];
@@ -86,7 +86,7 @@ export const stepGame = (state: GameState, input: TickInput): StepResult => {
     return { state, events: [] };
   }
 
-  // La partie est arrêtée tant que le joueur n'a pas choisi : seul son choix la fait repartir.
+  // The game is stopped until the player has chosen: only the choice starts it again.
   if (isAwaitingUpgrade(state)) {
     return { state: applyChosenUpgrade(state, input.chosenUpgrade), events: [] };
   }

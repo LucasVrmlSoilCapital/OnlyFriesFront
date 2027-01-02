@@ -9,21 +9,21 @@ const WEAPON_KINDS: WeaponKind[] = ["picAFrites", "fricadelle"];
 
 const WEAPON_OF_UPGRADE: Record<WeaponUpgradeKind, WeaponKind> = { fricadelleSpeciale: "fricadelle", forkPush: "picAFrites" };
 
-// Les cartes qui agissent sur le pot de ketchup ou sur ses giclées.
+// The cards that act on the ketchup pot or its squirts.
 const POT_UPGRADE_KINDS: UpgradeKind[] = ["multiShot", "bigPot", "salt"];
 
 export const isWeapon = (kind: UpgradeKind): kind is WeaponKind => (WEAPON_KINDS as UpgradeKind[]).includes(kind);
 
 const isWeaponUpgrade = (kind: UpgradeKind): kind is WeaponUpgradeKind => kind in WEAPON_OF_UPGRADE;
 
-/** `null` tant que la mascotte tire le ketchup. */
+/** `null` while the mascot shoots ketchup. */
 export const heldWeapon = (upgrades: GameState["upgrades"]): WeaponKind | null =>
   WEAPON_KINDS.find((kind) => upgrades[kind] > 0) ?? null;
 
-/** La mascotte qui tient la fricadelle n'a plus de pot. */
+/** The mascot who holds the fricadelle no longer has a pot. */
 export const hasPot = (upgrades: GameState["upgrades"]): boolean => heldWeapon(upgrades) !== "fricadelle";
 
-/** Vrai pour une carte du pot, qui ne fait rien à une mascotte sans pot. */
+/** True for a pot card, which does nothing for a mascot with no pot. */
 export const isIdleUpgrade = (kind: UpgradeKind, upgrades: GameState["upgrades"]): boolean =>
   !hasPot(upgrades) && POT_UPGRADE_KINDS.includes(kind);
 
@@ -36,16 +36,16 @@ export const applyChosenUpgrade = (state: GameState, kind: UpgradeKind | undefin
 
   const upgrades = { ...state.upgrades, [kind]: state.upgrades[kind] + 1 };
   const offeredBurgers = kind === "blast" ? UPGRADES.blast.offeredBurgers : 0;
-  // Un pot qui rapetisse verse ce qu'il ne peut plus contenir.
+  // A pot that shrinks pours out what it can no longer hold.
   const shotsLeft = Math.min(state.player.shotsLeft, ketchupPotSize(upgrades));
-  // La fricadelle prise en plein rechargement l'arrête : sans pot, rien ne se recharge.
+  // The fricadelle taken in the middle of a reload stops it: with no pot, nothing refills.
   const reloadTicksLeft = hasPot(upgrades) ? state.player.reloadTicksLeft : 0;
   const player = { ...state.player, shotsLeft, reloadTicksLeft, burgerCount: state.player.burgerCount + offeredBurgers };
 
   return { ...state, player, upgrades, upgradeOfferTicks: null, upgradeOffer: [] };
 };
 
-/** Battre le dernier boss encore debout donne droit à une amélioration, proposée un moment plus tard. */
+/** Beating the last boss still standing earns the player an upgrade, offered a moment later. */
 export const offerUpgrade = (state: GameState): StepResult => {
   const bosses = state.enemies.filter(({ kind }) => ENEMIES[kind].isBoss);
   const isLastBossDefeated = bosses.length > 0 && bosses.every(({ health }) => health <= 0);
@@ -67,7 +67,7 @@ export const hasPickle = ({ upgrades, player }: Pick<GameState, "upgrades" | "pl
 
 export const ketchupPerShot = (multiShotLevel: number): number => 1 + multiShotLevel;
 
-/** Ce par quoi l'attente entre deux tirs est multipliée. */
+/** What the wait between two shots is multiplied by. */
 export const shotCooldownFactor = (upgrades: GameState["upgrades"]): number => {
   const multiShotFactor = 1 + upgrades.multiShot * UPGRADES.multiShot.addedCooldownShare;
   const weaponFactor = heldWeapon(upgrades) === "picAFrites" ? UPGRADES.picAFrites.cooldownFactor : 1;
@@ -79,10 +79,10 @@ export const shotCooldownFactor = (upgrades: GameState["upgrades"]): number => {
 
 export const burgerBlastRadius = (blastLevel: number): number => BURGER.blastRadius + blastLevel * UPGRADES.blast.addedRadius;
 
-/** Le temps de course que tient une jauge pleine. */
+/** The sprint time a full gauge holds. */
 export const sprintRunTicks = (sprintLevel: number): number => SPRINT.runTicks + sprintLevel * UPGRADES.sprint.addedRunTicks;
 
-/** Le temps de repos qui remplit une jauge vide. */
+/** The rest time that fills an empty gauge. */
 export const sprintRefillTicks = (piliPiliLevel: number): number =>
   piliPiliLevel > 0 ? UPGRADES.piliPili.sprintRefillTicks : SPRINT.refillTicks;
 
@@ -98,8 +98,8 @@ export const potReloadTicks = (bigPotLevel: number): number => (bigPotLevel > 0 
 export const ketchupShotDamage = (saltLevel: number): number => (saltLevel > 0 ? UPGRADES.salt.shotDamage : KETCHUP.damage);
 
 /**
- * Tire au sort les cartes de l'offre, sans doublon, parmi celles que le joueur peut encore prendre. L'offre qui suit le
- * premier boss contient toujours une carte d'arme, tant que le joueur n'a pas d'arme.
+ * Draws the cards of the offer, without duplicates, among those the player can still take. The offer that follows the
+ * first boss always holds a weapon card, while the player has no weapon.
  */
 const drawOffer = ({ upgrades, randomState, waveNumber }: GameState): { offer: UpgradeKind[]; randomState: number } => {
   const cardsLeft = UPGRADE_KINDS.filter((kind) => canChooseUpgrade(upgrades, kind));
@@ -117,7 +117,7 @@ const drawOfferWithOneWeapon = (cardsLeft: UpgradeKind[], randomState: number): 
   const weaponDraw = drawCards(cardsLeft.filter(isWeapon), 1, randomState);
   const otherCards = cardsLeft.filter((kind) => !isWeapon(kind));
   const otherCardsDraw = drawCards(otherCards, UPGRADES.cardsPerOffer - weaponDraw.cards.length, weaponDraw.randomState);
-  // La place de l'arme est tirée aussi : elle n'est pas toujours la carte 1.
+  // The weapon's slot is drawn too: it is not always card 1.
   const roll = nextRandom(otherCardsDraw.randomState);
   const weaponPlace = Math.floor(roll.value * (otherCardsDraw.cards.length + 1));
   const offer = [...otherCardsDraw.cards.slice(0, weaponPlace), ...weaponDraw.cards, ...otherCardsDraw.cards.slice(weaponPlace)];
@@ -141,7 +141,7 @@ const drawCards = (pool: UpgradeKind[], count: number, randomState: number): { c
 };
 
 const canChooseUpgrade = (upgrades: GameState["upgrades"], kind: UpgradeKind): boolean => {
-  // Une arme prise reste : aucune autre n'est proposée.
+  // A weapon once taken stays: no other is offered.
   if (isWeapon(kind) && heldWeapon(upgrades) !== null) {
     return false;
   }

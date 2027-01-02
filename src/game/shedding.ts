@@ -1,7 +1,7 @@
 import { ENEMIES } from "./config";
 import { Enemy, StepResult, GameState } from "./state";
 
-/** Les légumes assez blessés perdent leurs feuilles : ils gardent leur vie et changent d'allure. */
+/** Vegetables hurt enough lose their leaves: they keep their life and change their look. */
 export const shedLeaves = (state: GameState): StepResult => ({
   state: { ...state, enemies: state.enemies.map(shed) },
   events: [],
@@ -13,6 +13,6 @@ const shed = (enemy: Enemy): Enemy => {
     return enemy;
   }
 
-  // Une charge commencée s'arrête : la suivante suit les réglages du nouveau légume.
+  // A dash already started stops: the next one follows the settings of the new vegetable.
   return { ...enemy, kind: shedding.into, dash: null };
 };

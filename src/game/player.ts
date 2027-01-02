@@ -18,15 +18,15 @@ export const movePlayer = (state: GameState, { move, isSprintKeyHeld }: TickInpu
   return { state: { ...state, player: { ...player, position, lastStep, isSprinting: isRunning, sprintGauge } }, events: [] };
 };
 
-/** La place de la mascotte dans `ticks`, si elle continue comme au dernier tick, sans sortir de la carte. */
+/** The mascot's position in `ticks`, if she carries on as in the last tick, without leaving the map. */
 export const positionAfter = ({ position, lastStep }: Player, ticks: number): Point => {
   const pointAhead = { x: position.x + lastStep.x * ticks, y: position.y + lastStep.y * ticks };
 
   return keepInsideMap(pointAhead, PLAYER.radius);
 };
 
-// La jauge ne se remplit que la touche relâchée. Un tick de course retire de quoi la vider en `runTicks`, un tick de
-// repos ajoute de quoi la remplir en `refillTicks`.
+// The gauge only refills with the key released. A tick of sprint takes what empties it in `runTicks`, a tick of rest
+// adds what fills it in `refillTicks`.
 const nextSprintGauge = (
   gauge: number,
   { isRunning, isSprintKeyHeld, runTicks, refillTicks }: { isRunning: boolean; isSprintKeyHeld: boolean; runTicks: number; refillTicks: number },

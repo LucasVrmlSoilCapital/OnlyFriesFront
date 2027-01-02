@@ -3,17 +3,20 @@ import { BossKind } from "./state";
 
 export const isBossWave = (wave: number): boolean => wave % WAVES.boss.everyWaves === 0;
 
-/** Les boss d'une vague de boss. */
+/** The bosses of a boss wave. */
 export const bossesOfWave = (wave: number): BossKind[] => {
   const { turns, everyWaves } = WAVES.boss;
 
   return turns[(wave / everyWaves - 1) % turns.length];
 };
 
-/** Vrai pour les vagues où les boss viennent à plusieurs. */
+/** True for the waves where several bosses come at once. */
 export const isDuoWave = (wave: number): boolean => wave > 0 && isBossWave(wave) && bossesOfWave(wave).length > 1;
 
-/** Le nombre de passages de tous les tours finis avant cette vague : pour un boss seul à cette vague, le nombre de fois où il est déjà venu seul. */
+/**
+ * The number of passes of all turns finished before this wave: for a boss alone at this wave, the number of times it
+ * has already come alone.
+ */
 export const roundsBeforeWave = (wave: number): number => {
   const wavesPerRound = WAVES.boss.turns.length * WAVES.boss.everyWaves;
 

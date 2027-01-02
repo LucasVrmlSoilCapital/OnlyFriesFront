@@ -28,7 +28,7 @@ export const throwBurger = (state: GameState, { throwAt }: TickInput): StepResul
   };
 };
 
-// Un burger passe au-dessus des décors : il n'agit qu'à l'endroit où il tombe.
+// A burger goes over the props: it only acts where it lands.
 export const flyBurgers = (state: GameState): StepResult => {
   let enemies = state.enemies;
   const thrownBurgers: ThrownBurger[] = [];

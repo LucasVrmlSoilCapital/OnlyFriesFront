@@ -1,17 +1,17 @@
 import { ENEMIES, WAVES } from "./config";
 import { DuoTurn, Enemy, GameState, StepResult } from "./state";
 
-/** Vrai quand ce légume peut commencer une attaque : dans un duo, un boss attend son tour. */
+/** True when this vegetable can start an attack: in a duo, a boss waits for its turn. */
 export const mayStartAttack = (duoTurn: DuoTurn | null, enemy: Enemy): boolean => {
   if (duoTurn === null || !ENEMIES[enemy.kind].isBoss) {
     return true;
   }
 
-  // Quand l'attente est finie, l'autre boss peut attaquer en premier.
+  // When the wait is over, the other boss can attack first.
   return duoTurn.ticksLeft === 0 && duoTurn.lastAttackerId !== enemy.id;
 };
 
-/** Le tour du duo après que ce légume a commencé une attaque qui dure `attackTicks`. */
+/** The duo's turn after this vegetable started an attack that lasts `attackTicks`. */
 export const duoTurnAfterAttack = (duoTurn: DuoTurn | null, enemies: Enemy[], attacker: Enemy, attackTicks: number): DuoTurn | null => {
   if (!ENEMIES[attacker.kind].isBoss || !isDuo(enemies)) {
     return duoTurn;

@@ -9,7 +9,7 @@ export const dissipatePiliPiliFlames = (state: GameState): StepResult => ({
   events: [],
 });
 
-/** Avec le pili-pili, la mascotte qui sprinte pose un feu là où elle est, à intervalles réguliers. */
+/** With the pili-pili, the sprinting mascot lays a fire where she is, at regular intervals. */
 export const layPiliPiliFlames = (state: GameState): StepResult => {
   const { upgrades, player, tick, nextId } = state;
   const isLayingFlame = upgrades.piliPili > 0 && player.isSprinting && tick % UPGRADES.piliPili.ticksBetweenFlames === 0;
@@ -22,7 +22,7 @@ export const layPiliPiliFlames = (state: GameState): StepResult => {
   return { state: { ...state, nextId: nextId + 1, piliPiliFlames: [...state.piliPiliFlames, flame] }, events: [] };
 };
 
-/** Les flammes du pili-pili brûlent les légumes qui les touchent, jamais la mascotte. */
+/** The pili-pili flames burn the vegetables that touch them, never the mascot. */
 export const burnInPiliPiliFlames = (state: GameState): StepResult => {
   const cooledEnemies = state.enemies.map((enemy) => ({ ...enemy, burnCooldownTicks: tickDown(enemy.burnCooldownTicks) }));
   const burntEnemies = cooledEnemies.filter((enemy) => enemy.burnCooldownTicks === 0 && isInFlames(enemy, state.piliPiliFlames));
@@ -31,7 +31,7 @@ export const burnInPiliPiliFlames = (state: GameState): StepResult => {
   return { state: { ...state, enemies: startBurnCooldowns(enemies, burntEnemies) }, events };
 };
 
-// Plusieurs flammes ne s'additionnent pas.
+// Several flames do not stack.
 const isInFlames = (enemy: Enemy, flames: PiliPiliFlame[]): boolean =>
   flames.some(({ position }) => isHitBy(enemy, { position, radius: UPGRADES.piliPili.radius }));
 

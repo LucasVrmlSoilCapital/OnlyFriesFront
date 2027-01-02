@@ -2,7 +2,10 @@ import { ENEMIES } from "./config";
 import { distanceBetween, vectorTowards } from "./geometry";
 import { Dash, DashPower, Enemy, Point } from "./state";
 
-/** La charge d'un légume au tick suivant : il la commence à portée et hors d'une salve, puis élan, charge et repos se suivent. */
+/**
+ * A vegetable's dash on the next tick: the vegetable starts the dash when it is in range and not in a salvo, then
+ * wind-up, dash and rest follow each other.
+ */
 export const nextDash = (
   { kind, position, dash, volleysLeft }: Enemy,
   target: Point,
@@ -15,7 +18,7 @@ export const nextDash = (
   if (dash !== null) {
     return advancedDash(dash, power);
   }
-  // Au milieu d'une salve, le légume la finit avant de prendre son élan.
+  // In the middle of a salvo, the vegetable finishes it before its wind-up.
   if (!mayStart || volleysLeft > 0 || distanceBetween(position, target) > power.range) {
     return null;
   }

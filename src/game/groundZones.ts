@@ -3,13 +3,13 @@ import { circlesTouch } from "./geometry";
 import { GameState, GroundZone, Point, StepResult } from "./state";
 import { tickDown } from "./tickDown";
 
-/** Les zones un tick plus tard, sans celles dont le temps est fini. */
+/** The zones one tick later, without those whose time is over. */
 export const wearOffZones = (zones: GroundZone[]): GroundZone[] =>
   zones.map((zone) => ({ ...zone, ticksLeft: tickDown(zone.ticksLeft) })).filter((zone) => zone.ticksLeft > 0);
 
 /**
- * Dans l'une de ces zones, les vitamines montent, même sous la protection qui suit un coup, et sans la déclencher.
- * Plusieurs zones ne s'additionnent pas.
+ * In one of these zones, the vitamins rise, even under the protection that follows a hit, and without triggering it.
+ * Several zones do not stack.
  */
 export const fillVitaminsInZones = (
   state: GameState,
@@ -33,7 +33,7 @@ export const fillVitaminsForOneTick = (state: GameState, vitaminsPerSecond: numb
 export const isTouchingZone = (player: Point, zones: GroundZone[], radius: number): boolean =>
   zones.some(({ position }) => circlesTouch({ position: player, radius: PLAYER.radius }, { position, radius }));
 
-// Des vitamines entières : sur une seconde, les parts des ticks font `vitaminsPerSecond` au total.
+// Whole vitamins: over one second, the shares of the ticks total `vitaminsPerSecond`.
 const vitaminsOfTick = (tick: number, vitaminsPerSecond: number): number =>
   vitaminsUpTo(tick, vitaminsPerSecond) - vitaminsUpTo(tick - 1, vitaminsPerSecond);
 

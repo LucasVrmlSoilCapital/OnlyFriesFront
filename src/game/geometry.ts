@@ -6,7 +6,7 @@ export interface Circle {
   radius: number;
 }
 
-// Racine carrée seulement : sinus, cosinus et `Math.hypot` peuvent varier d'un moteur JavaScript à l'autre.
+// Square root only: sine, cosine and `Math.hypot` can differ from one JavaScript engine to another.
 export const distanceBetween = (from: Point, to: Point): number => {
   const x = to.x - from.x;
   const y = to.y - from.y;
@@ -14,7 +14,7 @@ export const distanceBetween = (from: Point, to: Point): number => {
   return Math.sqrt(x * x + y * y);
 };
 
-/** Renvoie un vecteur nul quand les deux points sont confondus. */
+/** Returns a zero vector when the two points are the same. */
 export const vectorTowards = (from: Point, to: Point, length: number): Point => {
   const distance = distanceBetween(from, to);
   if (distance === 0) {
@@ -29,15 +29,15 @@ export const addPoints = (point: Point, offset: Point): Point => ({
   y: point.y + offset.y,
 });
 
-/** Le point à la part `share`, de 0 à 1, du trajet droit de `from` à `to`. */
+/** The point at share `share`, from 0 to 1, of the straight path from `from` to `to`. */
 export const pointBetween = (from: Point, to: Point, share: number): Point => ({
   x: from.x + (to.x - from.x) * share,
   y: from.y + (to.y - from.y) * share,
 });
 
 /**
- * La direction `aim`, donnée dans le repère d'un cap : `x` le long du cap et `y` à sa droite. Sans angle : sinus et cosinus
- * peuvent varier d'un moteur à l'autre.
+ * The direction `aim`, given in the frame of a heading: `x` along the heading and `y` to its right. With no angle: sine
+ * and cosine can differ from one engine to another.
  */
 export const turnedTowards = (heading: Point, { x, y }: Point): Point => ({
   x: heading.x * x - heading.y * y,
@@ -58,7 +58,7 @@ export const isOutsideMap = ({ x, y }: Point): boolean =>
 export const touchesProp = (circle: Circle): boolean =>
   MAP.props.some((prop) => circlesTouch(circle, prop));
 
-/** Déplace un rond qui reste dans la carte et glisse le long des décors. */
+/** Moves a circle that stays inside the map and slides along the props. */
 export const moveWithinMap = ({ position, radius }: Circle, offset: Point): Point => {
   let moved = keepInsideMap(addPoints(position, offset), radius);
 

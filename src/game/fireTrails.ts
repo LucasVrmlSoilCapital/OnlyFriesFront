@@ -7,7 +7,7 @@ export const dissipateFireTrails = (state: GameState): StepResult => ({
   events: [],
 });
 
-/** Un piment qui charge pose un feu là où il est, à intervalles réguliers. */
+/** A dashing chili lays a fire where it is, at regular intervals. */
 export const layFireTrails = (state: GameState): StepResult => {
   const enemiesLayingFlame = state.enemies.filter(isLayingFlame);
   const flames = enemiesLayingFlame.map(({ position }, index) => ({ id: state.nextId + index, position, ticksLeft: FIRE_TRAIL.burnTicks }));
@@ -19,7 +19,7 @@ export const layFireTrails = (state: GameState): StepResult => {
 
 export const burnInFireTrails = (state: GameState): StepResult => fillVitaminsInZones(state, state.trailFlames, FIRE_TRAIL);
 
-// Le premier pas de la charge pose un feu, puis un pas sur `ticksBetweenFlames`.
+// The first step of the dash lays a fire, then one step in `ticksBetweenFlames`.
 const isLayingFlame = ({ kind, dash }: Enemy): boolean => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "dash" || !power.leavesFire || dash?.phase !== "dashing") {

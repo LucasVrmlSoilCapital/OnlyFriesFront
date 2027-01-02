@@ -66,7 +66,7 @@ export const pickUpDrops = (state: GameState): StepResult => {
 
 const ageDrop = (drop: Drop): Drop => ({ ...drop, ticksLeft: tickDown(drop.ticksLeft) });
 
-// Les chances se suivent sur l'intervalle de 0 à 1 : un tirage au-delà de leur somme ne lâche rien.
+// The chances follow each other on the interval from 0 to 1: a draw beyond their sum drops nothing.
 const DROP_CHANCES: { kind: DropKind; chance: number }[] = [
   { kind: "burger", chance: DROPS.burgerChance },
   { kind: "fries", chance: DROPS.friesChance },
@@ -86,7 +86,7 @@ const dropKindFor = (roll: number): DropKind | null => {
   return null;
 };
 
-// Le tirage choisit parmi les objets, à chances égales.
+// The draw picks among the objects, with equal chances.
 const sureDropFor = (roll: number): DropKind => DROP_CHANCES[Math.floor(roll * DROP_CHANCES.length)].kind;
 
 const isWithinReach = (player: Player, drop: Drop): boolean =>

@@ -1,15 +1,15 @@
 import { MAP, SIGHT } from "./config";
 import { Point } from "./state";
 
-/** Le point de la carte au centre de l'écran : la mascotte, sauf près des bords. */
+/** The point of the map at the centre of the screen: the mascot, except near the edges. */
 export const sightCenter = ({ x, y }: Point): Point => ({
   x: keepFromEdges(x, MAP.width),
   y: keepFromEdges(y, MAP.height),
 });
 
 /**
- * Vrai quand ce point de la carte, ou le personnage qui s'y tient, peut se voir à l'écran du joueur. L'écran
- * montre la carte de biais : sa largeur suit `x - y`, sa hauteur `x + y`.
+ * True when this point of the map, or the character standing there, can be seen on the player's screen. The screen
+ * shows the map at a slant: its width follows `x - y`, its height `x + y`.
  */
 export const isInSight = (point: Point, player: Point): boolean => {
   const center = sightCenter(player);

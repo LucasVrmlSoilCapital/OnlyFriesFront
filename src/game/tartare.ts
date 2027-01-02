@@ -8,7 +8,7 @@ export const dissipateTartarePuddles = (state: GameState): StepResult => ({
   events: [],
 });
 
-/** Avec le tartare, chaque légume battu, hors les boss, laisse une flaque là où il tombe. */
+/** With the tartare, each beaten vegetable, except bosses, leaves a puddle where it falls. */
 export const leaveTartarePuddles = (state: GameState): StepResult => {
   if (state.upgrades.tartare === 0) {
     return { state, events: [] };
@@ -20,7 +20,7 @@ export const leaveTartarePuddles = (state: GameState): StepResult => {
   return { state: { ...state, nextId: state.nextId + puddles.length, tartarePuddles: [...state.tartarePuddles, ...puddles] }, events: [] };
 };
 
-/** Un boss traverse les flaques sans ralentir. */
+/** A boss crosses the puddles without slowing down. */
 export const isSlowedByTartare = ({ kind, position }: Enemy, puddles: TartarePuddle[]): boolean => {
   if (ENEMIES[kind].isBoss) {
     return false;

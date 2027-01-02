@@ -3,11 +3,11 @@ import { createEnemy, healthAtWave } from "./enemies";
 import { moveWithinMap, vectorTowards } from "./geometry";
 import { Enemy, GameState, StepResult } from "./state";
 
-// Un petit pois par direction autour du boss, sans sinus ni cosinus.
+// One pea per direction around the boss, without sine or cosine.
 const GUARD_AIMS = [{ x: 4, y: 0 }, { x: 2, y: 3 }, { x: -2, y: 3 }, { x: -4, y: 0 }, { x: -2, y: -3 }, { x: 2, y: -3 }];
 const GUARD_GAP = 4;
 
-/** Le chou blessé appelle sa garde : des petits pois arrivent autour de lui. */
+/** The wounded sprout calls its guard: peas arrive around it. */
 export const callGuard = (state: GameState): StepResult => {
   const callers = state.enemies.filter(isCallingGuard);
   if (callers.length === 0) {

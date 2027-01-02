@@ -14,7 +14,7 @@ const entersFirst = (kind: OrdinaryKind): boolean => WAVES.firstToEnter.includes
 const ORDINARY_KINDS_IN_ENTRY_ORDER = [...ORDINARY_KINDS.filter(entersFirst), ...ORDINARY_KINDS.filter((kind) => !entersFirst(kind))];
 
 export const advanceWaves = (state: GameState): StepResult => {
-  // La pause ne compte qu'une fois la vague battue en entier : aucune durée ne fait venir la suivante.
+  // The pause only counts once the wave is fully beaten: no duration brings on the next one.
   if (state.enemies.length + state.waitingEnemies.length > 0) {
     return { state: { ...state, ticksBeforeNextWave: WAVES.pauseTicks }, events: [] };
   }
@@ -27,7 +27,7 @@ export const advanceWaves = (state: GameState): StepResult => {
   return startNextWave(state);
 };
 
-/** Fait arriver les ennemis en attente, dans l'ordre, tant qu'il reste de la place. */
+/** Brings in the waiting enemies, in order, while there is room. */
 export const admitWaitingEnemies = (state: GameState): StepResult => {
   let { randomState, nextId } = state;
   const enemies: Enemy[] = [...state.enemies];
@@ -45,7 +45,7 @@ export const admitWaitingEnemies = (state: GameState): StepResult => {
     isBossArriving = isBossArriving || ENEMIES[kind].isBoss;
   }
 
-  // Une seule annonce pour des boss qui arrivent ensemble.
+  // A single announcement for bosses that arrive together.
   const events: GameEvent[] = isBossArriving ? [{ type: "bossArrived", wave: state.waveNumber }] : [];
 
   return { state: { ...state, randomState, nextId, enemies, waitingEnemies }, events };
@@ -70,10 +70,10 @@ const escortKinds = (): EnemyKind[] => new Array<EnemyKind>(WAVES.boss.escortCar
 const waitingEnemiesOf = (kinds: EnemyKind[], wave: number): WaitingEnemy[] =>
   kinds.map((kind) => ({ kind, health: healthAtWave(kind, wave) }));
 
-// Un légume qui se divise tient la place de ceux qu'il va libérer : la limite vaut aussi après sa défaite.
+// A vegetable that splits holds the room of those it will release: the limit still holds after its defeat.
 const placesOf = (kind: EnemyKind): number => (ENEMIES[kind].power?.type === "split" ? SPLIT_COUNT : 1);
 
-// Un point d'un bord que le joueur ne voit pas : le tirage recommence tant que le point est à l'écran.
+// A point on an edge the player does not see: the draw starts again while the point is on screen.
 const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
   let nextRandomState = randomState;
   let position: Point;
@@ -89,7 +89,7 @@ const pickSpawnPoint = (randomState: number, radius: number, player: Point) => {
   return { position, randomState: nextRandomState };
 };
 
-// Un point par bord de la carte.
+// One point per edge of the map.
 const pointsOnEdges = (ratio: number, radius: number): Point[] => {
   const x = radius + ratio * (MAP.width - 2 * radius);
   const y = radius + ratio * (MAP.height - 2 * radius);
@@ -113,7 +113,7 @@ const kindsOfWave = (wave: number): EnemyKind[] => {
       return [];
     }
 
-    // Arrondi vers le bas : à 0,5 par vague, un ennemi de plus une vague sur deux.
+    // Rounded down: at 0.5 per wave, one more enemy every other wave.
     return new Array<EnemyKind>(count + Math.floor(addedPerWave * (wave - firstWave))).fill(kind);
   });
 };

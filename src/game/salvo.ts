@@ -3,9 +3,9 @@ import { isInSight } from "./sight";
 import { Gun, Point } from "./state";
 
 /**
- * Vrai quand un tireur en `position` peut ouvrir une salve vers la cible. Un anneau part sans viser et les spores se
- * sèment de toute distance. Un éventail part de toute distance tant que le tireur est à l'écran du joueur, les autres
- * armes à leur portée.
+ * True when a shooter at `position` can open a salvo toward the target. A ring goes off without aiming and spores are
+ * sown from any distance. A fan is thrown from any distance while the shooter is on the player's screen, the other
+ * weapons within their range.
  */
 export const canOpenSalvo = (gun: Gun, position: Point, target: Point): boolean => {
   if (gun.type === "ring" || gun.type === "spores") {

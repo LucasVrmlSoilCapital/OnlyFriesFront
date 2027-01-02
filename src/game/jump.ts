@@ -2,7 +2,7 @@ import { ENEMIES } from "./config";
 import { Circle, circlesTouch, moveWithinMap, pointBetween } from "./geometry";
 import { Enemy, Jump, JumpPower, Point } from "./state";
 
-/** Le saut d'un légume au tick suivant : repos, accroupissement, vol et retombée se suivent. */
+/** A vegetable's jump on the next tick: rest, crouch, flight and landing follow each other. */
 export const nextJump = (
   { kind, position, jump }: Enemy,
   player: Point,
@@ -21,12 +21,12 @@ export const nextJump = (
 
   switch (jump.phase) {
     case "resting":
-      // Le saut prêt attend son tour.
+      // A jump that is ready waits for its turn.
       if (!mayStart) {
         return jump;
       }
 
-      // Là où le légume tient, hors des décors.
+      // Where the vegetable fits, clear of the props.
       const target = moveWithinMap({ position: player, radius }, { x: 0, y: 0 });
       return { phase: "crouching", ticksLeft: power.crouchTicks, target };
     case "crouching":
@@ -36,7 +36,7 @@ export const nextJump = (
   }
 };
 
-/** La place que le saut donne au légume, `null` quand il est libre de marcher. */
+/** The position the jump gives the vegetable, `null` when it is free to walk. */
 export const jumpPositionOf = ({ kind, position }: Enemy, jump: Jump | null): Point | null => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "jump" || jump === null || jump.phase === "resting") {
@@ -52,13 +52,13 @@ export const jumpPositionOf = ({ kind, position }: Enemy, jump: Jump | null): Po
   return pointBetween(jump.from, jump.target, flownShare(jump, power));
 };
 
-/** La part du vol déjà faite, de 0 à 1. */
+/** The share of the flight already done, from 0 to 1. */
 export const flownShare = ({ ticksLeft }: { ticksLeft: number }, { airTicks }: JumpPower): number => 1 - ticksLeft / airTicks;
 
-/** En l'air, un légume n'est touché par rien et ne touche personne. */
+/** In the air, a vegetable is hit by nothing and touches nobody. */
 export const isAirborne = ({ jump }: Enemy): boolean => jump?.phase === "airborne";
 
-/** Les dégâts de chaque retombée qui atteint ce rond pendant ce tick. */
+/** The damage of each landing that reaches this circle during this tick. */
 export const blastDamagesOn = (enemies: Enemy[], area: Circle): number[] =>
   enemies.flatMap(({ kind, jump }) => {
     const { power } = ENEMIES[kind];

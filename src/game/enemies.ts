@@ -20,10 +20,10 @@ const CONTACT_OVERLAP = 1;
 
 const AMMUNITION_OF_GUN: Record<Exclude<ProjectileGun, FloretGun>["type"], AmmunitionKind> = { aimed: "kernel", ring: "leaf", fan: "bitterLeaf" };
 
-// Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre.
+// Directions given by their coordinates, with no angle: sine and cosine can differ from one engine to another.
 const toPoint = ([x, y]: number[]): Point => ({ x, y });
 
-// Les seize directions de l'anneau du chou, et les mêmes tournées d'un demi-écart, à partir d'un quart du cercle.
+// The sixteen directions of the sprout's ring, and the same ones turned by half a gap, from a quarter of the circle.
 const turnedByQuarter = ({ x, y }: Point): Point => ({ x: -y, y: x });
 const turnedByHalf = ({ x, y }: Point): Point => ({ x: -x, y: -y });
 const aroundCircle = (quarter: number[][]): Point[] => {
@@ -37,12 +37,12 @@ const TURNED_LEAF_RING_AIMS = aroundCircle([[5, 1], [3, 2], [2, 3], [1, 5]]);
 
 interface Volley {
   opensSalvo: boolean;
-  /** La volée est la grande feuille : elle n'a pas de projectiles. */
+  /** The volley is the big leaf: it has no projectiles. */
   isBigLeaf: boolean;
   velocities: Point[];
-  /** Les volées qu'il restera à la salve. */
+  /** The volleys the salvo will have left. */
   volleysLeft: number;
-  /** Ce que dure l'attaque que la volée ouvre. */
+  /** How long the attack opened by the volley lasts. */
   attackTicks: number;
 }
 
@@ -56,7 +56,7 @@ export const createEnemy = ({ id, kind, position, health = ENEMIES[kind].health 
   return { id, kind, position, health, maxHealth: health, gunCooldownTicks, salvosFired: 0, volleysLeft: 0, hasCalledGuard: false, dash: null, jump, hasReleasedCloud: false, burnCooldownTicks: 0 };
 };
 
-/** La vie d'un ennemi qui arrive à cette vague. */
+/** The life of an enemy that arrives at this wave. */
 export const healthAtWave = (kind: Enemy["kind"], wave: number): number => {
   const { health, isBoss } = ENEMIES[kind];
   if (isBoss) {
@@ -99,8 +99,8 @@ export const fireGuns = (state: GameState): StepResult => {
 
   const enemies = state.enemies.map((enemy) => {
     const { gun } = ENEMIES[enemy.kind];
-    // Pendant l'élan et la charge, un tireur ne tire pas, et son attente ne court pas.
-    // Les spores ne sont pas des projectiles : elles se sèment à part.
+    // During the wind-up and the dash, a shooter does not shoot, and its wait does not run. Spores are not projectiles:
+    // they are sown separately.
     if (gun === null || gun.type === "spores" || isCharging(enemy)) {
       return enemy;
     }
@@ -130,7 +130,7 @@ export const fireGuns = (state: GameState): StepResult => {
   return { state: { ...state, nextId, enemies, enemyShots, bigLeaves, duoTurn }, events };
 };
 
-// Hors de portée, l'attente du brocoli ne descend pas sous la durée de son élan.
+// Out of range, the broccoli's wait does not go below the length of its wind-up.
 const cooldownAfterTick = (gun: ProjectileGun, { position, gunCooldownTicks }: Enemy, target: Point): number => {
   const cooldown = tickDown(gunCooldownTicks);
   if (gun.type !== "floret" || distanceBetween(position, target) <= gun.range) {
@@ -172,7 +172,7 @@ const walkedPosition = (enemy: Enemy, dash: Dash | null, state: GameState): Poin
   return moveWithinMap(enemyCircle, scaledBy(offset, slowingFactorOf(enemy, state)));
 };
 
-// Pendant l'élan et la charge, le légume ne marche pas : `null` quand il marche.
+// During the wind-up and the dash, the vegetable does not walk: `null` when it walks.
 const dashOffsetOf = (kind: Enemy["kind"], dash: Dash | null): Point | null => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "dash" || dash === null || dash.phase === "resting") {
@@ -201,7 +201,7 @@ const offsetWhenNotCuttingPath = (enemy: Enemy, state: GameState, speed: number)
   return nextPlace === null ? offsetOf(enemy, state.player.position, speed) : vectorTowards(enemy.position, nextPlace, speed);
 };
 
-// Un tireur garde ses distances, les autres ennemis foncent sur le joueur.
+// A shooter keeps its distance, the other enemies rush at the player.
 const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Point => {
   const { gun } = ENEMIES[kind];
   const distance = distanceBetween(position, player);
@@ -223,7 +223,7 @@ const offsetOf = ({ kind, position }: Enemy, player: Point, speed: number): Poin
 const stoppingDistanceOf = (kind: Enemy["kind"]): number => {
   const { holdingDistance, radius } = ENEMIES[kind];
 
-  // Un peu plus près que le contact : l'arrondi ne doit pas faire manquer le coup.
+  // A little closer than contact: rounding must not make the hit miss.
   return holdingDistance ?? radius + PLAYER.radius - CONTACT_OVERLAP;
 };
 
@@ -232,7 +232,7 @@ const walkingSpeed = (enemy: Enemy, { waveNumber, player, enemies }: GameState):
   const waveFactor = Math.min(highestFactor, 1 + addedPerWave * Math.max(0, waveNumber - 1));
   const speed = (ENEMIES[enemy.kind].speed + speedGainedFromLostLayers(enemy)) * waveFactor;
 
-  // Hors de la vue, un légume se presse déjà : un ail n'y ajoute rien.
+  // Out of sight, a vegetable is already hurrying: a garlic adds nothing to that.
   if (!isInSight(enemy.position, player.position)) {
     return speed * hurryFactor;
   }
@@ -250,7 +250,7 @@ const speedGainedFromLostLayers = (enemy: Enemy): number => {
 
 const scaledBy = ({ x, y }: Point, factor: number): Point => ({ x: x * factor, y: y * factor });
 
-// La mayonnaise et le tartare ne s'additionnent pas.
+// Mayonnaise and tartare do not stack.
 const slowingFactorOf = (enemy: Enemy, { boostTicks, tartarePuddles }: GameState): number => {
   if (boostTicks.mayo > 0) {
     return BOOSTS.mayo.enemySpeedFactor;
@@ -262,8 +262,7 @@ const slowingFactorOf = (enemy: Enemy, { boostTicks, tartarePuddles }: GameState
 const isCharging = ({ dash }: Enemy): boolean => dash !== null && dash.phase !== "resting";
 
 /**
- * La volée que ce légume tire maintenant, `null` quand il attend son tour ou ne peut pas ouvrir une nouvelle salve
- * vers la cible.
+ * The volley this vegetable fires now, `null` when it waits for its turn or cannot open a new salvo toward the target.
  */
 const nextVolleyOf = (
   gun: ProjectileGun,
@@ -271,7 +270,7 @@ const nextVolleyOf = (
   { target, waveNumber, duoTurn }: { target: Point; waveNumber: number; duoTurn: DuoTurn | null },
 ): Volley | null => {
   const { volleysInSalvo, shotSpeedFactor } = salvoStrengthOf(gun, waveNumber);
-  // Zéro entre deux salves : la volée à venir ouvre alors la suivante.
+  // Zero between two salvos: the coming volley then opens the next one.
   const volleysToFire = enemy.volleysLeft || volleysInSalvo;
   const volleyIndex = volleysInSalvo - volleysToFire;
   const opensSalvo = volleyIndex === 0;
@@ -285,7 +284,7 @@ const nextVolleyOf = (
   }
   const isWithinBigLeafReach = distanceBetween(enemy.position, target) <= BIG_LEAF.reach;
   if (opensSalvo && isBigLeafNext(enemy) && isWithinBigLeafReach) {
-    // La grande feuille remplace la salve entière. L'autre boss attend qu'elle fasse demi-tour.
+    // The big leaf replaces the whole salvo. The other boss waits until it turns back.
     return { opensSalvo, isBigLeaf: true, velocities: [], volleysLeft: 0, attackTicks: BIG_LEAF.legTicks };
   }
 
@@ -298,7 +297,7 @@ const nextVolleyOf = (
   };
 };
 
-/** Le nombre de volées d'une salve et le facteur de vitesse de ses tirs à cette vague. */
+/** The number of volleys in a salvo and the speed factor of its shots at this wave. */
 const salvoStrengthOf = (gun: ProjectileGun, waveNumber: number): { volleysInSalvo: number; shotSpeedFactor: number } => {
   if (gun.type === "aimed" || gun.type === "floret") {
     return { volleysInSalvo: 1, shotSpeedFactor: 1 };
@@ -313,7 +312,10 @@ const salvoStrengthOf = (gun: ProjectileGun, waveNumber: number): { volleysInSal
   return { volleysInSalvo: volleys + hardenings * addedVolleys, shotSpeedFactor: speedFactor * compounded(shotSpeedFactor, hardenings) };
 };
 
-/** La salve d'un boss avant tout durcissement : le Roi Chou seul part de sa première venue, plus douce. */
+/**
+ * A boss's salvo before any hardening: when he comes without the other boss, King Sprout starts from the gentler salvo
+ * of his first visit.
+ */
 const baseSalvoOf = (gun: RingGun | FanGun, isDuo: boolean): { volleys: number; speedFactor: number } => {
   if (gun.type === "ring" && !isDuo) {
     const { volleys, leafSpeed } = gun.firstVisit;
@@ -324,19 +326,19 @@ const baseSalvoOf = (gun: RingGun | FanGun, isDuo: boolean): { volleys: number; 
   return { volleys: gun.volleys, speedFactor: 1 };
 };
 
-// Multiplié une fois par durcissement : le résultat d'une puissance peut varier d'un moteur à l'autre.
+// Multiplied once per hardening: the result of a power can differ from one engine to another.
 const compounded = (factor: number, times: number): number =>
   Array.from({ length: times }).reduce<number>((product) => product * factor, 1);
 
-/** La vitesse de chaque projectile d'une volée, aucun quand le tireur ne peut pas ouvrir une nouvelle salve vers la cible. */
+/** The velocity of each projectile of a volley, none when the shooter cannot open a new salvo toward the target. */
 const volleyVelocitiesOf = (gun: ProjectileGun, position: Point, target: Point, volleyIndex: number): Point[] => {
   if (gun.type === "ring") {
-    // Une volée de la salve sur deux est tournée : rester dans un trou ne suffit pas.
+    // Every other volley of the salvo is turned: staying in a gap is not enough.
     const aims = volleyIndex % 2 === 1 ? TURNED_LEAF_RING_AIMS : LEAF_RING_AIMS;
 
     return aims.map((aim) => vectorTowards({ x: 0, y: 0 }, aim, AMMUNITION.leaf.speed));
   }
-  // Une salve commencée va jusqu'au bout.
+  // A salvo once started goes on to the end.
   if (volleyIndex === 0 && !canOpenSalvo(gun, position, target)) {
     return [];
   }
@@ -347,7 +349,7 @@ const volleyVelocitiesOf = (gun: ProjectileGun, position: Point, target: Point, 
   return [vectorTowards(position, target, AMMUNITION[ammunitionOf(gun)].speed)];
 };
 
-// Sans angle : chaque projectile vise un point décalé en travers de la direction de la cible.
+// With no angle: each projectile aims at a point shifted across the direction of the target.
 const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point[] => {
   const ahead = vectorTowards(position, target, 1);
 
@@ -359,7 +361,7 @@ const fanOf = ({ count, spread }: FanGun, position: Point, target: Point): Point
   });
 };
 
-/** Le tireur après une volée qui laisse `volleysLeft` volées à sa salve. */
+/** The shooter after a volley that leaves `volleysLeft` volleys in its salvo. */
 const afterVolley = (gun: ProjectileGun, enemy: Enemy, volleysLeft: number): Enemy => {
   const kind = gun.type === "floret" ? gun.into : enemy.kind;
   if ("volleyGapTicks" in gun && volleysLeft > 0) {
@@ -369,7 +371,7 @@ const afterVolley = (gun: ProjectileGun, enemy: Enemy, volleysLeft: number): Ene
   return { ...enemy, kind, volleysLeft, gunCooldownTicks: cooldownAfterSalvo(gun, enemy), salvosFired: enemy.salvosFired + 1 };
 };
 
-// L'attente raccourcit en proportion de la vie perdue.
+// The wait gets shorter in proportion to the life lost.
 const cooldownAfterSalvo = (gun: ProjectileGun, { health, maxHealth }: Enemy): number => {
   if (gun.type !== "ring") {
     return gun.cooldownTicks;

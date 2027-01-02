@@ -4,8 +4,8 @@ interface RandomDraw {
 }
 
 /**
- * Générateur mulberry32 : il n'utilise que des opérations entières, donc un même état donne la même suite partout.
- * `value` est entre 0 compris et 1 exclu.
+ * mulberry32 generator: it only uses integer operations, so the same state gives the same sequence everywhere. `value`
+ * is between 0 included and 1 excluded.
  */
 export const nextRandom = (randomState: number): RandomDraw => {
   const nextState = (randomState + 0x6d2b79f5) | 0;

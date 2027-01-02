@@ -3,7 +3,7 @@ import { addPoints, Circle, distanceBetween, keepInsideMap, touchesProp, vectorT
 import { isPathCutter } from "./pathCutting";
 import { Enemy, GameState, Point } from "./state";
 
-/** La place où un ennemi marche pour contourner la mascotte, `null` pour un ennemi qui marche comme d'habitude. */
+/** Where an enemy walks to in order to go around the mascot, `null` for an enemy that walks as usual. */
 export const nextPlaceOnWayRound = (enemy: Enemy, state: GameState): Point | null => {
   if (!canGoRound(enemy, state)) {
     return null;
@@ -12,10 +12,10 @@ export const nextPlaceOnWayRound = (enemy: Enemy, state: GameState): Point | nul
   const places = placesAround(state.player.position);
   const ways = waysToSide(places, enemy);
   const { radius } = ENEMIES[enemy.kind];
-  // Vers une place hors de la carte ou prise par un décor, le légume resterait coincé.
+  // Toward a position off the map or taken by a prop, the vegetable would get stuck.
   const openWay = ways.find((way) => isOpenWay(way, radius));
 
-  // Sur son côté, le chemin est vide.
+  // When the enemy is already on its side, the way is empty.
   return openWay?.[0] ?? null;
 };
 
@@ -29,8 +29,8 @@ const canGoRound = (enemy: Enemy, { waveNumber, player }: GameState): boolean =>
 const placesAround = (player: Point): Point[] =>
   EIGHT_DIRECTIONS.map((direction) => addPoints(player, vectorTowards({ x: 0, y: 0 }, direction, SURROUND.ringRadius)));
 
-// Les deux chemins jusqu'au côté de l'ennemi, le plus court en premier. Un chemin est une suite de places voisines, sans
-// celle où est l'ennemi.
+// The two ways to the enemy's side, the shorter one first. A way is a sequence of neighbouring positions, without the
+// one where the enemy is.
 const waysToSide = (places: Point[], enemy: Enemy): Point[][] => {
   const currentPlaceIndex = nearestPlaceIndex(places, enemy.position);
   const sideIndex = sideOf(enemy);
@@ -55,7 +55,8 @@ const nearestPlaceIndex = (places: Point[], position: Point): number => {
   return distances.indexOf(Math.min(...distances));
 };
 
-// Les coureurs qui prennent un côté ont tous un numéro impair : sans la division, ils n'auraient que quatre des huit côtés.
+// The runners that take a side all have an odd number: without the division, they would only get four of the eight
+// sides.
 const sideOf = ({ id }: Enemy): number => Math.floor(id / PATH_CUTTING.oneRunnerIn) % EIGHT_DIRECTIONS.length;
 
 const wayAlong = (places: Point[], { currentPlaceIndex, sideIndex, turnDirection }: { currentPlaceIndex: number; sideIndex: number; turnDirection: number }): Point[] => {

@@ -18,62 +18,62 @@ export interface MoveDirection {
 
 export interface TickInput {
   move: MoveDirection;
-  /** Point visé tant que la gâchette est tenue. */
+  /** Point aimed at while the trigger is held. */
   shootAt: Point | null;
-  /** Vrai quand le tir automatique vise : il tire moins vite que la souris. */
+  /** True when automatic shooting aims: it shoots slower than the mouse. */
   isAutoShot: boolean;
   throwAt: Point | null;
-  /** La touche du rechargement vient d'être enfoncée. */
+  /** The reload key has just been pressed. */
   isReloadKeyPressed: boolean;
-  /** La touche du sprint est tenue. */
+  /** The sprint key is held. */
   isSprintKeyHeld: boolean;
-  /** L'amélioration choisie, lue seulement quand la partie attend ce choix. */
+  /** The chosen upgrade, read only when the game is waiting for this choice. */
   chosenUpgrade?: UpgradeKind;
 }
 
-/** Une arme qui remplace la giclée de ketchup jusqu'à la fin de la partie. */
+/** A weapon that replaces the squirt of ketchup until the end of the game. */
 export type WeaponKind = "picAFrites" | "fricadelle";
 
-/** L'amélioration d'une seule arme, proposée tant que la mascotte tient cette arme. */
+/** The upgrade of a single weapon, offered while the mascot holds that weapon. */
 export type WeaponUpgradeKind = "fricadelleSpeciale" | "forkPush";
 
-/** Une carte proposée après un boss battu : une amélioration ou une arme. */
+/** A card offered after a beaten boss: an upgrade or a weapon. */
 export type UpgradeKind = "multiShot" | "blast" | "sprint" | "bigPot" | "salt" | "doubleSauce" | "pickle" | "tartare" | "piliPili" | WeaponKind | WeaponUpgradeKind;
 
 export interface Player {
   position: Point;
-  /** Le chemin fait pendant le dernier tick, sprint compris : nul quand la mascotte est arrêtée. */
+  /** The way covered during the last tick, sprint included: zero when the mascot is stopped. */
   lastStep: Point;
-  /** Vrai quand elle a couru au dernier tick, la jauge de sprint en train de baisser. */
+  /** True when she sprinted in the last tick, with the sprint gauge going down. */
   isSprinting: boolean;
   ketchupCooldownTicks: number;
-  /** Les tirs qui restent dans le pot. */
+  /** The shots left in the pot. */
   shotsLeft: number;
-  /** Les ticks avant la fin du rechargement, zéro quand aucun ne court. */
+  /** The ticks before the reload ends, zero when none is running. */
   reloadTicksLeft: number;
   burgerCooldownTicks: number;
   burgerCount: number;
   vitamins: number;
   protectedTicks: number;
-  /** Les ticks avant le retour du cornichon usé, zéro quand aucun retour ne court. */
+  /** The ticks before the used pickle returns, zero when no return is running. */
   pickleReturnTicks: number;
-  /** De zéro à `SPRINT.refillTicks`. */
+  /** From zero to `SPRINT.refillTicks`. */
   sprintGauge: number;
-  /** `null` tant qu'elle n'a pas touché de plaque éclose, et de nouveau après une seconde hors de toute plaque éclose. */
+  /** `null` until she has touched a hatched patch, and again after a second outside any hatched patch. */
   sporeExposure: SporeExposure | null;
 }
 
 export interface SporeExposure {
-  /** Les ticks passés dans des plaques écloses depuis la dernière remise à zéro. */
+  /** The ticks spent in hatched patches since the last reset. */
   ticksInside: number;
-  /** Les ticks de suite hors de toute plaque éclose, zéro quand elle y est. */
+  /** The ticks in a row outside any hatched patch, zero when she is in one. */
   ticksOutside: number;
 }
 
-/** Le chou de Bruxelles géant et le chicon sont les boss. `endiveHeart` est le chicon qui a perdu ses feuilles. */
+/** The giant Brussels sprout and the chicory are the bosses. `endiveHeart` is the chicory that has lost its leaves. */
 export type BossKind = "sprout" | "endive" | "endiveHeart";
 
-/** Le brocoli à mesure qu'il lance sa tête : deux fleurons, puis sa seule couronne, puis le trognon nu. */
+/** The broccoli as it throws its head away: two florets, then only its crown, then the bare stalk. */
 export type TrimmedBroccoliKind = "broccoliTwoFlorets" | "broccoliCrownOnly" | "broccoliStalk";
 
 export type EnemyKind = "broccoli" | TrimmedBroccoliKind | "carrot" | "tomato" | "corn" | "peapod" | "pea" | "chili" | "onion" | "mushroom" | "garlic" | BossKind;
@@ -82,34 +82,34 @@ export type Gun = ProjectileGun | SporeGun;
 
 export type ProjectileGun = AimedGun | RingGun | FanGun | FloretGun;
 
-/** Les tirs d'une arme qui se suivent de près : `volleys` volées, `volleyGapTicks` entre deux. */
+/** The shots of a weapon that follow each other closely: `volleys` volleys, `volleyGapTicks` between two. */
 export interface Salvo {
   volleys: number;
   volleyGapTicks: number;
 }
 
-/** Une arme sans portée, qui lance des projectiles en éventail vers la cible. */
+/** A weapon with no range, which throws projectiles in a fan toward the target. */
 export interface FanGun extends Salvo {
   type: "fan";
   cooldownTicks: number;
-  /** Le nombre de projectiles, centrés sur la cible. */
+  /** The number of projectiles, centred on the target. */
   count: number;
-  /** L'écart entre deux projectiles voisins, en part de la distance parcourue. */
+  /** The gap between two neighbouring projectiles, as a share of the distance covered. */
   spread: number;
 }
 
-/** Une arme qui crache des projectiles tout autour du tireur, sans viser. */
+/** A weapon that spits projectiles all around the shooter, without aiming. */
 export interface RingGun extends Salvo {
   type: "ring";
-  /** L'attente entre deux salves à pleine vie. Elle raccourcit avec la vie du tireur. */
+  /** The wait between two salvos at full life. It gets shorter with the shooter's life. */
   cooldownTicks: number;
   nearDeathCooldownTicks: number;
   firstVisit: { volleys: number; leafSpeed: number };
 }
 
-/** Une arme dont le porteur garde ses distances. */
+/** A weapon whose carrier keeps its distance. */
 export interface KeptDistanceGun {
-  /** Distance au joueur que le tireur cherche à garder, à `tolerance` près. */
+  /** Distance to the player that the shooter tries to keep, within `tolerance`. */
   keptDistance: number;
   tolerance: number;
   cooldownTicks: number;
@@ -120,69 +120,69 @@ export interface AimedGun extends KeptDistanceGun {
   range: number;
 }
 
-/** Une arme dont le porteur lance une partie de lui-même, un projectile à la fois, sans garder ses distances. */
+/** A weapon whose carrier throws a part of itself, one projectile at a time, without keeping its distance. */
 export interface FloretGun {
   type: "floret";
   ammunition: AmmunitionKind;
-  /** Après son tir, le légume devient un légume `into`. */
+  /** After its shot, the vegetable becomes an `into` vegetable. */
   into: EnemyKind;
   range: number;
   cooldownTicks: number;
-  /** La durée de l'élan, visible avant chaque tir. Hors de portée, l'attente ne descend pas en dessous. */
+  /** The length of the wind-up, visible before each shot. Out of range, the wait does not go below it. */
   windupTicks: number;
 }
 
-/** Une arme qui sème de toute distance une plaque de spores sur le chemin de la mascotte, sans projectile. */
+/** A weapon that sows from any distance a patch of spores on the mascot's way, with no projectile. */
 export interface SporeGun extends KeptDistanceGun {
   type: "spores";
 }
 
-/** Ce qu'un légume fait de plus que marcher et tirer. */
+/** What a vegetable does beyond walking and shooting. */
 export type Power = BurstPower | SplitPower | DashPower | LayersPower | JumpPower | SpeedUpPower;
 
-/** Le légume accélère ses voisins, mais ni ses pareils ni les boss. */
+/** The vegetable speeds up its neighbours, but neither its own kind nor the bosses. */
 export interface SpeedUpPower {
   type: "speedUp";
   reach: number;
   speedFactor: number;
 }
 
-/** Battu, le légume éclate en une couronne de projectiles. */
+/** Once beaten, the vegetable bursts into a crown of projectiles. */
 export interface BurstPower {
   type: "burst";
   ammunition: AmmunitionKind;
 }
 
-/** Battu, le légume libère d'autres légumes. */
+/** Once beaten, the vegetable releases other vegetables. */
 export interface SplitPower {
   type: "split";
   into: EnemyKind;
 }
 
-/** À portée, le légume prend son élan puis fonce tout droit là où se tenait la mascotte. */
+/** In range, the vegetable winds up then dashes straight to where the mascot stood. */
 export interface DashPower {
   type: "dash";
   range: number;
   windupTicks: number;
   dashTicks: number;
   dashSpeed: number;
-  /** Le temps de marche avant de pouvoir recommencer. */
+  /** The walking time before it can start again. */
   restTicks: number;
-  /** La charge laisse une traînée de feu sur son chemin et, à sa fin, des boules de feu tout autour du légume. */
+  /** The dash leaves a trail of fire on its way and, at its end, fire balls all around the vegetable. */
   leavesFire?: true;
 }
 
 export interface Dash {
   phase: "windup" | "dashing" | "resting";
   ticksLeft: number;
-  /** La direction de la charge, de longueur 1, fixée au début de l'élan. */
+  /** The direction of the dash, of length 1, set at the start of the wind-up. */
   direction: Point;
 }
 
-/** Le légume s'accroupit, saute là où se tenait la mascotte et déclenche un souffle en retombant. */
+/** The vegetable crouches, jumps to where the mascot stood and sets off a blast on landing. */
 export interface JumpPower {
   type: "jump";
-  /** Le temps au sol avant de recommencer. */
+  /** The time on the ground before starting again. */
   restTicks: number;
   crouchTicks: number;
   airTicks: number;
@@ -190,14 +190,14 @@ export interface JumpPower {
   blastDamage: number;
 }
 
-/** `target` : l'endroit où le légume retombe, fixé quand il s'accroupit. */
+/** `target`: where the vegetable lands, set when it crouches. */
 export type Jump =
   | { phase: "resting"; ticksLeft: number }
   | { phase: "crouching"; ticksLeft: number; target: Point }
   | { phase: "airborne"; ticksLeft: number; from: Point; target: Point }
   | { phase: "landing"; target: Point };
 
-/** La vie du légume est partagée en couches égales ; chaque couche perdue le fait marcher plus vite. */
+/** The vegetable's life is split into equal layers; each lost layer makes it walk faster. */
 export interface LayersPower {
   type: "layers";
   count: number;
@@ -210,17 +210,17 @@ export interface EnemySpec {
   speed: number;
   contactDamage: number;
   points: number;
-  /** Un boss a sa barre à l'écran et lâche toujours un objet. */
+  /** A boss has its bar on screen and always drops an object. */
   isBoss: boolean;
   gun: Gun | null;
   power: Power | null;
-  /** La distance à la mascotte à laquelle le légume s'arrête, sans reculer quand elle approche. */
+  /** The distance to the mascot at which the vegetable stops, without backing away when she comes closer. */
   holdingDistance?: number;
-  /** Une salve de l'arme sur `everySalvos` est la grande feuille, à partir de la deuxième. */
+  /** One salvo of the weapon in `everySalvos` is the big leaf, from the second one on. */
   bigLeaf?: { everySalvos: number };
-  /** Tombé à `atHealthShare` de sa vie, le légume devient un légume `into`. */
+  /** Down to `atHealthShare` of its life, the vegetable becomes an `into` vegetable. */
   shedding?: { into: EnemyKind; atHealthShare: number };
-  /** Tombé à `atHealthShare` de sa vie, le légume appelle une fois sa garde de petits pois. */
+  /** Down to `atHealthShare` of its life, the vegetable calls its guard of peas once. */
   guardCall?: { atHealthShare: number };
 }
 
@@ -232,21 +232,24 @@ export interface Enemy {
   maxHealth: number;
   gunCooldownTicks: number;
   salvosFired: number;
-  /** Les volées qu'il reste à tirer dans la salve en cours, zéro entre deux salves. */
+  /** The volleys left to fire in the current salvo, zero between two salvos. */
   volleysLeft: number;
-  /** La charge du légume, de l'élan au repos. `null` avant l'élan, après le repos, et pour un légume qui ne charge pas. */
+  /**
+   * The vegetable's dash, from wind-up to rest. `null` before the wind-up, after the rest, and for a vegetable that
+   * does not dash.
+   */
   dash: Dash | null;
-  /** Vrai quand un boss a déjà appelé sa garde. */
+  /** True when a boss has already called its guard. */
   hasCalledGuard: boolean;
-  /** `null` pour un légume qui ne saute pas. */
+  /** `null` for a vegetable that does not jump. */
   jump: Jump | null;
-  /** Vrai quand un oignon a déjà lâché son nuage. */
+  /** True when an onion has already let go its cloud. */
   hasReleasedCloud: boolean;
-  /** Les ticks avant que le feu du pili-pili puisse le brûler de nouveau. */
+  /** The ticks before the pili-pili fire can burn it again. */
   burnCooldownTicks: number;
 }
 
-/** Un ennemi d'une vague qui attend une place pour arriver. */
+/** An enemy of a wave that waits for a place to arrive. */
 export type WaitingEnemy = Pick<Enemy, "kind" | "health">;
 
 export interface Shot {
@@ -255,67 +258,69 @@ export interface Shot {
   velocity: Point;
 }
 
-/** Une giclée de ketchup, qui s'arrête au premier légume qu'elle touche. */
+/** A squirt of ketchup, which stops at the first vegetable it touches. */
 export interface KetchupShot extends Shot {
   kind: "ketchup";
 }
 
-/** La petite fourchette du pic à frites. */
+/** The small fork of the fry fork. */
 export interface FryForkShot extends Shot {
   kind: "fryFork";
-  /** Les légumes déjà traversés. */
+  /** The vegetables already gone through. */
   piercedEnemyIds: number[];
 }
 
-/** La fricadelle lancée, qui revient dans la main de la mascotte. */
+/** The thrown fricadelle, which comes back to the mascot's hand. */
 export interface FricadelleShot extends Shot {
   kind: "fricadelle";
-  /** Ce qu'il reste à voler avant le demi-tour. */
+  /** What is left to fly before turning back. */
   reachLeft: number;
   isReturning: boolean;
-  /** Les légumes déjà traversés depuis le lancer, ou depuis le demi-tour. */
+  /** The vegetables already gone through since the throw, or since turning back. */
   piercedEnemyIds: number[];
 }
 
-/** Un tir de la mascotte. */
 export type PlayerShot = KetchupShot | FryForkShot | FricadelleShot;
 
-/** Le grain du maïs et son pop-corn, le fleuron du brocoli, sa couronne et ses petits fleurons, la feuille du chou, la feuille amère du chicon, le pépin de la tomate ou la boule de feu du piment. */
+/**
+ * The corn's kernel and its popcorn, the broccoli's floret, crown and small florets, the sprout's leaf, the chicory's
+ * bitter leaf, the tomato's seed or the chili's fire ball.
+ */
 export type AmmunitionKind = "kernel" | "popcorn" | "floret" | "crown" | "smallFloret" | "leaf" | "bitterLeaf" | "seed" | "fireBall";
 
 export interface Ammunition {
   speed: number;
   radius: number;
   damage: number;
-  /** Limite le vol. Sans lui ni `burst`, le projectile file jusqu'à un décor ou au bord de la carte. */
+  /** Limits the flight. Without it or `burst`, the projectile flies until it hits a prop or the edge of the map. */
   reachTicks?: number;
   /**
-   * De combien le projectile se déporte vers sa droite quand il s'éloigne de 1 de son point de départ. Sans lui, il file
-   * tout droit.
+   * How far the projectile drifts to its right when it moves 1 away from its starting point. Without it, it flies
+   * straight.
    */
   bend?: number;
-  /** Au point visé, le projectile éclate en morceaux de la munition `into`. */
+  /** At the aimed point, the projectile bursts into pieces of the `into` ammunition. */
   burst?: { into: AmmunitionKind; shape: BurstShape };
 }
 
-/** Une croix de quatre morceaux ou un anneau de huit. */
+/** A cross of four pieces or a ring of eight. */
 export type BurstShape = "cross" | "ring";
 
 export interface EnemyShot extends Shot {
   kind: AmmunitionKind;
-  /** Les ticks de vol qu'il reste à un projectile à courte portée, ou avant qu'un projectile éclate. */
+  /** The ticks of flight left for a short range projectile, or before a projectile bursts. */
   ticksLeft?: number;
-  /** Le point d'où le projectile est parti, gardé pour celui qui courbe sa route. */
+  /** The point the projectile left from, kept for one that bends its path. */
   thrownFrom?: Point;
 }
 
-/** La grande feuille d'un boss : elle vole vers la mascotte et revient à celui qui l'a lancée. */
+/** A boss's big leaf: it flies toward the mascot and comes back to the one who threw it. */
 export interface BigLeaf {
   id: number;
   position: Point;
   throwerId: number;
   thrownFrom: Point;
-  /** Le bout de l'aller, d'où la feuille fait demi-tour. */
+  /** The end of the way out, where the leaf turns back. */
   turnPoint: Point;
   ticksFlown: number;
 }
@@ -328,7 +333,7 @@ export interface ThrownBurger {
   blastRadius: number;
 }
 
-/** Un rond au sol, qui reste là où il est né et disparaît au bout d'un temps. */
+/** A circle on the ground, which stays where it appeared and disappears after a time. */
 export interface GroundZone {
   id: number;
   position: Point;
@@ -341,29 +346,29 @@ export interface FlyingOnionCloud {
   position: Point;
 }
 
-/** Collé à la mascotte, le nuage n'a pas de place à lui. */
+/** Stuck to the mascot, the cloud has no position of its own. */
 export interface StuckOnionCloud {
   id: number;
   phase: "stuck";
   ticksLeft: number;
 }
 
-/** Le nuage lâché par un oignon : il vole vers la mascotte, puis reste collé à elle. */
+/** The cloud let go by an onion: it flies toward the mascot, then stays stuck to her. */
 export type OnionCloud = FlyingOnionCloud | StuckOnionCloud;
 
-/** La plaque de spores d'un champignon. */
+/** A mushroom's patch of spores. */
 export type SporePatch = GroundZone;
 
-/** Un des feux d'une traînée. */
+/** One of the fires of a trail. */
 export type TrailFlame = GroundZone;
 
-/** La flaque qu'un légume battu laisse derrière lui. */
+/** The puddle a beaten vegetable leaves behind. */
 export type TartarePuddle = GroundZone;
 
-/** Un des feux que le pili-pili fait laisser à la mascotte. */
+/** One of the fires the pili-pili makes the mascot leave. */
 export type PiliPiliFlame = GroundZone;
 
-/** Un bonus dont l'effet dure un temps. */
+/** A boost whose effect lasts for a time. */
 export type BoostKind = "mayo" | "samurai";
 
 export type DropKind = "fries" | "burger" | BoostKind;
@@ -372,13 +377,13 @@ export interface Drop {
   id: number;
   kind: DropKind;
   position: Point;
-  /** Les ticks avant que l'objet disparaisse s'il n'est pas ramassé. */
+  /** The ticks before the object disappears if it is not picked up. */
   ticksLeft: number;
 }
 
 /**
- * Le tour d'attaque des boss d'un duo : qui a attaqué en dernier, et les ticks avant que l'autre boss puisse attaquer.
- * Ces ticks couvrent la fin de la dernière attaque, plus `duoAttackGapTicks`.
+ * The attack turn of the bosses of a duo: who attacked last, and the ticks before the other boss can attack. These
+ * ticks cover the end of the last attack, plus `duoAttackGapTicks`.
  */
 export interface DuoTurn {
   lastAttackerId: number;
@@ -388,18 +393,18 @@ export interface DuoTurn {
 export interface GameState {
   tick: number;
   randomState: number;
-  /** Zéro avant la première vague. */
+  /** Zero before the first wave. */
   waveNumber: number;
   ticksBeforeNextWave: number;
   nextId: number;
   player: Player;
   enemies: Enemy[];
-  /** Dans leur ordre d'arrivée. */
+  /** In their order of arrival. */
   waitingEnemies: WaitingEnemy[];
   shots: PlayerShot[];
   enemyShots: EnemyShot[];
   bigLeaves: BigLeaf[];
-  /** `null` hors d'un duo, et quand l'un comme l'autre peut attaquer. */
+  /** `null` outside a duo, and when either one can attack. */
   duoTurn: DuoTurn | null;
   thrownBurgers: ThrownBurger[];
   drops: Drop[];
@@ -408,16 +413,16 @@ export interface GameState {
   trailFlames: TrailFlame[];
   tartarePuddles: TartarePuddle[];
   piliPiliFlames: PiliPiliFlame[];
-  /** Les ticks qu'il reste à l'effet de chaque bonus, zéro quand il est fini. */
+  /** The ticks left on the effect of each boost, zero when it is over. */
   boostTicks: Record<BoostKind, number>;
-  /** Le nombre de fois que chaque amélioration a été choisie. */
+  /** The number of times each upgrade has been chosen. */
   upgrades: Record<UpgradeKind, number>;
   /**
-   * Les ticks avant que la partie attende le choix d'une amélioration : zéro quand elle l'attend, `null` quand aucun
-   * choix n'est dû.
+   * The ticks before the game waits for the choice of an upgrade: zero when it is waiting, `null` when no choice is
+   * due.
    */
   upgradeOfferTicks: number | null;
-  /** Les cartes entre lesquelles le joueur choisit, vide quand aucun choix n'est dû. */
+  /** The cards the player chooses between, empty when no choice is due. */
   upgradeOffer: UpgradeKind[];
   cholesterolScore: number;
   isOver: boolean;

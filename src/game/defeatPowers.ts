@@ -4,7 +4,7 @@ import { moveWithinMap, vectorTowards } from "./geometry";
 import { burstShotsFrom } from "./shotBurst";
 import { Enemy, EnemyShot, GameState, StepResult } from "./state";
 
-/** Ce que les légumes battus pendant ce tick laissent derrière eux, avant qu'ils quittent la partie. */
+/** What the vegetables beaten during this tick leave behind, before they leave the game. */
 export const unleashDefeatPowers = (state: GameState): StepResult => {
   const defeated = state.enemies.filter((enemy) => enemy.health <= 0);
   const burstShots = defeated.flatMap(burstOf);
@@ -34,10 +34,9 @@ const burstOf = ({ kind, position }: Enemy): Omit<EnemyShot, "id">[] => {
   return burstShotsFrom(power.ammunition, position, EIGHT_DIRECTIONS);
 };
 
-// Trois directions à un tiers de tour l'une de l'autre, sans sinus ni cosinus.
+// Three directions a third of a turn apart, without sine or cosine.
 const RELEASE_AIMS = [{ x: 0, y: -1 }, { x: 7, y: 4 }, { x: -7, y: 4 }];
 const RELEASE_DISTANCE = 30;
-/** Le nombre de légumes que libère un légume qui se divise. */
 export const SPLIT_COUNT = RELEASE_AIMS.length;
 
 const releasedBy = ({ kind, position }: Enemy) => {

@@ -22,7 +22,7 @@ export const moveShots = (state: GameState): StepResult => {
     events.push(...burst.events);
 
     const moved = advancedShot(shot, state);
-    // La fricadelle vole par-dessus les décors et revient même du bord de la carte.
+    // The fricadelle flies over the props and comes back even from the edge of the map.
     if (moved.kind !== "fricadelle" && isStopped(moved, KETCHUP.radius)) {
       continue;
     }
@@ -49,13 +49,13 @@ export const moveEnemyShots = (state: GameState): StepResult => {
   return { state: { ...state, nextId: state.nextId + pieces.length, enemyShots: [...shotsStillFlying, ...pieces] }, events };
 };
 
-// La mascotte tire de son pot une giclée de ketchup ou, avec le pic à frites, une fourchette.
+// The mascot shoots from her pot a squirt of ketchup or, with the fry fork, a fork.
 const fireFromPot = (state: GameState, { shootAt, isAutoShot }: TickInput): StepResult => {
   const { player } = state;
   const ticksUntilNextShot = player.ketchupCooldownTicks - 1;
   const cooldown = Math.max(0, ticksUntilNextShot);
   const cooledState = { ...state, player: { ...player, ketchupCooldownTicks: cooldown } };
-  // Un tir visant la mascotte elle-même n'a pas de direction : il resterait sur place.
+  // A shot aimed at the mascot herself has no direction: it would stay where it is.
   if (shootAt === null || distanceBetween(player.position, shootAt) === 0 || cooldown > 0 || player.reloadTicksLeft > 0) {
     return { state: cooledState, events: [] };
   }
@@ -103,7 +103,7 @@ const throwFricadelle = (state: GameState, { shootAt }: TickInput): StepResult =
   };
 };
 
-// La fricadelle spéciale éclate au tick où elle fait demi-tour, depuis le bout de son vol.
+// The special fricadelle bursts on the tick it turns back, from the end of its flight.
 const burstOfShot = (shot: PlayerShot, enemies: Enemy[], upgrades: GameState["upgrades"]): { enemies: Enemy[]; events: GameEvent[] } => {
   const isBursting = shot.kind === "fricadelle" && upgrades.fricadelleSpeciale > 0 && isTurningBack(shot);
 
@@ -113,7 +113,7 @@ const burstOfShot = (shot: PlayerShot, enemies: Enemy[], upgrades: GameState["up
 const advancedShot = (shot: PlayerShot, state: GameState): PlayerShot =>
   shot.kind === "fricadelle" ? advancedFricadelle(shot, state) : { ...shot, position: addPoints(shot.position, shot.velocity) };
 
-// La giclée ne touche qu'un légume. La fourchette et la fricadelle touchent tous ceux qu'elles n'ont pas encore traversés.
+// The squirt hits only one vegetable. The fork and the fricadelle hit all those they have not gone through yet.
 const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
   const radius = shot.kind === "fricadelle" ? UPGRADES.fricadelle.radius : KETCHUP.radius;
   const touchedEnemies = enemies.filter((enemy) => isHitBy(enemy, { position: shot.position, radius }));
@@ -127,7 +127,7 @@ const enemiesHitBy = (shot: PlayerShot, enemies: Enemy[]): Enemy[] => {
 const damageOf = (shot: PlayerShot, upgrades: GameState["upgrades"]): number =>
   shot.kind === "fricadelle" ? UPGRADES.fricadelle.damage : ketchupShotDamage(upgrades.salt);
 
-// Les légumes blessés par le tir et, avec le coup de fourchette, reculés par la fourchette.
+// The vegetables hurt by the shot and, with the fork push, knocked back by the fork.
 const applyHits = (
   shot: PlayerShot,
   hitEnemies: Enemy[],
@@ -144,8 +144,8 @@ const applyHits = (
   return { enemies: pushed.enemies, events: [...hurt.events, ...pushed.events] };
 };
 
-// La fourchette et la fricadelle poursuivent leur route et retiennent ce qu'elles ont traversé. La fricadelle revenue
-// quitte les tirs : la mascotte l'a en main. La giclée qui a touché s'arrête.
+// The fork and the fricadelle carry on and remember what they went through. The returned fricadelle leaves the shots:
+// the mascot has it in hand. The squirt that hit stops.
 const shotsStillFlyingAfterHits = (shot: PlayerShot, hitEnemies: Enemy[], playerPosition: Point): PlayerShot[] => {
   if (shot.kind === "ketchup") {
     return hitEnemies.length > 0 ? [] : [shot];
@@ -157,7 +157,7 @@ const shotsStillFlyingAfterHits = (shot: PlayerShot, hitEnemies: Enemy[], player
   return [{ ...shot, piercedEnemyIds: [...shot.piercedEnemyIds, ...hitEnemies.map(({ id }) => id)] }];
 };
 
-// Les départs de giclées côte à côte, de part et d'autre du joueur, en travers de leur direction.
+// Where side by side squirts start, on both sides of the player, across their direction.
 const muzzlesOf = (position: Point, velocity: Point, count: number): Point[] => {
   const across = vectorTowards({ x: 0, y: 0 }, { x: -velocity.y, y: velocity.x }, UPGRADES.multiShot.spacing);
 
@@ -168,7 +168,7 @@ const muzzlesOf = (position: Point, velocity: Point, count: number): Point[] => 
   });
 };
 
-// Quand la mascotte pleure, chaque giclée a son propre écart. Les yeux secs, aucun tirage.
+// When the mascot cries, each squirt has its own offset. With dry eyes, no draw.
 const jetVelocitiesOf = (state: GameState, aimedVelocity: Point, count: number): { velocities: Point[]; randomState: number } => {
   let { randomState } = state;
 
@@ -195,7 +195,7 @@ const cooldownAfterShot = ({ boostTicks, upgrades }: GameState, { isAutoShot }: 
   return isAutoShot ? cooldown / AUTO_SHOOTING.paceShare : cooldown;
 };
 
-// Une attente finie au milieu d'un tick est déduite de la suivante : la cadence moyenne reste exacte.
+// A wait that ends in the middle of a tick is taken off the next one: the average pace stays exact.
 const overdueTicks = (ticksUntilNextShot: number): number => (ticksUntilNextShot > -1 ? ticksUntilNextShot : 0);
 
 const advancedEnemyShot = (shot: EnemyShot): EnemyShot => {
@@ -208,11 +208,11 @@ const advancedEnemyShot = (shot: EnemyShot): EnemyShot => {
   return { ...shot, position, velocity, ticksLeft: shot.ticksLeft - 1 };
 };
 
-// Un projectile qui courbe sa route garde le même angle avec la droite qui le relie à son point de départ : il tourne
-// autour de ce point sans jamais s'en rapprocher.
+// A projectile that bends its path keeps the same angle with the line joining it to its starting point: it turns around
+// that point without ever getting closer to it.
 const bentVelocityOf = ({ kind, position, velocity, thrownFrom }: EnemyShot): Point => {
   const { speed, bend } = AMMUNITION[kind];
-  // À son point de départ, cette droite n'existe pas encore.
+  // At its starting point, that line does not exist yet.
   if (bend === undefined || thrownFrom === undefined || distanceBetween(thrownFrom, position) === 0) {
     return velocity;
   }

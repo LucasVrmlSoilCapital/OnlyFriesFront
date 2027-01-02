@@ -1,7 +1,7 @@
 import { ENEMIES } from "./config";
 import { Enemy } from "./state";
 
-/** Les couches qu'un légume a perdues, zéro pour un légume qui n'en a pas. */
+/** The layers a vegetable has lost, zero for a vegetable that has none. */
 export const lostLayersOf = ({ kind, health, maxHealth }: Enemy): number => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "layers") {

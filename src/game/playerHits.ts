@@ -12,13 +12,13 @@ export const hurtPlayer = (state: GameState): StepResult => {
   const touchingShots = state.enemyShots.filter((shot) =>
     circlesTouch(playerCircle, { position: shot.position, radius: AMMUNITION[shot.kind].radius }),
   );
-  // La grande feuille, elle, continue son vol après avoir touché.
+  // The big leaf, though, flies on after it has hit.
   const touchingBigLeaves = state.bigLeaves.filter((leaf) =>
     circlesTouch(playerCircle, { position: leaf.position, radius: BIG_LEAF.radius }),
   );
   const touchingEnemies = state.enemies.filter((enemy) => isHitBy(enemy, playerCircle));
 
-  // Un projectile qui touche la mascotte disparaît même quand elle est protégée.
+  // A projectile that touches the mascot disappears even when she is protected.
   const enemyShots = state.enemyShots.filter((shot) => !touchingShots.includes(shot));
   const protectedTicks = tickDown(player.protectedTicks);
   const pickleReturnTicks = tickDown(player.pickleReturnTicks);
@@ -54,6 +54,6 @@ export const endGameWhenFull = (state: GameState): StepResult => {
   return { state: { ...state, isOver: true }, events: [{ type: "gameOver", score: state.cholesterolScore }] };
 };
 
-// Avant la première vague, les coups gardent leurs dégâts de départ.
+// Before the first wave, the hits keep their starting damage.
 const damageAtWave = (startingDamage: number, wave: number): number =>
   Math.round(startingDamage * (1 + WAVES.damageAddedPerWave * Math.max(0, wave - 1)));
