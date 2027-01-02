@@ -124,7 +124,7 @@ export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, ar
       >
         {isGameInProgress && <WeaponCorner shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} upgrades={stats.upgrades} />}
         {isGameInProgress && <GameBoosts boosts={stats.boosts} doubleSauceLevel={stats.upgrades.doubleSauce} />}
-        {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} pickleReturnSeconds={stats.pickleReturnSeconds} />}
+        {isGameInProgress && <UpgradesHeld upgrades={stats.upgrades} pickleReturnSeconds={stats.pickleReturnSeconds} isAboveBossBars={stats.bosses.length > 0} />}
         {isGameInProgress && stats.bosses.length > 0 && <BossBars bosses={stats.bosses} />}
       </GameStage>
       {!isStarted && <StartScreen onStart={start} />}

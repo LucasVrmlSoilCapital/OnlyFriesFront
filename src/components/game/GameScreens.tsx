@@ -39,9 +39,9 @@ export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => {
         <p className="text-note">
           {t("game.startScreen.goal")}
         </p>
-        <ul className="space-y-tight text-left">
+        <ul className="space-y-tight text-left text-note">
           {controls.map((control) => (
-            <li key={control} className="rounded-sticker border-line border-ink bg-paper px-inside py-tight">
+            <li key={control} className="rounded-sticker border-line border-ink bg-paper px-inside">
               {control}
             </li>
           ))}
