@@ -2,9 +2,7 @@ import React, { useId } from "react";
 import { ProfilePicture } from "../design";
 import { STICKER_CLASSES } from "../design/stickerClasses";
 import { ScoreLine } from "../../types/gameScore";
-
-const NAMELESS_PLAYER = "Anonyme";
-const CHEATER_TAG = "Tricheur";
+import { useTranslation } from "react-i18next";
 
 export type ScoreTableLocation = "sessionPodium" | "endScreen";
 
@@ -21,6 +19,7 @@ interface ScoreTableProps {
 }
 
 export const ScoreTable: React.FC<ScoreTableProps> = ({ title, lines, location }) => {
+  const { t } = useTranslation();
   const titleId = useId();
 
   return (
@@ -40,9 +39,9 @@ export const ScoreTable: React.FC<ScoreTableProps> = ({ title, lines, location }
             <span className="flex min-w-0 items-center">
               {line.rank !== null && <span className="whitespace-pre">{`${line.rank}. `}</span>}
               <ProfilePicture accessoryIds={line.accessoryIds} className={`mr-tight ${CLASSES_BY_LOCATION[location].picture}`} />
-              <span className="truncate">{line.name ?? NAMELESS_PLAYER}</span>
-              {line.isMe && <span className="whitespace-pre"> (vous)</span>}
-              {line.rank === null && <span className={`mx-tight shrink-0 text-note ${STICKER_CLASSES}`}>{CHEATER_TAG}</span>}
+              <span className="truncate">{line.name ?? t("game.scoreboard.namelessPlayer")}</span>
+              {line.isMe && <span className="whitespace-pre">{t("game.scoreboard.ownLineMark")}</span>}
+              {line.rank === null && <span className={`mx-tight shrink-0 text-note ${STICKER_CLASSES}`}>{t("game.scoreboard.cheaterTag")}</span>}
             </span>
             <span>{line.score}</span>
           </li>

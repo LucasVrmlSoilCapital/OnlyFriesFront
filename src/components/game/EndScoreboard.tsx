@@ -1,12 +1,13 @@
 import React from "react";
 import { ScoreboardState } from "../../hooks/useGameScoreboard";
 import { ScoreTable } from "./ScoreTable";
+import { useTranslation } from "react-i18next";
 
-const MESSAGES = {
-  sending: "Envoi du score…",
-  refused: "Le serveur a refusé ce score : il n'entre pas au classement.",
-  unavailable: "Le classement n'est pas disponible pour le moment.",
-};
+const MESSAGE_KEYS = {
+  sending: "game.scoreboard.sending",
+  refused: "game.scoreboard.refused",
+  unavailable: "game.scoreboard.unavailable",
+} as const;
 
 interface EndScoreboardProps {
   scoreboard: ScoreboardState;
@@ -14,15 +15,16 @@ interface EndScoreboardProps {
 }
 
 export const EndScoreboard: React.FC<EndScoreboardProps> = ({ scoreboard, bestScore }) => {
+  const { t } = useTranslation();
   if (scoreboard.status === "sending") {
-    return <p>{MESSAGES.sending}</p>;
+    return <p>{t(MESSAGE_KEYS.sending)}</p>;
   }
 
   if (scoreboard.status !== "shown") {
     return (
       <div>
-        <p>{`Meilleur score : ${bestScore}`}</p>
-        <p>{MESSAGES[scoreboard.status]}</p>
+        <p>{t("game.scoreboard.bestScore", { score: bestScore })}</p>
+        <p>{t(MESSAGE_KEYS[scoreboard.status])}</p>
       </div>
     );
   }
@@ -31,8 +33,8 @@ export const EndScoreboard: React.FC<EndScoreboardProps> = ({ scoreboard, bestSc
 
   return (
     <div className={`grid items-start gap-tight text-left ${session ? "grid-cols-2" : "grid-cols-1"}`}>
-      {session && <ScoreTable title="Cette session" lines={session} location="endScreen" />}
-      <ScoreTable title="Depuis toujours" lines={allTime} location="endScreen" />
+      {session && <ScoreTable title={t("game.scoreboard.sessionTitle")} lines={session} location="endScreen" />}
+      <ScoreTable title={t("game.scoreboard.allTimeTitle")} lines={allTime} location="endScreen" />
     </div>
   );
 };
