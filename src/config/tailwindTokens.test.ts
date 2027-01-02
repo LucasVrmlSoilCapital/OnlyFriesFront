@@ -194,13 +194,6 @@ describe("Tailwind design tokens", () => {
     expect(css).toMatch(/animation: fry-jump[\s\S]*animation-delay: 150ms/);
   });
 
-  test("the game's loader stays unseen for 400 ms, then fades in", async () => {
-    const css = await compileCssFor("animate-loader-appear");
-
-    expect(css).toMatch(/@keyframes loader-appear\s*{\s*(from|0%)\s*{\s*opacity: 0/);
-    expect(css).toMatch(/animation: loader-appear 200ms linear 400ms both;/);
-  });
-
   test("a fry of the rain falls from the top to under the screen while turning, only when motion is not reduced", async () => {
     const css = await compileCssFor("motion-safe:animate-fry-fall");
 

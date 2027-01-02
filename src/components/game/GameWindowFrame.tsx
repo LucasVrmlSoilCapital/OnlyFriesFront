@@ -12,9 +12,13 @@ interface GameWindowFrameProps {
   /** Le contenu du cadre, sous la ligne du titre. */
   children: React.ReactNode;
   onContextMenu?: React.MouseEventHandler<HTMLDivElement>;
+  /** La fenêtre se prépare sous l'indicateur de chargement : on ne la voit pas et on ne l'atteint pas. */
+  isCovered?: boolean;
+  /** La fenêtre couvre celle du jeu, qui assombrit déjà la page. */
+  isOverGameWindow?: boolean;
 }
 
-export const GameWindowFrame: React.FC<GameWindowFrameProps> = ({ windowRef, besideTitle, actions, children, onContextMenu }) => {
+export const GameWindowFrame: React.FC<GameWindowFrameProps> = ({ windowRef, besideTitle, actions, children, onContextMenu, isCovered = false, isOverGameWindow = false }) => {
   const titleId = useId();
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -24,7 +28,12 @@ export const GameWindowFrame: React.FC<GameWindowFrameProps> = ({ windowRef, bes
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] bg-ink/70 p-inside" onContextMenu={onContextMenu}>
+    <div
+      className={`fixed inset-0 p-inside ${isOverGameWindow ? "z-[71]" : "z-[70] bg-ink/70"}`}
+      onContextMenu={onContextMenu}
+      inert={isCovered}
+      aria-hidden={isCovered || undefined}
+    >
       <div
         ref={windowRef}
         role="dialog"

@@ -5,7 +5,7 @@ import { ScoreRefusedError } from "../../api/scoreRefusedError";
 import { GameLauncher } from "./GameLauncher";
 import { GameWindow } from "./GameWindow";
 import { createFakeAudio, FakeAudio } from "./sound/fakeAudio";
-import { waitForGameCode } from "./testGameCode";
+import { findPlayButton, waitForGameCode } from "./testGameCode";
 import { drawnLayersOf, pictureOf } from "../design/testPictureLayers";
 
 let mockAudio: FakeAudio;
@@ -44,6 +44,8 @@ const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
 const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
 const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 };
+// La référence aux dessins gardés que reçoit chaque scène montée.
+let mockArtRefs: unknown[] = [];
 const mockBigPotOnly = { ...mockNoUpgrades, bigPot: 1 };
 const mockSaltOnly = { ...mockNoUpgrades, salt: 1 };
 const mockBigPotAndSalt = { ...mockBigPotOnly, salt: 1 };
@@ -68,7 +70,9 @@ vi.mock("./GameStage", () => ({
     onEvents,
     onQuit,
     children,
+    artRef,
   }: {
+    artRef?: object;
     onQuit: () => void;
     children: import("react").ReactNode;
     onEvents: (events: object[]) => void;
@@ -76,7 +80,11 @@ vi.mock("./GameStage", () => ({
     onStats: (stats: object) => void;
     onGameOver: (score: number) => void;
   }) => {
-    const [stageNumber] = useState(() => ++mockStageCount);
+    const [stageNumber] = useState(() => {
+      mockArtRefs.push(artRef);
+
+      return ++mockStageCount;
+    });
 
     return (
     <div>
@@ -232,7 +240,7 @@ describe("GameLauncher", () => {
     const button = screen.getByRole("button", { name: "Jouer en attendant" });
     fireEvent.click(button);
 
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
@@ -243,7 +251,7 @@ describe("GameLauncher", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
-    fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
+    fireEvent.click(await findPlayButton());
 
     expect(requestGameToken).toHaveBeenCalledWith("OPEN01");
   });
@@ -252,7 +260,7 @@ describe("GameLauncher", () => {
     const screenSize = givenResizableScreen();
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
+    fireEvent.click(await findPlayButton());
 
     screenSize.narrow();
 
@@ -263,7 +271,7 @@ describe("GameLauncher", () => {
   test("Escape closes the game window even when the focus left it", async () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     fireEvent.keyDown(document.body, { key: "Escape" });
 
@@ -274,7 +282,7 @@ describe("GameLauncher", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
@@ -285,7 +293,7 @@ describe("GameLauncher", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
@@ -426,7 +434,7 @@ describe("the podium of the session", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
     fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
 
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 
@@ -976,6 +984,21 @@ describe("GameWindow", () => {
     expect(screen.getByText("partie en cours")).toBeInTheDocument();
     expect(screen.getByText("scène 2")).toBeInTheDocument();
   });
+
+  test("the new game of Rejouer is given what the first one drew", async () => {
+    givenResizableScreen();
+    mockArtRefs = [];
+    render(<GameLauncher sessionCode="OPEN01" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jouer en attendant" }));
+    await findPlayButton();
+    loseAt840();
+
+    fireEvent.click(screen.getByRole("button", { name: "Rejouer" }));
+
+    expect(mockArtRefs).toHaveLength(2);
+    expect(mockArtRefs[0]).toMatchObject({ current: expect.objectContaining({ pixelRatio: 1 }) });
+    expect(mockArtRefs[1]).toBe(mockArtRefs[0]);
+  });
 });
 
 describe("the scoreboards of the game window", () => {
@@ -1395,13 +1418,13 @@ describe("the full scoreboard of the end screen", () => {
 describe("the sound of the game window", () => {
   beforeEach(() => localStorage.clear());
 
-  test("no audio is opened before the click on Jouer", () => {
+  test("no music plays before the click on Jouer", () => {
     render(<GameWindow sessionCode="OPEN01" onClose={() => {}} />);
-    const isOpenBeforeClick = mockAudio.state.isOpen;
+    const isPlayingBeforeClick = mockAudio.state.isMusicPlaying;
 
     fireEvent.click(screen.getByRole("button", { name: "Jouer" }));
 
-    expect(isOpenBeforeClick).toBe(false);
+    expect(isPlayingBeforeClick).toBe(false);
     expect(mockAudio.state.isMusicPlaying).toBe(true);
   });
 

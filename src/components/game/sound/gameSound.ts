@@ -6,7 +6,9 @@ import { tuneOfWave } from "./tuneOfWave";
 const IS_MUTED_KEY = "onlyfries.game.isMuted";
 
 export interface GameSound {
-  /** À appeler depuis un clic : le navigateur n'ouvre pas l'audio autrement. */
+  /** Ouvre l'audio d'avance : l'ouvrir au clic sur Jouer figerait le début de la partie. */
+  prepare: () => void;
+  /** À appeler depuis un clic : le navigateur ne fait pas jouer l'audio autrement. */
   startGame: () => void;
   setPaused: (isPaused: boolean) => void;
   playEvents: (events: SceneEvent[]) => void;
@@ -38,12 +40,21 @@ export const createGameSound = (openAudio: () => GameAudio): GameSound => {
     }
   };
 
+  const openedAudio = (): GameAudio => {
+    audio ??= openAudio();
+
+    return audio;
+  };
+
   return {
+    prepare: () => {
+      openedAudio();
+    },
     startGame: () => {
-      audio = audio ?? openAudio();
+      const gameAudio = openedAudio();
       isInGame = true;
       isPaused = false;
-      audio.chooseTune(tuneOfWave(1));
+      gameAudio.chooseTune(tuneOfWave(1));
       syncMusic();
     },
     setPaused: (value) => {

@@ -17,10 +17,20 @@ import { UpgradesHeld } from "./UpgradesHeld";
 import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
+import { GameArt } from "./draw/gameArt";
 
 const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 }, pickleReturnSeconds: 0 };
 
-export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }> = ({ sessionCode, onClose }) => {
+interface GameWindowProps {
+  sessionCode?: string;
+  onClose: () => void;
+  /** Le décor et les dessins préparés pendant le chargement, gardés d'une partie à l'autre. */
+  artRef?: React.RefObject<GameArt | null>;
+  /** La fenêtre finit de se préparer sous l'indicateur de chargement. */
+  isCovered?: boolean;
+}
+
+export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, artRef, isCovered = false }) => {
   const windowRef = useRef<HTMLDivElement>(null);
   const [isStarted, setIsStarted] = useState(false);
   // Change à chaque nouvelle partie : la scène repart de zéro.
@@ -33,13 +43,18 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
 
   const { scoreboard, startScoredGame, sendScore } = useGameScoreboard(sessionCode);
 
-  useFocusOnOpen(windowRef);
-  useEffect(() => sound.close, [sound]);
+  useFocusOnOpen(windowRef, !isCovered);
+  useEffect(() => {
+    sound.prepare();
+
+    return sound.close;
+  }, [sound]);
 
   const isGameInProgress = isStarted && !result;
 
   // Pendant une partie, la boucle du jeu écoute Échap, pour la pause et la reprise.
-  useEscapeKey(onClose, !isGameInProgress);
+  // Sous l'indicateur de chargement, c'est sa fenêtre qui l'écoute.
+  useEscapeKey(onClose, !isGameInProgress && !isCovered);
 
   // Le focus va à la fenêtre : la barre d'espace ne doit presser aucun bouton pendant la partie.
   const start = () => {
@@ -84,6 +99,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
       windowRef={windowRef}
       besideTitle={isStarted && <GameHud {...stats} />}
       onContextMenu={blockBrowserMenu}
+      isCovered={isCovered}
       actions={
         <>
           <MuteButton isMuted={isMuted} onToggle={toggleMute} />
@@ -102,6 +118,7 @@ export const GameWindow: React.FC<{ sessionCode?: string; onClose: () => void }>
         onPauseChange={sound.setPaused}
         onGameOver={endGame}
         onQuit={onClose}
+        artRef={artRef}
       >
         {isGameInProgress && <WeaponCorner shotsLeft={stats.shotsLeft} reloadPercent={stats.reloadPercent} upgrades={stats.upgrades} />}
         {isGameInProgress && <GameBoosts boosts={stats.boosts} doubleSauceLevel={stats.upgrades.doubleSauce} />}

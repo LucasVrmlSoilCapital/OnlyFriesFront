@@ -35,7 +35,14 @@ export interface SpriteCache {
 // Après ce nombre de tracés dans une image, un dessin du même groupe tient la place d'un nouveau, s'il y en a un.
 const PAINTS_BEFORE_STAND_INS = 2;
 // 128 Mo au plus : de quoi garder les poses de toutes les sortes de légumes sur un écran dense.
-const PIXEL_BUDGET = 32_000_000;
+export const PIXEL_BUDGET = 32_000_000;
+
+/** Le nombre de pixels qu'occupe l'image gardée d'un dessin de cette place. */
+export const pixelCountOf = (box: SpriteBox, pixelRatio: number): number => {
+  const { width, height } = imageOf(box, pixelRatio);
+
+  return width * height;
+};
 
 /**
  * Garde chaque dessin déjà tracé, à la densité de l'écran, pour les images suivantes : le recoller coûte bien moins
@@ -58,9 +65,9 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
 
   const paintCanvas = ({ key, box, paint }: KeptDrawing): HTMLCanvasElement => {
     const canvas = document.createElement("canvas");
-    const anchor = anchorOf(box);
-    canvas.width = anchor.x + Math.ceil(box.right * pixelRatio);
-    canvas.height = anchor.y + Math.ceil(box.bottom * pixelRatio);
+    const { anchor, width, height } = imageOf(box, pixelRatio);
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, anchor.x, anchor.y);
@@ -71,12 +78,6 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
 
     return canvas;
   };
-
-  // Le point d'ancrage sur l'image, sur un pixel entier.
-  const anchorOf = ({ left, top }: SpriteBox) => ({
-    x: Math.ceil(-left * pixelRatio),
-    y: Math.ceil(-top * pixelRatio),
-  });
 
   const canvasOf = (drawing: KeptDrawing): HTMLCanvasElement => {
     const key = standInKeyOf(drawing) ?? drawing.key;
@@ -122,9 +123,16 @@ export const createSpriteCache = (pixelRatio: number, pixelBudget = PIXEL_BUDGET
       ctx.save();
       // Sur un pixel entier de l'écran : entre deux pixels, le navigateur lisserait l'image.
       ctx.setTransform(isMirrored ? -stretch : stretch, 0, 0, stretch, Math.round(a * x + e), Math.round(d * y + f));
-      const anchor = anchorOf(drawing.box);
+      const { anchor } = imageOf(drawing.box, pixelRatio);
       ctx.drawImage(canvas, -anchor.x, -anchor.y);
       ctx.restore();
     },
   };
+};
+
+// La taille de l'image d'un dessin et, sur elle, le point d'ancrage, sur un pixel entier.
+const imageOf = ({ left, right, top, bottom }: SpriteBox, pixelRatio: number) => {
+  const anchor = { x: Math.ceil(-left * pixelRatio), y: Math.ceil(-top * pixelRatio) };
+
+  return { anchor, width: anchor.x + Math.ceil(right * pixelRatio), height: anchor.y + Math.ceil(bottom * pixelRatio) };
 };

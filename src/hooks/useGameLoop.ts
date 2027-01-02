@@ -3,16 +3,13 @@ import { GameState, isAwaitingUpgrade, UpgradeKind } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, gameKeyOf } from "../components/game/controls";
 import { drawScene, FrameView } from "../components/game/draw/drawScene";
-import { createGameArt, fitsPixelRatio, GameArt } from "../components/game/draw/gameArt";
+import { createGameArt, drawingScaleIn, fitsPixelRatio, GameArt, pixelRatioOf, SCENERY_FONT } from "../components/game/draw/gameArt";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
 
 // Le temps de voir la mascotte tomber avant l'écran de fin.
 const TICKS_BEFORE_END_SCREEN = 110;
-// Au-delà, le dessin coûte cher sans gain visible.
-const HIGHEST_PIXEL_RATIO = 2;
-const SCENERY_FONT = '20px "Lilita One"';
 
 interface GameLoopOptions {
   isStarted: boolean;
@@ -21,7 +18,7 @@ interface GameLoopOptions {
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
-  /** Le décor et les dessins gardés d'une partie à l'autre. Sans elle, la scène a les siens. */
+  /** Le décor et les dessins gardés d'une partie à l'autre. Sans `artRef`, la scène a les siens. */
   artRef?: React.RefObject<GameArt | null>;
 }
 
@@ -126,52 +123,52 @@ const focusGameWindow = (canvasRef: React.RefObject<HTMLCanvasElement | null>) =
 
 /** Renvoie de quoi dessiner une image dans le canvas, à la taille qu'il a à l'écran. */
 const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, artRef: React.RefObject<GameArt | null>) => {
-  /** Le dessin d'avance qui convient à la densité demandée, avec un canvas à la même densité. */
-  const artFor = (neededPixelRatio: number): GameArt => {
+  /** Renvoie le décor et les dessins gardés qui conviennent à la densité demandée : ceux d'`artRef`, ou de nouveaux, qui les y remplacent. */
+  const keepArtFor = (neededPixelRatio: number): GameArt => {
     const kept = artRef.current;
     const art = kept && fitsPixelRatio(kept, neededPixelRatio) ? kept : createGameArt(neededPixelRatio);
     artRef.current = art;
-    const width = Math.round(VIEW.width * art.pixelRatio);
-    const height = Math.round(VIEW.height * art.pixelRatio);
+
+    return art;
+  };
+
+  const resizeCanvasTo = (pixelRatio: number) => {
+    const width = Math.round(VIEW.width * pixelRatio);
+    const height = Math.round(VIEW.height * pixelRatio);
     // Donner sa taille à un canvas le vide, même quand elle ne change pas.
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
     }
+  };
+
+  /** Met le canvas à la densité du décor et des dessins gardés qui conviennent à la place du canvas à l'écran, et renvoie ce décor et ces dessins. */
+  const fitCanvasToScreen = (): GameArt => {
+    const art = keepArtFor(pixelRatioOf(canvas));
+    resizeCanvasTo(art.pixelRatio);
 
     return art;
   };
 
-  artFor(pixelRatioOf(canvas));
+  fitCanvasToScreen();
   // Les textes du décor attendent la police du projet. Quand elle est déjà là, le décor n'est pas refait.
   if (!document.fonts.check(SCENERY_FONT)) {
     document.fonts.load(SCENERY_FONT).then(() => {
       artRef.current = null;
-      artFor(pixelRatioOf(canvas));
+      fitCanvasToScreen();
     });
   }
 
   return {
     draw: (scene: Scene, aim: Omit<FrameView, "backdrop" | "spriteCache">) => {
       // La fenêtre peut avoir changé de taille depuis l'image précédente.
-      const { pixelRatio, backdrop, spriteCache } = artFor(pixelRatioOf(canvas));
+      const { pixelRatio, backdrop, spriteCache } = fitCanvasToScreen();
 
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       drawScene(ctx, scene, { backdrop, spriteCache, ...aim });
     },
   };
 };
-
-/** Le nombre de pixels du canvas pour un pixel du dessin : autant que l'écran en montre, jusqu'à HIGHEST_PIXEL_RATIO. */
-const pixelRatioOf = (canvas: HTMLCanvasElement): number => {
-  // Un canvas pas encore mis en page n'a pas de taille : il garde celle du dessin.
-  const shownScale = drawingScaleIn(canvas.getBoundingClientRect()) || 1;
-
-  return Math.min(shownScale * (window.devicePixelRatio || 1), HIGHEST_PIXEL_RATIO);
-};
-
-/** L'échelle du dessin dans le canvas : il y garde ses proportions. */
-const drawingScaleIn = ({ width, height }: DOMRect): number => Math.min(width / VIEW.width, height / VIEW.height);
 
 /** Signale les chiffres de la partie quand ils changent, et une seule fois sa fin. */
 const createReporter = () => {

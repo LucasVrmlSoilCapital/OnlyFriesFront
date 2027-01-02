@@ -3,14 +3,21 @@ import React, { useEffect } from "react";
 const FOCUSABLE_SELECTOR =
   "button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
 
-/** À l'ouverture, le focus va au premier contrôle de la fenêtre. À la fermeture, il revient où il était. */
-export const useFocusOnOpen = (windowRef: React.RefObject<HTMLElement | null>) => {
+/**
+ * À l'ouverture, le focus va au premier contrôle de la fenêtre. À la fermeture, il revient où il était.
+ * Tant que `isOpen` est faux, la fenêtre est encore cachée et le focus ne bouge pas.
+ */
+export const useFocusOnOpen = (windowRef: React.RefObject<HTMLElement | null>, isOpen = true) => {
   useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
     const opener = document.activeElement as HTMLElement | null;
     windowRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
 
     return () => opener?.focus();
-  }, [windowRef]);
+  }, [windowRef, isOpen]);
 };
 
 // Aux deux bouts de la fenêtre, Tab passe à l'autre bout : le focus ne va pas à la page derrière.

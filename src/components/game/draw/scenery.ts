@@ -83,16 +83,8 @@ const PROP_TICKS_PER_POSE = 2;
 const COBBLE = { width: 44, rowHeight: 23 };
 const HOUSE_COLORS = ["#C8664A", "#E9C9A0", "#D99A4E", "#9DB39A", "#8FAEBB", "#B9785C"];
 
-/** Tout ce qui ne bouge jamais : dessiné une seule fois. */
-export const drawBackdrop = (ctx: Ctx) => {
-  drawStreet(ctx);
-  drawHouses(ctx);
-  drawRailway(ctx);
-  drawFields(ctx);
-  drawSquare(ctx);
-  drawFence(ctx);
-  drawStreetItems(ctx);
-};
+/** Tout ce qui ne bouge jamais : dessiné une seule fois, une partie après l'autre. */
+export const backdropParts = (): ((ctx: Ctx) => void)[] => [drawStreet, drawHouses, drawRailway, drawFields, drawSquare, drawFence, drawStreetItems];
 
 /** Ce qui est redessiné à chaque image, derrière les personnages. */
 export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => {
@@ -109,6 +101,9 @@ export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number)
 /** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
 export const drawProp = (ctx: Ctx, spriteCache: SpriteCache, prop: Prop, frame: number) =>
   spriteCache.draw(ctx, keptProp(prop, frame), { ...toView(prop.position), isMirrored: false });
+
+/** La friterie, les panneaux et les décors de la place dans chacune de leurs poses, pour les tracer d'avance. */
+export const sceneryDrawings = (): KeptDrawing[] => [keptStand(), ...BOARDS.map(keptBoard), ...MAP.props.flatMap(propPosesOf)];
 
 const keptProp = ({ kind, position, radius }: Prop, frame: number): KeptDrawing => {
   const width = radius * FLOOR_RADIUS;
@@ -135,6 +130,12 @@ const keptProp = ({ kind, position, radius }: Prop, frame: number): KeptDrawing 
   return { key, box, paint };
 };
 
+const propPosesOf = (prop: Prop): KeptDrawing[] => {
+  const poseCount = Math.max(1, Math.ceil(PROP_PICTURES[prop.kind].loopTicks / PROP_TICKS_PER_POSE));
+
+  return Array.from({ length: poseCount }, (_, index) => keptProp(prop, index * PROP_TICKS_PER_POSE));
+};
+
 const keptStand = (): KeptDrawing => ({ key: "stand", box: STAND_BOX, paint: drawStand });
 
 const drawKeptBoard = (ctx: Ctx, spriteCache: SpriteCache, board: Board) =>
@@ -145,17 +146,6 @@ const keptBoard = (board: Board): KeptDrawing => {
 
   return { key: board.lines.join(" "), box: boardBox(board), paint: (ctx) => drawBoard(ctx, atOrigin) };
 };
-
-/** La friterie, les panneaux et les décors de la place dans chacune de leurs poses, pour les tracer d'avance. */
-export const sceneryDrawings = (): KeptDrawing[] => [
-  keptStand(),
-  ...BOARDS.map(keptBoard),
-  ...MAP.props.flatMap((prop) => {
-    const poseCount = Math.max(1, Math.ceil(PROP_PICTURES[prop.kind].loopTicks / PROP_TICKS_PER_POSE));
-
-    return Array.from({ length: poseCount }, (_, index) => keptProp(prop, index * PROP_TICKS_PER_POSE));
-  }),
-];
 
 // Le panneau penche avec son bord : sa droite monte ou descend de la moitié de sa largeur.
 const boardBox = ({ width, edge }: Board): SpriteBox => {

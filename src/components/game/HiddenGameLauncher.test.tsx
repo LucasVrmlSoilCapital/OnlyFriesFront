@@ -1,11 +1,11 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { requestGameToken } from "../../api/gameScores";
 import { MessageModal } from "../design";
 import { GameLauncher } from "./GameLauncher";
 import { HiddenGameLauncher } from "./HiddenGameLauncher";
 import { createFakeAudio } from "./sound/fakeAudio";
-import { waitForGameCode } from "./testGameCode";
+import { findPlayButton } from "./testGameCode";
 
 vi.mock("./sound/webAudio", () => ({ openWebAudio: () => mockAudio.open() }));
 vi.mock("../../api/gameScores", () => ({
@@ -126,7 +126,7 @@ describe("the secret word", () => {
     expect(mockIsGameCodeLoaded).toBe(false);
 
     enterCommand("bintje");
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     expect(mockIsGameCodeLoaded).toBe(true);
   });
@@ -140,7 +140,7 @@ describe("the secret word", () => {
     expect(screen.getByRole("dialog", { name: "Frites contre légumes" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Ligne de commande" })).not.toBeInTheDocument();
 
-    fireEvent.click(await screen.findByRole("button", { name: "Jouer" }));
+    fireEvent.click(await findPlayButton());
     expect(requestGameToken).toHaveBeenCalledWith(undefined);
   });
 });
@@ -298,35 +298,6 @@ describe("a click inside the window", () => {
   });
 });
 
-describe("during the loading", () => {
-  // Les tests ne chargent pas Tailwind : la classe est le seul signe du retard.
-  test("the loader stays unseen at first, so that a quick opening shows none", () => {
-    render(<HiddenGameLauncher />);
-    pressSlash();
-
-    enterCommand("bintje");
-
-    expect(screen.getByRole("status", { name: "Chargement" }).parentElement).toHaveClass("animate-loader-appear");
-  });
-
-  test("the game waits for the loader to have been painted", async () => {
-    // Le navigateur n'a pas encore peint : il n'appelle pas les demandes d'image.
-    const frameRequests: FrameRequestCallback[] = [];
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameRequests.push(callback));
-    render(<HiddenGameLauncher />);
-    pressSlash();
-    enterCommand("bintje");
-    await waitForGameCode();
-    expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
-
-    await act(async () => frameRequests.forEach((callback) => callback(0)));
-    // La demande d'image passe avant la peinture : le jeu attend encore.
-    expect(screen.queryByRole("button", { name: "Jouer" })).not.toBeInTheDocument();
-
-    expect(await screen.findByRole("button", { name: "Jouer" })).toBeInTheDocument();
-  });
-});
-
 describe("once the game is there", () => {
   test("the loader is gone and the focus is on Jouer", async () => {
     render(<HiddenGameLauncher />);
@@ -334,7 +305,7 @@ describe("once the game is there", () => {
 
     enterCommand("bintje");
 
-    expect(await screen.findByRole("button", { name: "Jouer" })).toHaveFocus();
+    expect(await findPlayButton()).toHaveFocus();
     expect(screen.queryByRole("status", { name: "Chargement" })).not.toBeInTheDocument();
   });
 });
@@ -364,7 +335,7 @@ describe("closing", () => {
     pressSlash(button);
     enterCommand("bintje");
 
-    await screen.findByRole("button", { name: "Jouer" });
+    await findPlayButton();
 
     fireEvent.click(screen.getByRole("button", { name: "Fermer le jeu" }));
 

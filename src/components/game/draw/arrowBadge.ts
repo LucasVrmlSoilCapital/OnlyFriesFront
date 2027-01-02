@@ -39,6 +39,16 @@ export const drawArrow = (ctx: Ctx, spriteCache: SpriteCache, { x, y, angle, kin
   spriteCache.draw(ctx, keptBadge({ kind, isBoss, radius }), { x, y, isMirrored: false });
 };
 
+/** Les médaillons d'un légume à toutes leurs tailles, pour les tracer d'avance. */
+export const badgeDrawings = (kind: EnemyKind): KeptDrawing[] => {
+  const { isBoss } = ENEMIES[kind];
+  const radii = isBoss
+    ? Array.from({ length: 2 * BOSS_BADGE_PULSE + 1 }, (_, index) => BOSS_BADGE_RADIUS - BOSS_BADGE_PULSE + index)
+    : [BADGE_RADIUS];
+
+  return radii.map((radius) => keptBadge({ kind, isBoss, radius }));
+};
+
 const keptBadge = (badge: Pick<Arrow, "kind" | "isBoss"> & { radius: number }): KeptDrawing => {
   const reach = badge.radius + BADGE_MARGIN;
   const box = { left: -reach, right: reach, top: -reach, bottom: reach };
@@ -46,18 +56,6 @@ const keptBadge = (badge: Pick<Arrow, "kind" | "isBoss"> & { radius: number }): 
   return { key: `arrow ${badge.kind} ${badge.radius}`, box, paint: (ctx) => drawBadge(ctx, badge) };
 };
 
-/** Les médaillons de chaque légume, à toutes leurs tailles, pour les tracer d'avance. */
-export const badgeDrawings = (): KeptDrawing[] =>
-  (Object.keys(ENEMIES) as EnemyKind[]).flatMap((kind) => {
-    const { isBoss } = ENEMIES[kind];
-    const radii = isBoss
-      ? Array.from({ length: 2 * BOSS_BADGE_PULSE + 1 }, (_, index) => BOSS_BADGE_RADIUS - BOSS_BADGE_PULSE + index)
-      : [BADGE_RADIUS];
-
-    return radii.map((radius) => keptBadge({ kind, isBoss, radius }));
-  });
-
-// Le centre du médaillon est en (0, 0).
 const drawBadge = (ctx: Ctx, { kind, isBoss, radius }: Pick<Arrow, "kind" | "isBoss"> & { radius: number }) => {
   const badge = ellipse(0, 0, radius);
   drawShape(ctx, badge, isBoss ? PALETTE.gold : PALETTE.paper, 2.5);

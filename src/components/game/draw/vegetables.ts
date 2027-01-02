@@ -88,6 +88,17 @@ export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) =>
 export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: EnemyKind, pose: VegetablePose) =>
   spriteCache.draw(ctx, keptVegetable(kind, pose), { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
 
+/** Les poses de la marche d'un légume, pour les tracer d'avance. */
+export const walkingVegetableDrawings = (kind: EnemyKind): KeptDrawing[] => {
+  const walking: VegetablePose = { x: 0, y: 0, face: "angry", facing: 1, frame: 0, seed: 0, isWalking: true, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false };
+  const frames = Array.from({ length: LOOP_TICKS / TICKS_PER_POSE }, (_, index) => index * TICKS_PER_POSE);
+
+  return frames.map((frame) => keptVegetable(kind, { ...walking, frame }));
+};
+
+/** La hauteur du haut du dessin d'un légume, mesurée depuis ses pieds : une marque posée là passe au-dessus de sa tête. */
+export const headHeightOf = (kind: EnemyKind): number => -VEGETABLES[kind].box.top;
+
 const keptVegetable = (kind: EnemyKind, pose: VegetablePose): KeptDrawing => {
   const { face, isWalking, isStuck, isSwollen, lostLayers, isThrowing } = pose;
   const time = timeOf(pose) % LOOP_TICKS;
@@ -99,17 +110,6 @@ const keptVegetable = (kind: EnemyKind, pose: VegetablePose): KeptDrawing => {
 
   return { key, standInGroup: appearance, box: VEGETABLES[kind].box, paint };
 };
-
-/** Les poses de la marche de chaque légume, pour les tracer d'avance. */
-export const walkingVegetableDrawings = (): KeptDrawing[] => {
-  const walking: VegetablePose = { x: 0, y: 0, face: "angry", facing: 1, frame: 0, seed: 0, isWalking: true, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false };
-  const frames = Array.from({ length: LOOP_TICKS / TICKS_PER_POSE }, (_, index) => index * TICKS_PER_POSE);
-
-  return (Object.keys(VEGETABLES) as EnemyKind[]).flatMap((kind) => frames.map((frame) => keptVegetable(kind, { ...walking, frame })));
-};
-
-/** La hauteur du haut du dessin d'un légume, mesurée depuis ses pieds : une marque posée là passe au-dessus de sa tête. */
-export const headHeightOf = (kind: EnemyKind): number => -VEGETABLES[kind].box.top;
 
 const timeOf = ({ frame, seed }: VegetablePose): number => frame + seed * 17;
 

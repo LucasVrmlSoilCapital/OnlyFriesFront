@@ -14,7 +14,7 @@ import { drawSpeedUpMark, drawSpeedUpReach } from "./speedUp";
 import { drawSporeDamageLevel, drawSporePatch } from "./sporePatch";
 import { drawTartarePuddle } from "./tartarePuddle";
 import { Ctx, drawShape, ellipse, noise, PALETTE, polygon, strokeShape, withTransform } from "./pen";
-import { drawBackdrop, drawLiveDecor, drawProp } from "./scenery";
+import { backdropParts, drawLiveDecor, drawProp } from "./scenery";
 import { drawKeptVegetable, drawVegetable, headHeightOf, VegetablePose } from "./vegetables";
 import { SpriteCache } from "./spriteCache";
 
@@ -54,24 +54,33 @@ const DRAWING_REACH = { halfWidth: 150, top: -250, bottom: 80 };
 // Le décor est bien plus grand que l'écran : sa mémoire est bornée sur les écrans denses.
 const HIGHEST_BACKDROP_PIXEL_RATIO = 1.5;
 
-/** Le décor fixe, à dessiner une fois avec la même densité de pixels que la scène. */
-export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
+/** Un décor fixe encore vide, et les étapes qui le dessinent, à faire dans l'ordre. */
+export const startBackdrop = (pixelRatio: number): { canvas: HTMLCanvasElement; steps: (() => void)[] } => {
   const canvas = document.createElement("canvas");
   const backdropRatio = Math.min(pixelRatio, HIGHEST_BACKDROP_PIXEL_RATIO);
   canvas.width = BACKDROP_AREA.width * backdropRatio;
   canvas.height = BACKDROP_AREA.height * backdropRatio;
 
   const ctx = canvas.getContext("2d");
-  if (ctx) {
-    const paint = () => {
-      ctx.scale(backdropRatio, backdropRatio);
-      ctx.translate(-BACKDROP_AREA.x, -BACKDROP_AREA.y);
-      drawBackdrop(ctx);
-    };
-    paint();
-    // Quand le navigateur perd le dessin (processus graphique relancé), il rend le canvas vide et remis à zéro.
-    canvas.addEventListener("contextrestored", paint);
+  if (!ctx) {
+    return { canvas, steps: [] };
   }
+
+  const alignToBackdropArea = () => {
+    ctx.scale(backdropRatio, backdropRatio);
+    ctx.translate(-BACKDROP_AREA.x, -BACKDROP_AREA.y);
+  };
+  const steps = [alignToBackdropArea, ...backdropParts().map((drawPart) => () => drawPart(ctx))];
+  // Quand le navigateur perd le dessin (processus graphique relancé), il rend le canvas vide et remis à zéro.
+  canvas.addEventListener("contextrestored", () => steps.forEach((step) => step()));
+
+  return { canvas, steps };
+};
+
+/** Le décor fixe, à dessiner une fois avec la même densité de pixels que la scène. */
+export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
+  const { canvas, steps } = startBackdrop(pixelRatio);
+  steps.forEach((step) => step());
 
   return canvas;
 };

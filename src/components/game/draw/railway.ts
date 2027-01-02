@@ -46,12 +46,12 @@ export const drawTrain = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => 
   spriteCache.draw(ctx, keptWagons(), place);
 };
 
+/** Les deux parties du train, pour les tracer d'avance. */
+export const trainDrawings = (): KeptDrawing[] => [keptLocomotive(), keptWagons()];
+
 const keptLocomotive = (): KeptDrawing => ({ key: "locomotive", box: LOCOMOTIVE_BOX, paint: paintFromHead(drawLocomotive) });
 
 const keptWagons = (): KeptDrawing => ({ key: "wagons", box: WAGONS_BOX, paint: paintFromHead(drawWagons) });
-
-/** Les deux parties du train, pour les tracer d'avance. */
-export const trainDrawings = (): KeptDrawing[] => [keptLocomotive(), keptWagons()];
 
 const drawTrack = (ctx: Ctx) => {
   const { fromX, toX, fromY, toY } = TRACK;
