@@ -341,7 +341,7 @@ export const UPGRADES = {
   // Le pic à frites multiplie par `cooldownFactor` l'attente entre deux tirs du ketchup.
   picAFrites: { cooldownFactor: 2 },
   // La fricadelle fait ces dégâts à chaque légume qu'elle traverse, à l'aller puis au retour.
-  fricadelle: { damage: 4, reach: 400, speed: 10, samuraiSpeed: 16, radius: 12 },
+  fricadelle: { damage: 4, reach: 400, speed: 7, samuraiSpeed: 11, radius: 12 },
   // La fricadelle spéciale éclate au bout de son vol : les légumes que touche son éclat, de rayon `burstRadius`, perdent
   // `burstDamage` de vie. Elle revient `returnSpeedFactor` fois aussi vite.
   fricadelleSpeciale: { burstRadius: 70, burstDamage: 2, returnSpeedFactor: 0.75 },

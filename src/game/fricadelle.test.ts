@@ -6,7 +6,7 @@ import { GameState } from "./state";
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
 const gameWithFricadelle = gameWithWeapon({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "fricadelle");
-const OUTWARD_TICKS = UPGRADES.fricadelle.reach / UPGRADES.fricadelle.speed;
+const OUTWARD_TICKS = Math.ceil(UPGRADES.fricadelle.reach / UPGRADES.fricadelle.speed);
 
 // Le tir du premier tick vers l'est, puis la gâchette lâchée.
 const throwEast = (game: GameState): GameState => play(game, 1, { ...IDLE, shootAt: east }).state;
@@ -19,6 +19,12 @@ describe("the Fricadelle thrown", () => {
 
     expect(state.shots).toHaveLength(1);
     expect(state.shots[0].position).toEqual({ x: center.x + UPGRADES.fricadelle.reach, y: 500 });
+  });
+
+  test("flies at 7 units a tick", () => {
+    const { state } = play(gameWithFricadelle, 10, { ...IDLE, shootAt: east });
+
+    expect(state.shots[0].position.x).toBe(center.x + 70);
   });
 
   test("flies back into her hand once at its reach", () => {
@@ -101,7 +107,7 @@ describe("the mascot that holds the Fricadelle", () => {
   test("throws again only once the fricadelle is back in her hand", () => {
     // Le retour est plus court que l'aller : la mascotte attrape la fricadelle dès qu'elle la touche, avant que la
     // fricadelle revienne à son point de départ.
-    const shotsBeforeItIsBack = shotsFiredIn(2 * OUTWARD_TICKS - 5, gameWithFricadelle);
+    const shotsBeforeItIsBack = shotsFiredIn(2 * OUTWARD_TICKS - 6, gameWithFricadelle);
     const shotsOnceItIsBack = shotsFiredIn(2 * OUTWARD_TICKS, gameWithFricadelle);
 
     expect(shotsBeforeItIsBack).toBe(1);
@@ -143,12 +149,12 @@ describe("the mascot that holds the Fricadelle", () => {
 });
 
 describe("the Fricadelle under the samurai sauce", () => {
-  test("flies faster", () => {
+  test("flies faster, at 11 units a tick", () => {
     const game = { ...gameWithFricadelle, boostTicks: { ...gameWithFricadelle.boostTicks, samurai: 1000 } };
 
     const { state } = play(game, 10, { ...IDLE, shootAt: east });
 
-    expect(state.shots[0].position.x).toBe(center.x + 10 * UPGRADES.fricadelle.samuraiSpeed);
+    expect(state.shots[0].position.x).toBe(center.x + 110);
   });
 });
 
@@ -179,7 +185,7 @@ describe("the Fricadelle spéciale", () => {
 
   test("flies back slower under the samurai sauce too", () => {
     const samurai = { ...gameWithFricadelleSpeciale, boostTicks: { ...gameWithFricadelleSpeciale.boostTicks, samurai: 1000 } };
-    const atReach = play(throwEast(samurai), UPGRADES.fricadelle.reach / UPGRADES.fricadelle.samuraiSpeed - 1).state;
+    const atReach = play(throwEast(samurai), Math.ceil(UPGRADES.fricadelle.reach / UPGRADES.fricadelle.samuraiSpeed) - 1).state;
 
     const { state } = play(atReach, 10);
 

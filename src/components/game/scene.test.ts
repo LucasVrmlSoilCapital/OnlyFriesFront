@@ -9,6 +9,7 @@ import { isTrainWhistling } from "./train";
 
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
+const OUTWARD_TICKS = Math.ceil(UPGRADES.fricadelle.reach / UPGRADES.fricadelle.speed);
 
 const sceneOf = (game: GameState): Scene => ({ ...createScene(1), game });
 
@@ -350,7 +351,7 @@ describe("the traces of the fight", () => {
     const game = gameWithWeapon(gameWithPlayerAt(center), "fricadelle");
 
     const fired = play(sceneOf(game), 1, { ...IDLE, shootAt: east });
-    const scene = play(fired, 100);
+    const scene = play(fired, 2 * OUTWARD_TICKS);
 
     expect(scene.game.shots).toEqual([]);
     expect(scene.stains).toEqual([]);
@@ -377,7 +378,7 @@ describe("what the weapons' own upgrades show", () => {
     const game = gameWithUpgrades(gameWithPlayerAt(center), { fricadelle: 1, fricadelleSpeciale: 1 });
     const thrown = play(sceneOf(game), 1, { ...IDLE, shootAt: east });
 
-    const scene = play(thrown, UPGRADES.fricadelle.reach / UPGRADES.fricadelle.speed);
+    const scene = play(thrown, OUTWARD_TICKS);
 
     const farEnd = { x: center.x + UPGRADES.fricadelle.reach, y: center.y };
     expect(scene.effects).toContainEqual({ type: "sauceBurst", position: farEnd, radius: UPGRADES.fricadelleSpeciale.burstRadius, age: 0 });
