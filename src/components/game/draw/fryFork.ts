@@ -1,8 +1,8 @@
 import { Ctx, drawShape, PALETTE } from "./pen";
 
-// La part de la longueur que prend l'entaille entre les deux dents.
+// The share of the length taken by the notch between the two prongs.
 const NOTCH_SHARE = 0.2;
-// L'écart d'une pointe à l'axe, en part de la demi-largeur de la fourchette.
+// The gap from a tip to the axis, as a share of the fork's half width.
 const TIP_OFFSET_SHARE = 0.62;
 
 interface FryForkSize {
@@ -11,9 +11,9 @@ interface FryForkSize {
 }
 
 /**
- * Le contour d'une fourchette à frites en bois, à plat, les pointes vers la droite et centrée sur le point (0, 0) : deux
- * dents courtes, une entaille en V et un manche pincé au milieu, au bout arrondi. En chemin SVG, pour le canvas comme
- * pour la page.
+ * The outline of a wooden fry fork, flat, tips to the right and centered on the point (0, 0): two
+ * short prongs, a V notch and a handle pinched in the middle, with a rounded end. As an SVG path, for the canvas
+ * and for the page.
  */
 export const fryForkPath = ({ length, width }: FryForkSize): string => {
   const tip = length / 2;
@@ -21,7 +21,7 @@ export const fryForkPath = ({ length, width }: FryForkSize): string => {
   const notch = tip - length * NOTCH_SHARE;
   const halfWidth = width / 2;
   const tipOffset = halfWidth * TIP_OFFSET_SHARE;
-  // La fourchette prend toute sa largeur juste derrière l'entaille, puis de nouveau au bout du manche.
+  // The fork takes its full width just behind the notch, then again at the end of the handle.
   const shoulder = { x: notch - length * 0.04, controlX: notch + length * 0.05 };
   const waist = { x: length * 0.07, halfWidth: halfWidth * 0.56 };
   const roundingStart = handleEnd + halfWidth;

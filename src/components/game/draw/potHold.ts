@@ -1,9 +1,9 @@
 import { Point } from "../../../game";
 
-/** Comment la mascotte tient son pot, dans son repère : tournée vers la droite, son dos est à gauche. */
+/** How the mascot holds its pot, in its own frame: facing right, its back is on the left. */
 export interface PotHold {
   hand: Point;
-  /** La direction du bec, en radians. */
+  /** The direction of the spout, in radians. */
   angle: number;
   recoil: number;
   isEmpty: boolean;
@@ -13,19 +13,19 @@ export interface PotHold {
 export const POT_SHOULDER = { x: 184, y: 240 };
 const AIMING_REACH = 46;
 const RECOIL_REACH = 18;
-// Vu de biais : le bras monte et descend moins qu'il n'avance.
+// Seen at an angle: the arm goes up and down less than it moves forward.
 const REACH_FLATTENING = 0.7;
-// Où la main échange les pots, caché derrière le cornet, le bec vers l'arrière et le bas.
+// Where the hand swaps pots, hidden behind the fry cone, spout back and down.
 const HAND_BEHIND_BACK = { x: 112, y: 206 };
 const ANGLE_BEHIND_BACK = Math.PI - 0.2;
-// La main passe par le bas, sous le visage.
+// The hand goes by the bottom, under the face.
 const SWING_DIP = 30;
 
 interface PotGesture {
-  /** Entre 0 et 1 pendant un rechargement, `null` sinon. */
+  /** Between 0 and 1 during a reload, `null` otherwise. */
   reloadProgress: number | null;
   aimAngle: number;
-  /** Entre 0 et 1 : le recul du pot juste après un tir. */
+  /** Between 0 and 1: the pot recoil just after a shot. */
   recoil: number;
 }
 
@@ -34,14 +34,14 @@ export const potHoldAt = ({ reloadProgress, aimAngle, recoil }: PotGesture): Pot
     return { hand: aimingHandAt(aimAngle, recoil), angle: aimAngle, recoil, isEmpty: false, isBehindBack: false };
   }
 
-  // De 0, le pot visé, à 1, dans le dos, au milieu du rechargement, puis de retour à 0.
+  // From 0, the aimed pot, to 1, behind the back, at mid reload, then back to 0.
   const shareOfWayToBack = 1 - Math.abs(2 * reloadProgress - 1);
   const aimingHand = aimingHandAt(aimAngle, 0);
   const hand = {
     x: valueAtShare(aimingHand.x, HAND_BEHIND_BACK.x, shareOfWayToBack),
     y: valueAtShare(aimingHand.y, HAND_BEHIND_BACK.y, shareOfWayToBack) + Math.sin(shareOfWayToBack * Math.PI) * SWING_DIP,
   };
-  // Ramené entre -π et π, l'angle fait passer le bec par le bas, et non par le haut.
+  // Brought back between -π and π, the angle makes the spout go by the bottom, not by the top.
   const aimAngleWithinHalfTurn = Math.atan2(Math.sin(aimAngle), Math.cos(aimAngle));
 
   return {

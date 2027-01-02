@@ -1,11 +1,11 @@
 import React, { useId } from "react";
 import { PALETTE } from "./draw/pen";
 
-// Le corps du pot, sous son bec : son niveau y monte et y descend.
+// The body of the pot, under its spout: its level rises and falls there.
 const BODY = "M30 40H70Q94 44 94 68V126Q94 146 74 146H26Q6 146 6 126V68Q6 44 30 40Z";
 
 interface KetchupPotDrawingProps {
-  /** Entre 0 et 1 : la part du pot qui est pleine. */
+  /** Between 0 and 1: the share of the pot that is full. */
   level: number;
 }
 

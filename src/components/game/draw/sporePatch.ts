@@ -7,10 +7,10 @@ import { SpriteBox, SpriteCache } from "./spriteCache";
 
 const HALF_WIDTH = SPORE_PATCH.radius * FLOOR_RADIUS;
 const HALF_HEIGHT = HALF_WIDTH / 2;
-// Assez de lobes pour que le bord n'ait pas de creux en deçà du rayon des dégâts.
+// Enough lobes for the edge to have no hollow inside the damage radius.
 const LOBE_COUNT = 24;
 const LOBE_RADIUS = 13;
-// La place des petits champignons et des spores qui dépassent au-dessus de la plaque.
+// The room for the small mushrooms and spores sticking out above the patch.
 const HEADROOM = 24;
 const WARNING_OPACITY = 1;
 const BLOOM_OPACITY = 0.85;
@@ -22,7 +22,7 @@ const BOX: SpriteBox = {
   bottom: Math.ceil(HALF_HEIGHT + LOBE_RADIUS),
 };
 
-// Les chevrons s'empilent au-dessus de la flèche de la mascotte, qui monte jusqu'à 160.
+// The chevrons stack above the mascot's arrow, which goes up to 160.
 const LOWEST_CHEVRON_HEIGHT = 170;
 const CHEVRON_SPACING = 14;
 const CHEVRON = [
@@ -34,11 +34,11 @@ const CHEVRON = [
   { x: -15, y: 7 },
 ];
 
-// La plaque bat : vite et fort pendant l'alerte, lentement et très peu une fois éclose.
+// The patch pulses: fast and hard during the warning, slowly and very little once hatched.
 const WARNING_PULSE = { speed: 0.35, depth: 0.05 };
 const BLOOM_PULSE = { speed: 0.08, depth: 0.02 };
 
-// Les places sont en parts de la demi-largeur et de la demi-hauteur de la plaque, celles du fond d'abord.
+// Positions are shares of the patch's half width and half height, back ones first.
 const BUDS = [
   { x: -0.35, y: -0.45 },
   { x: 0.5, y: -0.1 },
@@ -64,7 +64,7 @@ const SPORES = [
   { x: 0.05, y: -0.15, lift: 22, radius: 2.5 },
 ];
 
-/** La plaque de spores au sol : des pointillés et des pousses pendant l'alerte, puis un tapis de champignons. */
+/** The spore patch on the ground: dots and sprouts during the warning, then a carpet of mushrooms. */
 export const drawSporePatch = (ctx: Ctx, spriteCache: SpriteCache, patch: SporePatch, frame: number) => {
   const { key, paint, opacity, pulse } = isBloomed(patch)
     ? { key: "spore patch", paint: paintBloom, opacity: BLOOM_OPACITY, pulse: BLOOM_PULSE }
@@ -74,7 +74,7 @@ export const drawSporePatch = (ctx: Ctx, spriteCache: SpriteCache, patch: SporeP
   drawKeptZone(ctx, spriteCache, patch, { drawing: { key, box: BOX, paint }, opacity, stretch });
 };
 
-/** Au-dessus de la mascotte dans les spores, un chevron de plus à chaque seconde : les dégâts montent. */
+/** Above the mascot in the spores, one more chevron each second: the damage rises. */
 export const drawSporeDamageLevel = (ctx: Ctx, { position, sporeExposure }: Player) => {
   const chevronCount = sporeDamageLevelOf(sporeExposure);
 
@@ -101,7 +101,7 @@ const paintBloom = (ctx: Ctx) => {
 const paintWarning = (ctx: Ctx) => {
   const edge = ellipse(0, 0, HALF_WIDTH, HALF_HEIGHT);
   fillShape(ctx, edge, "rgba(122, 140, 50, 0.14)");
-  // Des traits presque nuls aux bouts ronds : un cercle de points.
+  // Nearly zero-length lines with round ends: a circle of dots.
   withTransform(
     ctx,
     () => ctx.setLineDash([0.1, 17]),
@@ -129,7 +129,7 @@ const paintSmallMushroom = (ctx: Ctx, x: number, y: number, size: number) => {
   );
 };
 
-// Une pousse qui sort de terre : une tête ronde sur une motte.
+// A sprout coming out of the ground: a round head on a clod.
 const paintBud = (ctx: Ctx, x: number, y: number) => {
   drawShape(ctx, ellipse(x, y, 9, 3.5), PALETTE.sporeShade, 2);
   drawShape(ctx, ellipse(x, y - 5, 5, 6), PALETTE.mushroom, 2);

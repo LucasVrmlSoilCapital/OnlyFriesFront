@@ -1,6 +1,6 @@
-/** Tient sa promesse une fois que le navigateur a peint ce qui est à l'écran. */
+/** Resolves once the browser has painted what is on screen. */
 export const nextPaint = (): Promise<void> =>
   new Promise((resolve) => {
-    // Une demande d'image passe juste avant la peinture : la tâche qu'elle programme passe après.
+    // A frame request runs just before the paint: the task it schedules runs after.
     requestAnimationFrame(() => setTimeout(resolve));
   });

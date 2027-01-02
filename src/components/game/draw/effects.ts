@@ -13,17 +13,17 @@ import { drawVegetable } from "./vegetables";
 
 const LINE = 2.5;
 const BURGER_ARC_HEIGHT = 150;
-// La fricadelle en vol, par rapport à celle que la mascotte tient dans son repère.
+// The Fricadelle in flight, relative to the one the mascot holds in its own frame.
 const FRICADELLE_FLYING_SCALE = 0.45;
-// En radians.
+// In radians.
 const FRICADELLE_TURN_PER_FRAME = 0.4;
-// Plus large que nature pour sa longueur : à cette taille, ses dents se lisent encore.
+// Wider than life for its length: at this size, its teeth can still be read.
 const FLYING_FRY_FORK_SIZE = { length: 64, width: 17 };
-// Un objet qui clignote est montré pendant ce nombre de ticks, puis caché pendant autant de ticks.
+// A blinking object is shown for this number of ticks, then hidden for as many ticks.
 const TICKS_PER_BLINK_STATE = 10;
-// Le nombre de formes de flaque différentes : deux légumes peuvent avoir la même.
+// The number of different puddle shapes: two vegetables can have the same one.
 const PUDDLE_SHAPE_COUNT = 8;
-// De combien de pixels une flaque s'élargit et se resserre.
+// How many pixels a puddle widens and narrows.
 const PUDDLE_PULSE = 2;
 const SMALLEST_SPLASH = { radiusX: 6, radiusY: 4 };
 const LARGEST_SPLASH = { radiusX: 12, radiusY: 6 };
@@ -57,9 +57,9 @@ const DEBRIS_COLORS = {
   endive: PALETTE.chiconLeaf,
   endiveHeart: PALETTE.chiconHeart,
 };
-// Les couleurs des morceaux qui giclent de la fricadelle spéciale : mayo, ketchup, oignon cru et viande.
+// The colors of the bits spurting from the special Fricadelle: mayo, ketchup, raw onion and meat.
 const FRICADELLE_SPECIALE_COLORS = [PALETTE.mayo, PALETTE.ketchup, PALETTE.paper, PALETTE.meat];
-// La hauteur des traits d'un légume poussé, au-dessus du sol.
+// The height of the lines of a fork-pushed vegetable, above the ground.
 const PUSH_STREAKS_HEIGHT = 22;
 const INGREDIENT_COLORS = [PALETTE.lettuce, PALETTE.ketchup, PALETTE.cheese, PALETTE.bun, PALETTE.meat];
 const PICKUP_SHOUTS: Record<DropKind, { textKey: ParseKeys; color: string } | null> = {
@@ -88,7 +88,7 @@ export const drawStain = (ctx: Ctx, { id, position, splat, size }: Stain) => {
   );
 };
 
-/** La fricadelle lancée, qui tourne sur elle-même en volant. */
+/** The thrown Fricadelle, spinning as it flies. */
 export const drawFlyingFricadelle = (ctx: Ctx, shot: Shot, frame: number) => {
   const { floor } = headingOf(shot);
   fillShape(ctx, ellipse(floor.x, floor.y, 22, 7), SHADOW);
@@ -104,7 +104,7 @@ export const drawFlyingFricadelle = (ctx: Ctx, shot: Shot, frame: number) => {
   );
 };
 
-/** La petite fourchette du pic à frites, qui file les pointes en avant. */
+/** The small fork of the fry fork, flying prongs first. */
 export const drawFlyingFryFork = (ctx: Ctx, shot: Shot) => {
   const { floor, angle } = headingOf(shot);
   fillShape(ctx, ellipse(floor.x, floor.y, 15, 5), SHADOW);
@@ -119,7 +119,7 @@ export const drawFlyingFryFork = (ctx: Ctx, shot: Shot) => {
   );
 };
 
-/** Une giclée de ketchup allongée dans le sens du tir, avec ses gouttes. */
+/** A ketchup spurt stretched along the shot, with its drops. */
 export const drawKetchupShot = (ctx: Ctx, shot: Shot, { frame, isSpicy }: { frame: number; isSpicy: boolean }) => {
   const { floor, angle } = headingOf(shot);
   fillShape(ctx, ellipse(floor.x, floor.y, 9, 4), SHADOW);
@@ -143,7 +143,7 @@ export const drawKetchupShot = (ctx: Ctx, shot: Shot, { frame, isSpicy }: { fram
   );
 };
 
-// La grande feuille du Baron : un croissant de chicon aux deux bouts verts, qui tourne comme un boomerang.
+// The Baron's big leaf: a chicory crescent with two green tips, spinning like a boomerang.
 const BIG_LEAF_BLADE = "M-48 20Q-40 -30 0 -34Q40 -30 48 20Q26 -2 0 -4Q-26 -2 -48 20Z";
 const BIG_LEAF_TIPS = "M-48 20Q-47 2 -38 -14Q-34 -2 -27 0Q-38 6 -48 20ZM48 20Q47 2 38 -14Q34 -2 27 0Q38 6 48 20Z";
 
@@ -159,7 +159,7 @@ export const drawBigLeaf = (ctx: Ctx, { id, position }: BigLeaf, frame: number) 
     },
     () => {
       fillShape(ctx, ellipse(0, 0, 52), "rgba(255, 251, 239, 0.4)");
-      // Les traits de vitesse, derrière chaque bout.
+      // Speed lines, behind each tip.
       strokeShape(ctx, new Path2D("M-44 36Q-58 20 -60 0M44 -30Q56 -16 60 4"), 4, PALETTE.paper);
       drawShape(ctx, new Path2D(BIG_LEAF_BLADE), PALETTE.chicon, LINE + 1);
       drawShape(ctx, new Path2D(BIG_LEAF_TIPS), PALETTE.chiconTip, LINE);
@@ -194,7 +194,7 @@ export const drawBurger = (ctx: Ctx, x: number, y: number, size: number, turn = 
   );
 };
 
-/** Le burger lancé, en cloche, et la cible au sol où il va tomber. */
+/** The thrown burger, in an arc, and the ground target where it will land. */
 export const drawThrownBurger = (ctx: Ctx, { thrownFrom, target, ticksLeft, blastRadius }: ThrownBurger, frame: number) => {
   const progress = 1 - ticksLeft / BURGER.flightTicks;
   const floor = toView({ x: thrownFrom.x + (target.x - thrownFrom.x) * progress, y: thrownFrom.y + (target.y - thrownFrom.y) * progress });
@@ -205,7 +205,7 @@ export const drawThrownBurger = (ctx: Ctx, { thrownFrom, target, ticksLeft, blas
   drawBurger(ctx, floor.x, floor.y - height, 1.15, progress * 9);
 };
 
-/** Un objet à ramasser : il flotte au-dessus d'un halo. */
+/** An object to pick up: it floats above a halo. */
 export const drawDrop = (ctx: Ctx, { id, kind, position, ticksLeft }: Drop, frame: number) => {
   if (isBlinkedOut(ticksLeft)) {
     return;
@@ -239,7 +239,7 @@ export const drawDrop = (ctx: Ctx, { id, kind, position, ticksLeft }: Drop, fram
   }
 };
 
-/** La charge d'un légume, au sol : la ligne qu'il va suivre pendant l'élan, des traînées derrière lui ensuite. */
+/** A vegetable's charge, on the ground: the line it will follow during the windup, then trails behind it. */
 export const drawDash = (ctx: Ctx, { kind, position, dash }: Enemy, frame: number) => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "dash" || dash === null || dash.phase === "resting") {
@@ -260,7 +260,7 @@ export const drawDash = (ctx: Ctx, { kind, position, dash }: Enemy, frame: numbe
   });
 };
 
-/** L'endroit où un légume va retomber : le cercle du souffle, qui se remplit jusqu'à l'impact. */
+/** The spot where a vegetable will land: the blast circle, which fills up until impact. */
 export const drawJumpWarning = (ctx: Ctx, { kind, jump }: Enemy, frame: number) => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "jump" || (jump?.phase !== "crouching" && jump?.phase !== "airborne")) {
@@ -283,7 +283,7 @@ export const drawJumpWarning = (ctx: Ctx, { kind, jump }: Enemy, frame: number) 
   );
 };
 
-/** La flaque où un légume patauge : son dessin est gardé, seule sa bulle est retracée à chaque image. */
+/** The puddle a vegetable wades in: its drawing is kept, only its bubble is redrawn every frame. */
 export const drawMayoPuddle = (ctx: Ctx, spriteCache: SpriteCache, { id, kind, position }: Enemy, frame: number) => {
   const { x, y } = toView(position);
   const restingRadiusX = ENEMIES[kind].radius * FLOOR_RADIUS * 1.35;
@@ -292,7 +292,7 @@ export const drawMayoPuddle = (ctx: Ctx, spriteCache: SpriteCache, { id, kind, p
   const key = `puddle ${kind} ${shapeIndex}`;
   const standInGroup = `puddle ${kind}`;
   const paint = (spriteCtx: Ctx) => paintPuddle(spriteCtx, shapeIndex, restingRadiusX);
-  // La flaque s'élargit et se resserre en étirant son image : la retracer à chaque largeur coûterait trop.
+  // The puddle widens and narrows by stretching its image: redrawing it at each width would cost too much.
   spriteCache.draw(ctx, { key, standInGroup, box: puddleBox(restingRadiusX), paint }, { x, y, isMirrored: false, stretch: radiusX / restingRadiusX });
 
   const bubble = (frame + id * 23) % 50;
@@ -344,7 +344,7 @@ export const drawCrosshair = (ctx: Ctx, { x, y }: Point, frame: number) => {
   drawShape(ctx, ellipse(x, y, 3), PALETTE.ketchup, 2);
 };
 
-// Un grain éclaté : quatre boules blanches et son germe jaune, qui tournoient.
+// A popped kernel: four white balls and its yellow germ, whirling.
 const drawPopcorn = (ctx: Ctx, shot: Shot, frame: number) => {
   const floor = toView(shot.position);
   fillShape(ctx, ellipse(floor.x, floor.y, 10, 4.5), SHADOW);
@@ -362,7 +362,7 @@ const drawPopcorn = (ctx: Ctx, shot: Shot, frame: number) => {
   );
 };
 
-// Un pépin dans sa pulpe, pointe en arrière.
+// A seed in its pulp, tip to the back.
 const drawSeed = (ctx: Ctx, shot: Shot, frame: number) => {
   const { floor, angle } = headingOf(shot);
   fillShape(ctx, ellipse(floor.x, floor.y, 9, 4), SHADOW);
@@ -397,14 +397,14 @@ const ENEMY_SHOTS: Record<EnemyShot["kind"], (ctx: Ctx, shot: Shot, frame: numbe
 type FloretShotKind = "floret" | "crown" | "smallFloret";
 
 interface FloretShotLook {
-  /** En pixels de la vue : tout le dessin tient dans le halo. */
+  /** In view pixels: the whole drawing fits in the halo. */
   haloRadius: number;
   color: string;
   lumps: { x: number; y: number; radius: number }[];
   isAngry: boolean;
 }
 
-// La couronne a plus de boules que le fleuron et un visage rageur, le petit fleuron est plus clair.
+// The crown has more balls than the floret and a furious face, the small floret is lighter.
 const FLORET_SHOT_LOOKS: Record<FloretShotKind, FloretShotLook> = {
   floret: { haloRadius: 23, color: PALETTE.broccoli, lumps: [{ x: -8, y: -2, radius: 9 }, { x: 8, y: -2, radius: 9 }, { x: 0, y: -10, radius: 10 }], isAngry: false },
   crown: {
@@ -415,11 +415,11 @@ const FLORET_SHOT_LOOKS: Record<FloretShotKind, FloretShotLook> = {
   },
   smallFloret: { haloRadius: 15, color: PALETTE.broccoliLight, lumps: [{ x: -4, y: -4, radius: 6.5 }, { x: 4, y: -4, radius: 6.5 }], isAngry: false },
 };
-// Un fleuron en vol tourne d'un huitième de tour toutes les quatre images : huit dessins gardés suffisent.
+// A floret in flight turns an eighth of a turn every four frames: eight kept drawings are enough.
 const FLORET_ORIENTATION_COUNT = 8;
 const FRAMES_PER_FLORET_ORIENTATION = 4;
 
-// L'image est gardée : une couronne éclate en huit morceaux, et ils se ressemblent tous.
+// The image is kept: a crown bursts into eight pieces, and they all look alike.
 const drawFloretShot = (ctx: Ctx, spriteCache: SpriteCache, kind: FloretShotKind, { position }: Shot, frame: number) => {
   const look = FLORET_SHOT_LOOKS[kind];
   const orientation = Math.floor(frame / FRAMES_PER_FLORET_ORIENTATION) % FLORET_ORIENTATION_COUNT;
@@ -456,23 +456,23 @@ const paintFloretShot = (ctx: Ctx, { haloRadius, color, lumps, isAngry }: Floret
   );
 };
 
-// Une boule de feu en vol est gardée dans seize sens, avec deux queues entre lesquelles elle vacille.
+// A fireball in flight is kept in sixteen directions, with two tails it flickers between.
 const FIRE_BALL_HEADING_COUNT = 16;
 const FRAMES_PER_FIRE_BALL_FLICKER = 6;
-// Des langues pointues derrière un cœur rond : la silhouette ne ressemble pas aux gouttes rondes du pépin.
+// Pointed tongues behind a round heart: the outline does not look like the round drops of the seed.
 const FIRE_BALL_TAILS = [
   "M13 0C13 -9 5 -12 -3 -10L-25 -13L-15 -4L-33 0L-15 4L-25 13L-3 10C5 12 13 9 13 0Z",
   "M13 0C13 -9 5 -12 -3 -10L-33 -9L-17 -3L-24 2L-12 5L-30 12L-3 10C5 12 13 9 13 0Z",
 ];
 const FIRE_BALL_INNER_FLAME = "M10 0C10 -6 4 -8 -2 -6L-19 -2L-9 0L-19 5L-2 6C4 8 10 6 10 0Z";
-// La queue la plus longue, à partir du centre de la boule.
+// The longest tail, from the center of the ball.
 const FIRE_BALL_REACH = 34;
 
 const drawFireBall = (ctx: Ctx, spriteCache: SpriteCache, shot: Shot, frame: number) => {
   const { floor, angle } = headingOf(shot);
   const turns = angle / (2 * Math.PI);
   const headingIndex = (Math.round(turns * FIRE_BALL_HEADING_COUNT) + FIRE_BALL_HEADING_COUNT) % FIRE_BALL_HEADING_COUNT;
-  // Deux boules voisines ne vacillent pas ensemble.
+  // Two neighboring balls do not flicker together.
   const tailIndex = Math.floor((frame + shot.id * 5) / FRAMES_PER_FIRE_BALL_FLICKER) % FIRE_BALL_TAILS.length;
   const reach = FIRE_BALL_REACH + LINE;
   const box = { left: -reach, right: reach, top: -SHOT_HEIGHT - reach, bottom: reach };
@@ -499,7 +499,7 @@ const paintFireBall = (ctx: Ctx, headingIndex: number, tail: string) => {
   );
 };
 
-// Une feuille de chicon qui tournoie, pâle et pointue, au bout vert.
+// A whirling chicory leaf, pale and pointed, with a green tip.
 const drawBitterLeaf = (ctx: Ctx, shot: Shot, frame: number) => {
   const floor = toView(shot.position);
   fillShape(ctx, ellipse(floor.x, floor.y, 11, 5), SHADOW);
@@ -519,7 +519,7 @@ const drawBitterLeaf = (ctx: Ctx, shot: Shot, frame: number) => {
   );
 };
 
-/** Le point du sol sous un tir et la direction où il file, sur le dessin. */
+/** The ground point under a shot and the direction it flies, on the drawing. */
 const headingOf = ({ position, velocity }: Shot) => {
   const floor = toView(position);
   const ahead = toView({ x: position.x + velocity.x, y: position.y + velocity.y });
@@ -545,7 +545,7 @@ const drawKernel = (ctx: Ctx, { id, position }: Shot, frame: number) => {
   );
 };
 
-// Un petit chou rageur : deux feuilles qui l'enveloppent, des yeux méchants, des gouttes de sève derrière.
+// A furious little sprout: two leaves wrapping it, mean eyes, drops of sap behind.
 const drawLeafBall = (ctx: Ctx, shot: Shot, frame: number) => {
   const { id } = shot;
   const { floor, angle } = headingOf(shot);
@@ -575,7 +575,7 @@ const drawLeafBall = (ctx: Ctx, shot: Shot, frame: number) => {
   );
 };
 
-// Un trait en pointillés qui avance vers sa pointe : il laisse le temps de s'écarter.
+// A dashed line moving toward its tip: it leaves time to step aside.
 const drawDashAim = (ctx: Ctx, from: Point, to: Point, frame: number) => {
   const angle = Math.atan2(to.y - from.y, to.x - from.x);
 
@@ -611,7 +611,7 @@ const drawTarget = (ctx: Ctx, target: Point, blastRadius: number, frame: number)
   );
 };
 
-// Compté en ticks de la partie, et non en images : le clignotement s'arrête avec elle.
+// Counted in game ticks, not in frames: the blinking stops with the game.
 const isBlinkedOut = (ticksLeft: number): boolean =>
   ticksLeft < DROPS.blinkingTicks && Math.floor(ticksLeft / TICKS_PER_BLINK_STATE) % 2 === 1;
 
@@ -621,7 +621,7 @@ const drawFriesBox = (ctx: Ctx, x: number, y: number) => {
   strokeShape(ctx, new Path2D(`M${x - 6} ${y - 10}q6 6 12 0`), 2.5, PALETTE.page);
 };
 
-// Le pot et la bouteille font la mine : la mayonnaise se régale, la samouraï est prête à en découdre.
+// The pot and the bottle pull faces: mayonnaise is having a feast, samurai is ready for a fight.
 const drawMayoJar = (ctx: Ctx, x: number, y: number, tilt: number, time: number) => {
   withTransform(
     ctx,
@@ -656,7 +656,7 @@ const drawSamuraiBottle = (ctx: Ctx, x: number, y: number, tilt: number, time: n
     () => {
       drawShape(ctx, new Path2D("M-5 -52h10l2 8h-14z"), PALETTE.block, LINE);
       drawShape(ctx, roundedBox(-14, -45, 28, 45, 10), PALETTE.samurai, LINE);
-      // Le bandeau, avec ses deux pans qui volent.
+      // The headband, with its two flying ends.
       const flap = Math.sin(time * 0.2) * 4;
       drawShape(ctx, new Path2D(`M13 -36q12 ${-6 + flap} 20 ${-2 + flap}l-3 6q-8 -3 -17 2zM13 -34q10 4 16 ${12 - flap}l-7 2q-3 -6 -10 -8z`), PALETTE.ink, 1.5);
       drawShape(ctx, roundedBox(-15, -38, 30, 8, 3), PALETTE.paper, LINE);
@@ -688,7 +688,7 @@ const puddleBox = (radiusX: number): SpriteBox => {
   return { left: -halfWidth, right: halfWidth, top: -halfHeight, bottom: halfHeight };
 };
 
-// Le légume battu tourne sur lui-même en rétrécissant, puis éclate en morceaux.
+// The beaten vegetable spins while shrinking, then bursts into pieces.
 const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "vanish" }>, progress: number, frame: number) => {
   const { x, y } = toView(position);
   const spin = Math.min(1, age / 14);
@@ -710,7 +710,7 @@ const drawVanish = (ctx: Ctx, { position, kind, age }: Extract<Effect, { type: "
   drawPuffs(ctx, x, y - 30, burst, isBoss ? 120 : 40);
   drawBurst(ctx, position, 34, [DEBRIS_COLORS[kind], PALETTE.leafLight], isBoss ? 30 : 9, isBoss ? 150 : 50, burst);
   if (isBoss) {
-    // Le type d'un légume dont le réglage dit qu'il est un boss.
+    // The type of a vegetable whose settings say it is a boss.
     drawShout(ctx, i18n.t(BOSS_TEXT_KEYS[kind as BossKind].fallKey), x, y - 130 - burst * 30, 40, 1 - burst * burst, PALETTE.page);
   }
 };
@@ -720,7 +720,7 @@ const drawPoints = (ctx: Ctx, position: Point, points: number, progress: number)
   drawShout(ctx, `+${points}`, x, y, 26, 1 - progress * progress, PALETTE.page);
 };
 
-// Des morceaux qui giclent autour d'un point et retombent.
+// Bits spurting around a point and falling back.
 const drawBurst = (ctx: Ctx, position: Point, height: number, colors: string[], pieces: number, reach: number, progress: number) => {
   const { x, y } = toView(position, height);
 
@@ -733,14 +733,14 @@ const drawBurst = (ctx: Ctx, position: Point, height: number, colors: string[], 
   }
 };
 
-// La part de l'avertissement déjà écoulée, de l'accroupissement à la retombée.
+// The share of the warning already elapsed, from the crouch to the landing.
 const warnedShare = (jump: Extract<Jump, { phase: "crouching" | "airborne" }>, { crouchTicks, airTicks }: JumpPower) => {
   const ticksLeft = jump.phase === "crouching" ? jump.ticksLeft + airTicks : jump.ticksLeft;
 
   return 1 - ticksLeft / (crouchTicks + airTicks);
 };
 
-// La retombée du boss : une onde au sol jusqu'au bord du souffle, et de la poussière.
+// The boss landing: a ground wave to the edge of the blast, and dust.
 const drawSlam = (ctx: Ctx, position: Point, radius: number, progress: number) => {
   const { x, y } = toView(position);
   const width = radius * FLOOR_RADIUS * Math.min(1, progress * 3);
@@ -781,7 +781,7 @@ const drawBlast = (ctx: Ctx, position: Point, radius: number, progress: number) 
   drawShout(ctx, i18n.t("game.shouts.burgerBlast"), x, y - 80 - progress * 20, 38 * Math.min(1, progress * 5), 1 - progress * progress);
 };
 
-// Une flaque qui s'étend jusqu'au bord de l'éclat, et des morceaux qui giclent.
+// A puddle spreading to the edge of the burst, and spurting bits.
 const drawSauceBurst = (ctx: Ctx, position: Point, radius: number, progress: number) => {
   const { x, y } = toView(position);
   const width = radius * FLOOR_RADIUS * Math.min(1, progress * 4);
@@ -800,7 +800,7 @@ const drawSauceBurst = (ctx: Ctx, position: Point, radius: number, progress: num
   drawBurst(ctx, position, SHOT_HEIGHT, FRICADELLE_SPECIALE_COLORS, 14, radius * FLOOR_RADIUS, progress);
 };
 
-// Des traits de vitesse derrière le légume, de son ancienne place à la nouvelle, et la poussière qu'il lève.
+// Speed lines behind the vegetable, from its old spot to the new one, and the dust it raises.
 const drawPushStreaks = (ctx: Ctx, positionBeforePush: Point, position: Point, progress: number) => {
   const start = toView(positionBeforePush, PUSH_STREAKS_HEIGHT);
   const end = toView(position, PUSH_STREAKS_HEIGHT);
@@ -863,7 +863,7 @@ const newcomerKeyOf = (wave: number) => {
   return kind && NEWCOMER_TEXT_KEYS[kind];
 };
 
-// Une étiquette sous le ruban de la vague.
+// A label under the wave ribbon.
 const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
   const x = VIEW.width / 2;
   drawShape(ctx, roundedBox(x - 170, y - 20, 340, 40, 10), PALETTE.page, 3);
@@ -874,18 +874,18 @@ const drawNewcomerLabel = (ctx: Ctx, text: string, y: number) => {
   ctx.fillText(text, x, y + 1, 320);
 };
 
-// Plus large et par-dessus la bannière de la vague : le boss se présente.
+// Wider than the wave banner and on top of it: the boss introduces itself.
 const drawBossBanner = (ctx: Ctx, bosses: BossKind[], age: number, progress: number) =>
   drawRibbon(ctx, i18n.t(arrivalKeyOf(bosses)), bosses.length > 1 ? 290 : 230, age, progress);
 
-// Les feuilles du Baron volent tout autour de lui.
+// The Baron's leaves fly all around him.
 const drawShedding = (ctx: Ctx, position: Point, progress: number) => {
   drawBurst(ctx, position, 60, [PALETTE.chicon, PALETTE.chiconLeaf, PALETTE.chiconShade], 18, 170, progress);
   const { x, y } = toView(position, 170);
   drawShout(ctx, i18n.t("game.shouts.shedding"), x, y - progress * 20, 34, 1 - progress * progress, PALETTE.page);
 };
 
-// La bannière arrive vite, reste, puis repart vers le haut.
+// The banner comes in fast, stays, then leaves upward.
 const ribbonY = (age: number, progress: number) => {
   const arrival = Math.min(1, age / 14);
   const departure = Math.max(0, (progress - 0.8) / 0.2);
@@ -923,7 +923,7 @@ const drawPuffs = (ctx: Ctx, x: number, y: number, progress: number, spread: num
   );
 };
 
-// Deux nuages au ras du sol, qui gonflent et s'effacent.
+// Two clouds close to the ground, which swell and fade.
 const drawDust = (ctx: Ctx, position: Point, progress: number) => {
   const { x, y } = toView(position);
   const size = 6 + progress * 12;

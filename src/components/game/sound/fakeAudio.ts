@@ -6,7 +6,7 @@ export interface FakeAudio {
   state: { isOpen: boolean; isMusicPlaying: boolean; chosenTune: TuneName | null };
 }
 
-/** Un son faux qui note ce qu'on lui demande, pour les tests. */
+/** A fake sound that records what it is asked, for the tests. */
 export const createFakeAudio = (): FakeAudio => {
   const played: SoundName[] = [];
   const state: FakeAudio["state"] = { isOpen: false, isMusicPlaying: false, chosenTune: null };

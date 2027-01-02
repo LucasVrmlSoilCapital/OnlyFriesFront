@@ -8,7 +8,7 @@ const HALF_WIDTH = GARLIC_SPEED_UP.reach * FLOOR_RADIUS;
 const HALF_HEIGHT = HALF_WIDTH / 2;
 const CLOVE_COUNT = 28;
 const CLOVE = "M0 -11Q9 -2 6 5Q0 10 -6 5Q-9 -2 0 -11Z";
-// La place des gousses à cheval sur le bord.
+// The position of the cloves straddling the edge.
 const CLOVE_ROOM = 14;
 
 const REACH_BOX: SpriteBox = {
@@ -19,12 +19,12 @@ const REACH_BOX: SpriteBox = {
 };
 
 const MARK_BOX: SpriteBox = { left: -26, right: 18, top: -15, bottom: 15 };
-// Deux chevrons, précédés de traits de vitesse : la pointe est vers la droite.
+// Two chevrons, preceded by speed lines: the tip is to the right.
 const CHEVRONS = "M-9 -9L0 0L-9 9M2 -9L11 0L2 9";
 const SPEED_LINES = "M-22 -5h7M-19 5h5";
 const MARK_SWAY = { speed: 0.3, amplitude: 3 };
 
-/** La portée d'un ail au sol : une couronne de gousses. Ne dessine rien pour un autre légume. */
+/** A garlic's range on the ground: a crown of cloves. Draws nothing for another vegetable. */
 export const drawSpeedUpReach = (ctx: Ctx, spriteCache: SpriteCache, { kind, position }: Enemy) => {
   if (ENEMIES[kind].power?.type !== "speedUp") {
     return;
@@ -33,7 +33,7 @@ export const drawSpeedUpReach = (ctx: Ctx, spriteCache: SpriteCache, { kind, pos
   spriteCache.draw(ctx, { key: "speed-up reach", box: REACH_BOX, paint: paintReach }, { ...toView(position), isMirrored: false });
 };
 
-/** La marque d'un légume accéléré, centrée au point donné, tournée dans le sens de sa marche. */
+/** The mark of a sped-up vegetable, centered on the given point, turned the way it walks. */
 export const drawSpeedUpMark = (ctx: Ctx, spriteCache: SpriteCache, { x, y }: Point, { facing, frame }: { facing: 1 | -1; frame: number }) => {
   const sway = Math.sin(frame * MARK_SWAY.speed) * MARK_SWAY.amplitude;
 
@@ -48,7 +48,7 @@ const paintReach = (ctx: Ctx) => {
   Array.from({ length: CLOVE_COUNT }, (_, index) => (index / CLOVE_COUNT) * 2 * Math.PI).forEach((angle) => paintClove(ctx, angle));
 };
 
-// Une gousse posée sur le bord, la pointe vers le dehors.
+// A clove set on the edge, tip outward.
 const paintClove = (ctx: Ctx, angle: number) => {
   withTransform(
     ctx,

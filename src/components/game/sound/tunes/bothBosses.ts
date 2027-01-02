@@ -39,7 +39,7 @@ const BOTH_BOSSES_ALARM: Bar[] = [
   },
 ];
 
-/** L'air des deux boss, en ré mineur, à 150 temps par minute : une longue alarme, puis un galop qui reprend la fanfare du Roi et la première phrase du menuet du Baron. */
+/** The two bosses' tune, D minor, 150 beats per minute: a long alarm, then a gallop reusing the King's fanfare and the Baron's first phrase. */
 export const BOTH_BOSSES_TUNE: Tune = {
   stepSeconds: 0.1,
   arrangement: GALLOP,

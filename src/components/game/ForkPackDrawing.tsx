@@ -3,20 +3,20 @@ import { fryForkPath } from "./draw/fryFork";
 import { PALETTE } from "./draw/pen";
 
 const FRY_FORK = fryForkPath({ length: 120, width: 15 });
-// L'angle de chaque fourchette du paquet plein, en degrés, du milieu vers les bords : quand le paquet se vide, les
-// fourchettes du bord partent les premières.
+// The angle of each fork of the full pack, in degrees, from the middle to the edges: as the pack empties, the
+// forks on the edge leave first.
 const FORK_ANGLES = [-3.5, 3.5, -10.5, 10.5, -17.5, 17.5];
-// Le papier, ouvert en haut, d'où les fourchettes dépassent, et sa bande imprimée.
+// The paper, open at the top, where the forks stick out, and its printed band.
 const SLEEVE = "M14 78Q50 94 86 78L78 146H22Z";
 const SLEEVE_BAND = "M18 108Q50 118 82 108L80 128Q50 138 20 128Z";
 
 interface ForkPackDrawingProps {
-  /** Entre 0 et 1 : la part du paquet qui est pleine. */
+  /** Between 0 and 1: the share of the pack that is full. */
   level: number;
 }
 
 export const ForkPackDrawing: React.FC<ForkPackDrawingProps> = ({ level }) => {
-  // Tant qu'il reste un tir, une fourchette dépasse.
+  // While a shot is left, one fork sticks out.
   const forkCount = Math.ceil(level * FORK_ANGLES.length);
 
   return (

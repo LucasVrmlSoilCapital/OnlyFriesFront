@@ -8,7 +8,7 @@ export interface GameResult {
   isRecord: boolean;
 }
 
-/** Garde le meilleur score dans ce navigateur et dit si ce score le bat. */
+/** Keeps the best score in this browser and says whether this score beats it. */
 export const saveBestScore = (score: number): GameResult => {
   const previousBest = Number(localStorage.getItem(BEST_SCORE_KEY) ?? 0);
   const isRecord = score > previousBest;
@@ -20,12 +20,12 @@ export const saveBestScore = (score: number): GameResult => {
 };
 
 /**
- * Dit si ce score est un record : il bat le meilleur score de ce navigateur, et aucun score du joueur dans le classement
- * de toujours, qui garde aussi les parties jouées dans un autre navigateur, ne le dépasse. Un score refusé n'est
- * jamais un record.
+ * Says whether this score is a record: it beats this browser's best score, and no score of the player in the all-time
+ * scoreboard, which also keeps the games played in another browser, exceeds it. A refused score is
+ * never a record.
  */
 export const beatsPlayerBest = ({ score, isRecord }: GameResult, scoreboard: ScoreboardState): boolean => {
-  // Le badge attend la réponse : il ne doit pas apparaître puis disparaître.
+  // The badge waits for the answer: it must not appear and then disappear.
   if (scoreboard.status === "sending" || scoreboard.status === "refused") {
     return false;
   }

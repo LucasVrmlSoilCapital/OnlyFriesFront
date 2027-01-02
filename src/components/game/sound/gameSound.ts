@@ -6,9 +6,9 @@ import { tuneOfWave } from "./tuneOfWave";
 const IS_MUTED_KEY = "onlyfries.game.isMuted";
 
 export interface GameSound {
-  /** Ouvre l'audio d'avance : l'ouvrir au clic sur Jouer figerait le début de la partie. */
+  /** Opens the audio in advance: opening it on the Play click would freeze the start of the game. */
   prepare: () => void;
-  /** À appeler depuis un clic : le navigateur ne fait pas jouer l'audio autrement. */
+  /** To call from a click: otherwise the browser does not play audio. */
   startGame: () => void;
   setPaused: (isPaused: boolean) => void;
   playEvents: (events: SceneEvent[]) => void;
@@ -17,7 +17,7 @@ export interface GameSound {
   close: () => void;
 }
 
-/** Les sons et la musique d'une fenêtre de jeu. Le choix de couper le son est gardé dans ce navigateur. */
+/** The sounds and music of a game window. The choice to mute is kept in this browser. */
 export const createGameSound = (openAudio: () => GameAudio): GameSound => {
   let audio: GameAudio | null = null;
   let isMuted = localStorage.getItem(IS_MUTED_KEY) === "true";
@@ -25,7 +25,7 @@ export const createGameSound = (openAudio: () => GameAudio): GameSound => {
   let isPaused = false;
   let isMusicPlaying = false;
 
-  // La musique joue pendant une partie, sauf en pause ou le son coupé.
+  // The music plays during a game, except when paused or muted.
   const syncMusic = () => {
     const shouldPlay = isInGame && !isPaused && !isMuted;
     if (shouldPlay === isMusicPlaying) {
@@ -62,7 +62,7 @@ export const createGameSound = (openAudio: () => GameAudio): GameSound => {
       syncMusic();
     },
     playEvents: (events) => {
-      // L'air suit les vagues même le son coupé : il est le bon quand le son revient.
+      // The tune follows the waves even when muted: it is the right one when the sound comes back.
       events.forEach((event) => {
         if (event.type === "waveStart") {
           audio?.chooseTune(tuneOfWave(event.wave));

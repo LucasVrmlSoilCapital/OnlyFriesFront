@@ -1,4 +1,4 @@
-/** La basse (tonique, quinte) et les deux notes de chaque accord, en hertz. */
+/** The bass (root, fifth) and the two notes of each chord, in hertz. */
 export const CHORDS = {
   G: { root: 98, fifth: 147, chord: [247, 294] },
   C: { root: 131, fifth: 98, chord: [262, 330] },
@@ -14,24 +14,24 @@ export const CHORDS = {
   Eb: { root: 156, fifth: 117, chord: [311, 392] },
 };
 
-/** Une mesure : son accord et une case de mélodie par pas. Un pas vaut une double croche, quatre font un temps. */
+/** A bar: its chord and one melody slot per step. A step is a sixteenth note, four make a beat. */
 export interface Bar {
   chord: keyof typeof CHORDS;
   melody: number[];
-  /** Remplace l'arrangement de l'air le temps de cette mesure. */
+  /** Replaces the tune's arrangement for this bar. */
   arrangement?: Arrangement;
 }
 
-/** Un instrument : sa forme d'onde, sa hauteur par rapport à la note écrite et sa part du volume de la musique. */
+/** An instrument: its waveform, its pitch relative to the written note and its share of the music volume. */
 export interface Instrument {
   wave: OscillatorType;
   pitchRatio: number;
   level: number;
 }
 
-/** Comment une mesure se joue : la basse, l'accord et le tambour, pas par pas, et les instruments de la mélodie. */
+/** How a bar is played: the bass, the chord and the drum, step by step, and the melody instruments. */
 export interface Arrangement {
-  /** La note de basse de chaque pas où la basse joue. */
+  /** The bass note of each step where the bass plays. */
   bass: Partial<Record<number, "root" | "fifth">>;
   bassInstrument: Instrument;
   bassDurationInSteps: number;
@@ -46,6 +46,6 @@ export interface Tune {
   stepSeconds: number;
   arrangement: Arrangement;
   bars: Bar[];
-  /** Choisi, l'air remplace aussitôt celui qui joue, sans attendre la barre de mesure. */
+  /** Once chosen, the tune replaces the playing one at once, without waiting for the bar line. */
   startsAtOnce?: true;
 }

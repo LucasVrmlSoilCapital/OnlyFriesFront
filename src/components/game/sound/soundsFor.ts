@@ -1,7 +1,7 @@
 import { SceneEvent } from "../scene";
 import { SoundName } from "./gameAudio";
 
-/** Les sons qu'un tick demande, chacun une fois : dix ennemis touchés font un seul bruit. */
+/** The sounds a tick asks for, each once: ten enemies hit make a single noise. */
 export const soundsFor = (events: SceneEvent[]): SoundName[] => Array.from(new Set(events.flatMap(soundOf)));
 
 const soundOf = (event: SceneEvent): SoundName[] => {

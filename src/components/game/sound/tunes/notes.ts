@@ -1,4 +1,4 @@
-// Les notes de la mélodie, en hertz. « S » marque un dièse.
+// The melody notes, in hertz. "S" marks a sharp.
 export const D3 = 147;
 export const DS3 = 156;
 export const G3 = 196;

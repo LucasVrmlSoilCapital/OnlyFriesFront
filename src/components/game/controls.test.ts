@@ -2,7 +2,7 @@ import { UpgradeKind } from "../../game";
 import { createControls, gameKeyOf } from "./controls";
 import { SHOT_HEIGHT, toView } from "./projection";
 
-// La caméra en haut à gauche du dessin de la carte : un point de l'écran est ce même point du dessin.
+// The camera at the top left of the map drawing: a screen point is that same point of the drawing.
 const NO_SCROLL = { x: 0, y: 0 };
 
 describe("game controls", () => {
@@ -60,7 +60,7 @@ describe("game controls", () => {
 
   test("a letter pressed as a capital and released as a small letter no longer moves", () => {
     const controls = createControls();
-    // Les deux événements désignent une touche du jeu : `!` écarte le cas sans touche.
+    // Both events name a game key: `!` rules out the case without a key.
     controls.pressKey(gameKeyOf({ key: "Z", code: "KeyW" })!);
 
     controls.releaseKey(gameKeyOf({ key: "z", code: "KeyW" })!);
@@ -92,7 +92,7 @@ describe("game controls", () => {
     const { shootAt, throwAt } = controls.readTickInput(cameraOrigin);
     expect(shootAt?.x).toBeCloseTo(1500);
     expect(shootAt?.y).toBeCloseTo(700);
-    // Le burger vise le sol : le point du sol sous le curseur, plus près du haut de l'écran que le tir.
+    // The burger aims at the ground: the ground point under the cursor, nearer the top of the screen than the shot.
     expect(throwAt?.x).toBeCloseTo(1448.48);
     expect(throwAt?.y).toBeCloseTo(648.48);
   });
@@ -259,7 +259,7 @@ describe("the keys the game reads", () => {
     expect(gameKeyOf({ key: "ArrowUp", code: "ArrowUp" })).toBe("ArrowUp");
     expect(gameKeyOf({ key: " ", code: "Space" })).toBe("Space");
     expect(gameKeyOf({ key: "Shift", code: "ShiftRight" })).toBe("ShiftRight");
-    // Sur un clavier français, la touche du 1 tape « & » sans Maj.
+    // On a French keyboard, the 1 key types "&" without Shift.
     expect(gameKeyOf({ key: "&", code: "Digit1" })).toBe("Digit1");
     expect(gameKeyOf({ key: "End", code: "Numpad1" })).toBe("Numpad1");
   });

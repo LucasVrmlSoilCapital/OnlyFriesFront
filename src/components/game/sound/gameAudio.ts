@@ -2,12 +2,12 @@ export type SoundName = "shot" | "forkThrow" | "enemyHit" | "playerHit" | "explo
 
 export type TuneName = "firstWaves" | "laterWaves" | "sproutKing" | "baron" | "bothBosses";
 
-/** De quoi faire du bruit : le navigateur, ou un faux dans les tests. */
+/** What makes noise: the browser, or a fake in the tests. */
 export interface GameAudio {
   play: (name: SoundName) => void;
   startMusic: () => void;
   stopMusic: () => void;
-  /** La musique qui joue passe à cet air sur sa prochaine barre de mesure, ou aussitôt pour l'air d'un boss. */
+  /** The playing music switches to this tune at its next bar, or at once for a boss tune. */
   chooseTune: (tune: TuneName) => void;
   close: () => void;
 }

@@ -2,7 +2,7 @@ import { ALARM, MINUET } from "./arrangements";
 import { A4, A5, AS4, AS5, C5, C6, CS4, CS5, D5, D6, DS5, F5, FS4, FS5, G3, G4, G5, GS3, GS4, REST } from "./notes";
 import { Bar, Tune } from "./tune";
 
-/** L'alarme du Baron, à trois temps comme sa danse. */
+/** The Baron's alarm, in three time like his dance. */
 const BARON_ALARM: Bar[] = [
   {
     chord: "Gm",
@@ -137,7 +137,7 @@ export const BARON_THEME: Bar[] = [
   },
 ];
 
-/** Le menuet du Baron Chicon, en sol mineur et à trois temps, à 115 temps par minute : une alarme, puis une danse de cour sombre. */
+/** Baron Chicory's minuet, in G minor and three time, at 115 beats per minute: an alarm, then a dark court dance. */
 export const BARON_TUNE: Tune = {
   stepSeconds: 0.13,
   arrangement: MINUET,

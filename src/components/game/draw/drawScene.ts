@@ -19,23 +19,23 @@ import { drawKeptVegetable, drawVegetable, headHeightOf, VegetablePose } from ".
 import { SpriteCache } from "./spriteCache";
 
 interface Sprite {
-  /** Ce qui est plus bas à l'écran est devant : la somme des coordonnées de la carte. */
+  /** What is lower on screen is in front: the sum of the map coordinates. */
   depth: number;
   draw: () => void;
 }
 
 export interface FrameView {
-  /** Le décor fixe, déjà dessiné. */
+  /** The fixed scenery, already drawn. */
   backdrop: HTMLCanvasElement;
   cursor: Point;
-  /** Le tir automatique vise à la place du curseur. */
+  /** Auto fire aims instead of the cursor. */
   isAutoShootingOn?: boolean;
   showsCrosshair: boolean;
-  /** Les dessins déjà tracés, gardés pour les images suivantes, à la densité du canvas. */
+  /** Drawings already made, kept for the next frames, at the canvas density. */
   spriteCache: SpriteCache;
 }
 
-// Avant la partie, trois légumes guettent la mascotte.
+// Before the game, three vegetables lie in wait for the mascot.
 const LURKERS: { kind: EnemyKind; position: Point }[] = [
   { kind: "broccoli", position: { x: 680, y: 1020 } },
   { kind: "carrot", position: { x: 920, y: 1300 } },
@@ -43,18 +43,18 @@ const LURKERS: { kind: EnemyKind; position: Point }[] = [
 ];
 
 const RECOIL_TICKS = 6;
-// La hauteur du saut au milieu du vol, en pixels.
+// The height of the jump at mid flight, in pixels.
 const JUMP_HEIGHT = 240;
-// Le temps que met le boss à se redresser après la retombée.
+// The time the boss takes to straighten up after landing.
 const RECOVERY_TICKS = 14;
 const ARROW_HEIGHT = 138;
 const SHOT_HIDDEN_DISTANCE = 45;
-// La place la plus grande que prend un dessin autour de son point au sol : celle du boss.
+// The biggest area a drawing takes around its ground point: the boss's.
 const DRAWING_REACH = { halfWidth: 150, top: -250, bottom: 80 };
-// Le décor est bien plus grand que l'écran : sa mémoire est bornée sur les écrans denses.
+// The scenery is much bigger than the screen: its memory is capped on dense screens.
 const HIGHEST_BACKDROP_PIXEL_RATIO = 1.5;
 
-/** Un décor fixe encore vide, et les étapes qui le dessinent, à faire dans l'ordre. */
+/** A fixed scenery still empty, and the steps that draw it, to run in order. */
 export const startBackdrop = (pixelRatio: number): { canvas: HTMLCanvasElement; steps: (() => void)[] } => {
   const canvas = document.createElement("canvas");
   const backdropRatio = Math.min(pixelRatio, HIGHEST_BACKDROP_PIXEL_RATIO);
@@ -71,13 +71,13 @@ export const startBackdrop = (pixelRatio: number): { canvas: HTMLCanvasElement; 
     ctx.translate(-BACKDROP_AREA.x, -BACKDROP_AREA.y);
   };
   const steps = [alignToBackdropArea, ...backdropParts().map((drawPart) => () => drawPart(ctx))];
-  // Quand le navigateur perd le dessin (processus graphique relancé), il rend le canvas vide et remis à zéro.
+  // When the browser loses the drawing (graphics process restarted), it gives back an empty, reset canvas.
   canvas.addEventListener("contextrestored", () => steps.forEach((step) => step()));
 
   return { canvas, steps };
 };
 
-/** Le décor fixe, à dessiner une fois avec la même densité de pixels que la scène. */
+/** The fixed scenery, to draw once with the same pixel density as the scene. */
 export const createBackdrop = (pixelRatio: number): HTMLCanvasElement => {
   const { canvas, steps } = startBackdrop(pixelRatio);
   steps.forEach((step) => step());
@@ -90,19 +90,19 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
   spriteCache.startFrame();
 
   const origin = cameraOrigin(scene.camera);
-  // Ce qui est hors de l'écran n'est pas dessiné.
+  // What is off screen is not drawn.
   const isOnScreen = ({ position }: { position: Point }) => isPointOnScreen(position, origin);
-  // Un légume en l'air peut se voir quand sa place au sol est hors de l'écran.
+  // A vegetable in the air can be visible while its ground spot is off screen.
   const enemiesOnScreen = game.enemies.filter((enemy) => isAirborne(enemy) || isOnScreen(enemy));
   const flyingCloudsOnScreen = game.onionClouds.flatMap((cloud) => (cloud.phase === "flying" ? [cloud] : [])).filter(isOnScreen);
   const patchesOnScreen = game.sporePatches.filter(isOnScreen);
   const trailFlamesOnScreen = game.trailFlames.filter(isOnScreen);
   const piliPiliFlamesOnScreen = game.piliPiliFlames.filter(isOnScreen);
   const target = isAutoShootingOn ? autoAimOf(game).shootAt : null;
-  // Le pot et le viseur suivent la cible du tir automatique, et le curseur sinon.
+  // The pot and the crosshair follow the auto fire target, and the cursor otherwise.
   const aimedPoint = target ? toView(target, SHOT_HEIGHT) : drawingPointAt(cursor, origin);
 
-  // Le navigateur peut vider le canvas du décor : redessiner le décor ne suffit donc pas à effacer l'image précédente.
+  // The browser can empty the scenery canvas: redrawing the scenery is then not enough to erase the previous frame.
   ctx.clearRect(0, 0, VIEW.width, VIEW.height);
 
   withTransform(
@@ -119,25 +119,25 @@ export const drawScene = (ctx: Ctx, scene: Scene, { backdrop, cursor, isAutoShoo
       if (game.boostTicks.mayo > 0) {
         enemiesOnScreen.forEach((enemy) => drawMayoPuddle(ctx, spriteCache, enemy, frame));
       }
-      // La portée d'un ail peut entrer à l'écran alors qu'il n'y est pas.
+      // A garlic's range can enter the screen while the garlic is not on it.
       game.enemies.forEach((enemy) => drawSpeedUpReach(ctx, spriteCache, enemy));
       patchesOnScreen.forEach((patch) => drawSporePatch(ctx, spriteCache, patch, frame));
-      // Les marques au sol passent avant toutes les flammes : aucune n'en couvre une. Celles du piment, qui brûlent la
-      // mascotte, passent sur celles du pili-pili.
+      // Ground marks go before all flames: none covers a flame. The chili marks, which burn the
+      // mascot, go over the pili-pili ones.
       piliPiliFlamesOnScreen.forEach((flame) => drawPiliPiliScorch(ctx, spriteCache, flame));
       trailFlamesOnScreen.forEach((flame) => drawTrailScorch(ctx, spriteCache, flame));
-      // La ligne d'une charge peut entrer à l'écran alors que le légume n'y est pas.
+      // A charge line can enter the screen while the vegetable is not on it.
       game.enemies.forEach((enemy) => drawDash(ctx, enemy, frame));
       game.enemies.forEach((enemy) => drawJumpWarning(ctx, enemy, frame));
-      // La poussière reste au sol, derrière la mascotte.
+      // The dust stays on the ground, behind the mascot.
       scene.effects.filter(isOnFloor).forEach((effect) => drawEffect(ctx, effect, frame));
       drawPlayerRing(ctx, scene);
       spritesOf(ctx, scene, { aimedPoint, spriteCache, isOnScreen, enemiesOnScreen, trailFlamesOnScreen, piliPiliFlamesOnScreen })
         .sort((one, other) => one.depth - other.depth)
         .forEach((sprite) => sprite.draw());
-      // Devant les personnages, pas devant les tirs : ceux des ennemis doivent se voir.
+      // In front of the characters, not in front of shots: enemy shots must be visible.
       drawOnionCloudOnPlayer(ctx, spriteCache, game.onionClouds, game.player, frame);
-      // Un tir encore contre la mascotte est dans son pot : il lui cacherait le visage.
+      // A shot still against the mascot is in its pot: it would hide its face.
       game.shots
         .filter((shot) => distanceBetween(shot.position, game.player.position) > SHOT_HIDDEN_DISTANCE)
         .forEach((shot) => drawPlayerShot(ctx, shot, { frame, isSpicy: game.boostTicks.samurai > 0 }));
@@ -187,7 +187,7 @@ const isPointOnScreen = (position: Point, origin: Point): boolean => {
 
 const isOnFloor = ({ type }: Effect): boolean => type === "dust";
 
-// Les bannières ne tremblent pas avec la place.
+// Banners do not shake with the square.
 const isBanner = ({ type }: Effect): boolean => type === "wave" || type === "boss";
 
 const shake = (ctx: Ctx, { effects, frame }: Scene) => {
@@ -217,7 +217,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
     depth: depthOf(enemy.position),
     draw: () => drawEnemy(ctx, scene, enemy, spriteCache),
   }));
-  // Les flammes se rangent parmi les personnages : la mascotte qui s'y tient en a devant elle.
+  // Flames are sorted among the characters: the mascot standing in them has some in front.
   const flames = trailFlamesOnScreen.map((flame) => ({ depth: depthOf(flame.position), draw: () => drawFlame(ctx, spriteCache, flame, frame) }));
   const piliPiliFlames = piliPiliFlamesOnScreen.map((flame) => ({ depth: depthOf(flame.position), draw: () => drawPiliPiliFlame(ctx, spriteCache, flame, frame) }));
   const lurkers = game.tick > 0 ? [] : LURKERS.map(({ kind, position }, index) => ({
@@ -228,7 +228,7 @@ const spritesOf = (ctx: Ctx, scene: Scene, { aimedPoint, spriteCache, isOnScreen
       drawKeptVegetable(ctx, spriteCache, kind, { ...toView(position), face: enemyFace(scene, enemy), facing, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false, seed: index, frame });
     },
   }));
-  // La partie finie, la mascotte tombée passe devant tout.
+  // Once the game is over, the fallen mascot goes in front of everything.
   const mascotDepth = game.isOver ? Number.POSITIVE_INFINITY : depthOf(game.player.position);
   const mascot = { depth: mascotDepth, draw: () => drawPlayer(ctx, scene, aimedPoint) };
 
@@ -251,14 +251,14 @@ const drawEnemy = (ctx: Ctx, scene: Scene, enemy: Enemy, spriteCache: SpriteCach
     frame,
   };
 
-  // Un saut déforme le dessin à chaque image : ce dessin ne se garde pas.
+  // A jump distorts the drawing every frame: this drawing is not kept.
   if (isJumping(enemy) || isRecovering(enemy)) {
     drawVegetable(ctx, enemy.kind, { ...pose, ...jumpShapeOf(enemy) });
     return;
   }
 
   drawKeptVegetable(ctx, spriteCache, enemy.kind, pose);
-  // La marque est une image à part : elle ne multiplie pas les images gardées des légumes.
+  // The mark is a separate image: it does not multiply the kept vegetable images.
   if (speedUpReceivedBy(enemy, game.enemies) !== null) {
     const { x, y } = pose;
     drawSpeedUpMark(ctx, spriteCache, { x, y: y - headHeightOf(enemy.kind) }, pose);
@@ -271,7 +271,7 @@ const isRecovering = ({ kind, jump }: Enemy): boolean => {
   return power?.type === "jump" && jump?.phase === "resting" && jump.ticksLeft > power.restTicks - RECOVERY_TICKS;
 };
 
-// Le boss s'écrase pour prendre son élan, monte et redescend en cloche, puis se redresse.
+// The boss squashes to gather momentum, rises and falls in an arc, then straightens up.
 const jumpShapeOf = ({ kind, jump }: Enemy): { lift: number; squash: number } => {
   const { power } = ENEMIES[kind];
   if (power?.type !== "jump" || jump === null) {
@@ -323,7 +323,7 @@ const shootingHandOf = (game: GameState): MascotPose["shootingHand"] => {
   return isFricadelleInHand(game) ? "fricadelle" : "empty";
 };
 
-// Un anneau au sol et une flèche au-dessus de la tête : la mascotte se retrouve dans la mêlée.
+// A ring on the ground and an arrow above the head: the mascot is found again in the melee.
 const drawPlayerRing = (ctx: Ctx, { game, frame }: Scene) => {
   if (game.isOver) {
     return;

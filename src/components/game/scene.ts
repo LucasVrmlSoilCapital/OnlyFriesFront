@@ -32,7 +32,7 @@ import { isTrainWhistling } from "./train";
 export type MascotFace = "idle" | "blink" | "glance" | "shooting" | "fiery" | "hurt" | "happy" | "over";
 export type EnemyFace = "angry" | "blink" | "grimace" | "charging" | "stuck" | "hurt";
 
-/** `1` : tourné vers la droite de l'écran. */
+/** `1`: facing the right of the screen. */
 export type Facing = 1 | -1;
 
 export interface MascotLook {
@@ -42,7 +42,7 @@ export interface MascotLook {
   ticksSinceOver: number;
   isWalking: boolean;
   facing: Facing;
-  /** Le côté de l'écran vers lequel la mascotte sprinte, `null` quand elle ne sprinte pas. */
+  /** The side of the screen the mascot sprints to, `null` when it is not sprinting. */
   runningToward: Facing | null;
 }
 
@@ -69,8 +69,8 @@ type EffectContent =
   | { type: "shake" };
 
 /**
- * Ce qu'un tick a fait : les événements des règles, et ceux que seule la scène connaît (le sifflet du train, le départ du
- * sprint, la fourchette lancée).
+ * What a tick did: the events of the rules, and those only the scene knows (the train whistle, the sprint
+ * start, the fork thrown).
  */
 export type SceneEvent = GameEvent | { type: "trainWhistle" } | { type: "sprintStart" } | { type: "forkThrown" };
 
@@ -85,22 +85,22 @@ export interface Stain {
   size: number;
 }
 
-/** Une partie et ce qu'il faut pour la dessiner : les expressions, les traces et les effets en cours. */
+/** A game and what is needed to draw it: the expressions, the trails and the running effects. */
 export interface Scene {
   game: GameState;
-  /** Le point de la carte au centre de l'écran. */
+  /** The map point at the center of the screen. */
   camera: Point;
-  /** Avance aussi avant le début et après la fin : les animations ne s'arrêtent pas. */
+  /** Also advances before the start and after the end: the animations do not stop. */
   frame: number;
   mascot: MascotLook;
   enemyLooks: Record<number, EnemyLook>;
   effects: Effect[];
   stains: Stain[];
-  /** Ce que le dernier tick a fait. */
+  /** What the last tick did. */
   events: SceneEvent[];
 }
 
-/** La durée de chaque effet, en ticks. */
+/** The duration of each effect, in ticks. */
 export const EFFECT_TICKS: Record<Effect["type"], number> = {
   vanish: 40,
   points: 55,
@@ -123,16 +123,16 @@ const HURT_TICKS = 36;
 const TICKS_BETWEEN_DUST_PUFFS = 5;
 const HAPPY_TICKS = 50;
 const ENEMY_HURT_TICKS = 18;
-// Un tireur gonfle les joues juste avant de tirer.
+// A shooter puffs its cheeks just before shooting.
 const CHARGING_TICKS = 30;
-// Sous cette part de sa vie, la tomate gonfle : elle va éclater.
+// Below this share of its life, the tomato swells: it is about to burst.
 const SWOLLEN_HEALTH_SHARE = 0.5;
 const AMMUNITION_KINDS = Object.keys(AMMUNITION) as AmmunitionKind[];
 const MAXIMUM_STAINS = 70;
 
-// Au repos, la mascotte cligne des yeux puis regarde sur le côté, en boucle.
+// At rest, the mascot blinks then looks aside, in a loop.
 const MASCOT_IDLE_LOOP = { length: 240, blinkUntil: 8, glanceFrom: 150, glanceUntil: 200 };
-// Chaque ennemi fait la même boucle, décalée par son numéro pour ne pas grimacer en chœur.
+// Each enemy runs the same loop, offset by its number so they do not grimace in chorus.
 const ENEMY_IDLE_LOOP = { length: 200, offsetPerId: 67, blinkUntil: 7, grimaceFrom: 120, grimaceUntil: 160 };
 
 export const createScene = (seed: number): Scene => {
@@ -150,13 +150,13 @@ export const createScene = (seed: number): Scene => {
   };
 };
 
-/** Une image avant le début de la partie : rien ne se joue, les personnages vivent. */
+/** A frame before the game starts: nothing is played, the characters live. */
 export const advanceIdleScene = (scene: Scene): Scene => ({ ...scene, frame: scene.frame + 1 });
 
 export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   const { state: game, events } = stepGame(scene.game, input);
   const stoppedShots = [
-    // Seule une giclée arrêtée éclabousse de ketchup : ni la fourchette, ni la fricadelle revenue en main.
+    // Only a stopped squirt splashes ketchup: not the fork, nor the Fricadelle back in hand.
     ...stoppedShotsOf(scene.game.shots.filter((shot) => shot.kind === "ketchup"), game.shots, "ketchup"),
     ...AMMUNITION_KINDS.flatMap((kind) => stoppedShotsOf(shotsOfKind(scene.game, kind), game.enemyShots, kind)),
   ];
@@ -191,7 +191,7 @@ export const advanceScene = (scene: Scene, input: TickInput): Scene => {
   };
 };
 
-/** Joue un tick avec l'entrée des commandes, visée avec la caméra que le joueur a sous les yeux. */
+/** Plays a tick with the input of the controls, aimed with the camera the player is looking at. */
 export const advanceSceneWithControls = (scene: Scene, controls: Controls): Scene =>
   advanceScene(scene, controls.readTickInput(cameraOrigin(scene.camera), autoAimOf(scene.game), scene.game.upgradeOffer));
 
@@ -232,11 +232,11 @@ export const mascotFace = ({ game, frame, mascot }: Scene): MascotFace => {
 };
 
 export const enemyFace = ({ game, frame, enemyLooks }: Scene, enemy: Enemy): EnemyFace => {
-  // Les légumes ont gagné : ils se moquent.
+  // The vegetables won: they mock.
   if (game.isOver) {
     return "grimace";
   }
-  // Pendant tout le saut, même touché : la grimace annonce la retombée.
+  // During the whole jump, even when hit: the grimace announces the landing.
   if (isJumping(enemy)) {
     return "grimace";
   }
@@ -284,7 +284,7 @@ const stoppedShotsOf = (previous: Shot[], current: Shot[], splat: SplatKind) => 
     }));
 };
 
-// L'événement `shotFired` ne dit pas avec quoi la mascotte tire : avec le pic à frites, son tir est une fourchette lancée.
+// The `shotFired` event does not say what the mascot shoots with: with the fry fork, its shot is a thrown fork.
 const withForksThrown = (events: GameEvent[], upgrades: GameState["upgrades"]): SceneEvent[] => {
   if (heldWeapon(upgrades) !== "picAFrites") {
     return events;
@@ -349,11 +349,11 @@ const sheddingsOf = (previous: GameState, current: GameState): Effect[] => {
     .map(({ position }) => ({ type: "shedding", position, age: 0 }));
 };
 
-// Un brocoli change aussi de sorte, à chaque fleuron lancé, sans perdre de feuilles.
+// A broccoli also changes kind, at each floret thrown, without losing leaves.
 const hasShed = (previous: EnemyKind | undefined, current: EnemyKind): boolean =>
   previous !== undefined && ENEMIES[previous].shedding?.into === current;
 
-// Une explosion laisse une grande flaque de sauce. Son numéro négatif ne croise pas ceux des tirs.
+// An explosion leaves a large sauce puddle. Its negative number does not clash with those of the shots.
 const blastStainsOf = (events: GameEvent[], tick: number): Stain[] =>
   events.flatMap((event) =>
     event.type === "explosion" ? [{ id: -tick, position: event.position, splat: "ketchup", size: 4 }] : [],
@@ -364,7 +364,7 @@ const nextMascotLook = ({ game: previous, mascot }: Scene, game: GameState, even
   const hasShot = events.some((event) => event.type === "shotFired" && event.shooter === "player");
   const lookedAt = input.shootAt ?? game.player.position;
   const from = input.shootAt === null ? previous.player.position : game.player.position;
-  // La jauge ne baisse que quand la mascotte sprinte.
+  // The meter only drops when the mascot sprints.
   const isRunning = !game.isOver && game.player.sprintGauge < previous.player.sprintGauge;
 
   return {
@@ -388,8 +388,8 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
       const previous = scene.enemyLooks[id];
       const look: EnemyLook = {
         hurtTicks: hitIds.has(id) ? ENEMY_HURT_TICKS : countDown(previous?.hurtTicks ?? 0),
-        // À la fin de la partie, les légumes sautillent sur place.
-        // Les jambes d'un légume ne courent pas pendant qu'il saute.
+        // At the end of the game, the vegetables hop in place.
+        // A vegetable's legs do not run while it jumps.
         isWalking: game.isOver || (!isJumping(enemy) && isElsewhere(previousPositions.get(id) ?? position, position)),
         facing: facingFrom(position, game.player.position, previous?.facing ?? 1),
       };
@@ -401,13 +401,13 @@ const nextEnemyLooks = (scene: Scene, game: GameState, events: GameEvent[]): Rec
 
 const nearestEnemyPosition = ({ player, enemies }: GameState): Point | null => {
   const distanceTo = (enemy: Enemy) => distanceBetween(enemy.position, player.position);
-  // Un légume en l'air ne peut pas être touché : le tir automatique vise au sol.
+  // A vegetable in the air cannot be hit: auto shooting aims at the ground.
   const [nearest] = enemies.filter((enemy) => !isAirborne(enemy)).sort((one, other) => distanceTo(one) - distanceTo(other));
 
   return nearest?.position ?? null;
 };
 
-// Une arme prête ne suffit pas : le tireur doit aussi pouvoir ouvrir une salve vers la mascotte.
+// A ready weapon is not enough: the shooter must also be able to open a volley toward the mascot.
 const isAboutToShoot = ({ kind, position, gunCooldownTicks }: Enemy, player: Point): boolean => {
   const { gun } = ENEMIES[kind];
 
@@ -422,7 +422,7 @@ const countDown = (ticks: number): number => Math.max(0, ticks - 1);
 
 const isElsewhere = (from: Point, to: Point): boolean => from.x !== to.x || from.y !== to.y;
 
-// Quand le point visé est à la verticale de l'écran, le personnage reste tourné comme avant.
+// When the aimed point is straight up or down on screen, the character stays turned as before.
 const facingFrom = (from: Point, to: Point, previous: Facing): Facing => {
   const offset = toView(to).x - toView(from).x;
   if (Math.abs(offset) < 1) {

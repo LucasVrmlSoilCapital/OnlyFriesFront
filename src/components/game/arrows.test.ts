@@ -18,7 +18,7 @@ describe("the arrows to the enemies out of view", () => {
   });
 
   test("an enemy far to the left of the screen has an arrow on the left edge, pointing left", () => {
-    // Sur la carte, la gauche de l'écran est la direction (-1, 1).
+    // On the map, the left of the screen is the direction (-1, 1).
     const [arrow] = arrowsFor(enemyAt("carrot", { x: 100, y: 1900 }));
 
     expect(arrow.x).toBeCloseTo(ARROW_INSET);

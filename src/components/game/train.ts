@@ -1,22 +1,22 @@
 import { TICKS_PER_SECOND } from "../../game";
 
-// Le train passe derrière la friterie, sur une voie le long de l'axe y de la carte. C'est du décor : les règles
-// l'ignorent. Sa place ne dépend que de l'image en cours.
+// The train passes behind the friterie, on a track along the map's y axis. It is scenery: the rules
+// ignore it. Its place only depends on the current frame.
 
-/** La longueur du convoi, en unités de la carte. */
+/** The length of the train, in map units. */
 export const TRAIN_LENGTH = 780;
 
-// Une image par tick.
+// One frame per tick.
 const PERIOD_FRAMES = 30 * TICKS_PER_SECOND;
 const FIRST_PASSAGE_FRAME = 4 * TICKS_PER_SECOND;
 const SPEED = 9;
-// La voie, d'un bout à l'autre de ce que la caméra peut voir.
+// The track, from one end to the other of what the camera can see.
 const ENTRY_Y = 2900;
 const EXIT_Y = -1100;
-// La locomotive siffle en approchant de la friterie.
+// The locomotive whistles when nearing the friterie.
 const WHISTLE_Y = 1700;
 
-/** La place de l'avant du train sur la voie, ou rien quand aucun train ne passe. */
+/** The place of the front of the train on the track, or nothing when no train is passing. */
 export const trainHeadAt = (frame: number): number | null => {
   if (frame < FIRST_PASSAGE_FRAME) {
     return null;

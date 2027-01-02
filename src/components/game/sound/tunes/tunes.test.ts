@@ -7,7 +7,7 @@ import { Arrangement, CHORDS, Tune } from "./tune";
 const NOTE_NAMES_FROM_A = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#"];
 const C_MAJOR = ["C", "D", "E", "F", "G", "A", "B"];
 const G_MAJOR = ["G", "A", "B", "C", "D", "E", "F#"];
-// Les gammes mineures avec leurs notes tendues en plus : la septième haussée, la seconde abaissée et le triton.
+// Minor scales with their tense notes added: the raised seventh, the lowered second and the tritone.
 const D_MINOR = ["D", "E", "F", "G", "A", "A#", "C", "C#", "D#", "G#"];
 const G_MINOR = ["G", "A", "A#", "C", "D", "D#", "F", "F#", "G#", "C#"];
 
@@ -33,15 +33,15 @@ const loopSeconds = ({ bars, stepSeconds }: Tune) => bars.reduce((steps, { melod
 
 const semitonesBetween = (fromHertz: number, toHertz: number) => Math.abs(Math.round(12 * Math.log2(toHertz / fromHertz)));
 
-/** L'alarme d'un air : ses premières mesures, celles qui ont leur propre arrangement. */
+/** A tune's alarm: its first bars, those with their own arrangement. */
 const alarmOf = ({ bars }: Tune) => bars.filter(({ arrangement }) => arrangement !== undefined);
 
-/** Le thème d'un air : ses mesures sans arrangement propre. */
+/** A tune's theme: its bars without their own arrangement. */
 const themeOf = ({ bars }: Tune) => bars.filter(({ arrangement }) => arrangement === undefined);
 
 const noteNamesOf = (bars: Tune["bars"]) => notesOf(bars).map(noteNameOf);
 
-/** La hauteur en hertz de chaque note de basse d'un air. */
+/** The pitch in hertz of each bass note of a tune. */
 const bassPitchesOf = (tune: Tune) =>
   tune.bars.flatMap((bar) => {
     const { bass, bassInstrument } = bar.arrangement ?? tune.arrangement;

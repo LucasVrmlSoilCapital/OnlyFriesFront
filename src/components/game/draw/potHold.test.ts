@@ -1,9 +1,9 @@
 import { potHoldAt } from "./potHold";
 
-// Le repère de la mascotte tournée vers la droite : son dos est à gauche, l'épaule du pot à droite, en x = 184.
+// The frame of the mascot facing right: its back is on the left, the pot shoulder on the right, at x = 184.
 const SHOULDER_X = 184;
 const SHOULDER_Y = 240;
-// Ce que la main avance vers le point visé, et la part qui en reste en hauteur.
+// How far the hand moves toward the aimed point, and the share of it left in height.
 const AIMING_REACH = 46;
 const REACH_FLATTENING = 0.7;
 
@@ -44,10 +44,10 @@ describe("how Bintje holds her pot", () => {
   });
 
   test("facing left and aiming up, she swings the spout to her back from below, not over the top", () => {
-    // Tournée vers la gauche, la mascotte vise en haut à gauche avec un angle au-delà de π.
+    // Facing left, the mascot aims up left with an angle beyond π.
     const { angle } = potHoldAt({ reloadProgress: 0.25, aimAngle: 1.75 * Math.PI, recoil: 0 });
 
-    // À mi-chemin du dos, le bec pointe vers le bas.
+    // Halfway to the back, the spout points down.
     expect(Math.sin(angle)).toBeGreaterThan(0);
   });
 });

@@ -9,30 +9,30 @@ import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 import { Ctx, drawLimb, drawShape, ellipse, fillShape, noise, PALETTE, polygon, roundedBox, strokeShape, withTransform, SHADOW } from "./pen";
 import { i18n } from "../../../i18n";
 
-// La couleur du trottoir autour de la place.
+// The color of the sidewalk around the square.
 const STREET_COLOR = "#B98C63";
 
-// Le contour du décor, en pixels : les personnages ont le même.
+// The outline of the scenery, in pixels: the characters have the same.
 const LINE = 2.5;
 
-// Un rayon sur la carte devient une ellipse : sa moitié horizontale, puis la moitié de celle-ci en hauteur.
+// A radius on the map becomes an ellipse: its horizontal half, then half of that in height.
 export const FLOOR_RADIUS = ISO_SCALE * Math.SQRT2;
 
 const TILES_PER_SIDE = 20;
 const CURB_HEIGHT = 18;
 const STAND = { backX: -140, frontX: -14, nearY: 1270, farY: 820, height: 150 };
-// La place de la friterie sur le dessin de la carte, store et cheminée compris.
+// The area of the friterie on the map drawing, awning and chimney included.
 const STAND_BOX = { left: -950, right: -480, top: -10, bottom: 460 };
 const CHIMNEY = { x: -90, y: 900 };
 const GARLAND_POSTS = [40, 500, 1000, 1500, 1960];
-// Le poteau du bord gauche qui tient les fanions de la friterie.
+// The left edge post that holds the friterie's bunting.
 const PENNANT_POST = { x: -30, y: 520 };
 const GARLAND_Y = -40;
 
 interface Board {
-  /** La place du panneau sur la carte, au bord de la place. */
+  /** The position of the sign on the map, at the edge of the square. */
   position: Point;
-  /** Le bord arrière qu'il suit : à gauche, le texte monte vers la droite, à droite il descend. */
+  /** The back edge it follows: on the left, the text rises to the right, on the right it goes down. */
   edge: "left" | "right";
   width: number;
   fill: string;
@@ -42,7 +42,7 @@ interface Board {
   fontSize: number;
   firstLineY: number;
   lineHeight: number;
-  /** La dernière ligne barrée : la maison ne sert pas de salade. */
+  /** The last line struck through: the house serves no salad. */
   strikesLastLine?: boolean;
 }
 
@@ -59,7 +59,7 @@ const MENU_BOARD: Board = {
   strikesLastLine: true,
 };
 
-// Les autres panneaux ont trois lignes sur la même hauteur.
+// The other signs have three lines in the same height.
 const JOKE_BOARD = { width: 170, fontSize: 18, firstLineY: -116, lineHeight: 24 };
 
 const BOARDS: Board[] = [
@@ -67,13 +67,13 @@ const BOARDS: Board[] = [
   { ...JOKE_BOARD, position: { x: -30, y: 1540 }, edge: "left", fill: PALETTE.block, ink: PALETTE.ink, textKey: "game.signs.vegetableOfTheDayBoard" },
   { ...JOKE_BOARD, position: { x: 1350, y: -30 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ketchup, textKey: "game.signs.noVitaminsBoard" },
   { ...JOKE_BOARD, width: 186, position: { x: -30, y: 260 }, edge: "left", fill: "#3E4A41", ink: PALETTE.paper, textKey: "game.signs.fiveADayBoard" },
-  // Au bord de la bande de couvert, assez loin de la place pour ne pas la recouvrir.
+  // At the edge of the cover crop strip, far enough from the square not to cover it.
   { ...JOKE_BOARD, position: { x: 870, y: 2250 }, edge: "right", fill: PALETTE.paper, ink: PALETTE.ink, textKey: "game.signs.livingSoilBoard", firstLineY: -105, lineHeight: 30 },
   { ...JOKE_BOARD, position: { x: 330, y: -30 }, edge: "right", fill: PALETTE.block, ink: PALETTE.ink, textKey: "game.signs.saladBoard" },
 ];
 
-// La place de chaque décor autour de son pied, et la durée au bout de laquelle son mouvement se répète,
-// en ticks : zéro pour un décor qui ne bouge pas.
+// The area of each prop around its foot, and the time after which its movement repeats,
+// in ticks: zero for a prop that does not move.
 const PROP_PICTURES: Record<Prop["kind"], { box: SpriteBox; loopTicks: number }> = {
   barrel: { box: { left: -60, right: 70, top: -100, bottom: 40 }, loopTicks: 0 },
   table: { box: { left: -75, right: 80, top: -100, bottom: 45 }, loopTicks: 40 },
@@ -86,14 +86,14 @@ const PROP_TICKS_PER_POSE = 2;
 const COBBLE = { width: 44, rowHeight: 23 };
 const HOUSE_COLORS = ["#C8664A", "#E9C9A0", "#D99A4E", "#9DB39A", "#8FAEBB", "#B9785C"];
 
-/** Tout ce qui ne bouge jamais : dessiné une seule fois, une partie après l'autre. */
+/** Everything that never moves: drawn only once, one game after another. */
 export const backdropParts = (): ((ctx: Ctx) => void)[] => [drawStreet, drawHouses, drawRailway, drawFields, drawSquare, drawFence, drawStreetItems];
 
-/** Ce qui est redessiné à chaque image, derrière les personnages. */
+/** What is redrawn every frame, behind the characters. */
 export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => {
-  // Le train d'abord : la friterie le cache en partie.
+  // The train first: the friterie partly hides it.
   drawTrain(ctx, spriteCache, frame);
-  // La friterie et les panneaux ne bougent pas : une image de chacun est gardée.
+  // The friterie and the signs do not move: one image of each is kept.
   spriteCache.draw(ctx, keptStand(), { x: 0, y: 0, isMirrored: false });
   drawGarland(ctx, frame);
   drawPennants(ctx, frame);
@@ -101,11 +101,11 @@ export const drawLiveDecor = (ctx: Ctx, spriteCache: SpriteCache, frame: number)
   BOARDS.forEach((board) => drawKeptBoard(ctx, spriteCache, board));
 };
 
-/** Un décor de la place, qui arrête la mascotte, les légumes et les tirs. */
+/** A prop on the square, which stops the mascot, the vegetables and the shots. */
 export const drawProp = (ctx: Ctx, spriteCache: SpriteCache, prop: Prop, frame: number) =>
   spriteCache.draw(ctx, keptProp(prop, frame), { ...toView(prop.position), isMirrored: false });
 
-/** La friterie, les panneaux et les décors de la place dans chacune de leurs poses, pour les tracer d'avance. */
+/** The friterie, the signs and the props of the square in each of their poses, to draw them ahead of time. */
 export const sceneryDrawings = (): KeptDrawing[] => [keptStand(), ...BOARDS.map(keptBoard), ...MAP.props.flatMap(propPosesOf)];
 
 const keptProp = ({ kind, position, radius }: Prop, frame: number): KeptDrawing => {
@@ -150,7 +150,7 @@ const keptBoard = (board: Board): KeptDrawing => {
   return { key: board.textKey, box: boardBox(board), paint: (ctx) => drawBoard(ctx, atOrigin) };
 };
 
-// Le panneau penche avec son bord : sa droite monte ou descend de la moitié de sa largeur.
+// The sign tilts with its edge: its right side rises or drops by half its width.
 const boardBox = ({ width, edge }: Board): SpriteBox => {
   const rise = width / 2;
 
@@ -167,13 +167,13 @@ const drawStreet = (ctx: Ctx) => {
   }
 };
 
-// Des rangées de maisons à pignons : à gauche au-delà de la voie ferrée, à droite derrière la clôture.
+// Rows of gabled houses: on the left beyond the railway, on the right behind the fence.
 const drawHouses = (ctx: Ctx) => {
   for (let index = 0; index < 22; index++) {
     const fromY = -1000 + index * 170;
     drawHouse(ctx, index, (along, height) => viewPointAt(-640, fromY + along, height));
   }
-  // La rangée de droite s'arrête avant la voie.
+  // The right row stops before the track.
   for (let index = 0; index < 16; index++) {
     const fromX = -180 + index * 180;
     drawHouse(ctx, index + 4, (along, height) => viewPointAt(fromX + along, -270, height));
@@ -181,7 +181,7 @@ const drawHouses = (ctx: Ctx) => {
 };
 
 const drawSquare = (ctx: Ctx) => {
-  // La bordure : l'épaisseur de la place sur ses deux bords de devant.
+  // The border: the thickness of the square on its two front edges.
   const nearLeft = viewPointAt(0, MAP.height);
   const near = viewPointAt(MAP.width, MAP.height);
   const nearRight = viewPointAt(MAP.width, 0);
@@ -201,7 +201,7 @@ const drawSquare = (ctx: Ctx) => {
   strokeShape(ctx, flatQuad(0, MAP.width, 0, MAP.height), LINE + 1);
 };
 
-// La clôture blanche du bord arrière droit.
+// The white fence of the back right edge.
 const drawFence = (ctx: Ctx) => {
   [18, 42].forEach((height) => drawShape(ctx, wallAlongX(-18, 0, MAP.width, height, height + 7), PALETTE.paper, LINE));
   for (let x = 12; x < MAP.width; x += 42) {
@@ -217,7 +217,7 @@ const drawStand = (ctx: Ctx) => {
   drawShape(ctx, flatQuad(backX, frontX, farY, nearY, height), "#C9A56B", LINE);
   drawShape(ctx, wallAlongY(frontX, farY, nearY, 0, 26), PALETTE.ketchup, LINE);
 
-  // Le guichet, ses pots de sauce et le friteur.
+  // The serving window, its sauce pots and the fry cook.
   drawShape(ctx, wallAlongY(frontX, farY + 70, nearY - 70, 58, 116), "#4A2A18", LINE);
   drawCook(ctx);
   drawShape(ctx, wallAlongY(frontX + 16, farY + 56, nearY - 56, 50, 60), PALETTE.wood, LINE);
@@ -232,7 +232,7 @@ const drawStand = (ctx: Ctx) => {
   drawShape(ctx, wallAlongY(CHIMNEY.x, CHIMNEY.y - 30, CHIMNEY.y + 30, height, height + 52), PALETTE.steel, LINE);
 };
 
-// Des sacs de patates, des caisses et des cônes sur le trottoir des deux bords de devant.
+// Potato sacks, crates and cones on the sidewalk of the two front edges.
 const drawStreetItems = (ctx: Ctx) => {
   [
     { x: 420, y: 2110, size: 1 },
@@ -311,7 +311,7 @@ const drawGarland = (ctx: Ctx, frame: number) => {
   });
 };
 
-// Les fanions entre le toit de la friterie et un poteau du bord gauche.
+// The bunting between the friterie roof and a post on the left edge.
 const drawPennants = (ctx: Ctx, frame: number) => {
   const start = viewPointAt(STAND.frontX, STAND.farY, STAND.height + 62);
   const end = viewPointAt(PENNANT_POST.x, PENNANT_POST.y, 112);
@@ -377,7 +377,7 @@ const drawSauceBarrel = (ctx: Ctx, width: number, sauce: "ketchup" | "mayo") => 
   });
   drawShape(ctx, ellipse(0, -height, width, depth), PALETTE.steel, LINE);
   drawShape(ctx, ellipse(0, -height, width - 7, depth - 4), color, LINE);
-  // Une coulure de sauce par-dessus le bord.
+  // A drip of sauce over the edge.
   drawShape(ctx, new Path2D(`M${-width * 0.6} ${-height + 12}q6 2 8 16q4 8 9 0q0 -14 8 -12q4 -6 -2 -9z`), color, LINE);
 
   drawShape(ctx, roundedBox(-width * 0.72, -height / 2 - 3, width * 1.44, 22, 6), PALETTE.paper, LINE);
@@ -408,20 +408,20 @@ const drawTable = (ctx: Ctx, width: number, frame: number) => {
   );
   strokeShape(ctx, cloth, LINE);
 
-  // Un cornet oublié et deux gobelets.
+  // A forgotten fry cone and two cups.
   [-14, -4, 6].forEach((x, index) => {
     drawShape(ctx, roundedBox(x - 5, top - 42 + (index % 2) * 6, 9, 24, 3), PALETTE.fry, LINE);
   });
   drawShape(ctx, polygon([{ x: -22, y: top - 24 }, { x: 16, y: top - 24 }, { x: -3, y: top + 4 }]), PALETTE.cone, LINE);
   [-34, 30].forEach((x) => {
     drawShape(ctx, polygon([{ x: x - 9, y: top - 20 }, { x: x + 9, y: top - 20 }, { x: x + 6, y: top + 6 }, { x: x - 6, y: top + 6 }]), PALETTE.ketchup, LINE);
-    // Les bulles montent de 16 pixels une fois par boucle de la table.
+    // The bubbles rise 16 pixels once per table loop.
     const bubble = ((frame * 16) / PROP_PICTURES.table.loopTicks + x) % 16;
     fillShape(ctx, ellipse(x, top - 22 - bubble, 2), PALETTE.paper);
   });
 };
 
-// Un tas de trois sacs, deux au sol et un par-dessus.
+// A pile of three sacks, two on the ground and one on top.
 const drawSackPile = (ctx: Ctx, width: number) => {
   const size = width / 52;
   drawPlainSack(ctx, -width * 0.45, -20 * size, size * 0.8);
@@ -429,7 +429,7 @@ const drawSackPile = (ctx: Ctx, width: number) => {
   drawSack(ctx, 0, -40 * size, size * 0.85);
 };
 
-// Des casiers de bouteilles de sauce empilés.
+// Stacked crates of sauce bottles.
 const drawCrateStack = (ctx: Ctx, width: number) => {
   withTransform(
     ctx,
@@ -442,7 +442,7 @@ const drawCrateStack = (ctx: Ctx, width: number) => {
   );
 };
 
-// Une fontaine à ketchup : un bassin de pierre, une vasque au milieu et des jets qui retombent.
+// A ketchup fountain: a stone basin, a bowl in the middle and jets falling back.
 const drawSauceFountain = (ctx: Ctx, width: number, frame: number) => {
   const depth = width / 2;
   const rim = -24;
@@ -450,7 +450,7 @@ const drawSauceFountain = (ctx: Ctx, width: number, frame: number) => {
   drawShape(ctx, ellipse(0, rim, width, depth), PALETTE.paper, LINE);
   drawShape(ctx, ellipse(0, rim, width - 10, depth - 6), PALETTE.ketchup, LINE);
   [0, 1].forEach((ripple) => {
-    // Deux ronds décalés d'une boucle de la fontaine : au bout d'une boucle, l'un a pris la place de l'autre.
+    // Two rings offset by one fountain loop: after one loop, one has taken the place of the other.
     const { loopTicks } = PROP_PICTURES.fountain;
     const age = ((frame + ripple * loopTicks) % (2 * loopTicks)) / (2 * loopTicks);
     strokeShape(ctx, ellipse(0, rim, 16 + age * (width - 30), 8 + age * (depth - 16)), 2, PALETTE.ketchupLight);
@@ -460,7 +460,7 @@ const drawSauceFountain = (ctx: Ctx, width: number, frame: number) => {
   drawShape(ctx, ellipse(0, rim - 58, 30, 12), PALETTE.paper, LINE);
   drawShape(ctx, ellipse(0, rim - 60, 23, 8), PALETTE.ketchup, LINE);
 
-  // Un aller-retour par boucle de la fontaine.
+  // One round trip per fountain loop.
   const spurt = 30 + Math.sin((frame * 2 * Math.PI) / PROP_PICTURES.fountain.loopTicks) * 6;
   [-1, 1].forEach((side) => {
     const jet = new Path2D(`M0 ${rim - 64}Q${side * 26} ${rim - 64 - spurt} ${side * 46} ${rim - 6}`);
@@ -515,7 +515,7 @@ const drawTileColumn = (ctx: Ctx, column: number) => {
   }
 };
 
-// Une rosace de pavés au milieu de la place, discrète sous les personnages.
+// A rosette of paving stones in the middle of the square, discreet under the characters.
 const drawFloorEmblem = (ctx: Ctx) => {
   const center = viewPointAt(MAP.width / 2, MAP.height / 2);
   const wedges = 16;
@@ -542,7 +542,7 @@ const drawFloorEmblem = (ctx: Ctx) => {
   );
 };
 
-// La tête d'un friteur à moustache derrière son guichet.
+// The head of a mustached fry cook behind the serving window.
 const drawCook = (ctx: Ctx) => {
   const head = viewPointAt(STAND.frontX, STAND.farY + 270, 80);
   drawShape(ctx, ellipse(head.x, head.y, 17, 19), "#F0C08C", LINE);
@@ -581,7 +581,7 @@ const drawSign = (ctx: Ctx) => {
     ctx,
     () => {
       ctx.translate(start.x, start.y);
-      // Le texte suit le mur : il monte vers la droite.
+      // The text follows the wall: it rises to the right.
       ctx.transform(1, -0.5, 0, 1, 0, 0);
     },
     () => {
@@ -616,7 +616,7 @@ const drawSack = (ctx: Ctx, x: number, y: number, size: number) => {
   );
 };
 
-// Sans inscription : dans un tas, seul le sac du dessus se lit.
+// No inscription: in a pile, only the top sack can be read.
 const drawPlainSack = (ctx: Ctx, x: number, y: number, size: number) => {
   withTransform(
     ctx,

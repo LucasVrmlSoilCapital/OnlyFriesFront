@@ -11,32 +11,32 @@ export interface BossLife {
   maxHealth: number;
 }
 
-/** Les chiffres d'une partie affichés autour du dessin. */
+/** The figures of a game shown around the drawing. */
 export interface GameStats {
   vitamins: number;
   score: number;
   wave: number;
   burgers: number;
-  /** Les tirs qui restent dans le pot de ketchup. */
+  /** The shots left in the ketchup pot. */
   shotsLeft: number;
-  /** L'avancée du rechargement du pot, `null` quand le pot ne se recharge pas. */
+  /** The progress of the pot's reload, `null` when the pot is not reloading. */
   reloadPercent: number | null;
   boosts: ActiveBoost[];
-  /** Les boss au combat, dans leur ordre d'arrivée. */
+  /** The fighting bosses, in their order of arrival. */
   bosses: BossLife[];
   upgrades: GameState["upgrades"];
-  /** Les secondes avant le retour du cornichon usé, zéro quand aucun retour ne court. */
+  /** The seconds before the worn gherkin returns, zero when no return is running. */
   pickleReturnSeconds: number;
   isAutoShootingOn: boolean;
-  /** Ce qu'il reste de la jauge de sprint. */
+  /** What is left of the sprint meter. */
   sprintPercent: number;
 }
 
-// La jauge avance par paliers : l'écran autour du dessin n'est pas refait à chaque tick.
+// The meter moves in steps: the screen around the drawing is not rebuilt at each tick.
 const SPRINT_PERCENT_STEP = 5;
 const RELOAD_PERCENT_STEP = 10;
 
-/** La part du rechargement du pot déjà faite, de 0 à 1, `null` quand le pot ne se recharge pas. */
+/** The share of the pot's reload already done, from 0 to 1, `null` when the pot is not reloading. */
 export const reloadProgressOf = ({ player, upgrades }: Pick<GameState, "player" | "upgrades">): number | null => {
   if (player.reloadTicksLeft === 0) {
     return null;
@@ -47,7 +47,7 @@ export const reloadProgressOf = ({ player, upgrades }: Pick<GameState, "player" 
   return (reloadTicks - player.reloadTicksLeft) / reloadTicks;
 };
 
-/** `isAutoShootingOn` vient des commandes : les règles ignorent qui vise. */
+/** `isAutoShootingOn` comes from the controls: the rules do not know who aims. */
 export const statsOf = (
   { player, cholesterolScore, waveNumber, boostTicks, enemies, upgrades }: GameState,
   isAutoShootingOn = false,
@@ -72,13 +72,13 @@ const reloadPercentOf = (game: Pick<GameState, "player" | "upgrades">): number |
   return reloadProgress === null ? null : steppedPercentOf(reloadProgress, 1, RELOAD_PERCENT_STEP);
 };
 
-// Arrondi au palier du dessus.
+// Rounded up to the next step.
 const steppedPercentOf = (part: number, whole: number, step: number): number => Math.ceil((100 * part) / whole / step) * step;
 
 const bossLivesOf = (enemies: GameState["enemies"]): BossLife[] =>
   enemies
     .filter((enemy) => ENEMIES[enemy.kind].isBoss)
-    // Le type d'un légume dont le réglage dit qu'il est un boss.
+    // The type of a vegetable whose setting says it is a boss.
     .map(({ kind, health, maxHealth }) => ({ kind: kind as BossKind, health, maxHealth }));
 
 const activeBoostsOf = (boostTicks: GameState["boostTicks"]): ActiveBoost[] =>

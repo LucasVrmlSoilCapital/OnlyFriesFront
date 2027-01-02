@@ -75,10 +75,10 @@ export const PALETTE = {
   ribbonTail: "#A8240F",
 };
 
-/** L'ombre au sol : de l'encre très transparente. */
+/** The ground shadow: very transparent ink. */
 export const SHADOW = "rgba(52, 25, 10, 0.2)";
 
-/** L'épaisseur du contour, dans les unités d'un personnage : la même que sur les dessins de la mascotte. */
+/** The outline thickness, in a character's units: the same as on the mascot drawings. */
 export const OUTLINE = 7;
 
 export const fillShape = (ctx: Ctx, path: Path2D, fill: string) => {
@@ -94,19 +94,19 @@ export const strokeShape = (ctx: Ctx, path: Path2D, width = OUTLINE, color: stri
   ctx.stroke(path);
 };
 
-/** Un aplat de couleur et son contour. */
+/** A color fill and its outline. */
 export const drawShape = (ctx: Ctx, path: Path2D, fill: string, width = OUTLINE) => {
   fillShape(ctx, path, fill);
   strokeShape(ctx, path, width);
 };
 
-/** Un bras, une jambe : un trait épais de couleur avec un contour. */
+/** An arm, a leg: a thick colored line with an outline. */
 export const drawLimb = (ctx: Ctx, path: Path2D, color: string, thickness: number, outline = OUTLINE) => {
   strokeShape(ctx, path, thickness + 2 * outline);
   strokeShape(ctx, path, thickness, color);
 };
 
-/** Plusieurs formes qui se chevauchent et partagent un seul contour. */
+/** Several overlapping shapes sharing a single outline. */
 export const drawBlob = (ctx: Ctx, paths: Path2D[], fill: string, width = OUTLINE) => {
   paths.forEach((path) => strokeShape(ctx, path, 2 * width));
   paths.forEach((path) => fillShape(ctx, path, fill));
@@ -150,7 +150,7 @@ export const star = (x: number, y: number, radius: number, turn = 0): Path2D => 
   return polygon(points);
 };
 
-/** Dessine avec une transformation, puis la retire. */
+/** Draws with a transform, then removes it. */
 export const withTransform = (ctx: Ctx, apply: () => void, draw: () => void) => {
   ctx.save();
   apply();
@@ -158,7 +158,7 @@ export const withTransform = (ctx: Ctx, apply: () => void, draw: () => void) => 
   ctx.restore();
 };
 
-/** Un nombre entre 0 et 1, toujours le même pour les mêmes entrées : pour les détails qui ne doivent pas scintiller. */
+/** A number between 0 and 1, always the same for the same inputs: for details that must not flicker. */
 export const noise = (first: number, second = 0): number => {
   const value = Math.sin(first * 127.1 + second * 311.7) * 43758.5453;
 

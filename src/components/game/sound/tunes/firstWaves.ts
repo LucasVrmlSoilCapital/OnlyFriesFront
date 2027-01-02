@@ -2,7 +2,7 @@ import { STRUM } from "./arrangements";
 import { A4, A5, B4, B5, C5, D4, D5, E4, E5, FS4, FS5, G4, G5, REST } from "./notes";
 import { Tune } from "./tune";
 
-/** Un air de country original, la mélodie pincée comme un banjo, à 107 temps par minute. */
+/** An original country tune, the melody plucked like a banjo, at 107 beats per minute. */
 export const FIRST_WAVES_TUNE: Tune = {
   stepSeconds: 0.14,
   arrangement: STRUM,

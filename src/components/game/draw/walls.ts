@@ -1,8 +1,8 @@
-// Les pans d'un volume posé sur la carte.
+// The sides of a volume set on the map.
 import { toView } from "../projection";
 import { polygon } from "./pen";
 
-/** Un rectangle de la carte, à `height` pixels au-dessus du sol. */
+/** A rectangle of the map, `height` pixels above the ground. */
 export const flatQuad = (fromX: number, toX: number, fromY: number, toY: number, height = 0) =>
   polygon([
     toView({ x: fromX, y: fromY }, height),
@@ -11,10 +11,10 @@ export const flatQuad = (fromX: number, toX: number, fromY: number, toY: number,
     toView({ x: fromX, y: toY }, height),
   ]);
 
-/** Un pan de mur le long de l'axe x de la carte : il regarde vers le bas à gauche. */
+/** A wall side along the map's x axis: it faces down left. */
 export const wallAlongX = (y: number, fromX: number, toX: number, bottom: number, top: number) =>
   polygon([toView({ x: fromX, y }, bottom), toView({ x: toX, y }, bottom), toView({ x: toX, y }, top), toView({ x: fromX, y }, top)]);
 
-/** Un pan de mur le long de l'axe y de la carte : il regarde vers le bas à droite. */
+/** A wall side along the map's y axis: it faces down right. */
 export const wallAlongY = (x: number, fromY: number, toY: number, bottom: number, top: number) =>
   polygon([toView({ x, y: fromY }, bottom), toView({ x, y: toY }, bottom), toView({ x, y: toY }, top), toView({ x, y: fromY }, top)]);

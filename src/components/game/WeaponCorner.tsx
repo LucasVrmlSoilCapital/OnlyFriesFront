@@ -4,7 +4,7 @@ import { HeldFricadelle } from "./HeldFricadelle";
 import { Magazine } from "./Magazine";
 import { GameStats } from "./stats";
 
-/** Au coin de la place, ce avec quoi la mascotte tire : son pot et ce qu'il reste dedans, ou sa fricadelle. */
+/** In the corner of the square, what the mascot shoots with: its pot and what is left in it, or its Fricadelle. */
 export const WeaponCorner: React.FC<Pick<GameStats, "shotsLeft" | "reloadPercent" | "upgrades">> = ({ shotsLeft, reloadPercent, upgrades }) => {
   const weapon = heldWeapon(upgrades);
   if (weapon === "fricadelle") {

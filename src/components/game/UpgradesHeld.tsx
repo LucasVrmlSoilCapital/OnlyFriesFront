@@ -4,7 +4,7 @@ import { GameStats } from "./stats";
 import { heldUpgradeSummary, upgradeName } from "./upgradeTexts";
 import { useTranslation } from "react-i18next";
 
-/** Les améliorations de la partie, sur la place : l'en-tête garde sa hauteur. */
+/** The upgrades of the game, on the square: the header keeps its height. */
 export const UpgradesHeld: React.FC<Pick<GameStats, "upgrades" | "pickleReturnSeconds">> = ({ upgrades, pickleReturnSeconds }) => {
   const { t } = useTranslation();
   const heldKinds = UPGRADE_KINDS.filter((kind) => upgrades[kind] > 0);

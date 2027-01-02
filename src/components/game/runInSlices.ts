@@ -1,10 +1,10 @@
 import { nextPaint } from "./nextPaint";
 
-// Au bout de cette durée, la tranche rend la main : le navigateur peint et répond aux clics et aux touches. La durée
-// est courte, parce que la carte graphique trace après coup ce que la tranche a demandé.
+// After this duration, the slice yields: the browser paints and answers clicks and keys. The duration
+// is short, because the graphics card draws later what the slice asked for.
 const SLICE_MS = 8;
 
-/** Fait ces travaux l'un après l'autre, par tranches. S'arrête quand `signal` le demande. */
+/** Runs these jobs one after the other, in slices. Stops when `signal` asks. */
 export const runInSlices = async (jobs: (() => void)[], signal: AbortSignal): Promise<void> => {
   let sliceStart = performance.now();
 

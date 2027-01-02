@@ -2,7 +2,7 @@ import { installFakeCanvas } from "./fakeCanvas";
 import { Ctx } from "./pen";
 import { createSpriteCache, SpriteCache } from "./spriteCache";
 
-// Une image de 100 x 100 pixels.
+// A 100 x 100 pixel image.
 const box = { left: -50, right: 50, top: -90, bottom: 10 };
 const origin = { x: 0, y: 0, isMirrored: false };
 
@@ -50,7 +50,7 @@ describe("the pictures kept between frames", () => {
   });
 
   test("past the memory allowed, the picture unused for the longest goes first", () => {
-    // La place de deux images.
+    // Room for two images.
     const cache = createSpriteCache(1, 20_000);
     show(cache, "carrot");
     show(cache, "corn");
@@ -109,7 +109,7 @@ describe("the paints a frame can afford", () => {
   });
 
   test("a picture that stands in counts as used", () => {
-    // La place de trois images.
+    // Room for three images.
     const cache = createSpriteCache(1, 30_000);
     show(cache, "carrot step 1", "carrot");
     show(cache, "corn");

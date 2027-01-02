@@ -77,7 +77,7 @@ export const Agria: React.FC<{ className?: string }> = ({ className }) => {
         <ellipse cx="104" cy="154" rx="11" ry="7" />
         <ellipse cx="200" cy="154" rx="11" ry="7" />
       </g>
-      {/* Sourcils froncés, paupières à demi baissées et moue. */}
+      {/* Frowning eyebrows, half-lowered eyelids and a pout. */}
       <path d="M106 119l29 10M198 119l-29 10" />
       <path d="M111 138h23M170 138h23" strokeWidth="5.5" />
       <g fill={colors.ink} stroke="none">

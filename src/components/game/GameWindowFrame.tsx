@@ -6,16 +6,16 @@ import { useTranslation } from "react-i18next";
 
 interface GameWindowFrameProps {
   windowRef: React.RefObject<HTMLDivElement | null>;
-  /** Ce qui suit le titre sur sa ligne. */
+  /** What follows the title on its line. */
   besideTitle?: React.ReactNode;
-  /** Les boutons du coin en haut à droite. */
+  /** The buttons of the top right corner. */
   actions: React.ReactNode;
-  /** Le contenu du cadre, sous la ligne du titre. */
+  /** The content of the frame, under the title line. */
   children: React.ReactNode;
   onContextMenu?: React.MouseEventHandler<HTMLDivElement>;
-  /** La fenêtre se prépare sous l'indicateur de chargement : on ne la voit pas et on ne l'atteint pas. */
+  /** The window prepares under the loading indicator: it cannot be seen or reached. */
   isCovered?: boolean;
-  /** La fenêtre couvre celle du jeu, qui assombrit déjà la page. */
+  /** The window covers the game window, which already darkens the page. */
   isOverGameWindow?: boolean;
 }
 
@@ -54,7 +54,7 @@ export const GameWindowFrame: React.FC<GameWindowFrameProps> = ({ windowRef, bes
         <div data-testid="game-frame" className="relative min-h-0 flex-1 overflow-hidden rounded-block border-line border-ink bg-ink">
           {children}
         </div>
-        {/* Après le cadre : à l'ouverture, le focus va à son premier contrôle, le bouton Jouer. */}
+        {/* After the frame: on opening, the focus goes to its first control, the Play button. */}
         <div className="absolute right-tight top-tight flex gap-tight">{actions}</div>
       </div>
     </div>,

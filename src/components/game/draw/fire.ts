@@ -4,15 +4,15 @@ import { Ctx, drawShape, ellipse, fillShape, PALETTE } from "./pen";
 import { FLOOR_RADIUS } from "./scenery";
 import { KeptDrawing, SpriteBox, SpriteCache } from "./spriteCache";
 
-// La hauteur des plus grandes flammes au-dessus du sol.
+// The height of the tallest flames above the ground.
 const HIGHEST_TONGUE = 38;
 const LINE = 2;
 const FRAMES_PER_FLICKER = 8;
-// La taille de la langue du milieu et de celle du cœur, en part de la taille de la langue extérieure.
+// The size of the middle tongue and of the core one, as a share of the outer tongue size.
 const MIDDLE_SHARE = 0.68;
 const HEART_SHARE = 0.38;
 
-// La marque au sol est aussi large que le rond où le feu brûle.
+// The ground mark is as wide as the circle where the fire burns.
 const scorchOf = (radius: number, { edge, heart }: { edge: string; heart: string }) => {
   const halfWidth = radius * FLOOR_RADIUS;
   const halfHeight = halfWidth / 2;
@@ -36,7 +36,7 @@ const TRAIL_SCORCH: KeptDrawing = {
 };
 const FLAME_BOX: SpriteBox = { ...TRAIL_SCORCH.box, top: -Math.ceil(HIGHEST_TONGUE + LINE) };
 
-// Le feu du pili-pili ne brûle pas la mascotte : bleu et bas, il ne se confond pas avec celui du piment.
+// The pili-pili fire does not burn the mascot: blue and low, it is not mistaken for the chili one.
 const PILI_PILI_SCORCH: KeptDrawing = {
   key: "pili-pili scorch",
   ...scorchOf(UPGRADES.piliPili.radius, { edge: "rgba(30, 60, 150, 0.4)", heart: "rgba(90, 190, 255, 0.6)" }),
@@ -48,11 +48,11 @@ interface Tongue {
   x: number;
   y: number;
   height: number;
-  /** De combien la pointe penche sur le côté. */
+  /** How far the tip leans to the side. */
   lean: number;
 }
 
-// Les deux images entre lesquelles la flamme vacille, les langues du fond d'abord.
+// The two frames the flame flickers between, back tongues first.
 const FLAME_PICTURES: Tongue[][] = [
   [
     { x: -12, y: -2, height: 24, lean: -5 },
@@ -85,36 +85,36 @@ export const drawTrailScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: Trail
 export const drawPiliPiliScorch = (ctx: Ctx, spriteCache: SpriteCache, flame: PiliPiliFlame) =>
   drawKeptZone(ctx, spriteCache, flame, { drawing: PILI_PILI_SCORCH, opacity: 1, stretch: 1 });
 
-/** Les flammes pointues d'un feu, qui vacillent. */
+/** The pointed flames of a fire, flickering. */
 export const drawFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number) =>
   drawFlickeringFlame(ctx, spriteCache, flame, frame, { keyPrefix: "flame", box: FLAME_BOX, pictures: FLAME_PICTURES, paintTongue: paintChiliTongue });
 
-/** Les flammes rondes d'un feu du pili-pili, qui vacillent. */
+/** The round flames of a pili-pili fire, flickering. */
 export const drawPiliPiliFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: PiliPiliFlame, frame: number) =>
   drawFlickeringFlame(ctx, spriteCache, flame, frame, { keyPrefix: "pili-pili flame", box: PILI_PILI_FLAME_BOX, pictures: PILI_PILI_FLAME_PICTURES, paintTongue: paintPiliPiliTongue });
 
 interface FlameStyle {
-  /** Le début de la clé des images gardées. */
+  /** The start of the key of the kept images. */
   keyPrefix: string;
   box: SpriteBox;
-  /** Les images entre lesquelles la flamme vacille, les langues du fond d'abord. */
+  /** The images the flame flickers between, back tongues first. */
   pictures: Tongue[][];
   paintTongue: (ctx: Ctx, tongue: Tongue) => void;
 }
 
 const drawFlickeringFlame = (ctx: Ctx, spriteCache: SpriteCache, flame: GroundZone, frame: number, { keyPrefix, box, pictures, paintTongue }: FlameStyle) => {
-  // Deux feux voisins ne vacillent pas ensemble.
+  // Two neighboring fires do not flicker together.
   const pictureIndex = Math.floor((frame + flame.id * 5) / FRAMES_PER_FLICKER) % pictures.length;
   const paint = (spriteCtx: Ctx) => pictures[pictureIndex].forEach((tongue) => paintTongue(spriteCtx, tongue));
 
   drawKeptZone(ctx, spriteCache, flame, { drawing: { key: `${keyPrefix} ${pictureIndex}`, box, paint }, opacity: 1, stretch: 1 });
 };
 
-// Trois pointes l'une dans l'autre : le rouge, l'orange et le cœur jaune.
+// Three points one inside another: the red, the orange and the yellow core.
 const paintChiliTongue = (ctx: Ctx, tongue: Tongue) =>
   paintNestedTongue(ctx, tongue, chiliTonguePath, { edge: PALETTE.chiliHot, middle: PALETTE.samurai, heart: PALETTE.flame });
 
-// La même forme trois fois, de plus en plus petite.
+// The same shape three times, smaller and smaller.
 const paintNestedTongue = (
   ctx: Ctx,
   tongue: Tongue,
@@ -126,7 +126,7 @@ const paintNestedTongue = (
   fillShape(ctx, tonguePathOf(tongue, HEART_SHARE), heart);
 };
 
-// Une goutte la pointe en haut, avec un crochet sur un flanc : la silhouette d'une flamme.
+// A drop with the point up, with a hook on one side: the outline of a flame.
 const chiliTonguePath = (tongue: Tongue, share: number): Path2D => {
   const { x, y } = tongue;
   const { tall, wide, tip } = tongueSizeOf(tongue, share);
@@ -139,14 +139,14 @@ const chiliTonguePath = (tongue: Tongue, share: number): Path2D => {
   );
 };
 
-// La hauteur, la demi-largeur et la place de la pointe d'une langue réduite à la part `share`.
+// The height, half width and tip position of a tongue scaled to the share `share`.
 const tongueSizeOf = ({ x, height, lean }: Tongue, share: number) => ({ tall: height * share, wide: 9 * share, tip: x + lean * share });
 
-// Le bleu, le bleu clair et le cœur presque blanc.
+// The blue, the light blue and the almost white core.
 const paintPiliPiliTongue = (ctx: Ctx, tongue: Tongue) =>
   paintNestedTongue(ctx, tongue, piliPiliTonguePath, { edge: PALETTE.blueFlame, middle: PALETTE.blueFlameLight, heart: PALETTE.blueFlameCore });
 
-// Une goutte ventrue à la pointe en haut, sans le crochet des flammes du piment.
+// A round-bellied drop with the point up, without the hook of the chili flames.
 const piliPiliTonguePath = (tongue: Tongue, share: number): Path2D => {
   const { x, y } = tongue;
   const { tall, wide, tip } = tongueSizeOf(tongue, share);

@@ -9,46 +9,46 @@ export interface VegetablePose {
   face: EnemyFace;
   facing: 1 | -1;
   frame: number;
-  /** Décale les mouvements d'un ennemi à l'autre. */
+  /** Offsets the movements from one enemy to another. */
   seed: number;
   isWalking: boolean;
-  /** La mayonnaise colle aux pieds : les jambes traînent. */
+  /** Mayonnaise sticks to the feet: the legs drag. */
   isStuck: boolean;
-  /** La tomate blessée gonfle avant d'éclater. */
+  /** The wounded tomato swells before bursting. */
   isSwollen: boolean;
-  /** Les couches que l'oignon a perdues. */
+  /** The layers the onion has lost. */
   lostLayers: number;
-  /** Le brocoli soulève un fleuron de sa tête : il va le lancer. */
+  /** The broccoli lifts a floret off its head: it is about to throw it. */
   isThrowing: boolean;
-  /** La hauteur du légume qui saute, en pixels : son ombre reste au sol. */
+  /** The height of the jumping vegetable, in pixels: its shadow stays on the ground. */
   lift?: number;
-  /** De 0 à 1, à quel point il s'écrase, à l'élan comme à la retombée. */
+  /** From 0 to 1, how much it squashes, on the windup as on the landing. */
   squash?: number;
 }
 
 interface Vegetable {
   scale: number;
-  /** La place de son dessin autour de ses pieds, toutes poses confondues. */
+  /** The area of its drawing around its feet, all poses combined. */
   box: SpriteBox;
   shadowWidth: number;
-  /** La vitesse des jambes. */
+  /** The speed of the legs. */
   pace: number;
   draw: (ctx: Ctx, pose: VegetablePose, stride: number) => void;
 }
 
 const STUCK_PACE_FACTOR = 0.35;
-// Tous les mouvements d'un légume se répètent au bout de cette durée, en ticks : ses poses sont en nombre fini.
+// All movements of a vegetable repeat after this time, in ticks: its poses are finite in number.
 const LOOP_TICKS = 60;
-// Une pose gardée sert deux ticks : les légumes s'animent à trente poses par seconde.
+// A kept pose serves two ticks: vegetables animate at thirty poses per second.
 const TICKS_PER_POSE = 2;
-// Les cycles des vapeurs et des larmes sont des parts entières de la boucle : sinon ils sauteraient quand elle recommence.
+// The cycles of steam and tears are whole shares of the loop: otherwise they would jump when it restarts.
 const CHILI_STEAM_CYCLE = LOOP_TICKS / 2;
 const TEAR_FALL_CYCLE = LOOP_TICKS / 3;
 const BOSS_STEAM_CYCLE = LOOP_TICKS / 3;
-// À cette hauteur, l'ombre disparaît : un saut n'y monte pas.
+// At this height, the shadow disappears: no jump goes that high.
 const LIFT_WITHOUT_SHADOW = 500;
 
-// Les pieds d'un légume sont en (0, 0).
+// A vegetable's feet are at (0, 0).
 export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) => {
   const { scale, shadowWidth, pace, draw } = VEGETABLES[kind];
   const time = timeOf(pose);
@@ -84,11 +84,11 @@ export const drawVegetable = (ctx: Ctx, kind: EnemyKind, pose: VegetablePose) =>
   );
 };
 
-/** Comme `drawVegetable`, avec une image gardée d'une pose à l'autre : pour une foule. */
+/** Like `drawVegetable`, with an image kept from one pose to the next: for a crowd. */
 export const drawKeptVegetable = (ctx: Ctx, spriteCache: SpriteCache, kind: EnemyKind, pose: VegetablePose) =>
   spriteCache.draw(ctx, keptVegetable(kind, pose), { x: pose.x, y: pose.y, isMirrored: pose.facing === -1 });
 
-/** Les poses de la marche d'un légume, pour les tracer d'avance. */
+/** The poses of a vegetable's walk, to draw them ahead of time. */
 export const walkingVegetableDrawings = (kind: EnemyKind): KeptDrawing[] => {
   const walking: VegetablePose = { x: 0, y: 0, face: "angry", facing: 1, frame: 0, seed: 0, isWalking: true, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false };
   const frames = Array.from({ length: LOOP_TICKS / TICKS_PER_POSE }, (_, index) => index * TICKS_PER_POSE);
@@ -96,7 +96,7 @@ export const walkingVegetableDrawings = (kind: EnemyKind): KeptDrawing[] => {
   return frames.map((frame) => keptVegetable(kind, { ...walking, frame }));
 };
 
-/** La hauteur du haut du dessin d'un légume, mesurée depuis ses pieds : une marque posée là passe au-dessus de sa tête. */
+/** The height of the top of a vegetable's drawing, from its feet: a mark set there goes above its head. */
 export const headHeightOf = (kind: EnemyKind): number => -VEGETABLES[kind].box.top;
 
 const keptVegetable = (kind: EnemyKind, pose: VegetablePose): KeptDrawing => {
@@ -105,7 +105,7 @@ const keptVegetable = (kind: EnemyKind, pose: VegetablePose): KeptDrawing => {
   const poseTime = time - (time % TICKS_PER_POSE);
   const appearance = [kind, face, isWalking, isStuck, isSwollen, lostLayers, isThrowing].join(" ");
   const key = `${appearance} ${poseTime}`;
-  // Le dessin tourné vers la gauche est le miroir de l'autre : une seule image sert aux deux.
+  // The left facing drawing is the mirror of the other: a single image serves both.
   const paint = (spriteCtx: Ctx) => drawVegetable(spriteCtx, kind, { ...pose, x: 0, y: 0, facing: 1, frame: poseTime, seed: 0 });
 
   return { key, standInGroup: appearance, box: VEGETABLES[kind].box, paint };
@@ -113,14 +113,14 @@ const keptVegetable = (kind: EnemyKind, pose: VegetablePose): KeptDrawing => {
 
 const timeOf = ({ frame, seed }: VegetablePose): number => frame + seed * 17;
 
-/** La vitesse la plus proche de `speed`, en radians par tick, qui fait un nombre entier de tours par boucle. */
+/** The speed closest to `speed`, in radians per tick, that makes a whole number of turns per loop. */
 const loopingSpeed = (speed: number): number => {
   const turns = Math.max(1, Math.round((speed * LOOP_TICKS) / (2 * Math.PI)));
 
   return (turns * 2 * Math.PI) / LOOP_TICKS;
 };
 
-/** Le sinus d'un mouvement qui se répète avec la boucle. */
+/** The sine of a movement that repeats with the loop. */
 const loopingSine = (time: number, speed: number): number => Math.sin(time * loopingSpeed(speed));
 
 const drawVegetableLegs = (ctx: Ctx, stride: number) => {
@@ -137,17 +137,17 @@ const drawFist = (ctx: Ctx, arm: string, hand: { x: number; y: number }, color: 
   drawShape(ctx, ellipse(hand.x, hand.y, 19, 17), color);
 };
 
-// Les fleurons de la tête, dans l'ordre où le brocoli les lance.
+// The florets of the head, in the order the broccoli throws them.
 type BroccoliFloret = "left" | "right" | "crown";
 
 interface FloretPlace {
-  /** Ses boules : la place et le rayon de chacune. */
+  /** Its balls: the position and radius of each. */
   lumps: { x: number; y: number; radius: number }[];
-  /** La coupe qu'il laisse sur la tige. */
+  /** The cut it leaves on the stem. */
   stub: { x: number; y: number; tilt: number };
-  /** Le décalage du fleuron quand les mains le soulèvent, avant le tir. */
+  /** The shift of the floret when the hands lift it, before the shot. */
   liftOffset: { x: number; y: number };
-  /** Les mains qui le soulèvent, `-1` à gauche et `1` à droite. */
+  /** The hands lifting it, `-1` on the left and `1` on the right. */
   hands: (1 | -1)[];
 }
 
@@ -173,15 +173,15 @@ const BROCCOLI_FLORETS: Record<BroccoliFloret, FloretPlace> = {
 };
 
 const BOTH_HANDS: FloretPlace["hands"] = [-1, 1];
-// La couronne est devant les fleurons de côté.
+// The crown is in front of the side florets.
 const FLORET_DRAWING_ORDER: BroccoliFloret[] = ["left", "right", "crown"];
-// Le trognon se penche en avant quand il court.
+// The stump leans forward when running.
 const STALK_LEAN = 0.2;
 
 interface BroccoliStage {
-  /** Les fleurons qui restent, le prochain lancé en premier. */
+  /** The remaining florets, the next one thrown first. */
   florets: BroccoliFloret[];
-  /** La largeur de la tige, en part de celle du brocoli entier. */
+  /** The stem width, as a share of the whole broccoli's. */
   stemWidth: number;
 }
 
@@ -237,7 +237,7 @@ const drawStub = (ctx: Ctx, { stub: { x, y, tilt } }: FloretPlace) => {
   fillShape(ctx, ellipse(x, y, 9, 4.5, tilt), PALETTE.leafLight);
 };
 
-// Le fleuron détaché de la tête, et les mains qui le tiennent par-dessous.
+// The floret detached from the head, and the hands holding it from below.
 const drawLiftedFloret = (ctx: Ctx, place: FloretPlace) => {
   const { liftOffset, hands, stub } = place;
 
@@ -283,7 +283,7 @@ const COB = "M-60 -100Q-66 -228 0 -250Q66 -228 60 -100Q52 -48 0 -46Q-52 -48 -60 
 const drawCorn = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flap = loopingSine(pose.frame, 0.13) * 8 + stride * 10;
 
-  // La barbe du maïs, au sommet.
+  // The corn silk, at the top.
   strokeShape(ctx, new Path2D(`M-6 -246q-20 -30 -44 ${-24 + flap / 2}M2 -250q0 -36 ${18 + flap} -46M8 -244q28 -22 48 ${-8 - flap / 2}`), 14);
   strokeShape(ctx, new Path2D(`M-6 -246q-20 -30 -44 ${-24 + flap / 2}M2 -250q0 -36 ${18 + flap} -46M8 -244q28 -22 48 ${-8 - flap / 2}`), 5, PALETTE.bun);
 
@@ -308,7 +308,7 @@ const drawCorn = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 const TOMATO_LEAVES =
   "M0 -226L-18 -206L-64 -222L-44 -196L-78 -180L-30 -190L-14 -168L4 -192L30 -172L32 -196L76 -184L46 -206L62 -228L18 -208Z";
 
-// Une tomate ronde et trop mûre. Blessée, elle gonfle et se fend : ses pépins vont gicler.
+// A round, overripe tomato. Wounded, it swells and splits: its seeds are about to spurt.
 const drawTomato = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const { isSwollen } = pose;
   const swell = isSwollen ? 1.1 + loopingSine(pose.frame, 0.5) * 0.05 : 1;
@@ -317,7 +317,7 @@ const drawTomato = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   withTransform(
     ctx,
     () => {
-      // La tomate gonfle depuis sa base.
+      // The tomato swells from its base.
       ctx.translate(0, -46);
       ctx.scale(swell, swell);
       ctx.translate(0, 46);
@@ -343,13 +343,13 @@ const drawTomato = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 
 const POD = "M-8 -248Q78 -214 70 -130Q62 -62 4 -40Q-70 -56 -72 -136Q-70 -214 -8 -248Z";
 
-// Une cosse entrouverte en haut : ses petits pois regardent dehors.
+// A pod half open at the top: its peas look outside.
 const drawPeaPod = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const swing = stride * 20 + loopingSine(pose.frame, 0.15) * 6;
   const wobble = loopingSine(pose.frame, 0.17) * 4;
 
   drawShape(ctx, new Path2D(POD), PALETTE.leafLight);
-  // La fente, d'où dépassent les trois petits pois.
+  // The slit, where the three peas stick out.
   drawShape(ctx, new Path2D("M-4 -238Q44 -204 42 -168Q-2 -150 -40 -170Q-42 -208 -4 -238Z"), PALETTE.broccoli, 5);
   [
     { x: -2, y: -212 - wobble },
@@ -358,7 +358,7 @@ const drawPeaPod = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   ].forEach(({ x, y }) => drawPeaHead(ctx, x, y, 19));
   drawShape(ctx, new Path2D("M-72 -150Q-30 -176 8 -166Q50 -154 70 -170Q68 -62 4 -40Q-70 -56 -72 -150Z"), PALETTE.lettuce);
   strokeShape(ctx, new Path2D("M-54 -120q4 40 40 62"), 8, PALETTE.leafLight);
-  // La queue en tire-bouchon.
+  // The corkscrew tail.
   strokeShape(ctx, new Path2D(`M-8 -248q-4 -22 14 -28q18 -4 16 ${10 + wobble / 2}q-6 10 -14 2`), 7, PALETTE.leaf);
 
   drawVegetableFace(ctx, pose, { y: -114, spread: 25, size: 0.95 });
@@ -368,13 +368,13 @@ const drawPeaPod = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   drawFist(ctx, `M60 -100Q84 -80 ${right.x} ${right.y}`, right, PALETTE.lettuce);
 };
 
-// La tête d'un petit pois encore dans sa cosse.
+// The head of a pea still in its pod.
 const drawPeaHead = (ctx: Ctx, x: number, y: number, radius: number) => {
   drawShape(ctx, ellipse(x, y, radius), PALETTE.stem, 5);
   [-1, 1].forEach((side) => fillShape(ctx, ellipse(x + 2 + side * 6, y - 1, 3.5), INK));
 };
 
-// Un petit pois lâché : une boule verte qui rebondit, avec la même colère que les grands.
+// A released pea: a bouncing green ball, as angry as the big ones.
 const drawPea = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const swing = stride * 30 + loopingSine(pose.frame, 0.25) * 10;
 
@@ -390,7 +390,7 @@ const drawPea = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 
 const CHILI = "M-58 -202Q-4 -232 56 -204Q84 -150 52 -96Q30 -54 -26 -34Q-60 -24 -86 -44Q-44 -52 -36 -84Q-72 -138 -58 -202Z";
 
-// Un piment sec et nerveux, à la pointe recourbée. En prenant son élan, il fume par la tête.
+// A dry, jumpy chili with a curved tip. While gathering momentum, its head smokes.
 const drawChili = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const isCharging = pose.face === "charging";
   const pump = stride * 30 + loopingSine(pose.frame, 0.3) * 8;
@@ -404,7 +404,7 @@ const drawChili = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   drawShape(ctx, new Path2D(CHILI), isCharging ? PALETTE.chiliHot : PALETTE.chili);
   strokeShape(ctx, new Path2D("M-44 -186q-10 36 4 66"), 10, PALETTE.ketchupLight);
   strokeShape(ctx, new Path2D("M48 -128q-12 34 -42 58"), 8, PALETTE.tomatoShade);
-  // La calotte verte et sa queue.
+  // The green cap and its stalk.
   drawShape(ctx, new Path2D("M-62 -198Q-52 -234 -2 -236Q50 -234 62 -198L38 -208L22 -188L2 -212L-20 -188L-38 -210Z"), PALETTE.leaf);
   strokeShape(ctx, new Path2D(`M-2 -234q-2 -30 ${26 + pump / 6} -40`), 24);
   strokeShape(ctx, new Path2D(`M-2 -234q-2 -30 ${26 + pump / 6} -40`), 10, PALETTE.leafLight);
@@ -418,7 +418,7 @@ const drawChili = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 
 const BULB = "M0 -252Q8 -222 46 -206Q104 -176 98 -116Q90 -46 0 -40Q-90 -46 -98 -116Q-104 -176 -46 -206Q-8 -222 0 -252Z";
 
-// Les couches d'un oignon, de la peau au cœur : chacune est plus petite que la précédente.
+// The layers of an onion, from skin to core: each is smaller than the one before.
 const ONION_SKINS = [
   { fill: PALETTE.onion, lines: PALETTE.onionShade, size: 1 },
   { fill: PALETTE.onionPurple, lines: PALETTE.onionPurpleShade, size: 0.87 },
@@ -434,22 +434,22 @@ const drawOnion = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   withTransform(
     ctx,
     () => {
-      // L'oignon rétrécit vers sa base.
+      // The onion narrows toward its base.
       ctx.translate(0, -40);
       ctx.scale(size, size);
       ctx.translate(0, 40);
     },
     () => {
-      // Les tiges vertes et les racines.
+      // The green shoots and the roots.
       strokeShape(ctx, new Path2D(`M-4 -244q-14 -30 ${-30 + sway} -36M4 -244q0 -34 ${24 + sway} -44`), 24);
       strokeShape(ctx, new Path2D(`M-4 -244q-14 -30 ${-30 + sway} -36M4 -244q0 -34 ${24 + sway} -44`), 10, PALETTE.leafLight);
       drawShape(ctx, new Path2D(BULB), fill);
       strokeShape(ctx, new Path2D("M-12 -226Q-92 -150 -44 -50M12 -226Q92 -150 44 -50M-58 -186Q-86 -130 -76 -82M58 -186Q86 -130 76 -82"), 6, lines);
       strokeShape(ctx, new Path2D("M-26 -40l-8 16M-6 -38l-2 18M16 -39l6 16"), 6);
-      // Un lambeau de peau qui se décolle.
+      // A scrap of skin peeling off.
       drawShape(ctx, new Path2D(`M70 -190q40 ${4 + sway} 46 42q-24 -18 -40 -6z`), lines, 5);
       drawVegetableFace(ctx, pose, { y: -126, spread: 28, size: 1.1 });
-      // Il pleure de rage, à chaque couche perdue un peu plus fort.
+      // It cries with rage, a bit harder with each layer lost.
       drawOnionTears(ctx, pose.frame, lostLayers);
     },
   );
@@ -480,7 +480,7 @@ const MUSHROOM_CAP_SPOTS = [
   { x: 86, y: -172, radiusX: 10, radiusY: 10 },
 ];
 
-// Un champignon trapu : un pied pâle qui porte son visage et un grand chapeau à pois, qui dodeline.
+// A stocky mushroom: a pale stem bearing its face and a big spotted cap, nodding.
 const drawMushroom = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const swing = stride * 18 + loopingSine(pose.frame, 0.13) * 6;
   const tilt = loopingSine(pose.frame, 0.1) * 0.05 - stride * 0.04;
@@ -489,7 +489,7 @@ const drawMushroom = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   withTransform(
     ctx,
     () => {
-      // Le chapeau penche autour du haut du pied.
+      // The cap tilts around the top of the stem.
       ctx.translate(0, -150);
       ctx.rotate(tilt);
       ctx.translate(0, 150);
@@ -511,7 +511,7 @@ const drawMushroom = (ctx: Ctx, pose: VegetablePose, stride: number) => {
 const GARLIC_BULB =
   "M-12 -252Q0 -262 12 -252Q10 -214 40 -204Q74 -214 94 -172Q116 -112 80 -70Q60 -42 30 -54Q16 -36 0 -40Q-16 -36 -30 -54Q-60 -42 -80 -70Q-116 -112 -94 -172Q-74 -214 -40 -204Q-10 -214 -12 -252Z";
 
-// Une tête d'ail ventrue : des gousses qui bombent, un long col, des veines violettes et une tige qui frise.
+// A plump garlic head: bulging cloves, a long neck, purple veins and a curly stalk.
 const drawGarlic = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const swing = stride * 18 + loopingSine(pose.frame, 0.12) * 6;
   const curl = loopingSine(pose.frame, 0.09) * 6;
@@ -531,16 +531,16 @@ const drawGarlic = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   drawFist(ctx, `M82 -92Q100 -74 ${right.x} ${right.y}`, right, PALETTE.garlicShade);
 };
 
-// Le Roi Chou : un gros chou de Bruxelles en couches de feuilles, couronné.
+// King Sprout: a big Brussels sprout in layers of leaves, crowned.
 const drawSprout = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flex = loopingSine(pose.frame, 0.1) * 5 + stride * 12;
   const isCharging = pose.face === "charging";
 
-  // Les grandes feuilles du dos, comme une cape.
+  // The big leaves at the back, like a cape.
   drawShape(ctx, new Path2D(`M-60 -60Q-160 -80 ${-150 - flex} -190Q-96 -190 -82 -150Z`), PALETTE.sproutShade);
   drawShape(ctx, new Path2D(`M60 -60Q160 -80 ${150 + flex} -190Q96 -190 82 -150Z`), PALETTE.sproutShade);
   drawShape(ctx, ellipse(0, -154, 112, 112), isCharging ? PALETTE.sproutShade : PALETTE.sprout);
-  // Les feuilles qui enveloppent le bas, l'une sur l'autre.
+  // The leaves wrapping the bottom, one over another.
   drawShape(ctx, new Path2D("M-108 -180Q-130 -70 -30 -46Q18 -40 26 -52Q-64 -74 -76 -200Z"), PALETTE.sproutLight);
   drawShape(ctx, new Path2D("M108 -180Q130 -70 30 -46Q-18 -40 -26 -52Q64 -74 76 -200Z"), PALETTE.sproutLight);
   strokeShape(ctx, new Path2D("M-98 -150q8 66 70 92M98 -150q-8 66 -70 92M-100 -120l22 -2M100 -120l-22 -2"), 6, PALETTE.sproutPale);
@@ -581,18 +581,18 @@ const drawCrown = (ctx: Ctx, tilt: number) => {
 const CHICON = "M0 -318Q46 -270 74 -196Q104 -118 80 -74Q54 -40 0 -40Q-54 -40 -80 -74Q-104 -118 -74 -196Q-46 -270 0 -318Z";
 const CHICON_HEART = "M0 -250Q40 -218 66 -160Q92 -92 66 -62Q42 -40 0 -40Q-42 -40 -66 -62Q-92 -92 -66 -160Q-40 -218 0 -250Z";
 
-// Le Baron Chicon : un grand chicon pâle, en haut-de-forme, monocle et moustache.
+// Baron Chicory: a tall pale chicory, with top hat, monocle and mustache.
 const drawEndive = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flex = loopingSine(pose.frame, 0.1) * 5 + stride * 14;
 
-  // Les grandes feuilles du dehors, qui s'écartent.
+  // The big outer leaves, spreading apart.
   [-1, 1].forEach((side) => {
     drawShape(ctx, new Path2D(`M${side * 40} -52Q${side * 140} -70 ${side * (132 + flex)} -230Q${side * 74} -196 ${side * 54} -130Z`), PALETTE.chiconShade);
   });
   drawShape(ctx, new Path2D(CHICON), pose.face === "charging" ? PALETTE.chiconLeaf : PALETTE.chicon);
   drawShape(ctx, new Path2D("M0 -318Q22 -296 38 -264Q16 -272 0 -254Q-16 -272 -38 -264Q-22 -296 0 -318Z"), PALETTE.chiconTip, 5);
   strokeShape(ctx, new Path2D("M-52 -212Q-80 -120 -40 -56M52 -212Q80 -120 40 -56M-20 -268Q-34 -240 -38 -226"), 6, PALETTE.chiconShade);
-  // Les feuilles du bas, croisées comme un gilet.
+  // The bottom leaves, crossed like a waistcoat.
   drawShape(ctx, new Path2D("M-80 -122Q-92 -46 -8 -42Q22 -44 28 -56Q-40 -74 -52 -140Z"), PALETTE.chiconLeaf);
   drawShape(ctx, new Path2D("M80 -122Q92 -46 8 -42Q-22 -44 -28 -56Q40 -74 52 -140Z"), PALETTE.chiconLeaf);
 
@@ -601,13 +601,13 @@ const drawEndive = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   drawBaronFists(ctx, pose, flex, 92);
 };
 
-// Ses feuilles perdues : le cœur, plus petit, sans chapeau, qui garde son monocle.
+// His leaves lost: the heart, smaller, hatless, keeping his monocle.
 const drawEndiveHeart = (ctx: Ctx, pose: VegetablePose, stride: number) => {
   const flex = loopingSine(pose.frame, 0.2) * 7 + stride * 22;
 
   drawShape(ctx, new Path2D(CHICON_HEART), pose.face === "charging" ? PALETTE.chiconLeaf : PALETTE.chiconHeart);
   drawShape(ctx, new Path2D("M0 -250Q18 -232 32 -206Q14 -214 0 -198Q-14 -214 -32 -206Q-18 -232 0 -250Z"), PALETTE.chiconTip, 5);
-  // Un reste de feuille arrachée de chaque côté.
+  // A remnant of torn leaf on each side.
   drawShape(ctx, new Path2D("M-62 -66l-34 -8l18 -12l-22 -16l40 2Z"), PALETTE.chiconShade, 5);
   drawShape(ctx, new Path2D("M62 -66l34 -8l-18 -12l22 -16l-40 2Z"), PALETTE.chiconShade, 5);
 
@@ -620,7 +620,7 @@ const drawBaronFists = (ctx: Ctx, pose: VegetablePose, flex: number, shoulder: n
   [-1, 1].forEach((side) => {
     const hand = { x: side * (shoulder + 46 + flex / 2), y: -96 + side * -flex - raise };
     drawLimb(ctx, new Path2D(`M${side * shoulder * 0.8} -96Q${side * (shoulder + 34)} -66 ${hand.x} ${hand.y}`), PALETTE.chiconLeaf, 20);
-    // Des gants blancs de baron.
+    // A baron's white gloves.
     drawShape(ctx, ellipse(hand.x, hand.y, 28, 25), PALETTE.white);
   });
 };
@@ -681,7 +681,7 @@ const drawVegetableFace = (ctx: Ctx, { face, frame }: VegetablePose, { y, spread
   withTransform(
     ctx,
     () => {
-      // Décalé vers l'avant : le légume regarde sa cible.
+      // Shifted forward: the vegetable looks at its target.
       ctx.translate(8, y);
       ctx.scale(size, size);
     },
@@ -700,7 +700,7 @@ const drawAngryEyes = (ctx: Ctx, spread: number, frame: number) => {
   });
 };
 
-// Les sourcils en colère : plus bas vers le nez.
+// Angry eyebrows: lower toward the nose.
 const drawBrows = (ctx: Ctx, spread: number, drop: number) => {
   [-1, 1].forEach((side) => {
     strokeShape(ctx, new Path2D(`M${side * (spread + 20)} ${-31 + drop / 2}L${side * (spread - 17)} ${-13 + drop}`), 13);
@@ -737,14 +737,14 @@ const FACES: Record<EnemyFace, FaceDrawing> = {
   stuck: (ctx, spread, frame) => {
     [-1, 1].forEach((side) => {
       drawShape(ctx, ellipse(side * spread, 0, 17, 18), PALETTE.white, 5.5);
-      // Les yeux tournent, chacun dans son sens.
+      // The eyes spin, each its own way.
       const turn = frame * loopingSpeed(0.12) * side;
       fillShape(ctx, ellipse(side * spread + Math.cos(turn) * 6, Math.sin(turn) * 6, 6.5), INK);
       drawShape(ctx, new Path2D(`M${side * spread - 18} -2q18 -26 36 0z`), PALETTE.stem, 5);
     });
     drawBrows(ctx, spread, -12);
     strokeShape(ctx, new Path2D("M-26 36q7 -10 13 0t13 0t13 0t13 0"), 6);
-    // Une giclée de mayonnaise sur le front, qui coule.
+    // A spurt of mayonnaise on the forehead, dripping.
     const drip = 8 + Math.abs(loopingSine(frame, 0.06)) * 16;
     drawBlob(
       ctx,
@@ -771,7 +771,7 @@ const drawBossEyes = (ctx: Ctx, frame: number, pupil: number) => {
   });
 };
 
-// Un seul gros sourcil broussailleux, plus bas au milieu.
+// A single big bushy eyebrow, lower in the middle.
 const drawBossBrow = (ctx: Ctx, drop: number) => {
   drawShape(ctx, new Path2D(`M-76 -44Q-40 -40 0 ${-8 + drop}Q40 -40 76 -44Q60 -20 30 -18L0 ${8 + drop}L-30 -18Q-60 -20 -76 -44Z`), PALETTE.ink, 4);
 };
@@ -790,7 +790,7 @@ const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
     drawBossBrow(ctx, loopingSine(frame, 0.09) * 4);
     drawBossMouth(ctx);
   },
-  // Les yeux fermés et le sourire en coin : le roi se moque.
+  // Closed eyes and a smirk: the king is mocking.
   blink: (ctx) => {
     [-1, 1].forEach((side) => strokeShape(ctx, new Path2D(`M${side * 36 - 22} 2q22 14 44 0`), 9));
     drawBossBrow(ctx, -2);
@@ -807,7 +807,7 @@ const BOSS_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
     drawShape(ctx, new Path2D(`M-20 56Q${-30 + wag} 118 ${4 + wag} 112Q${34 + wag} 106 22 56Z`), PALETTE.cheek, 6);
     strokeShape(ctx, new Path2D(`M2 62q${wag / 2} 20 ${wag} 36`), 4);
   },
-  // Les joues gonflées, les yeux exorbités, la fumée aux oreilles : la salve arrive.
+  // Puffed cheeks, bulging eyes, smoke from the ears: the volley is coming.
   charging: (ctx, frame) => {
     drawBossEyes(ctx, frame * 8, 6);
     drawBossBrow(ctx, 8);
@@ -848,14 +848,14 @@ const drawBossFace = (ctx: Ctx, { face, frame }: VegetablePose) => {
   );
 };
 
-// Le monocle, à son œil droit, et son cordon.
+// The monocle, on his right eye, and its cord.
 const drawMonocle = (ctx: Ctx) => {
   strokeShape(ctx, ellipse(30, 0, 24, 24), 10);
   strokeShape(ctx, ellipse(30, 0, 24, 24), 4, PALETTE.gold);
   strokeShape(ctx, new Path2D("M52 10q24 26 10 76"), 4);
 };
 
-// La moustache en guidon : elle se hérisse quand le Baron s'emporte.
+// The handlebar mustache: it bristles when the Baron loses his temper.
 const drawMoustache = (ctx: Ctx, curl: number) => {
   drawShape(
     ctx,
@@ -873,7 +873,7 @@ const drawBaronEyes = (ctx: Ctx, frame: number, pupil: number) => {
   });
 };
 
-// Des sourcils hautains : un levé, un froncé.
+// Haughty eyebrows: one raised, one frowning.
 const drawBaronBrows = (ctx: Ctx, lift: number) => {
   strokeShape(ctx, new Path2D(`M-54 ${-30 - lift}Q-34 ${-44 - lift} -10 -20`), 10);
   strokeShape(ctx, new Path2D("M10 -22L54 -32"), 10);
@@ -887,7 +887,7 @@ const BARON_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
     strokeShape(ctx, new Path2D("M-18 68Q0 58 18 68"), 7);
     drawMoustache(ctx, 0);
   },
-  // Les yeux clos, le menton haut : quel mépris.
+  // Eyes shut, chin high: such contempt.
   blink: (ctx) => {
     [-1, 1].forEach((side) => strokeShape(ctx, new Path2D(`M${side * 30 - 16} 4q16 -12 32 0`), 7));
     drawMonocle(ctx);
@@ -920,7 +920,7 @@ const BARON_FACES: Record<EnemyFace, (ctx: Ctx, frame: number) => void> = {
     drawMoustache(ctx, -14);
     drawBlob(ctx, [ellipse(-14, -46, 36, 18), ellipse(22, -42, 22, 13), ellipse(-34, -28, 8, 18)], PALETTE.mayo, 5);
   },
-  // Le monocle saute.
+  // The monocle pops off.
   hurt: (ctx, frame) => {
     [-1, 1].forEach((side) => strokeShape(ctx, new Path2D(`M${side * 48} -12L${side * 16} 2L${side * 48} 16`), 9));
     strokeShape(ctx, ellipse(70, -44 - Math.abs(loopingSine(frame, 0.3)) * 10, 20), 5, PALETTE.gold);

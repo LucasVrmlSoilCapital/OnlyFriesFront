@@ -1,23 +1,23 @@
 import { Point } from "../../game";
 
-/** La taille du dessin, en pixels avant la mise à l'échelle de la fenêtre. */
+/** The size of the drawing, in pixels before scaling to the window. */
 export const VIEW = { width: 1400, height: 815 };
 
-/** Un pixel du dessin pour une unité de la carte, le long de l'axe horizontal. */
+/** One drawing pixel for one map unit, along the horizontal axis. */
 export const ISO_SCALE = 0.66;
 
-/** La hauteur à laquelle volent les tirs : celle du pot de sauce. */
+/** The height at which shots fly: that of the sauce pot. */
 export const SHOT_HEIGHT = 34;
 
-// Le dessin de la carte a son origine au coin (0, 0) : le sommet du losange. La caméra dit quelle part du dessin est à l'écran.
+// The map drawing has its origin at corner (0, 0): the top of the diamond. The camera says which part of it is on screen.
 
-/** Le point du dessin d'un point de la carte, à `height` pixels au-dessus du sol. */
+/** The drawing point of a map point, `height` pixels above the ground. */
 export const toView = ({ x, y }: Point, height = 0): Point => ({
   x: (x - y) * ISO_SCALE,
   y: ((x + y) * ISO_SCALE) / 2 - height,
 });
 
-/** Le point de la carte vu en ce point du dessin, à `height` pixels au-dessus du sol. */
+/** The map point seen at this drawing point, `height` pixels above the ground. */
 export const toMap = ({ x, y }: Point, height = 0): Point => {
   const difference = x / ISO_SCALE;
   const sum = ((y + height) / ISO_SCALE) * 2;

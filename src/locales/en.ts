@@ -706,7 +706,7 @@ export const en = {
     upgradesHeld: {
       label: "Upgrades",
       line: "{{name}}: {{summary}}",
-      idle: "no effect with the fricadelle",
+      idle: "no effect with the Fricadelle",
     },
     upgrades: {
       multiShot: {
@@ -768,16 +768,16 @@ export const en = {
       },
       fricadelle: {
         name: "Fricadelle",
-        effect: "Replaces the ketchup: the fricadelle does {{damage}} damage on the way out and {{damage}} on the way back, but you only throw it again once it is back",
+        effect: "Replaces the ketchup: the Fricadelle does {{damage}} damage on the way out and {{damage}} on the way back, but you only throw it again once it is back",
         summary: "{{damage}} damage out and {{damage}} back, but one throw at a time",
       },
       fricadelleSpeciale: {
-        name: "Special fricadelle",
-        effect: "At the end of its flight, the fricadelle bursts and does {{damage}} damage all around, but comes back more slowly",
+        name: "Special Fricadelle",
+        effect: "At the end of its flight, the Fricadelle bursts and does {{damage}} damage all around, but comes back more slowly",
         summary: "bursts at the end of its flight, but comes back more slowly",
       },
       forkPush: {
-        name: "Fork shove",
+        name: "Fork push",
         effect: "Each vegetable gone through is pushed back, except bosses, but forks fire less often",
         summary: "pushes the vegetables back, but fires even less often",
       },

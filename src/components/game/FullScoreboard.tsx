@@ -4,7 +4,7 @@ import { Banner, Button, FriesLoader, ModalWindow } from "../design";
 import { ScoreTable } from "./ScoreTable";
 import { useTranslation } from "react-i18next";
 
-/** Le bouton et la fenêtre du classement de toujours avec chaque personne. */
+/** The button and the window of the all-time scoreboard with each person. */
 export const FullScoreboard: React.FC<{ isScoreSending: boolean }> = ({ isScoreSending }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -20,7 +20,7 @@ export const FullScoreboard: React.FC<{ isScoreSending: boolean }> = ({ isScoreS
   );
 };
 
-// Montée à chaque ouverture : le classement est relu à chaque fois.
+// Mounted at each opening: the scoreboard is read again each time.
 const FullScoreboardWindow: React.FC<{ isScoreSending: boolean; onClose: () => void }> = ({ isScoreSending, onClose }) => {
   const { t } = useTranslation();
   const fullScoreboardRead = useFullScoreboard(isScoreSending);

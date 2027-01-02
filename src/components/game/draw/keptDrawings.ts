@@ -5,7 +5,7 @@ import { sceneryDrawings } from "./scenery";
 import { KeptDrawing } from "./spriteCache";
 import { walkingVegetableDrawings } from "./vegetables";
 
-// Le rang de chaque légume dans l'ordre où une partie les montre pour la première fois.
+// The rank of each vegetable in the order a game first shows them.
 const FIRST_SHOWN_RANKS: Record<EnemyKind, number> = {
   carrot: 0,
   broccoli: 1,
@@ -26,9 +26,9 @@ const FIRST_SHOWN_RANKS: Record<EnemyKind, number> = {
 };
 
 /**
- * Les dessins gardés à tracer avant la partie, le plus tôt utile d'abord : le décor vivant, une pose de chaque légume,
- * puis de chaque légume le reste de la marche et le médaillon. Ceux des tirs et des flaques, qui viennent avec les
- * améliorations et les boss, sont tracés à leur première apparition.
+ * The kept drawings to make before the game, the soonest needed first: the live scenery, one pose of each vegetable,
+ * then for each vegetable the rest of the walk and the badge. Those of shots and puddles, which come with
+ * upgrades and bosses, are drawn when they first appear.
  */
 export const drawingsToPaintAhead = (): KeptDrawing[] => {
   const kinds = (Object.keys(FIRST_SHOWN_RANKS) as EnemyKind[]).sort((one, other) => FIRST_SHOWN_RANKS[one] - FIRST_SHOWN_RANKS[other]);

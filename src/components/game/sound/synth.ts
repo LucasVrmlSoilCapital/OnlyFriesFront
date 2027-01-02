@@ -1,16 +1,16 @@
 import { SoundName } from "./gameAudio";
 import { SOUND_VOLUMES } from "./volumes";
 
-/** Une note ou un bruit : quand, combien de temps et de quelle hauteur à quelle hauteur il glisse. */
+/** A note or a noise: when, how long and from which pitch to which pitch it slides. */
 interface Voice {
   wave: OscillatorType | "noise";
-  /** En secondes après le début du son. */
+  /** In seconds after the start of the sound. */
   delay: number;
   duration: number;
-  /** En hertz : la hauteur de la note, ou la coupure du filtre pour un bruit. */
+  /** In hertz: the pitch of the note, or the filter cutoff for a noise. */
   startHertz: number;
   endHertz: number;
-  /** La part du volume du son donnée à cette voix. */
+  /** The share of the sound's volume given to this voice. */
   level: number;
 }
 
@@ -33,24 +33,24 @@ const noise = (delay: number, duration: number, startHertz: number, endHertz: nu
 });
 
 const SOUND_VOICES: Record<SoundName, Voice[]> = {
-  // Le « splurt » du pot : un souffle et une note qui tombe.
+  // The pot's "splurt": a puff and a falling note.
   shot: [noise(0, 0.07, 1800, 500), note("triangle", 0, 0.08, 420, 140)],
-  // Le « fwit » de la fourchette : un souffle bref qui monte et un petit claquement de bois.
+  // The fork's "fwit": a short rising puff and a small wooden snap.
   forkThrow: [noise(0, 0.09, 900, 4200, 0.8), note("triangle", 0, 0.03, 1100, 600, 0.6)],
   enemyHit: [note("square", 0, 0.06, 300, 160, 0.5), noise(0, 0.05, 900, 400)],
   playerHit: [note("sawtooth", 0, 0.25, 220, 70), noise(0, 0.12, 1200, 200, 0.6)],
   explosion: [noise(0, 0.5, 2200, 90), note("sine", 0, 0.35, 120, 40)],
-  // Un « pschh » de gaz qui monte et un petit sanglot.
+  // A rising "pschh" of gas and a small sob.
   onionCloudRelease: [noise(0, 0.35, 500, 2600, 0.8), note("sine", 0.1, 0.12, 620, 480, 0.6), note("sine", 0.25, 0.2, 560, 330, 0.6)],
-  // Un « splotch » qui étouffe, puis un reniflement aigu.
+  // A muffled "splotch", then a high sniffle.
   onionCloudCatch: [noise(0, 0.14, 2600, 300), note("triangle", 0.1, 0.08, 500, 900, 0.7), note("triangle", 0.22, 0.22, 950, 520, 0.7)],
-  // Le « pop » du grain : un claquement sec et une note qui monte.
+  // The kernel's "pop": a dry snap and a rising note.
   pop: [noise(0, 0.04, 3200, 900), note("sine", 0, 0.07, 500, 1100, 0.7)],
-  // Un « fiou » : le fleuron arraché qui part.
+  // A "whoosh": the torn floret leaving.
   floretThrow: [noise(0, 0.14, 600, 2400, 0.6), note("triangle", 0, 0.14, 200, 560, 0.8)],
-  // Une flambée : un souffle qui s'ouvre puis retombe, et trois crépitements.
+  // A flare: a puff that opens then falls, and three crackles.
   fireTrail: [noise(0, 0.4, 700, 1500, 0.8), ...[0.08, 0.17, 0.29].map((delay) => noise(delay, 0.03, 4200, 2500))],
-  // Trois « fiou » de flamme coup sur coup, sur un coup sourd.
+  // Three flame "whooshes" in quick succession, over a dull thud.
   fireBalls: [note("triangle", 0, 0.2, 420, 110, 0.7), ...[0, 0.07, 0.14].map((delay) => noise(delay, 0.16, 2800, 600, 0.8))],
   pickup: [note("sine", 0, 0.09, 660), note("sine", 0.08, 0.16, 990)],
   wave: [note("triangle", 0, 0.14, 392), note("triangle", 0.12, 0.14, 523), note("triangle", 0.24, 0.3, 659)],
@@ -60,9 +60,9 @@ const SOUND_VOICES: Record<SoundName, Voice[]> = {
     note("triangle", 0.44, 0.22, 349),
     note("triangle", 0.66, 0.7, 330, 247),
   ],
-  // Un « vroum » : un souffle qui monte.
+  // A "vroom": a rising puff.
   sprint: [noise(0, 0.28, 300, 2400), note("sine", 0, 0.18, 180, 420, 0.5)],
-  // Deux coups de sifflet à deux notes, puis quelques bouffées de la locomotive.
+  // Two two-note whistle blows, then a few puffs from the locomotive.
   train: [
     ...[0, 0.35].flatMap((delay) => [note("triangle", delay, 0.28, 587), note("triangle", delay, 0.28, 740, 740, 0.7)]),
     ...[0.8, 1.05, 1.3, 1.55, 1.8].map((delay) => noise(delay, 0.13, 900, 250, 0.8)),
@@ -78,7 +78,7 @@ export const playSound = (context: BaseAudioContext, name: SoundName) => {
   }
 };
 
-/** Joue une voix dans `destination`, à partir de l'instant `startAt` du contexte. */
+/** Plays a voice into `destination`, from the context's time `startAt`. */
 export const playVoice = (
   context: BaseAudioContext,
   destination: AudioNode,
@@ -89,7 +89,7 @@ export const playVoice = (
   const voiceStart = startAt + voice.delay;
   const end = voiceStart + voice.duration;
   const gain = context.createGain();
-  // Une montée et une descente douces : pas de clic.
+  // A soft rise and fall: no click.
   gain.gain.setValueAtTime(SILENCE, voiceStart);
   gain.gain.linearRampToValueAtTime(volume * voice.level, voiceStart + ATTACK_SECONDS);
   gain.gain.exponentialRampToValueAtTime(SILENCE, end);
@@ -110,7 +110,7 @@ const createTone = (context: BaseAudioContext, wave: OscillatorType) => {
   return { source: oscillator, pitch: oscillator.frequency, output: oscillator as AudioNode };
 };
 
-// Un souffle : du hasard passé dans un filtre qui se ferme.
+// A puff: randomness run through a closing filter.
 const createNoise = (context: BaseAudioContext, duration: number) => {
   const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
   const samples = buffer.getChannelData(0);

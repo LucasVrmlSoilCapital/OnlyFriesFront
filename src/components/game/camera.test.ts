@@ -62,7 +62,7 @@ describe("the camera", () => {
     expect(mascotsOnScreen.every(isOnScreen)).toBe(true);
   });
 
-  // Les règles décident où arrivent les légumes : ce qu'elles disent hors de vue doit l'être à l'écran.
+  // The rules decide where vegetables arrive: what they call out of view must be so on screen.
   test("shows nothing of what the rules call out of sight", () => {
     const mascots = [{ x: 20, y: 20 }, { x: 1000, y: 1000 }, { x: 1980, y: 600 }];
     const points = Array.from({ length: 41 * 41 }, (_, index) => ({ x: (index % 41) * 50, y: Math.floor(index / 41) * 50 }));

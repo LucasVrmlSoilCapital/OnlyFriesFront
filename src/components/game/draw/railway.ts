@@ -1,4 +1,4 @@
-// Derrière la friterie : la voie ferrée, la petite gare et le train, sur le bord gauche de la carte.
+// Behind the friterie: the railway, the small station and the train, on the left edge of the map.
 import { toView } from "../projection";
 import { TRAIN_LENGTH, trainHeadAt } from "../train";
 import { Ctx, drawShape, ellipse, fillShape, noise, PALETTE, roundedBox, strokeShape, withTransform } from "./pen";
@@ -12,7 +12,7 @@ const RAIL_XS = [-291, -247];
 const PLATFORM = { fromX: -430, toX: -336, fromY: 300, toY: 860, height: 14 };
 const STATION = { fromX: -560, toX: -440, fromY: 380, toY: 720, height: 110 };
 const CAR_X = { from: -306, to: -234 };
-// La place des deux parties du train autour du point qui suit son avant.
+// The area of the two parts of the train around the point that follows its front.
 const LOCOMOTIVE_BOX = { left: -200, right: 90, top: -130, bottom: 110 };
 const WAGONS_BOX = { left: -540, right: -90, top: -40, bottom: 310 };
 
@@ -25,7 +25,7 @@ interface Box {
   top: number;
 }
 
-/** Ce qui ne bouge pas : le ballast, les rails, le quai et la gare. */
+/** What does not move: the ballast, the rails, the platform and the station. */
 export const drawRailway = (ctx: Ctx) => {
   drawTrack(ctx);
   drawStation(ctx);
@@ -38,8 +38,8 @@ export const drawTrain = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => 
     return;
   }
 
-  // La locomotive et les wagons gardent leur image. La fumée et les patates bougent : elles sont redessinées à
-  // chaque fois. L'ordre va du plus loin au plus près.
+  // The locomotive and the wagons keep their image. The smoke and the potatoes move: they are redrawn each
+  // time. The order goes from farthest to nearest.
   const place = { ...trainAnchor(head), isMirrored: false };
   spriteCache.draw(ctx, keptLocomotive(), place);
   drawSmoke(ctx, head, frame);
@@ -47,7 +47,7 @@ export const drawTrain = (ctx: Ctx, spriteCache: SpriteCache, frame: number) => 
   spriteCache.draw(ctx, keptWagons(), place);
 };
 
-/** Les deux parties du train, pour les tracer d'avance. */
+/** The two parts of the train, to draw them ahead of time. */
 export const trainDrawings = (): KeptDrawing[] => [keptLocomotive(), keptWagons()];
 
 const keptLocomotive = (): KeptDrawing => ({ key: "locomotive", box: LOCOMOTIVE_BOX, paint: paintFromHead(drawLocomotive) });
@@ -74,11 +74,11 @@ const drawTrack = (ctx: Ctx) => {
 const drawStation = (ctx: Ctx) => {
   const { fromX, toX, fromY, toY, height } = STATION;
   drawBox(ctx, { fromX, toX, fromY, toY, bottom: 0, top: height }, { front: "#C9785A", side: "#E4A87A", top: "#7F4A26" });
-  // Le toit déborde et monte en pointe.
+  // The roof overhangs and rises to a point.
   drawBox(ctx, { fromX: fromX - 10, toX: toX + 10, fromY: fromY - 12, toY: toY + 12, bottom: height, top: height + 14 }, { front: "#8E3B26", side: "#A84A2F", top: "#C25A3A" });
   drawBox(ctx, { fromX: fromX + 30, toX: toX - 30, fromY: fromY + 100, toY: toY - 100, bottom: height + 14, top: height + 60 }, { front: "#C9785A", side: "#E4A87A", top: "#C25A3A" });
 
-  // La porte et les fenêtres, sur la façade du quai.
+  // The door and the windows, on the platform side.
   drawShape(ctx, wallAlongY(toX, fromY + 148, fromY + 192, 0, 68), "#4A2A18", LINE);
   [30, 90, 224, 284].forEach((offset) => drawShape(ctx, wallAlongY(toX, fromY + offset, fromY + offset + 30, 34, 70), "#FFE28A", LINE));
   drawStationSign(ctx);
@@ -98,7 +98,7 @@ const drawStationSign = (ctx: Ctx) => {
     ctx,
     () => {
       ctx.translate(center.x, center.y);
-      // Le texte suit le mur : il monte vers la droite.
+      // The text follows the wall: it rises to the right.
       ctx.transform(1, -0.5, 0, 1, 0, 0);
     },
     () => {
@@ -129,10 +129,10 @@ const drawPlatform = (ctx: Ctx) => {
   });
 };
 
-// Le point du dessin qui suit l'avant du train.
+// The point of the drawing that follows the front of the train.
 const trainAnchor = (head: number) => toView({ x: CAR_X.from, y: head });
 
-// Dessine une partie du train, avant à la place 0, avec le point d'ancrage en (0, 0).
+// Draws one part of the train, front at position 0, with the anchor point at (0, 0).
 const paintFromHead = (draw: (ctx: Ctx, head: number) => void) => (ctx: Ctx) => {
   const anchor = trainAnchor(0);
   ctx.translate(-anchor.x, -anchor.y);
@@ -217,7 +217,7 @@ const drawWheels = (ctx: Ctx, ys: number[]) => {
   });
 };
 
-/** Les trois faces qu'on voit d'un pavé posé sur la carte : devant à gauche, côté droit et dessus. */
+/** The three visible faces of a block set on the map: front left, right side and top. */
 const drawBox = (ctx: Ctx, box: Box, colors: { front: string; side: string; top: string }) => {
   const { fromX, toX, fromY, toY, bottom, top } = box;
   drawShape(ctx, wallAlongX(toY, fromX, toX, bottom, top), colors.front, LINE);

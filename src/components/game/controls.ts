@@ -2,8 +2,8 @@ import { MoveDirection, Point, TickInput, UpgradeKind, UPGRADES } from "../../ga
 import { drawingPointAt } from "./camera";
 import { SHOT_HEIGHT, toMap, VIEW } from "./projection";
 
-// Une touche du jeu est soit la lettre tapée, soit le code, qui désigne la place de la touche.
-// Z, Q, S et D déplacent la mascotte. W et A aussi, pour jouer avec WASD sur un clavier QWERTY.
+// A game key is either the typed letter, or the code, which names the place of the key.
+// Z, Q, S and D move the mascot. W and A too, to play with WASD on a QWERTY keyboard.
 /* eslint-disable local/no-untranslated-text -- names of keys, as the browser gives them */
 const DIRECTION_KEYS = {
   up: ["ArrowUp", "z", "w"],
@@ -14,10 +14,10 @@ const DIRECTION_KEYS = {
 const THROW_KEY = "Space";
 const RELOAD_KEY = "r";
 const SPRINT_KEYS = ["ShiftLeft", "ShiftRight"];
-// Allume et éteint le tir automatique, pour jouer sans souris.
+// Turns auto shooting on and off, to play without a mouse.
 const AUTO_SHOOTING_KEY = "e";
 
-// Les chiffres prennent les cartes de l'offre dans l'ordre où elles sont montrées.
+// The digits take the cards of the offer in the order they are shown.
 const CARD_KEYS = new Map<string, number>(
   Array.from({ length: UPGRADES.cardsPerOffer }, (_, cardIndex): [string, number][] => [
     [`Digit${cardIndex + 1}`, cardIndex],
@@ -28,13 +28,13 @@ const CARD_KEYS = new Map<string, number>(
 
 const GAME_KEYS = [...Object.values(DIRECTION_KEYS).flat(), THROW_KEY, AUTO_SHOOTING_KEY, RELOAD_KEY, ...SPRINT_KEYS, ...Array.from(CARD_KEYS.keys())];
 
-/** La touche du jeu qu'un événement du clavier désigne, s'il en désigne une. Une majuscule vaut sa minuscule. */
+/** The game key a keyboard event names, if it names one. An uppercase letter counts as its lowercase. */
 export const gameKeyOf = ({ key, code }: Pick<KeyboardEvent, "key" | "code">): string | undefined =>
   [key.toLowerCase(), code].find((gameKey) => GAME_KEYS.includes(gameKey));
 
 /**
- * Ce que visent les tirs et le burger quand le tir automatique est allumé. `shootAt` : le légume le plus proche à portée
- * de la mascotte. `throwAt` : le légume le plus proche, même hors de portée. `null` sans légume à viser.
+ * What the shots and the burger aim at when auto shooting is on. `shootAt`: the nearest vegetable within the
+ * mascot's range. `throwAt`: the nearest vegetable, even out of range. `null` with no vegetable to aim at.
  */
 export interface AutoAim {
   shootAt: Point | null;
@@ -46,19 +46,19 @@ const NO_AUTO_AIM: AutoAim = { shootAt: null, throwAt: null };
 export interface Controls {
   pressKey: (gameKey: string) => void;
   releaseKey: (gameKey: string) => void;
-  /** Vise un point de l'écran. */
+  /** Aims at a screen point. */
   aimAt: (point: Point) => void;
   pressTrigger: () => void;
   releaseTrigger: () => void;
   pressThrow: () => void;
   chooseUpgrade: (kind: UpgradeKind) => void;
   releaseAll: () => void;
-  /** Vrai tant que le tir automatique est allumé. Un clic l'éteint. */
+  /** True while auto shooting is on. A click turns it off. */
   isAutoShootingOn: () => boolean;
   /**
-   * L'entrée du prochain tick, avec la caméra à `cameraOrigin`. Un clic plus court qu'un tick compte une fois.
-   * Un appui ne lance qu'un burger, même tenu. La touche du rechargement aussi ne compte qu'à l'appui.
-   * Le tir automatique vise `autoAim` au lieu du curseur. Un chiffre prend la carte à cette place dans `offer`.
+   * The input of the next tick, with the camera at `cameraOrigin`. A click shorter than a tick counts once.
+   * A press throws only one burger, even when held. The reload key also only counts on press.
+   * Auto shooting aims at `autoAim` instead of the cursor. A digit takes the card at that place in `offer`.
    */
   readTickInput: (cameraOrigin: Point, autoAim?: AutoAim, offer?: UpgradeKind[]) => TickInput;
   cursor: () => Point;
@@ -73,7 +73,7 @@ const RELEASED: Button = { isHeld: false, wasPressed: false };
 
 export const createControls = (): Controls => {
   const heldKeys = new Set<string>();
-  // Avant que la souris bouge, le pot vise à droite de la mascotte.
+  // Before the mouse moves, the pot aims to the right of the mascot.
   let cursor = { x: VIEW.width, y: VIEW.height / 2 };
   let trigger = RELEASED;
   let wasThrowPressed = false;
@@ -92,7 +92,7 @@ export const createControls = (): Controls => {
 
   return {
     pressKey: (gameKey) => {
-      // Une touche tenue se répète : seul le premier appui bascule le tir automatique, lance un burger ou recharge.
+      // A held key repeats: only the first press toggles auto shooting, throws a burger or reloads.
       const isFirstPress = !heldKeys.has(gameKey);
       heldKeys.add(gameKey);
       if (gameKey === AUTO_SHOOTING_KEY && isFirstPress) {
@@ -174,7 +174,7 @@ export const createControls = (): Controls => {
   };
 };
 
-// La carte est vue de biais : le haut de l'écran est la direction (-1, -1), la droite (1, -1).
+// The map is seen at an angle: the top of the screen is the direction (-1, -1), the right (1, -1).
 const moveOf = (heldKeys: Set<string>): MoveDirection => {
   const oneIfHeld = (gameKeys: string[]) => (gameKeys.some((gameKey) => heldKeys.has(gameKey)) ? 1 : 0);
   const rightward = oneIfHeld(DIRECTION_KEYS.right) - oneIfHeld(DIRECTION_KEYS.left);

@@ -1,13 +1,13 @@
 import { TICKS_PER_SECOND } from "../../game";
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
-// Après un blocage, le jeu ne rattrape pas plus que ce temps.
+// After a freeze, the game does not catch up more than this time.
 const LONGEST_FRAME_MS = 250;
-// Absorbe l'arrondi des millisecondes additionnées.
+// Absorbs the rounding of the added milliseconds.
 const ROUNDING_MARGIN = 1e-6;
 
 export interface Clock {
-  /** Le nombre de ticks à jouer pour l'image affichée à l'instant `now`, en millisecondes. */
+  /** The number of ticks to play for the frame shown at time `now`, in milliseconds. */
   ticksAt: (now: number) => number;
   pause: () => void;
 }

@@ -32,7 +32,7 @@ export const StartScreen: React.FC<{ onStart: () => void }> = ({ onStart }) => {
   ];
 
   return (
-    // La carte est à droite : la mascotte reste visible au milieu de la place.
+    // The card is on the right: the mascot stays visible in the middle of the square.
     <div className={OVERLAY_CLASSES}>
       <div className={`w-full max-w-sm !mr-inside ${CARD_CLASSES}`}>
         <p className="font-display text-heading">{t("game.startScreen.title")}</p>
@@ -73,7 +73,7 @@ export const EndScreen: React.FC<EndScreenProps> = ({ scoreboard, onReplay, ...r
         <p className="-rotate-2 rounded-sticker border-line border-ink bg-page px-inside py-tight font-display text-heading shadow-hard-sm">
           {t(`game.diagnoses.${getDiagnosisTier(score)}`)}
         </p>
-        {/* Sur un écran bas, seuls les classements défilent : le score et le bouton restent en vue. */}
+        {/* On a low screen, only the scoreboards scroll: the score and the button stay in view. */}
         <div className="min-h-0 overflow-y-auto pt-tight">
           <EndScoreboard scoreboard={scoreboard} bestScore={bestScore} />
         </div>

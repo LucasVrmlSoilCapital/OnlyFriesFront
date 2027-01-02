@@ -16,14 +16,14 @@ interface GameStageProps {
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
   onQuit: () => void;
-  /** Le décor et les dessins gardés d'une partie à l'autre. */
+  /** The scenery and the drawings kept from one game to the next. */
   artRef?: React.RefObject<GameArt | null>;
-  /** Les blocs posés sur le dessin, sous les écrans de pause et d'amélioration. */
+  /** The blocks laid on the drawing, under the pause and upgrade screens. */
   children?: React.ReactNode;
 }
 
 const DRAWING_RATIO = VIEW.width / VIEW.height;
-// La boîte du dessin dans le canvas. Le dessin garde ses proportions, donc des marges peuvent rester sur deux côtés du canvas.
+// The box of the drawing in the canvas. The drawing keeps its proportions, so margins may remain on two sides of the canvas.
 const DRAWING_BOX_STYLE = { width: `min(100cqw, 100cqh * ${DRAWING_RATIO})`, aspectRatio: DRAWING_RATIO };
 
 export const GameStage: React.FC<GameStageProps> = (props) => {
@@ -39,7 +39,7 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
         aria-label={t("game.canvasLabel")}
         className={`h-full w-full object-contain ${props.isStarted && !isPaused && !gameAtChoice ? "cursor-none" : ""}`}
       />
-      {/* `data-choice` dit aux blocs posés sur le dessin que le choix d'une amélioration est ouvert. */}
+      {/* `data-choice` tells the blocks laid on the drawing that an upgrade choice is open. */}
       <div className="group pointer-events-none absolute" data-choice={gameAtChoice ? "" : undefined} style={DRAWING_BOX_STYLE}>
         {props.children}
       </div>

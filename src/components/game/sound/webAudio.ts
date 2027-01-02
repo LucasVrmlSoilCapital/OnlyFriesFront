@@ -2,7 +2,7 @@ import { GameAudio, TuneName } from "./gameAudio";
 import { startMusicLoop } from "./music";
 import { playSound } from "./synth";
 
-// Un navigateur sans Web Audio joue en silence.
+// A browser without Web Audio plays in silence.
 const SILENT_AUDIO: GameAudio = { play: () => {}, startMusic: () => {}, stopMusic: () => {}, chooseTune: () => {}, close: () => {} };
 
 export const openWebAudio = (): GameAudio => {

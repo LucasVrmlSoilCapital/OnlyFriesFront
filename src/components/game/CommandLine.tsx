@@ -17,7 +17,7 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
   const [wrongWord, setWrongWord] = useState<string>();
   const fieldRef = useRef<HTMLInputElement>(null);
 
-  // Comme dans un terminal, un appui à côté du champ n'enlève pas le curseur.
+  // As in a terminal, a press beside the field does not remove the cursor.
   const keepCursorInField = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target !== fieldRef.current) {
       event.preventDefault();
@@ -26,9 +26,9 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
   };
 
   const refuseWord = (word: string) => {
-    // La secousse et l'annonce ne repartent que si le navigateur a vu le mot précédent retiré.
+    // The shake and the announcement only restart if the browser saw the previous word removed.
     flushSync(() => setWrongWord(undefined));
-    // Lire une dimension oblige le navigateur à prendre ce retrait en compte.
+    // Reading a dimension forces the browser to take this removal into account.
     void fieldRef.current?.offsetWidth;
     setWrongWord(word);
     setTypedText("");
@@ -54,7 +54,7 @@ export const CommandLine: React.FC<CommandLineProps> = ({ onSecretWord, onClose 
       onMouseDown={keepCursorInField}
       onCancel={onClose}
     >
-      {/* La zone reste dans la fenêtre : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
+      {/* The area stays in the window: a screen reader only announces what changes in an area already there. */}
       <div role="status" className="sr-only">
         {wrongWord !== undefined && (
           <p>{t("game.commandLine.unknownCommand", { command: wrongWord })}</p>

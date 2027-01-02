@@ -12,14 +12,14 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
   const [isOpen, setIsOpen] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  // Dans certains navigateurs, un clic ne donne pas le focus au bouton : à la fermeture, le focus lui est donc donné ici.
+  // In some browsers, a click does not give the button the focus: on close, the focus is given to it here.
   useEffect(() => {
     if (!isOpen) {
       openButtonRef.current?.focus();
     }
   }, [isOpen]);
 
-  // Une partie ouverte continue quand la fenêtre du navigateur rétrécit.
+  // An open game goes on when the browser window shrinks.
   if (!canPlay && !isOpen) {
     return null;
   }

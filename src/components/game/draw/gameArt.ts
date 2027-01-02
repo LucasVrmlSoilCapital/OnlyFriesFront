@@ -5,14 +5,14 @@ import { drawingsToPaintAhead } from "./keptDrawings";
 import { createSpriteCache, KeptDrawing, PIXEL_BUDGET, pixelCountOf, SpriteCache } from "./spriteCache";
 import { getLanguage, Language } from "../../../i18n";
 
-/** La police des textes dessinés sur le décor. */
+/** The font of the texts drawn on the scenery. */
 export const SCENERY_FONT = '20px "Lilita One"';
-// Au-delà, le dessin coûte cher sans gain visible.
+// Beyond this, drawing costs a lot with no visible gain.
 const HIGHEST_PIXEL_RATIO = 2;
-// En deçà, le dessin a bien plus de pixels que l'écran n'en montre : le refaire libère de la mémoire.
+// Below this, the drawing has far more pixels than the screen shows: redoing it frees memory.
 const LOWEST_SHOWN_SHARE = 0.8;
 
-/** Ce qui est dessiné d'avance à une densité de pixels : le décor fixe et les dessins gardés. */
+/** What is drawn ahead of time at a pixel density: the fixed scenery and the kept drawings. */
 export interface GameArt {
   pixelRatio: number;
   /** The language its texts are written in. */
@@ -35,31 +35,31 @@ export const createGameArt = (pixelRatio: number): GameArt => ({
 export const isStillUsable = ({ pixelRatio, language }: GameArt, neededPixelRatio: number): boolean =>
   language === getLanguage() && neededPixelRatio <= pixelRatio && neededPixelRatio >= pixelRatio * LOWEST_SHOWN_SHARE;
 
-/** La densité de pixels que demande un canvas à cette place : autant que l'écran en montre, jusqu'à HIGHEST_PIXEL_RATIO. */
+/** The pixel density a canvas at this spot asks for: as much as the screen shows, up to HIGHEST_PIXEL_RATIO. */
 export const pixelRatioOf = (canvas: Element): number => {
-  // Un canvas pas encore mis en page n'a pas de taille : il garde celle du dessin.
+  // A canvas not laid out yet has no size: it keeps the drawing's.
   const shownScale = drawingScaleIn(canvas.getBoundingClientRect()) || 1;
 
   return Math.min(shownScale * (window.devicePixelRatio || 1), HIGHEST_PIXEL_RATIO);
 };
 
-/** L'échelle du dessin dans le canvas : il y garde ses proportions. */
+/** The scale of the drawing in the canvas: it keeps its proportions there. */
 export const drawingScaleIn = ({ width, height }: DOMRect): number => Math.min(width / VIEW.width, height / VIEW.height);
 
 /**
- * Comme `createGameArt`, mais par tranches, et chaque dessin gardé est tracé d'avance. `warmUpCanvas` est
- * un canvas de la page, à la place que prendra le jeu. `signal` arrête la préparation, dont le résultat ne sert alors à rien.
+ * Like `createGameArt`, but in slices, and each kept drawing is drawn ahead of time. `warmUpCanvas` is
+ * a canvas of the page, where the game will be. `signal` stops the preparation, whose result is then useless.
  */
 export const prepareGameArt = async (warmUpCanvas: HTMLCanvasElement, signal: AbortSignal): Promise<GameArt> => {
-  // Les panneaux attendent la police du projet. Sans elle, le jeu s'ouvre quand même.
+  // The signs wait for the project font. Without it, the game opens anyway.
   await document.fonts?.load(SCENERY_FONT).catch(() => []);
 
   const pixelRatio = pixelRatioOf(warmUpCanvas);
   const language = getLanguage();
   const backdrop = startBackdrop(pixelRatio);
   const spriteCache = createSpriteCache(pixelRatio);
-  // Les dessins sont posés sur un canvas de la page : la carte graphique les trace ainsi au fil des images, et non
-  // tous d'un coup à la première image du jeu.
+  // Drawings are laid on a canvas of the page: the graphics card then draws them over the frames, and not
+  // all at once on the first frame of the game.
   const ctx = warmUpCanvas.getContext("2d");
   const spriteSteps = ctx
     ? drawingsWithRoom(pixelRatio).map((drawing) => () => {
@@ -72,8 +72,8 @@ export const prepareGameArt = async (warmUpCanvas: HTMLCanvasElement, signal: Ab
   return { pixelRatio, language, backdrop: backdrop.canvas, spriteCache };
 };
 
-// Les premiers dessins à tracer qui tiennent ensemble dans la mémoire des dessins gardés : un de plus en chasserait un
-// déjà tracé.
+// The first drawings to make that fit together in the kept drawings memory: one more would evict one
+// already made.
 const drawingsWithRoom = (pixelRatio: number): KeptDrawing[] => {
   const drawings: KeptDrawing[] = [];
   let pixelCount = 0;

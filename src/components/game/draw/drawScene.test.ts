@@ -23,7 +23,7 @@ beforeEach(() => {
   canvases = installFakeCanvas();
 });
 
-// Ce que montre un canvas après avoir dessiné ces scènes l'une après l'autre, avec un décor qui a perdu son dessin.
+// What a canvas shows after drawing these scenes one after another, with a scenery that lost its drawing.
 const pictureAfter = (...scenes: Scene[]) => {
   const canvas = document.createElement("canvas");
   const lostBackdrop = document.createElement("canvas");
@@ -85,7 +85,7 @@ describe("the backdrop of the larger map", () => {
     expect(uncovered).toEqual([]);
   });
 
-  // Le décor couvre près de six écrans : à la densité 2, il prendrait 90 Mo de mémoire.
+  // The scenery covers almost six screens: at density 2, it would take 90 MB of memory.
   test("is drawn at a lower pixel ratio than a dense screen", () => {
     const backdrop = createBackdrop(2);
 
@@ -94,7 +94,7 @@ describe("the backdrop of the larger map", () => {
   });
 });
 
-// Ce que la scène écrit, les lignes d'un panneau mises bout à bout.
+// What the scene writes, with the lines of a sign joined end to end.
 const writtenIn = (picture: string[]) =>
   picture
     .map((mark) => JSON.parse(mark))
@@ -158,7 +158,7 @@ describe("the banner of the bosses", () => {
   });
 });
 
-// Le décalage sous lequel chaque trait d'une image est peint.
+// The offset under which each stroke of a frame is painted.
 const shiftsIn = (picture: string[], method: string) =>
   picture
     .map((mark) => JSON.parse(mark))
@@ -177,7 +177,7 @@ describe("what a frame shows of the larger map", () => {
     const picture = pictureOfFrame({ ...sceneWithoutShot, camera }, createBackdrop(1));
 
     const { x, y } = cameraOrigin(camera);
-    // La première image posée est celle du décor fixe.
+    // The first image laid down is the fixed scenery.
     expect(shiftsIn(picture, "drawImage")[0]).toEqual({ x: -x, y: -y });
   });
 
@@ -196,7 +196,7 @@ describe("what a frame shows of the larger map", () => {
     expect(written).toContain("STATION");
   });
 
-  // Le train est fait de bien plus de formes que ce qui change d'une image à l'autre dans le reste du décor.
+  // The train is made of many more shapes than what changes between frames in the rest of the scenery.
   test("has the train while it passes", () => {
     const passingFrame = Array.from({ length: 3600 }, (_, frame) => frame).find((frame) => trainHeadAt(frame) !== null) ?? 0;
 
@@ -221,7 +221,7 @@ describe("a piece of popcorn", () => {
   });
 });
 
-// Les couleurs des aplats peints par `draw`, dans l'ordre.
+// The colors of the fills painted by `draw`, in order.
 const fillColorsPaintedBy = (draw: (ctx: Ctx) => void) => {
   const colors: string[] = [];
   const { ctx } = canvases.contextOf(document.createElement("canvas"));
@@ -235,7 +235,7 @@ const fillColorsPaintedBy = (draw: (ctx: Ctx) => void) => {
   return colors;
 };
 
-// Le nombre d'aplats du vert des fleurons sur ce brocoli.
+// The number of floret-green fills on this broccoli.
 const floretFillCountOf = (kind: EnemyKind) => {
   const pose = { x: 0, y: 0, face: "angry" as const, facing: 1 as const, frame: 0, seed: 0, isWalking: false, isStuck: false, isSwollen: false, lostLayers: 0, isThrowing: false };
   const colors = fillColorsPaintedBy((ctx) => drawVegetable(ctx, kind, pose));
@@ -253,7 +253,7 @@ describe("a broccoli that throws its head", () => {
     expect(counts[3]).toBe(0);
   });
 
-  // La mascotte à portée, et le brocoli qui vient d'être touché : son visage ne dit pas qu'il va tirer.
+  // The mascot is in range, and the broccoli was just hit: its face does not say it is about to shoot.
   const sceneWithHitBroccoli = (gunCooldownTicks: number): Scene => {
     const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + 300, y: center.y } }), gunCooldownTicks };
 
@@ -281,7 +281,7 @@ const fireBallKeyOf = (scene: Scene): string => picturesOf(scene, "fireBall ")[0
 
 describe("a fire ball", () => {
   test("is drawn with other shapes than a tomato seed", () => {
-    // Les chemins peints, sans leur couleur ni leur place.
+    // The painted paths, without their color or position.
     const shapesOf = (kind: AmmunitionKind) =>
       pictureOfFrame(sceneWithEnemyShots([kind]), document.createElement("canvas"))
         .map((mark) => JSON.parse(mark))
@@ -311,7 +311,7 @@ describe("a fire ball", () => {
     expect(keyNow).not.toBe(fireBallKeyOf(later));
   });
 
-  // Les deux images entre lesquelles la boule vacille.
+  // The two frames the fireball flickers between.
   test("keeps only two pictures for all the balls that fly the same way", () => {
     const sixFireBalls = sceneWithEnemyShots(new Array<AmmunitionKind>(6).fill("fireBall"));
 
@@ -348,7 +348,7 @@ describe.each(["floret", "crown", "smallFloret"] as const)("a %s in flight", (ki
   });
 });
 
-// Le nombre de dessins que le `SpriteCache` doit tracer pour afficher ces scènes l'une après l'autre.
+// The number of drawings the `SpriteCache` must draw to show these scenes one after another.
 const countPaints = (...scenes: Scene[]): number => {
   const spriteCache = createSpriteCache(1);
   let paintCount = 0;
@@ -369,7 +369,7 @@ const countPaints = (...scenes: Scene[]): number => {
 };
 
 describe("the badges of the arrows", () => {
-  // Trop loin pour que le légume lui-même soit dessiné : il ne reste que sa flèche.
+  // Too far for the vegetable itself to be drawn: only its arrow is left.
   const farAway = { x: 100, y: 1900 };
 
   test("a badge is painted once, then pasted on the next frames", () => {
@@ -399,7 +399,7 @@ describe("the badges of the arrows", () => {
     const sceneWithArrow: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies: [boss] } };
     const sceneWithoutArrow: Scene = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1 } };
 
-    // À l'image 8, le médaillon est presque à sa plus grande taille.
+    // At frame 8, the badge is almost at its biggest.
     const paintCountWithArrow = countPaints(sceneWithArrow, { ...sceneWithArrow, frame: 8 });
     const paintCountWithoutArrow = countPaints(sceneWithoutArrow, { ...sceneWithoutArrow, frame: 8 });
 
@@ -421,7 +421,7 @@ describe("the puddles of mayonnaise", () => {
   });
 
   test("a puddle that widens and narrows is not painted again", () => {
-    // À l'image 900, aucun train ne passe, le légume reprend la pose et la tête du début, et la flaque n'a plus la même largeur.
+    // At frame 900, no train passes, the vegetable is back to its first pose and face, and the puddle width differs.
     const later: Scene = { ...scene, frame: 900 };
     const laterUnderMayo: Scene = { ...sceneUnderMayo, frame: 900 };
 
@@ -439,7 +439,7 @@ describe("a crowd caught in mayonnaise", () => {
     return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, enemies } };
   };
 
-  // Ce que coûte, en tracés, la première image sous mayonnaise.
+  // What the first frame under mayonnaise costs, in draw calls.
   const paintCountOfFirstMayoFrame = (crowd: Scene) => countPaints(crowd, underMayo(crowd)) - countPaints(crowd);
 
   test("costs no more paints at once when it is larger", () => {
@@ -451,7 +451,7 @@ describe("a crowd caught in mayonnaise", () => {
 });
 
 describe("the frames drawn one after the other", () => {
-  // Les tracés qu'ajoute une image dessinée assez tard pour qu'un légume ait changé de pose.
+  // The draw calls added by a frame drawn late enough for a vegetable to have changed pose.
   const paintCountOfLaterFrame = (scene: Scene) => countPaints(scene, { ...scene, frame: 2 }) - countPaints(scene);
 
   test("each frame can paint a new pose", () => {
@@ -472,7 +472,7 @@ const fillColorsOf = (scene: Scene) =>
 
 const ketchupFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.ketchup).length;
 
-// La mascotte n'a plus de tir, et il lui reste ce nombre de ticks de rechargement : 0 quand elle ne recharge pas.
+// The mascot has no shot left, and has this many reload ticks to go: 0 when it is not reloading.
 const sceneWithReloadTicksLeft = (reloadTicksLeft: number, game = gameWithPlayerAt(center)): Scene => ({
   ...sceneWithoutShot,
   game: { ...game, player: { ...game.player, shotsLeft: 0, reloadTicksLeft } },
@@ -488,7 +488,7 @@ describe("Bintje during a reload", () => {
     expect(picture).not.toEqual(pictureOfFrame(idle, document.createElement("canvas")));
   });
 
-  // Seule la main du pot est un aplat de la couleur des bras.
+  // Only the pot hand is a fill in the arm color.
   test("passes the hand of the pot behind the cone", () => {
     const idle = fillColorsOf(sceneWithReloadTicksLeft(0));
     const halfway = fillColorsOf(sceneWithReloadTicksLeft(KETCHUP.reloadTicks / 2));
@@ -506,7 +506,7 @@ describe("Bintje during a reload", () => {
   });
 });
 
-// La transparence sous laquelle chaque image gardée est posée.
+// The transparency under which each kept image is laid down.
 const pasteOpacitiesOf = (scene: Scene) => {
   const opacities: number[] = [];
   const { ctx } = canvases.contextOf(document.createElement("canvas"));
@@ -522,7 +522,7 @@ const flyingCloudAt = (position: Point, id = 1): OnionCloud => ({ id, phase: "fl
 
 const cloudOnHer = (ticksLeft: number, id = 1): OnionCloud => ({ id, phase: "stuck", ticksLeft });
 
-// Les images gardées dont la clé commence par `keyStart`, avec la place où la scène les colle.
+// The kept images whose key starts with `keyStart`, with where the scene pastes them.
 const picturesOf = (scene: Scene, keyStart: string) => {
   const spriteCache = createSpriteCache(1);
   const pictures: { drawing: KeptDrawing; place: SpritePlace }[] = [];
@@ -541,7 +541,7 @@ const picturesOf = (scene: Scene, keyStart: string) => {
   return pictures;
 };
 
-// Où la scène colle les images gardées dont la clé commence par `keyStart`.
+// Where the scene pastes the kept images whose key starts with `keyStart`.
 const placesOfPictures = (scene: Scene, keyStart: string): SpritePlace[] => picturesOf(scene, keyStart).map(({ place }) => place);
 
 describe("a flying onion cloud", () => {
@@ -555,7 +555,7 @@ describe("a flying onion cloud", () => {
     const paintCountWithCloud = countPaints(scene, { ...laterScene, frame: 900 });
     const paintCountWithoutCloud = countPaints(sceneWithoutCloud, { ...sceneWithoutCloud, frame: 900 });
 
-    // La tête du nuage et la bouffée de sa traîne.
+    // The head of the cloud and the puff of its trail.
     expect(paintCountWithCloud - paintCountWithoutCloud).toBe(2);
   });
 
@@ -643,10 +643,10 @@ const sceneWithPatches = (positions: Point[], { ticksLeft = SPORE_PATCH.bloomTic
   return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, sporePatches } };
 };
 
-// La demi-largeur à l'écran d'un disque au sol de ce rayon.
+// The on-screen half width of a ground disc of this radius.
 const drawnHalfWidthOf = (radius: number): number => toView({ x: radius * Math.SQRT1_2, y: -radius * Math.SQRT1_2 }).x;
 
-// La marge que l'image d'une plaque garde autour de sa zone reste sous cette limite : le rayon d'un lobe, arrondi au pixel supérieur.
+// The margin a patch image keeps around its zone stays under this limit: a lobe radius, rounded up to the pixel.
 const MAX_MARGIN_AROUND_PATCH = 15;
 
 describe("a spore patch", () => {
@@ -683,8 +683,8 @@ describe("a spore patch", () => {
     expect(paintCountOfSix).toBe(paintCountOfOne);
   });
 
-  // Les méthodes du canvas qui peignent une image, dans l'ordre, sans leurs arguments ni leur place : le battement de la
-  // plaque ne compte pas.
+  // The canvas methods that paint a frame, in order, without their arguments or position: the pulse of the
+  // patch does not count.
   const paintMethodsOf = (scene: Scene) => pictureOfFrame(scene, document.createElement("canvas")).map((mark) => JSON.parse(mark)[0]);
 
   test("looks another way once it has bloomed", () => {
@@ -720,7 +720,7 @@ describe("the mark of the spores Bintje breathes", () => {
     return { ...sceneWithoutShot, game: { ...game, tick: 1, player: { ...game.player, sporeExposure } } };
   };
   const inSporesFor = (ticksInside: number): Scene => sceneWithExposure({ ticksInside, ticksOutside: 0 });
-  // Le nombre de formes peintes : la couleur n'y compte pas.
+  // The number of painted shapes: color does not count.
   const shapeCountOf = (scene: Scene): number => pictureOfFrame(scene, document.createElement("canvas")).length;
 
   test("gains a shape for each second she stays inside", () => {
@@ -751,7 +751,7 @@ describe("the mark of the spores Bintje breathes", () => {
   });
 });
 
-// Des feux en file à l'ouest de la mascotte, assez près pour être tous à l'écran.
+// Fires lined up west of the mascot, close enough to all be on screen.
 const sceneWithFlames = (count: number, { ticksLeft = FIRE_TRAIL.burnTicks } = {}): Scene => {
   const trailFlames = Array.from({ length: count }, (_, index) => ({ id: index + 1, position: { x: center.x - 20 * index, y: center.y }, ticksLeft }));
 
@@ -759,7 +759,7 @@ const sceneWithFlames = (count: number, { ticksLeft = FIRE_TRAIL.burnTicks } = {
 };
 
 describe("a trail of fire", () => {
-  // La marque au sol et les deux images entre lesquelles la flamme vacille.
+  // The ground mark and the two frames the flame flickers between.
   test("costs no more than three paints, however long it is", () => {
     const withTrail = sceneWithFlames(12);
     const withoutTrail = sceneWithFlames(0);
@@ -789,7 +789,7 @@ describe("a trail of fire", () => {
   });
 });
 
-// Un ail à droite de la mascotte, et des carottes à ces endroits, toutes à l'écran.
+// A garlic right of the mascot, and carrots at these spots, all on screen.
 const sceneWithGarlicAndCarrotsAt = (positions: Point[]): Scene => {
   const garlic = createEnemy({ id: 1, kind: "garlic", position: { x: center.x + 300, y: center.y } });
   const carrots = positions.map((position, index) => createEnemy({ id: index + 2, kind: "carrot", position }));
@@ -801,7 +801,7 @@ describe("a garlic and its reach", () => {
   const nearGarlic = { x: center.x + 200, y: center.y };
   const farFromGarlic = { x: center.x + 20, y: center.y };
 
-  // L'image de l'ail et celle de sa portée.
+  // The image of the garlic and the one of its range.
   test("are each painted once, then pasted on the next frames", () => {
     const scene = sceneWithGarlicAndCarrotsAt([]);
     const withoutGarlic: Scene = { ...scene, game: { ...scene.game, enemies: [] } };
@@ -839,7 +839,7 @@ describe("a garlic and its reach", () => {
   });
 });
 
-// Le nombre de tracés que le viseur ajoute à l'image pendant que le tir automatique est allumé.
+// The number of draw calls the crosshair adds to the frame while auto fire is on.
 const crosshairMarkCountIn = (scene: Scene) => {
   const pictureWith = (showsCrosshair: boolean) => {
     const canvas = document.createElement("canvas");
@@ -912,7 +912,7 @@ describe("a tartare puddle", () => {
   });
 });
 
-// Des feux du pili-pili en file à l'ouest de la mascotte, assez près pour être tous à l'écran.
+// Pili-pili fires lined up west of the mascot, close enough to all be on screen.
 const sceneWithPiliPiliFlames = (count: number, { ticksLeft = UPGRADES.piliPili.burnTicks } = {}): Scene => {
   const piliPiliFlames = Array.from({ length: count }, (_, index) => ({ id: index + 1, position: { x: center.x - 20 * index, y: center.y }, ticksLeft }));
 
@@ -930,7 +930,7 @@ describe("the trail of fire of the pili-pili", () => {
 
     const piliPiliColours = [...piliPiliScorchColours, ...piliPiliFlameColours];
 
-    // Chacun des deux dessins est vérifié : la marque au sol, bleue, ne suffit pas à dire que les flammes le sont.
+    // Both drawings are checked: the blue ground mark is not enough to say the flames are blue.
     expect(piliPiliScorchColours).not.toEqual([]);
     expect(piliPiliFlameColours).not.toEqual([]);
     expect(chiliColours).not.toEqual([]);
@@ -944,7 +944,7 @@ describe("the trail of fire of the pili-pili", () => {
     expect(scorchPicture.drawing.box.right).toBeLessThan(drawnHalfWidthOf(UPGRADES.piliPili.radius) + MAX_MARGIN_AROUND_PATCH);
   });
 
-  // La marque au sol et les deux images entre lesquelles la flamme vacille.
+  // The ground mark and the two frames the flame flickers between.
   test("costs no more than three paints, however long it is", () => {
     const withTrail = sceneWithPiliPiliFlames(23);
     const withoutTrail = sceneWithPiliPiliFlames(0);
@@ -1022,7 +1022,7 @@ describe("the Fricadelle", () => {
   const meatFillCount = (scene: Scene) => fillColorsOf(scene).filter((color) => color === PALETTE.meat).length;
 
   test("is drawn in flight", () => {
-    // Sans l'arme en main, seul le tir en vol peut montrer une fricadelle.
+    // With no weapon in hand, only the shot in flight can show a Fricadelle.
     const sceneWithAFricadelle = { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), shots: [flyingFricadelleAt(flyingShot.position)] } };
 
     const meatFills = meatFillCount(sceneWithAFricadelle);
@@ -1038,7 +1038,7 @@ describe("the Fricadelle", () => {
   });
 
   test("leaves her hand empty while it flies", () => {
-    // Encore contre elle, la fricadelle lancée n'est pas dessinée : seule sa main pourrait en montrer une.
+    // Still against the mascot, the thrown Fricadelle is not drawn: only its hand could show one.
     const justThrown = { ...withFricadelle, shots: [flyingFricadelleAt({ x: center.x + 20, y: center.y })] };
 
     const meatFills = meatFillCount({ ...sceneWithoutShot, game: justThrown });
@@ -1078,7 +1078,7 @@ describe("a drop about to vanish", () => {
     return { ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1, drops: [drop] } };
   };
 
-  // Pour chacun des 60 ticks qui finissent à `lowestTicksLeft`, si l'objet est dessiné.
+  // For each of the 60 ticks ending at `lowestTicksLeft`, whether the object is drawn.
   const dropShownDuringTheSecondDownTo = (kind: DropKind, lowestTicksLeft: number): boolean[] => {
     const backdrop = document.createElement("canvas");
     const markCountWithoutDrop = pictureOfFrame({ ...sceneWithoutShot, game: { ...gameWithPlayerAt(center), tick: 1 } }, backdrop).length;

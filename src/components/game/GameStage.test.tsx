@@ -12,7 +12,7 @@ const callbacks = { onStats: () => {}, onGameOver: () => {}, onEvents: () => {},
 const startedStage = <GameStage isStarted isEndScreenShown={false} {...callbacks} />;
 
 describe("GameStage", () => {
-  // jsdom ne dessine pas : sans contexte, la scène n'écoute que le joueur.
+  // jsdom does not draw: without a context, the stage only listens to the player.
   beforeEach(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
@@ -55,7 +55,7 @@ describe("GameStage", () => {
 
     fireEvent.blur(window);
 
-    // Ce qui suit dans la page est peint par-dessus.
+    // What follows in the page is painted on top.
     const block = screen.getByText("bloc posé");
     expect(block.compareDocumentPosition(screen.getByText("Game paused"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
@@ -115,19 +115,19 @@ describe("GameStage", () => {
   });
 });
 
-// Prépare la boucle du jeu dans jsdom et renvoie de quoi lui donner son image suivante.
+// Prepares the game loop in jsdom and returns what gives it its next frame.
 const installFrameDriver = () => {
   const frameCallbacks: FrameRequestCallback[] = [];
   let now = 0;
   installFakeCanvas();
-  // jsdom n'a pas les polices que le décor attend.
+  // jsdom does not have the fonts the scenery waits for.
   Object.defineProperty(document, "fonts", { configurable: true, value: { check: () => false, load: () => Promise.resolve([]) } });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frameCallbacks.push(callback));
 
   return () => act(() => frameCallbacks[frameCallbacks.length - 1]((now += 50)));
 };
 
-// jsdom ne met rien en page : le test dit la place que le canvas prend à l'écran.
+// jsdom lays nothing out: the test says the room the canvas takes on screen.
 const giveCanvasScreenSize = (canvas: HTMLCanvasElement, { width, height }: { width: number; height: number }) => {
   vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width, height } as DOMRect);
 };
@@ -192,7 +192,7 @@ describe("a GameStage that appears", () => {
     canvases = installFakeCanvas();
   });
 
-  // Ses effets de mise en page s'exécutent juste avant la première image que le navigateur montre.
+  // Its layout effects run just before the first frame the browser shows.
   const LookBeforeFirstImage: React.FC<{ look: () => void; children: React.ReactNode }> = ({ look, children }) => {
     useLayoutEffect(look, [look]);
 
@@ -237,7 +237,7 @@ describe("a GameStage that keeps what it drew for the next game", () => {
     vi.spyOn(document.fonts, "check").mockReturnValue(true);
   });
 
-  // La taille est connue avant la première image, comme dans un navigateur.
+  // The size is known before the first frame, as in a browser.
   const showStage = (size: { width: number; height: number }) => {
     const measure = vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, ...size } as DOMRect);
     const { unmount } = render(stage);
@@ -274,7 +274,7 @@ describe("a GameStage that keeps what it drew for the next game", () => {
     expect(picture).not.toContain("STATION");
   });
 
-  // Ce qui s'affiche en haut de la fenêtre pendant la partie rapetisse un peu le dessin.
+  // What shows at the top of the window during the game shrinks the drawing a little.
   test("a canvas that gets a little smaller keeps its pixels, so nothing is drawn again", () => {
     const { canvas } = showStage({ width: 1600, height: 978 });
 
@@ -433,7 +433,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("WeaponFricadelleReplaces the ketchup: the fricadelle does 4 damage on the way out and 4 on the way back, but you only throw it again once it is back1");
+    expect(screen.getByRole("button").textContent).toBe("WeaponFricadelleReplaces the ketchup: the Fricadelle does 4 damage on the way out and 4 on the way back, but you only throw it again once it is back1");
   });
 
   test("the card of the Fricadelle spéciale says what it gives and what it costs", () => {
@@ -443,7 +443,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Special fricadelleAt the end of its flight, the fricadelle bursts and does 2 damage all around, but comes back more slowly1");
+    expect(screen.getByRole("button").textContent).toBe("Special FricadelleAt the end of its flight, the Fricadelle bursts and does 2 damage all around, but comes back more slowly1");
   });
 
   test("the card of the Coup de fourchette says what it gives and what it costs", () => {
@@ -453,7 +453,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    expect(screen.getByRole("button").textContent).toBe("Fork shoveEach vegetable gone through is pushed back, except bosses, but forks fire less often1");
+    expect(screen.getByRole("button").textContent).toBe("Fork pushEach vegetable gone through is pushed back, except bosses, but forks fire less often1");
   });
 
   test("the double shot card counts forks with the Pic à frites", () => {
@@ -503,7 +503,7 @@ describe("a running GameStage that waits for an upgrade", () => {
 
     nextFrame();
 
-    // Ce qui suit dans la page est peint par-dessus.
+    // What follows in the page is painted on top.
     const block = screen.getByText("bloc posé");
     expect(block.compareDocumentPosition(screen.getByText("Boss beaten!"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });

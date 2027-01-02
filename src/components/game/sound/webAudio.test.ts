@@ -5,7 +5,7 @@ import { openWebAudio } from "./webAudio";
 
 vi.mock("./synth", () => ({ playSound: vi.fn(), playVoice: vi.fn() }));
 
-/** Un contexte audio faux, dont le test avance l'horloge. */
+/** A fake audio context, whose clock the test moves forward. */
 const installFakeAudioContext = () => {
   const context = {
     currentTime: 0,
@@ -24,7 +24,7 @@ const installFakeAudioContext = () => {
     resume: () => {},
     close: () => {},
   };
-  // « function » et non une flèche : le code appelle new AudioContext().
+  // "function" and not an arrow: the code calls new AudioContext().
   window.AudioContext = vi.fn(function () {
     return context;
   }) as unknown as typeof AudioContext;
@@ -42,7 +42,7 @@ const advanceClock = (context: { currentTime: number }, seconds: number) => {
   }
 };
 
-/** Les notes de la mélodie, la seule voix carrée : leur instant en secondes et leur hauteur en hertz. */
+/** The melody notes, the only square voice: their time in seconds and pitch in hertz. */
 const melodyNotesBetween = (fromSeconds: number, toSeconds: number) =>
   vi
     .mocked(playVoice)
@@ -50,7 +50,7 @@ const melodyNotesBetween = (fromSeconds: number, toSeconds: number) =>
     .filter(({ wave, at }) => wave === "square" && at >= fromSeconds && at < toSeconds)
     .map(({ at, hertz }) => [at, hertz]);
 
-/** L'instant en secondes de la première voix qu'on entend encore : sa sortie n'est pas débranchée. */
+/** The time in seconds of the first voice still heard: its output is not disconnected. */
 const firstHeardVoiceStart = () => {
   const starts = vi
     .mocked(playVoice)
@@ -60,7 +60,7 @@ const firstHeardVoiceStart = () => {
   return Number(Math.min(...starts).toFixed(2));
 };
 
-/** Les voix jouées par un air pendant ses premières secondes. */
+/** The voices a tune plays during its first seconds. */
 const voicesOfTune = (tune: TuneName, seconds: number) => {
   vi.mocked(playVoice).mockReset();
   const context = installFakeAudioContext();
@@ -73,7 +73,7 @@ const voicesOfTune = (tune: TuneName, seconds: number) => {
   return vi.mocked(playVoice).mock.calls.map(([, , voice]) => voice);
 };
 
-/** Les voix qu'un air lance à un instant donné, le tambour mis à part : forme d'onde, hauteur en hertz et niveau. */
+/** The voices a tune starts at a given time, drum aside: waveform, pitch in hertz and level. */
 const notesStartingAt = (tune: TuneName, atSeconds: number) => {
   voicesOfTune(tune, atSeconds + 0.1);
 
@@ -101,7 +101,7 @@ describe("the music in the browser", () => {
     audio.chooseTune("laterWaves");
     advanceClock(context, 3);
 
-    // La première mesure de l'air des premières vagues finit à 2,24 s.
+    // The first bar of the first waves tune ends at 2.24 s.
     expect(melodyNotesBetween(1.5, 2.6)).toEqual([
       [1.68, B4],
       [2.24, C5],
@@ -130,7 +130,7 @@ describe("the music in the browser", () => {
     audio.chooseTune("firstWaves");
     advanceClock(context, 2);
 
-    // La première mesure de l'air du Baron finit à 1,56 s.
+    // The first bar of the Baron's tune ends at 1.56 s.
     expect(melodyNotesBetween(1.5, 1.7)).toEqual([[1.56, G4]]);
   });
 
@@ -168,7 +168,7 @@ describe("the music in the browser", () => {
   });
 
   test("the bass of a boss theme sounds an octave below the chord's root", () => {
-    // Le thème du Baron commence à 3,12 s, sur un accord de sol mineur dont la tonique est à 98 Hz.
+    // The Baron's theme starts at 3.12 s, on a G minor chord whose root is 98 Hz.
     const firstThemeNotes = notesStartingAt("baron", 3.12);
 
     expect(firstThemeNotes).toContainEqual({ wave: "sawtooth", startHertz: 49, level: 0.6 });

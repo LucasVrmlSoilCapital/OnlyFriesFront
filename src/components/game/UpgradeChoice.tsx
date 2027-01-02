@@ -7,13 +7,13 @@ import { STICKER_CLASSES } from "../design/stickerClasses";
 import { upgradeEffect, upgradeName } from "./upgradeTexts";
 import { useTranslation } from "react-i18next";
 
-// Le temps de lâcher la souris : un clic destiné à tirer ne doit rien choisir.
+// The time to release the mouse: a click meant to shoot must choose nothing.
 const ARMING_DELAY_MS = 600;
 
 interface UpgradeChoiceProps {
-  /** Les cartes proposées, dans l'ordre des chiffres qui les prennent. */
+  /** The offered cards, in the order of the digits that take them. */
   offer: UpgradeKind[];
-  /** Les améliorations que la mascotte a déjà. */
+  /** The upgrades the mascot already has. */
   upgrades: GameState["upgrades"];
   onChoose: (kind: UpgradeKind) => void;
 }
@@ -31,13 +31,13 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, o
   return (
     <div className="absolute inset-0 flex overflow-y-auto bg-ink/60 px-tight sm:p-inside">
       <div className="m-auto flex w-full flex-col items-center sm:w-auto">
-        {/* Sur téléphone, Agria est à côté du titre : avec Agria sous le titre, les trois cartes ne tiennent pas dans la fenêtre. */}
+        {/* On a phone, Agria is beside the title: with Agria under it, the three cards do not fit in the window. */}
         <div className="flex items-end justify-center gap-tight sm:flex-col sm:items-center sm:gap-0">
           <div className="mb-tight text-center sm:mb-0">
             <p className="font-display text-heading uppercase text-paper sm:text-title">{t("game.upgradeChoice.title")}</p>
             <p className="font-display text-body text-paper sm:text-heading">{t("game.upgradeChoice.instruction")}</p>
           </div>
-          {/* Le comptoir passe devant le pied d'Agria. */}
+          {/* The counter goes in front of Agria's foot. */}
           <Agria className="order-first h-[min(8rem,22cqh)] shrink-0 sm:order-none sm:h-[min(11rem,28cqh)]" />
         </div>
         <ul className="relative flex w-full flex-col items-stretch justify-center gap-tight rounded-block border-line border-ink bg-fry p-tight shadow-hard sm:w-auto sm:flex-row sm:gap-between sm:p-inside">
@@ -54,7 +54,7 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, o
 
 interface UpgradeCardProps {
   kind: UpgradeKind;
-  /** Les améliorations que la mascotte a déjà. */
+  /** The upgrades the mascot already has. */
   upgrades: GameState["upgrades"];
   digit: number;
   isArmed: boolean;
@@ -71,7 +71,7 @@ const UpgradeCard: React.FC<UpgradeCardProps> = ({ kind, upgrades, digit, isArme
       onClick={() => onChoose(kind)}
       className={`relative flex w-full flex-col items-center p-tight text-center text-note hover:bg-page sm:gap-tight sm:p-inside sm:text-body ${BLOCK_CLASSES} ${FOCUS_CLASSES}`}
     >
-      {/* À cheval sur le bord de la carte, la marque ne la grandit pas : les trois cartes tiennent dans la fenêtre. */}
+      {/* Straddling the card's edge, the mark does not make it taller: the three cards fit in the window. */}
       {isWeapon(kind) && <span className={`absolute -top-3 left-tight text-note ${STICKER_CLASSES}`}>{t("game.upgradeChoice.weaponTag")}</span>}
       <span className="font-display text-body sm:text-heading">{upgradeName(kind, upgrades[kind] + 1, upgrades)}</span>
       <span>{upgradeEffect(kind, upgrades)}</span>

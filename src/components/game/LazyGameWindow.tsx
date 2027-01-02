@@ -8,9 +8,9 @@ import { useTranslation } from "react-i18next";
 
 type GameWindowModule = typeof import("./GameWindow");
 
-// En deçà, l'indicateur de chargement ne se lit pas : il passe comme un éclair.
+// Below this, the loading indicator cannot be read: it goes by like a flash.
 const LOADER_MINIMUM_MS = 500;
-// Les premières images du jeu sont les plus lentes : elles passent sous l'indicateur de chargement.
+// The first frames of the game are the slowest: they go by under the loading indicator.
 const WARM_UP_FRAMES = 15;
 
 interface LazyGameWindowProps {
@@ -19,15 +19,15 @@ interface LazyGameWindowProps {
 }
 
 /**
- * La fenêtre de jeu, dont le code n'est chargé qu'à son ouverture. Un indicateur de chargement la couvre tant que
- * tout ce que le jeu montre à ses débuts n'est pas prêt.
+ * The game window, whose code is only loaded when it opens. A loading indicator covers it until
+ * all that the game shows at its start is ready.
  */
 export const LazyGameWindow: React.FC<LazyGameWindowProps> = (props) => {
   const [gameWindowModule, setGameWindowModule] = useState<GameWindowModule>();
   const [isReady, setIsReady] = useState(false);
   const artRef = useRef<GameArt | null>(null);
   const loadingWindowRef = useRef<HTMLDivElement>(null);
-  // À la place que prendra le jeu.
+  // In the place the game will take.
   const warmUpCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export const LazyGameWindow: React.FC<LazyGameWindowProps> = (props) => {
 
     const prepareThenShow = async () => {
       const warmUpCanvas = warmUpCanvasRef.current!;
-      // La préparation occupe le navigateur : elle ne commence qu'une fois l'indicateur de chargement affiché.
+      // The preparation keeps the browser busy: it only starts once the loading indicator is shown.
       const [loadedModule, { prepareGameArt }] = await Promise.all([import("./GameWindow"), import("./draw/gameArt"), nextPaint()]);
       artRef.current = await prepareGameArt(warmUpCanvas, closing.signal);
       if (closing.signal.aborted) {
@@ -53,7 +53,7 @@ export const LazyGameWindow: React.FC<LazyGameWindowProps> = (props) => {
     return () => closing.abort();
   }, []);
 
-  // Le focus va à la fenêtre pendant le chargement, et revient où il était à sa fermeture.
+  // The focus goes to the window during loading, and returns where it was on close.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     loadingWindowRef.current?.focus();
@@ -76,7 +76,7 @@ export const LazyGameWindow: React.FC<LazyGameWindowProps> = (props) => {
   );
 };
 
-/** Tient sa promesse après ce nombre d'images du navigateur. */
+/** Resolves after this number of browser frames. */
 const framesPainted = async (count: number): Promise<void> => {
   for (let frame = 0; frame < count; frame++) {
     await nextPaint();
@@ -107,7 +107,7 @@ const LoadingGameWindow: React.FC<LoadingGameWindowProps> = ({ windowRef, warmUp
       <div className="absolute inset-0 z-10 flex items-center justify-center bg-block">
         <FriesLoader />
       </div>
-      {/* Sous l'indicateur de chargement : les dessins préparés y sont posés. */}
+      {/* Under the loading indicator: the prepared drawings are placed there. */}
       <canvas ref={warmUpCanvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
     </GameWindowFrame>
   );

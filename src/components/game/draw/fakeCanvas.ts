@@ -3,13 +3,13 @@ import { Ctx } from "./pen";
 
 export interface FakeContext {
   ctx: Ctx;
-  /** Tout ce que le canvas montre : chaque trait peint depuis le dernier effacement. */
+  /** Everything the canvas shows: each stroke painted since the last clear. */
   picture: () => string[];
-  /** Comme le navigateur quand il perd le contenu d'un canvas. */
+  /** Like the browser when it loses the content of a canvas. */
   losePicture: () => void;
 }
 
-/** Un canvas faux qui note ce qu'on y peint, pour les tests : jsdom ne dessine pas. */
+/** A fake canvas that records what is painted on it, for tests: jsdom does not draw. */
 export const createFakeContext = (pictureOf: (source: HTMLCanvasElement) => string[]): FakeContext => {
   const untransformed = { shift: { x: 0, y: 0 }, scale: { x: 1, y: 1 } };
   let marks: string[] = [];
@@ -26,16 +26,16 @@ export const createFakeContext = (pictureOf: (source: HTMLCanvasElement) => stri
     fillRect: (...box: number[]) => paint("fillRect", ...box),
     fillText: (text: string, x: number, y: number) => paint("fillText", text, x, y),
     strokeText: (text: string, x: number, y: number) => paint("strokeText", text, x, y),
-    // Un canvas vide ne peint rien.
+    // An empty canvas paints nothing.
     drawImage: (source: HTMLCanvasElement, ...place: number[]) => {
       const sourcePicture = pictureOf(source);
       if (sourcePicture.length > 0) {
         paint("drawImage", ...place);
-        // Ce que montre l'image posée se voit aussi.
+        // What the laid image shows is visible too.
         marks.push(...sourcePicture);
       }
     },
-    // Un effacement partiel ou décalé laisse une partie de l'image : il ne compte pas.
+    // A partial or shifted clear leaves part of the image: it does not count.
     clearRect: (x: number, y: number, width: number, height: number) => {
       const coversView = x <= 0 && y <= 0 && x + width >= VIEW.width && y + height >= VIEW.height;
       const isShifted = transform.shift.x !== 0 || transform.shift.y !== 0;
@@ -74,7 +74,7 @@ export const createFakeContext = (pictureOf: (source: HTMLCanvasElement) => stri
   };
 };
 
-/** Donne à chaque canvas de la page son faux contexte, et à jsdom le `Path2D` qui lui manque. */
+/** Gives each canvas on the page its fake context, and jsdom the `Path2D` it lacks. */
 export const installFakeCanvas = () => {
   const contexts = new Map<HTMLCanvasElement, FakeContext>();
   const contextOf = (canvas: HTMLCanvasElement): FakeContext => {
@@ -88,7 +88,7 @@ export const installFakeCanvas = () => {
     return contextOf(this).ctx;
   } as unknown as HTMLCanvasElement["getContext"];
 
-  // La forme d'un chemin se lit dans l'image : son dessin SVG et ses ellipses.
+  // The shape of a path can be read in the image: its SVG drawing and its ellipses.
   window.Path2D = class {
     shapes: unknown[];
     constructor(svgPath?: string) {

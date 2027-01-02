@@ -25,9 +25,9 @@ const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLA
 interface GameWindowProps {
   sessionCode?: string;
   onClose: () => void;
-  /** Le décor et les dessins préparés pendant le chargement, gardés d'une partie à l'autre. */
+  /** The scenery and the drawings prepared during loading, kept from one game to the next. */
   artRef?: React.RefObject<GameArt | null>;
-  /** La fenêtre finit de se préparer sous l'indicateur de chargement. */
+  /** The window finishes preparing under the loading indicator. */
   isCovered?: boolean;
 }
 
@@ -35,7 +35,7 @@ export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, ar
   const { t } = useTranslation();
   const windowRef = useRef<HTMLDivElement>(null);
   const [isStarted, setIsStarted] = useState(false);
-  // Change à chaque nouvelle partie : la scène repart de zéro.
+  // Changes at each new game: the stage starts from scratch.
   const [gameNumber, setGameNumber] = useState(0);
   const [stats, setStats] = useState(STATS_AT_START);
   const [result, setResult] = useState<GameResult | null>(null);
@@ -54,11 +54,11 @@ export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, ar
 
   const isGameInProgress = isStarted && !result;
 
-  // Pendant une partie, la boucle du jeu écoute Échap, pour la pause et la reprise.
-  // Sous l'indicateur de chargement, c'est sa fenêtre qui l'écoute.
+  // During a game, the game loop listens to Escape, to pause and resume.
+  // Under the loading indicator, its window listens to it.
   useEscapeKey(onClose, !isGameInProgress && !isCovered);
 
-  // Le focus va à la fenêtre : la barre d'espace ne doit presser aucun bouton pendant la partie.
+  // The focus goes to the window: the space bar must press no button during the game.
   const start = () => {
     startScoredGame();
     sound.startGame();
@@ -83,13 +83,13 @@ export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, ar
   const toggleMute = () => {
     sound.setMuted(!isMuted);
     setIsMuted(!isMuted);
-    // En pleine partie, la barre d'espace ne doit pas presser ce bouton à nouveau.
+    // In mid game, the space bar must not press this button again.
     if (isGameInProgress) {
       windowRef.current?.focus();
     }
   };
 
-  // Pendant une partie, le clic droit n'ouvre pas le menu du navigateur, parce qu'il lance un burger.
+  // During a game, the right click does not open the browser menu, because it throws a burger.
   const blockBrowserMenu = (event: React.MouseEvent<HTMLDivElement>) => {
     if (isGameInProgress) {
       event.preventDefault();

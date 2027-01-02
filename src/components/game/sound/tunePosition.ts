@@ -1,7 +1,7 @@
 import { TuneName } from "./gameAudio";
 import { TUNES } from "./tunes";
 
-/** La place d'un pas dans la musique. */
+/** The place of a step in the music. */
 export interface TunePosition {
   tune: TuneName;
   barIndex: number;
@@ -10,7 +10,7 @@ export interface TunePosition {
 
 export const tuneStart = (tune: TuneName): TunePosition => ({ tune, barIndex: 0, stepInBar: 0 });
 
-/** La place à jouer : sur une barre de mesure, un autre air choisi prend la suite depuis son début. */
+/** The place to play: on a bar line, another chosen tune takes over from its start. */
 export const positionToPlay = (position: TunePosition, chosenTune: TuneName): TunePosition =>
   position.stepInBar === 0 && position.tune !== chosenTune ? tuneStart(chosenTune) : position;
 

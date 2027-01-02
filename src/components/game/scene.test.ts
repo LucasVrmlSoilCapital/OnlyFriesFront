@@ -35,7 +35,7 @@ const facesOverTime = (start: Scene, ticks: number) => {
 
 describe("the mascot's face", () => {
   test("an idle mascot blinks and looks around", () => {
-    // Un ennemi trop loin pour arriver à temps, qui retient la vague suivante.
+    // An enemy too far to arrive in time, which holds back the next wave.
     const game = addEnemy(gameWithPlayerAt(center), "broccoli", { x: 1900, y: 1900 });
 
     const faces = facesOverTime(sceneOf(game), 600);
@@ -439,7 +439,7 @@ describe("the mascot that sprints", () => {
 describe("the face of a broccoli", () => {
   const faceWithCooldown = (gunCooldownTicks: number, distance: number) => {
     const broccoli = { ...createEnemy({ id: 1, kind: "broccoli", position: { x: center.x + distance, y: center.y } }), gunCooldownTicks };
-    // Ni clignement ni grimace à cette image.
+    // No blink or grimace in this frame.
     const scene = { ...sceneOf({ ...gameWithPlayerAt(center), enemies: [broccoli] }), frame: 40 };
 
     return enemyFace(scene, broccoli);
@@ -453,7 +453,7 @@ describe("the face of a broccoli", () => {
 describe("the face of the Baron Chicon", () => {
   const faceBeforeAFan = (position: { x: number; y: number }) => {
     const baron = { ...createEnemy({ id: 1, kind: "endive", position }), gunCooldownTicks: 30 };
-    // Ni clignement ni grimace à cette image.
+    // No blink or grimace in this frame.
     const scene = { ...sceneOf({ ...gameWithPlayerAt(center), enemies: [baron] }), frame: 40 };
 
     return enemyFace(scene, baron);
@@ -471,7 +471,7 @@ describe("the face of the mushroom", () => {
   test("is charging before a spore patch, however far the mascot is", () => {
     const farFromMascot = { x: center.x + 1200, y: center.y };
     const mushroom = { ...createEnemy({ id: 1, kind: "mushroom", position: farFromMascot }), gunCooldownTicks: 30 };
-    // Ni clignement ni grimace à cette image.
+    // No blink or grimace in this frame.
     const scene = { ...sceneOf({ ...gameWithPlayerAt(center), enemies: [mushroom] }), frame: 40 };
 
     const face = enemyFace(scene, mushroom);

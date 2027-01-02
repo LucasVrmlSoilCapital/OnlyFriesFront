@@ -2,7 +2,7 @@ import { ALARM, MARCH } from "./arrangements";
 import { A3, A4, A5, AS5, C6, CS5, CS6, D3, D5, D6, DS3, DS5, E5, F5, G5, GS3, GS5, REST } from "./notes";
 import { Bar, Tune } from "./tune";
 
-/** L'alarme du Roi : le rythme de sa fanfare, dans le grave. */
+/** The King's alarm: the rhythm of his fanfare, in the low range. */
 const SPROUT_KING_ALARM: Bar[] = [
   {
     chord: "Dm",
@@ -137,7 +137,7 @@ export const SPROUT_KING_THEME: Bar[] = [
   },
 ];
 
-/** La marche du Roi Chou, en ré mineur, à 111 temps par minute : une alarme, puis des fanfares sur un pas de cortège. */
+/** King Sprout's march, in D minor, at 111 beats per minute: an alarm, then fanfares over a procession step. */
 export const SPROUT_KING_TUNE: Tune = {
   stepSeconds: 0.135,
   arrangement: MARCH,

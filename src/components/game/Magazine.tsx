@@ -7,40 +7,40 @@ import { GameStats } from "./stats";
 import { upgradeName } from "./upgradeTexts";
 import { useTranslation } from "react-i18next";
 
-// À partir de ce nombre de tirs, le chargeur attire l'œil.
+// From this number of shots, the magazine catches the eye.
 const FEW_SHOTS = 6;
 const COUNT_CLASSES = "rounded-sticker border-line border-ink bg-paper px-inside";
-// La largeur du dessin fait les deux tiers de sa hauteur. La pastille du nombre prend au moins cette largeur, pour que le
-// nombre reste au milieu du dessin.
+// The drawing's width is two thirds of its height. The number's badge takes at least this width, so that the
+// number stays in the middle of the drawing.
 const MAGAZINE_HEIGHT_VARIABLE_CLASSES = "[--magazine-height:clamp(6rem,18vh,16rem)]";
 const COUNT_MIN_WIDTH_CLASSES = "min-w-[calc(var(--magazine-height)*2/3)]";
 
 type MagazineProps = Pick<GameStats, "shotsLeft" | "reloadPercent"> & {
   magazineSize: number;
-  /** L'arme qui tire avec un chargeur, `null` tant que la mascotte tire le ketchup. */
+  /** The weapon that shoots with a magazine, `null` while the mascot shoots ketchup. */
   weapon: Exclude<WeaponKind, "fricadelle"> | null;
 };
 
 /**
- * Les tirs qui restent, en grand au coin de la place : les jauges de l'en-tête sont trop discrètes pour eux.
- * Le nombre est au-dessus du dessin : à côté, le bloc couvrirait la barre d'un boss sur un petit écran.
+ * The shots left, large in the corner of the square: the header meters are too discreet for them.
+ * The number is above the drawing: beside it, the block would cover a boss bar on a small screen.
  */
 export const Magazine: React.FC<MagazineProps> = ({ shotsLeft, reloadPercent, magazineSize, weapon }) => {
   const { t } = useTranslation();
   const isReloading = reloadPercent !== null;
-  // Le rechargement remplit le chargeur à partir de ce qu'il restait.
+  // The reload fills the magazine from what was left.
   const shotsShown = isReloading ? shotsLeft + ((magazineSize - shotsLeft) * reloadPercent) / 100 : shotsLeft;
   const level = shotsShown / magazineSize;
   const isLow = !isReloading && shotsLeft <= FEW_SHOTS;
 
   return (
-    // Sur téléphone, le titre du choix est sur le dessin : le nombre de tirs se verrait à travers lui.
+    // On a phone, the choice title is on the drawing: the number of shots would show through it.
     <div
       data-testid="magazine"
       className={`${MAGAZINE_HEIGHT_VARIABLE_CLASSES} max-sm:group-data-[choice]:invisible pointer-events-none absolute bottom-between right-between flex origin-bottom-right flex-col items-end gap-tight font-display ${isLow ? "motion-safe:animate-magazine-low" : ""}`}
     >
-      {/* Le niveau dit déjà le nombre de tirs à un lecteur d'écran. */}
-      {/* La pastille penchée et le grand chiffre préviennent aussi qui a coupé les animations. */}
+      {/* The level already tells a screen reader the number of shots. */}
+      {/* The tilted badge and the big digit also warn those who turned animations off. */}
       <p aria-hidden="true" className={`${COUNT_MIN_WIDTH_CLASSES} text-center text-title shadow-hard-sm ${isLow ? `${STICKER_CLASSES} text-action` : COUNT_CLASSES}`}>
         {isReloading ? t("game.ketchupPot.reloading") : shotsLeft}
       </p>

@@ -1,35 +1,35 @@
 import { MAP, Point, sightCenter } from "../../game";
 import { toView, VIEW } from "./projection";
 
-/** La part du chemin vers la mascotte que la caméra fait à chaque tick. */
+/** The share of the way to the mascot that the camera covers at each tick. */
 const FOLLOW_RATE = 0.1;
-// Le centre de l'écran vise le corps de la mascotte, au-dessus de ses pieds.
+// The screen center aims at the mascot's body, above its feet.
 const MASCOT_BODY_HEIGHT = 40;
 
-/** De combien, au plus, une secousse décale l'image, en pixels. */
+/** The most a shake shifts the image, in pixels. */
 export const SHAKE_REACH = 9;
 
-/** Le point du dessin de la carte qui se trouve sous un point de l'écran. */
+/** The point of the map drawing under a point of the screen. */
 export const drawingPointAt = (screenPoint: Point, origin: Point): Point => ({
   x: screenPoint.x + origin.x,
   y: screenPoint.y + origin.y,
 });
 
-/** La caméra est le point de la carte au centre de l'écran. */
+/** The camera is the map point at the center of the screen. */
 export const followMascot = (camera: Point, mascot: Point): Point => {
   const target = sightCenter(mascot);
 
   return { x: camera.x + (target.x - camera.x) * FOLLOW_RATE, y: camera.y + (target.y - camera.y) * FOLLOW_RATE };
 };
 
-/** Le point du dessin de la carte qui tombe en haut à gauche de l'écran, au pixel près. */
+/** The point of the map drawing that falls at the top left of the screen, to the pixel. */
 export const cameraOrigin = (camera: Point): Point => {
   const center = toView(camera, MASCOT_BODY_HEIGHT);
 
   return { x: Math.round(center.x - VIEW.width / 2), y: Math.round(center.y - VIEW.height / 2) };
 };
 
-// La part du dessin de la carte que la caméra peut montrer : ses quatre positions extrêmes, et les secousses.
+// The part of the map drawing the camera can show: its four extreme positions, and the shakes.
 const areaCameraCanShow = () => {
   const origins = mapCorners().map((corner) => cameraOrigin(sightCenter(corner)));
   const xs = origins.map((origin) => origin.x);

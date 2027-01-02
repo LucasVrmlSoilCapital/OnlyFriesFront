@@ -10,7 +10,7 @@ const BOOST_BADGES: Record<BoostKind, { labelKey: ParseKeys; color: string }> = 
   samurai: { labelKey: "game.boosts.samurai", color: PALETTE.samurai },
 };
 
-/** Les sauces à l'œuvre, avec le temps qu'il leur reste. */
+/** The sauces at work, with the time they have left. */
 export const GameBoosts: React.FC<{ boosts: ActiveBoost[]; doubleSauceLevel: number }> = ({ boosts, doubleSauceLevel }) => {
   const { t } = useTranslation();
 

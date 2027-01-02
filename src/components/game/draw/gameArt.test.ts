@@ -21,11 +21,11 @@ beforeEach(() => {
   canvases = installFakeCanvas();
 });
 
-// Prépare les dessins, puis rend de quoi dessiner une image et voir si elle en trace de nouveaux.
+// Prepares the drawings, then returns what it takes to draw a frame and see whether it draws new ones.
 const prepareThenWatchNewCanvases = async () => {
   const { backdrop, spriteCache } = await prepareGameArt(document.createElement("canvas"), new AbortController().signal);
   const { ctx } = canvases.contextOf(document.createElement("canvas"));
-  // Un espion posé par un test précédent garde ses appels : la préparation ne doit pas compter.
+  // A spy set by a previous test keeps its calls: the preparation must not count.
   const createElement = vi.spyOn(document, "createElement").mockClear();
 
   return { backdrop, spriteCache, ctx, createElement };
@@ -40,7 +40,7 @@ describe("what is drawn ahead of a game", () => {
     expect(createElement).not.toHaveBeenCalled();
   });
 
-  // Sur un écran dense, tous les dessins ensemble dépassent la mémoire des dessins gardés.
+  // On a dense screen, all the drawings together exceed the memory of the kept drawings.
   test("on a dense screen, the vegetables of the first waves are still not drawn again", async () => {
     vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
     const { backdrop, spriteCache, ctx, createElement } = await prepareThenWatchNewCanvases();
@@ -53,7 +53,7 @@ describe("what is drawn ahead of a game", () => {
   test("on a dense screen, a vegetable of the late waves has a drawing ready too", async () => {
     vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
     const { backdrop, spriteCache, ctx, createElement } = await prepareThenWatchNewCanvases();
-    // Ce numéro place le champignon sur la première pose de sa marche.
+    // This number puts the mushroom on the first pose of its walk.
     const mushroom = createEnemy({ id: 60, kind: "mushroom", position: { x: 700, y: 500 } });
     const game = { ...gameWithPlayerAt(center), tick: 1, enemies: [mushroom] };
     const sceneWithMushroom: Scene = { ...createScene(1), game, enemyLooks: { 60: { facing: 1, isWalking: true, hurtTicks: 0 } } };
@@ -72,7 +72,7 @@ describe("what is drawn ahead of a game", () => {
     abort.abort();
     await preparation;
 
-    // Le décor vide et rien d'autre que lui : une préparation entière crée des centaines de canvas.
+    // The empty scenery and nothing else: a full preparation creates hundreds of canvases.
     expect(createElement.mock.calls.length).toBeLessThan(5);
   });
 });

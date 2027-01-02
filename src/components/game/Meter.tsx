@@ -4,7 +4,7 @@ interface MeterProps {
   label: string;
   value: number;
   max: number;
-  /** La taille et l'ombre de la barre. */
+  /** The size and shadow of the bar. */
   className: string;
   fillClassName: string;
 }

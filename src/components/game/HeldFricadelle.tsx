@@ -4,8 +4,8 @@ import { upgradeName } from "./upgradeTexts";
 import { useTranslation } from "react-i18next";
 
 /**
- * La fricadelle de la mascotte, au coin de la place, là où était le pot. Debout comme le pot, elle dépasse de la liste des
- * améliorations.
+ * The mascot's Fricadelle, in the corner of the square, where the pot was. Upright like the pot, it sticks out of the list of
+ * upgrades.
  */
 export const HeldFricadelle: React.FC = () => {
   // The name comes from upgradeName: this renders the drawing again when the language changes.

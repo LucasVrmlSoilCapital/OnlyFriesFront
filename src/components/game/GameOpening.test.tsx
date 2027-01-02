@@ -12,14 +12,14 @@ vi.mock("../../api/gameScores", () => ({
   sendGameScore: vi.fn(),
 }));
 
-// Charge d'avance le vrai code du jeu : son chargement ne compte pas dans les durées des tests.
+// Loads the real game code in advance: its loading does not count in the test durations.
 await vi.importActual("./GameWindow");
 await vi.importActual("./draw/gameArt");
 
 const FRAME_MS = 16;
 let giveFont: () => void;
 
-// Fait avancer les horloges et les images du navigateur.
+// Moves the browser's clocks and frames forward.
 const advance = (milliseconds: number) => act(() => vi.advanceTimersByTimeAsync(milliseconds));
 
 const openGame = () => {
@@ -45,7 +45,7 @@ afterEach(() => vi.useRealTimers());
 
 
 describe("opening the game", () => {
-  // La préparation occupe le navigateur : commencée trop tôt, elle empêcherait de peindre l'indicateur.
+  // The preparation keeps the browser busy: started too early, it would stop the indicator from painting.
   test("nothing is prepared before the loader has been painted", async () => {
     const startBackdrop = vi.spyOn(drawing, "startBackdrop");
     openGame();

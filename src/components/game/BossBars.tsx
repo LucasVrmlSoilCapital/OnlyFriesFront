@@ -4,12 +4,12 @@ import { Meter } from "./Meter";
 import { BossLife } from "./stats";
 import { useTranslation } from "react-i18next";
 
-/** La barre de chaque boss au combat, côte à côte en bas de la place. */
+/** Each fighting boss's bar, side by side at the bottom of the square. */
 export const BossBars: React.FC<{ bosses: BossLife[] }> = ({ bosses }) => {
   const { t } = useTranslation();
-  // Plus étroites à deux : les améliorations du joueur gardent leur coin. Sur un petit dessin, les deux barres
-  // laissent donc 10rem libres à gauche et à droite. Dans le calcul,
-  // 10,5rem valent ces 10rem plus la moitié de l'écart de 1rem entre les barres.
+  // Narrower with two: the player's upgrades keep their corner. On a small drawing, the two bars
+  // therefore leave 10rem free on the left and on the right. In the calculation,
+  // 10.5rem stands for these 10rem plus half of the 1rem gap between the bars.
   const widthClassName = bosses.length > 1 ? "w-[min(25%,50%-10.5rem)]" : "w-2/5";
 
   return (

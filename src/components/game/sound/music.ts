@@ -9,29 +9,29 @@ import { MUSIC_VOLUME } from "./volumes";
 const SCHEDULE_EVERY_MS = 60;
 const SCHEDULE_AHEAD_SECONDS = 0.3;
 const CHORD_INSTRUMENT: Instrument = { wave: "triangle", pitchRatio: 1, level: 0.45 };
-// Un coup de tambour : un souffle grave et bref.
+// A drum hit: a low, short puff.
 const DRUM_BEAT = { wave: "noise", delay: 0, duration: 0.12, startHertz: 600, endHertz: 60, level: 1.5 } as const;
 
 /**
- * Joue en boucle l'air choisi jusqu'à ce que la fonction renvoyée soit appelée. Un nouveau choix prend la suite sur la
- * barre de mesure suivante, ou aussitôt si son air le demande.
+ * Loops the chosen tune until the returned function is called. A new choice takes over at the
+ * next bar, or at once if its tune asks for it.
  */
 export const startMusicLoop = (context: AudioContext, chosenTune: () => TuneName): (() => void) => {
   let output = connectMusicOutput(context);
   let position = tuneStart(chosenTune());
   let nextStepAt = context.currentTime;
 
-  // Les notes sont programmées un peu à l'avance : un minuteur en retard ne fait pas boiter la musique.
+  // Notes are scheduled a bit in advance: a late timer does not make the music limp.
   const schedule = () => {
     if (isReplacedAtOnceBy(position, chosenTune())) {
-      // Les notes de l'air remplacé déjà programmées se taisent avec sa sortie.
+      // The already scheduled notes of the replaced tune go silent with its output.
       output.disconnect();
       output = connectMusicOutput(context);
       position = tuneStart(chosenTune());
       nextStepAt = context.currentTime;
     }
 
-    // Après un onglet en arrière-plan, la musique reprend ici au lieu de rattraper son retard.
+    // After a background tab, the music resumes here instead of catching up.
     nextStepAt = Math.max(nextStepAt, context.currentTime);
     while (nextStepAt < context.currentTime + SCHEDULE_AHEAD_SECONDS) {
       position = positionToPlay(position, chosenTune());

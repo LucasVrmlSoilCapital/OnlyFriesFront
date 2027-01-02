@@ -11,36 +11,36 @@ export interface MascotPose {
   facing: 1 | -1;
   frame: number;
   isWalking: boolean;
-  /** Le côté vers lequel elle sprinte, `null` quand elle ne sprinte pas. */
+  /** The side it sprints toward, `null` when it is not sprinting. */
   runningToward: 1 | -1 | null;
-  /** La direction visée, en radians sur le dessin. */
+  /** The aimed direction, in radians on the drawing. */
   aimAngle: number;
-  /** Entre 0 et 1 : le recul du pot juste après un tir. */
+  /** Between 0 and 1: the pot recoil just after a shot. */
   recoil: number;
-  /** Entre 0 et 1 : l'avancée du rechargement du pot, `null` quand il ne se recharge pas. */
+  /** Between 0 and 1: the progress of the pot reload, `null` when it is not reloading. */
   reloadProgress: number | null;
   isFlickering: boolean;
-  /** La sauce samouraï agit : des flammes entourent la mascotte. */
+  /** Samurai sauce is active: flames surround the mascot. */
   isOnSamurai: boolean;
-  /** Elle pleure, un nuage d'oignon collé à elle. */
+  /** It is crying, with an onion cloud stuck to it. */
   isCrying: boolean;
-  /** Son cornichon est là pour encaisser le prochain coup : il est dans sa main libre. */
+  /** Its pickle is there to take the next hit: it is in its free hand. */
   hasPickle: boolean;
-  /** Ce que tient la main qui tire, hors rechargement : rien tant que la fricadelle vole. */
+  /** What the shooting hand holds, outside reloading: nothing while the Fricadelle flies. */
   shootingHand: "ketchupPot" | "fryFork" | "fricadelle" | "empty";
-  /** Ticks écoulés depuis la fin de la partie. */
+  /** Ticks elapsed since the end of the game. */
   ticksSinceOver: number;
 }
 
 const MASCOT_SCALE = 0.42;
 const FALL_TICKS = 40;
 const RUNNING_PACE = 0.55;
-// En radians.
+// In radians.
 const RUNNING_LEAN = 0.22;
 
-// Le repère du dessin de public/mascot/*.svg : les pieds sont en (130, 290).
+// The frame of the public/mascot/*.svg drawing: the feet are at (130, 290).
 const FEET = { x: 130, y: 290 };
-// La hauteur dont le cornet est soulevé pour laisser voir les jambes.
+// How high the fry cone is lifted to show the legs.
 const LEG_HEIGHT = 30;
 
 const FRIES = [
@@ -57,15 +57,15 @@ const FRIES = [
 
 const CONE = "M48 136Q130 160 212 136Q196 206 142 276Q130 290 118 276Q64 206 48 136Z";
 const EYES = [99, 149];
-// Un pot vide est écrasé dans sa main : cela se voit sans la couleur.
+// An empty pot is crushed in its hand: this shows without color.
 const EMPTY_POT_SQUASH = 0.62;
-// En radians.
+// In radians.
 const PICKLE_TILT = -0.4;
-// De la main au milieu de la fricadelle.
+// From the hand to the middle of the Fricadelle.
 const FRICADELLE_GRIP = 40;
 const HELD_FRY_FORK_SIZE = { length: 140, width: 32 };
-// De la main au milieu de la fourchette : `x` le long du manche, `y` en travers. La mascotte tient la fourchette près du
-// bout du manche.
+// From the hand to the middle of the fork: `x` along the handle, `y` across. The mascot holds the fork near the
+// end of the handle.
 const FRY_FORK_GRIP = { x: 45, y: 6 };
 
 export const drawMascot = (ctx: Ctx, pose: MascotPose) => {
@@ -89,11 +89,11 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
   const pace = runningToward === null ? 0.32 : RUNNING_PACE;
   const stride = isWalking ? Math.sin(frame * pace) : 0;
   const hop = isWalking ? Math.abs(Math.cos(frame * pace)) * 14 : 0;
-  // Elle se penche dans sa course, même quand elle vise derrière elle : le repère est en miroir avec `facing`.
+  // It leans into its run, even when aiming behind: the frame is mirrored with `facing`.
   const lean = runningToward === null ? 0 : runningToward * facing * RUNNING_LEAN;
   const breath = isWalking ? 0 : Math.sin(frame * 0.07) * 0.022;
   const shiver = face === "hurt" ? Math.sin(frame * 2.2) * 7 : 0;
-  // Le pot vise à droite : tourné vers la gauche, tout le personnage est en miroir.
+  // The pot aims right: facing left, the whole character is mirrored.
   const aimAngle = facing === 1 ? pose.aimAngle : Math.PI - pose.aimAngle;
   const potHold = potHoldAt({ reloadProgress: pose.reloadProgress, aimAngle, recoil: pose.recoil });
 
@@ -117,7 +117,7 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
       if (pose.isOnSamurai) {
         drawFlames(ctx, frame);
       }
-      // Dans le dos, le bras et le pot passent derrière le cornet.
+      // When behind the back, the arm and the pot go behind the fry cone.
       if (potHold.isBehindBack) {
         drawShootingArm(ctx, potHold);
       }
@@ -136,7 +136,7 @@ const drawStandingMascot = (ctx: Ctx, pose: MascotPose) => {
   );
 };
 
-// La partie est finie : la mascotte, en bonne santé, tombe à la renverse.
+// The game is over: the mascot, in good health, falls flat on its back.
 const drawFallenMascot = (ctx: Ctx, { frame }: MascotPose, fall: number) => {
   const bounce = fall < 1 ? Math.sin(fall * Math.PI) * 60 : 0;
 
@@ -173,7 +173,7 @@ const drawLegs = (ctx: Ctx, stride: number) => {
   });
 };
 
-// Des traits de vitesse dans le dos.
+// Speed lines at its back.
 const drawSpeedLines = (ctx: Ctx, side: number, frame: number) => {
   [-190, -130, -75].forEach((y, index) => {
     const start = 105 + ((frame * 9 + index * 31) % 50);
@@ -181,7 +181,7 @@ const drawSpeedLines = (ctx: Ctx, side: number, frame: number) => {
   });
 };
 
-// Des flammes derrière le cornet, qui dansent.
+// Flames behind the fry cone, dancing.
 const drawFlames = (ctx: Ctx, frame: number) => {
   [
     { x: 40, y: 272, size: 1.5 },
@@ -227,7 +227,7 @@ const drawFries = (ctx: Ctx, frame: number, sway: number, bend: number) => {
 
 const drawCone = (ctx: Ctx) => {
   drawShape(ctx, new Path2D(CONE), PALETTE.cone);
-  // Le pli est un trait d'encre à moitié transparent.
+  // The crease is a half transparent ink line.
   strokeShape(ctx, new Path2D("M176 148Q160 216 124 280"), 5, "rgba(52, 25, 10, 0.55)");
 };
 
@@ -251,7 +251,7 @@ const drawFace = (ctx: Ctx, face: MascotFace, frame: number) => {
       strokeShape(ctx, new Path2D("M111 204q13 14 26 0"), 6);
       break;
     case "shooting":
-      // Sourcils froncés et langue sortie : la mascotte s'applique.
+      // Frowning and tongue out: the mascot is concentrating.
       strokeShape(ctx, new Path2D("M84 170L112 179M164 170L136 179"), 8);
       drawShape(ctx, new Path2D("M106 201q19 -5 38 0q-3 23 -19 23t-19 -23z"), PALETTE.white, 5);
       drawShape(ctx, new Path2D("M127 214q2 22 15 17q10 -7 2 -20z"), PALETTE.cheek, 4);
@@ -284,7 +284,7 @@ const drawDotEye = (ctx: Ctx, x: number, y: number) => {
   fillShape(ctx, ellipse(x + 3, y + 3.5, 1.8), PALETTE.white);
 };
 
-// La sauce pique : yeux de braise, sourcils froncés, grand cri et vapeur qui sort.
+// The sauce stings: blazing eyes, frown, big shout and steam coming out.
 const drawFieryFace = (ctx: Ctx, frame: number) => {
   fillShape(ctx, ellipse(82, 205, 17, 12), PALETTE.ketchup);
   fillShape(ctx, ellipse(166, 205, 17, 12), PALETTE.ketchup);
@@ -305,7 +305,7 @@ const drawFreeArm = (ctx: Ctx, { face, stride, hasPickle }: { face: MascotFace; 
   drawLimb(ctx, new Path2D(path), PALETTE.arm, 17);
   if (hasPickle) {
     drawPickle(ctx, hand);
-    // Les doigts passent devant le cornichon : elle le tient.
+    // The fingers go in front of the pickle: it is holding it.
     drawShape(ctx, ellipse(hand.x, hand.y, 14), PALETTE.arm);
   }
 };
@@ -323,7 +323,7 @@ const freeArmOf = (face: MascotFace, stride: number): { path: string; hand: { x:
   return { path: `M80 224Q${62 - stride * 8} 238 ${hand.x} ${hand.y}`, hand };
 };
 
-// Un gros cornichon tenu par le bas, penché vers l'extérieur.
+// A big pickle held from below, leaning outward.
 const drawPickle = (ctx: Ctx, hand: { x: number; y: number }) => {
   withTransform(
     ctx,
@@ -344,14 +344,14 @@ const drawPickle = (ctx: Ctx, hand: { x: number; y: number }) => {
   );
 };
 
-// Le bras tient un pot de ketchup souple, tourné vers le point visé.
+// The arm holds a squeezable ketchup pot, turned toward the aimed point.
 const drawPotArm = (ctx: Ctx, { hand, angle, recoil, isEmpty }: PotHold) => {
   withTransform(
     ctx,
     () => {
       ctx.translate(hand.x, hand.y);
       ctx.rotate(angle);
-      // Vers la gauche du personnage, le pot garde son étiquette à l'endroit.
+      // Toward the character's left, the pot keeps its label upright.
       ctx.scale(1 - recoil * 0.14, (Math.cos(angle) < 0 ? -1 : 1) * (1 + recoil * 0.2));
       if (isEmpty) {
         ctx.scale(1, EMPTY_POT_SQUASH);
@@ -363,8 +363,8 @@ const drawPotArm = (ctx: Ctx, { hand, angle, recoil, isEmpty }: PotHold) => {
   drawAimingArm(ctx, hand);
 };
 
-// Le bras tient une fourchette à frites, pointes vers le point visé. Pendant la première moitié d'un rechargement, la main
-// est vide : elle va en chercher.
+// The arm holds a fry fork, tips toward the aimed point. During the first half of a reload, the hand
+// is empty: it goes to fetch one.
 const drawFryForkArm = (ctx: Ctx, { hand, angle, isEmpty }: PotHold) => {
   if (!isEmpty) {
     withTransform(
@@ -381,7 +381,7 @@ const drawFryForkArm = (ctx: Ctx, { hand, angle, isEmpty }: PotHold) => {
   drawAimingArm(ctx, hand);
 };
 
-// Le bras tient la fricadelle, tournée vers le point visé.
+// The arm holds the Fricadelle, turned toward the aimed point.
 const drawFricadelleArm = (ctx: Ctx, { hand, angle }: PotHold) => {
   withTransform(
     ctx,
@@ -396,10 +396,10 @@ const drawFricadelleArm = (ctx: Ctx, { hand, angle }: PotHold) => {
   drawAimingArm(ctx, hand);
 };
 
-// Le bras reste levé, la main vide, tant que la fricadelle vole.
+// The arm stays raised, hand empty, while the Fricadelle flies.
 const drawEmptyHandedArm = (ctx: Ctx, { hand }: PotHold) => drawAimingArm(ctx, hand);
 
-// Le bras qui va de l'épaule à la main levée, dessiné après ce qu'elle tient : les doigts passent devant.
+// The arm going from the shoulder to the raised hand, drawn after what it holds: the fingers go in front.
 const drawAimingArm = (ctx: Ctx, hand: PotHold["hand"]) => {
   drawLimb(ctx, new Path2D(`M${POT_SHOULDER.x} ${POT_SHOULDER.y}Q${(POT_SHOULDER.x + hand.x) / 2} ${hand.y + 30} ${hand.x + 6} ${hand.y + 12}`), PALETTE.arm, 18);
   drawShape(ctx, ellipse(hand.x + 6, hand.y + 12, 16), PALETTE.arm);
@@ -441,12 +441,12 @@ const drawMoodMarks = (ctx: Ctx, face: MascotFace, frame: number) => {
   }
 };
 
-// Des coulées sous les yeux et des larmes qui giclent de chaque côté, par-dessus toutes ses têtes.
+// Streaks under the eyes and tears spurting on each side, over all its faces.
 const drawTears = (ctx: Ctx, frame: number) => {
   EYES.forEach((eyeX, eye) => {
     const side = eye === 0 ? -1 : 1;
     drawLimb(ctx, new Path2D(`M${eyeX + side * 6} 199q${side * 20} 12 ${side * 16} 50`), PALETTE.tear, 11, 4);
-    // Les larmes d'un œil partent un peu après celles de l'autre.
+    // The tears of one eye start a bit after those of the other.
     drawSpurtingTears(ctx, { eyeX, side, frame: frame + eye * 4 });
   });
 };

@@ -1,14 +1,14 @@
 import { Arrangement, Instrument } from "./tune";
 
 const BASS: Instrument = { wave: "triangle", pitchRatio: 1, level: 1 };
-// Les boss : la même basse une octave plus bas, en dents de scie pour que les petits haut-parleurs la rendent.
+// The bosses: the same bass one octave lower, as a sawtooth so that small speakers render it.
 const BOSS_BASS: Instrument = { wave: "sawtooth", pitchRatio: 0.5, level: 0.6 };
-// Une note pincée résonne sur les pas qui la suivent, comme une corde.
+// A plucked note rings over the following steps, like a string.
 const PLUCKED_MELODY: Pick<Arrangement, "melodyInstruments" | "melodyDurationInSteps"> = {
   melodyInstruments: [{ wave: "square", pitchRatio: 1, level: 0.25 }],
   melodyDurationInSteps: 4,
 };
-// La mélodie des boss, doublée à l'octave du dessous.
+// The bosses' melody, doubled an octave below.
 const HEAVY_MELODY: Pick<Arrangement, "melodyInstruments" | "melodyDurationInSteps"> = {
   melodyInstruments: [
     { wave: "square", pitchRatio: 1, level: 0.25 },
@@ -17,7 +17,7 @@ const HEAVY_MELODY: Pick<Arrangement, "melodyInstruments" | "melodyDurationInSte
   melodyDurationInSteps: 4,
 };
 
-/** La basse sur le premier et le troisième temps, alternant tonique et quinte ; l'accord répond « tchak » sur les deux autres. */
+/** Bass on beats one and three, alternating root and fifth; the chord answers "chak" on the two others. */
 export const STRUM: Arrangement = {
   bass: { 0: "root", 8: "fifth" },
   bassInstrument: BASS,
@@ -28,7 +28,7 @@ export const STRUM: Arrangement = {
   ...PLUCKED_MELODY,
 };
 
-/** Un pas de cortège : la basse martèle chaque demi-temps, l'accord marque le deuxième et le quatrième temps. */
+/** A procession step: the bass pounds each half beat, the chord marks the second and fourth beats. */
 export const MARCH: Arrangement = {
   bass: { 0: "root", 2: "root", 4: "fifth", 6: "root", 8: "root", 10: "root", 12: "fifth", 14: "root" },
   bassInstrument: BOSS_BASS,
@@ -39,7 +39,7 @@ export const MARCH: Arrangement = {
   ...HEAVY_MELODY,
 };
 
-/** Une danse à trois temps : la basse sur chaque demi-temps, l'accord sur le deuxième et le troisième temps. */
+/** A dance in three time: the bass on each half beat, the chord on the second and third beats. */
 export const MINUET: Arrangement = {
   bass: { 0: "root", 2: "root", 4: "fifth", 6: "root", 8: "fifth", 10: "root" },
   bassInstrument: BOSS_BASS,
@@ -50,7 +50,7 @@ export const MINUET: Arrangement = {
   ...HEAVY_MELODY,
 };
 
-/** Un galop : la basse saute de la tonique à la quinte à chaque demi-temps, l'accord tombe à contretemps. */
+/** A gallop: the bass jumps from root to fifth at each half beat, the chord falls off the beat. */
 export const GALLOP: Arrangement = {
   bass: { 0: "root", 2: "fifth", 4: "root", 6: "fifth", 8: "root", 10: "fifth", 12: "root", 14: "fifth" },
   bassInstrument: BOSS_BASS,
@@ -69,7 +69,7 @@ const ALARM_MELODY: Pick<Arrangement, "melodyInstruments" | "melodyDurationInSte
   melodyDurationInSteps: 6,
 };
 
-/** L'alarme d'un boss : des sonneries graves et tenues sur une basse qui bat chaque demi-temps, sans accord. */
+/** A boss alarm: low held rings over a bass beating each half beat, without chords. */
 export const ALARM: Arrangement = {
   bass: { 0: "root", 2: "root", 4: "root", 6: "root", 8: "root", 10: "root", 12: "root", 14: "root" },
   bassInstrument: BOSS_BASS,
@@ -80,5 +80,5 @@ export const ALARM: Arrangement = {
   ...ALARM_MELODY,
 };
 
-/** L'alarme des deux boss : le tambour y frappe chaque temps. */
+/** The alarm of the two bosses: the drum hits each beat there. */
 export const ALARM_WITH_DRUM_ON_EVERY_BEAT: Arrangement = { ...ALARM, stepsWithDrum: [0, 4, 8, 12] };

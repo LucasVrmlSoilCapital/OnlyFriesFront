@@ -1,6 +1,6 @@
 import { SoundName } from "./gameAudio";
 
-/** Le volume de chaque son, de 0 à 1 : à régler à l'oreille. */
+/** The volume of each sound, from 0 to 1: to tune by ear. */
 export const SOUND_VOLUMES: Record<SoundName, number> = {
   shot: 0.08,
   forkThrow: 0.09,
@@ -20,5 +20,5 @@ export const SOUND_VOLUMES: Record<SoundName, number> = {
   fireBalls: 0.18,
 };
 
-/** La musique reste sous les sons. */
+/** The music stays under the sounds. */
 export const MUSIC_VOLUME = 0.05;

@@ -45,7 +45,7 @@ const mockWoundedBoss = { kind: "sprout", health: 45, maxHealth: 60 };
 const mockWoundedBossAlone = [mockWoundedBoss];
 const mockWoundedDuo = [mockWoundedBoss, { kind: "endive", health: 70, maxHealth: 144 }];
 const mockNoUpgrades = { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 };
-// La référence aux dessins gardés que reçoit chaque scène montée.
+// The ref to the kept drawings that each mounted stage receives.
 let mockArtRefs: unknown[] = [];
 const mockBigPotOnly = { ...mockNoUpgrades, bigPot: 1 };
 const mockSaltOnly = { ...mockNoUpgrades, salt: 1 };
@@ -362,7 +362,7 @@ describe("the game window during its loading", () => {
     expect(button).toHaveFocus();
   });
 
-  // Les tests ne chargent pas Tailwind : les classes sont le seul signe de ce qui couvre le cadre sombre.
+  // The tests do not load Tailwind: the classes are the only sign of what covers the dark frame.
   test("the loader sits on a light cover over the whole dark frame", () => {
     render(<GameLauncher sessionCode="OPEN01" />);
 
@@ -659,7 +659,7 @@ describe("GameWindow", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "recharger le paquet de fourchettes à moitié" }));
 
-    // De 6 tirs sur 24, la moitié du chemin vers le paquet plein : un peu moins de 4 fourchettes sur 6, donc 4.
+    // From 6 shots out of 24, half of the way to the full pack: a bit less than 4 forks out of 6, so 4.
     expect(screen.getAllByTestId("fork-in-pack")).toHaveLength(4);
     expect(screen.getByTestId("magazine")).toHaveTextContent("Refilling…");
   });
@@ -860,9 +860,9 @@ describe("GameWindow", () => {
 
     const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
     expect(items.map((item) => item.textContent)).toEqual([
-      "Double shot: no effect with the fricadelle",
-      "Big pot: no effect with the fricadelle",
-      "Salt: no effect with the fricadelle",
+      "Double shot: no effect with the Fricadelle",
+      "Big pot: no effect with the Fricadelle",
+      "Salt: no effect with the Fricadelle",
       "Fricadelle: 4 damage out and 4 back, but one throw at a time",
     ]);
   });
@@ -874,7 +874,7 @@ describe("GameWindow", () => {
     fireEvent.click(screen.getByRole("button", { name: "prendre la fricadelle spéciale" }));
 
     const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toContain("Special fricadelle: bursts at the end of its flight, but comes back more slowly");
+    expect(items.map((item) => item.textContent)).toContain("Special Fricadelle: bursts at the end of its flight, but comes back more slowly");
   });
 
   test("the Coup de fourchette held says what it gives and what it costs", () => {
@@ -884,7 +884,7 @@ describe("GameWindow", () => {
     fireEvent.click(screen.getByRole("button", { name: "prendre le coup de fourchette" }));
 
     const items = within(screen.getByRole("list", { name: "Upgrades" })).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toContain("Fork shove: pushes the vegetables back, but fires even less often");
+    expect(items.map((item) => item.textContent)).toContain("Fork push: pushes the vegetables back, but fires even less often");
   });
 
   test("a used pickle shows when it comes back", () => {

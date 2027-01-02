@@ -17,7 +17,7 @@ const BOX: SpriteBox = {
   bottom: Math.ceil(HALF_HEIGHT + LOBE_RADIUS + OUTLINE_WIDTH),
 };
 
-// Les places sont en parts de la demi-largeur et de la demi-hauteur de la flaque.
+// Positions are shares of the puddle's half width and half height.
 const PICKLE_BITS = [
   { x: -0.5, y: -0.15 },
   { x: 0.25, y: -0.45 },
@@ -45,6 +45,6 @@ const paintPuddle = (ctx: Ctx) => {
 
 const PUDDLE: KeptDrawing = { key: "tartare puddle", box: BOX, paint: paintPuddle };
 
-/** La flaque de tartare au sol, qui s'efface quand son temps s'achève. */
+/** The tartare puddle on the ground, which fades as its time runs out. */
 export const drawTartarePuddle = (ctx: Ctx, spriteCache: SpriteCache, puddle: TartarePuddle) =>
   drawKeptZone(ctx, spriteCache, puddle, { drawing: PUDDLE, opacity: 0.9, stretch: 1 });

@@ -1,12 +1,12 @@
-// Autour de la place, sur ses deux bords de devant : des champs de pommes de terre sur leurs buttes, séparés par
-// une bande de couvert végétal.
+// Around the square, on its two front edges: potato fields on their ridges, separated by
+// a strip of cover crop.
 import { MAP, Point } from "../../../game";
 import { toView } from "../projection";
 import { flatQuad } from "./walls";
 import { Ctx, drawShape, ellipse, fillShape, noise, PALETTE, polygon, strokeShape } from "./pen";
 
 const LINE = 2;
-// Le trottoir et ses caisses restent entre la place et les champs.
+// The sidewalk and its crates stay between the square and the fields.
 const DISTANCE_FROM_SQUARE = 240;
 const FIELD_DEPTH = 660;
 const RIDGE = { spacing: 104, halfWidth: 34, height: 18 };
@@ -14,7 +14,7 @@ const PLANT_SPACING = 58;
 const SOIL = { ground: "#8A5A36", side: "#6E4428", top: "#A26D42" };
 const COVER_FLOWERS = ["#8E6BC4", PALETTE.gold, PALETTE.paper];
 
-/** Une parcelle le long d'un bord : de `startAlong` à `endAlong` le long du bord. */
+/** A plot along an edge: from `startAlong` to `endAlong` along the edge. */
 interface Plot {
   side: "left" | "right";
   startAlong: number;
@@ -41,7 +41,7 @@ export const drawFields = (ctx: Ctx) => {
 const drawPotatoField = (ctx: Ctx, field: Plot) => {
   drawShape(ctx, groundOf(field), SOIL.ground, LINE);
 
-  // Les buttes partent de la place, de la plus au fond à la plus devant.
+  // The ridges start from the square, from the farthest back to the frontmost.
   for (let along = field.startAlong + RIDGE.spacing / 2; along < field.endAlong; along += RIDGE.spacing) {
     drawRidge(ctx, field, along);
     drawPlants(ctx, field, along);
@@ -73,15 +73,15 @@ const drawRidge = (ctx: Ctx, field: Plot, along: number) => {
   drawShape(ctx, cap, SOIL.side, LINE);
 };
 
-// Le point de la carte à `along` le long du bord et à `away` de la place. Le bord de gauche à l'écran suit
-// l'axe x, celui de droite l'axe y.
+// The map point at `along` along the edge and `away` from the square. The left edge on screen follows
+// the x axis, the right one the y axis.
 const mapPointOf = ({ side }: Plot, along: number, away: number): Point => {
   const outward = (side === "left" ? MAP.height : MAP.width) + DISTANCE_FROM_SQUARE + away;
 
   return side === "left" ? { x: along, y: outward } : { x: outward, y: along };
 };
 
-// Des touffes de fanes sur la crête, avec quelques fleurs.
+// Tufts of potato tops on the ridge, with a few flowers.
 const drawPlants = (ctx: Ctx, field: Plot, along: number) => {
   for (let away = 60; away < FIELD_DEPTH - 40; away += PLANT_SPACING) {
     const jitter = noise(along, away);
@@ -112,7 +112,7 @@ const drawPotatoFlower = (ctx: Ctx, x: number, y: number) => {
   fillShape(ctx, ellipse(x, y, 1.5), PALETTE.gold);
 };
 
-// Un couvert en fleurs : de la verdure qui couvre le sol entre deux champs de pommes de terre.
+// A flowering cover crop: greenery covering the ground between two potato fields.
 const drawCoverStrip = (ctx: Ctx, strip: Plot) => {
   drawShape(ctx, groundOf(strip), PALETTE.sprout, LINE);
 
@@ -127,7 +127,7 @@ const drawCoverStrip = (ctx: Ctx, strip: Plot) => {
   });
 };
 
-// Un point au hasard de la bande, à l'écart de ses bords.
+// A random point in the strip, away from its edges.
 const tuftPointOf = (strip: Plot, index: number): Point => {
   const width = strip.endAlong - strip.startAlong;
   const along = strip.startAlong + 16 + noise(index, width) * (width - 32);

@@ -5,10 +5,10 @@ import { KeptDrawing, SpriteCache } from "./spriteCache";
 
 const FADE_TICKS = TICKS_PER_SECOND / 2;
 
-/** L'opacité de ce qui s'efface pendant sa dernière demi-seconde. */
+/** The opacity of what fades during its last half second. */
 export const remainingOpacityOf = (ticksLeft: number): number => Math.min(1, ticksLeft / FADE_TICKS);
 
-/** Pose l'image gardée d'une zone au sol, qui s'efface quand son temps s'achève. */
+/** Lays the kept image of a ground zone, which fades as its time runs out. */
 export const drawKeptZone = (
   ctx: Ctx,
   spriteCache: SpriteCache,
@@ -16,7 +16,7 @@ export const drawKeptZone = (
   { drawing, opacity, stretch }: { drawing: KeptDrawing; opacity: number; stretch: number },
 ) => {
   const { x, y } = toView(zone.position);
-  // Une zone sur deux est en miroir : des zones serrées ne se répètent pas.
+  // One zone in two is mirrored: crowded zones do not repeat.
   const isMirrored = zone.id % 2 === 0;
   const remainingOpacity = remainingOpacityOf(zone.ticksLeft);
 

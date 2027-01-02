@@ -13,23 +13,23 @@ vi.mock("../../api/gameScores", () => ({
   requestGameToken: vi.fn(),
   sendGameScore: vi.fn(),
 }));
-// jsdom ne dessine pas : la scène du jeu n'est pas montée.
+// jsdom does not draw: the game stage is not mounted.
 vi.mock("./GameStage", () => ({ GameStage: () => null }));
 
-// Note si le code de la fenêtre de jeu a été chargé.
+// Records whether the game window code was loaded.
 let mockIsGameCodeLoaded = false;
 vi.mock("./GameWindow", () => {
   mockIsGameCodeLoaded = true;
   return vi.importActual("./GameWindow");
 });
 
-// Charge d'avance le vrai code de la fenêtre de jeu : le charger à son ouverture pourrait dépasser l'attente de findByRole.
-// Cet appel ne passe pas par le mock : mockIsGameCodeLoaded reste à false jusqu'à ce que le lanceur charge la fenêtre.
+// Loads the real game window code in advance: loading it on opening could exceed the findByRole wait.
+// This call does not go through the mock: mockIsGameCodeLoaded stays false until the launcher loads the window.
 await vi.importActual("./GameWindow");
 
 let mockAudio = createFakeAudio();
 
-// jsdom n'a pas de matchMedia : l'écran dit s'il peut jouer.
+// jsdom has no matchMedia: the screen says whether it can play.
 const givenScreen = ({ canPlay }: { canPlay: boolean }) => {
   window.matchMedia = () =>
     ({ matches: canPlay, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList;
@@ -119,7 +119,7 @@ describe("when / opens nothing", () => {
 });
 
 describe("the secret word", () => {
-  // Le code de la fenêtre ne se charge qu'une fois par fichier de test : ce test doit l'ouvrir le premier.
+  // The window code only loads once per test file: this test must open it first.
   test("the game's code is not loaded before the secret word is typed", async () => {
     render(<HiddenGameLauncher />);
     pressSlash();
@@ -162,7 +162,7 @@ describe("when the game is on screen", () => {
   });
 });
 
-// Les tests ne chargent pas Tailwind : la classe est le seul signe de la secousse.
+// The tests do not load Tailwind: the class is the only sign of the shake.
 const SHAKE_CLASS = "motion-safe:animate-shake";
 
 describe("another word", () => {
@@ -193,7 +193,7 @@ describe("another word", () => {
     pressSlash();
     enterCommand("frites");
     const firstAnnouncement = screen.getByText("command not found: frites");
-    // Une animation CSS ne repart que si sa classe est retirée puis remise.
+    // A CSS animation only restarts if its class is removed and added again.
     const classChanges = new MutationObserver(() => {});
     classChanges.observe(screen.getByRole("dialog"), { attributeFilter: ["class"], attributeOldValue: true });
 
@@ -216,7 +216,7 @@ describe("another word", () => {
   });
 });
 
-// Comme une page : un bouton a le focus quand la personne tape /.
+// Like a page: a button has the focus when the person types /.
 const givenPageWithFocusedButton = () => {
   render(
     <>
@@ -231,7 +231,7 @@ const givenPageWithFocusedButton = () => {
 };
 
 describe("the look of the command line", () => {
-  // Les tests ne chargent pas Tailwind : les classes sont le seul signe de l'apparence.
+  // The tests do not load Tailwind: the classes are the only sign of the look.
   test("the window looks like a terminal: a dark background, light text in the receipt's monospace font, not put in capitals, and a > prompt", () => {
     render(<HiddenGameLauncher />);
 
