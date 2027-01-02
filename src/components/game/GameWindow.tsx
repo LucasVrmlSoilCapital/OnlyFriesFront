@@ -18,6 +18,7 @@ import { createGameSound } from "./sound/gameSound";
 import { openWebAudio } from "./sound/webAudio";
 import { GameStats } from "./stats";
 import { GameArt } from "./draw/gameArt";
+import { useTranslation } from "react-i18next";
 
 const STATS_AT_START: GameStats = { vitamins: 0, score: 0, wave: 0, burgers: PLAYER.startingBurgers, shotsLeft: KETCHUP.potSize, reloadPercent: null, boosts: [], bosses: [], isAutoShootingOn: false, sprintPercent: 100, upgrades: { multiShot: 0, blast: 0, sprint: 0, bigPot: 0, salt: 0, doubleSauce: 0, pickle: 0, tartare: 0, piliPili: 0, picAFrites: 0, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 0 }, pickleReturnSeconds: 0 };
 
@@ -31,6 +32,7 @@ interface GameWindowProps {
 }
 
 export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, artRef, isCovered = false }) => {
+  const { t } = useTranslation();
   const windowRef = useRef<HTMLDivElement>(null);
   const [isStarted, setIsStarted] = useState(false);
   // Change à chaque nouvelle partie : la scène repart de zéro.
@@ -103,7 +105,7 @@ export const GameWindow: React.FC<GameWindowProps> = ({ sessionCode, onClose, ar
       actions={
         <>
           <MuteButton isMuted={isMuted} onToggle={toggleMute} />
-          <Button variant="secondary" shape="round" aria-label="Fermer le jeu" onClick={onClose}>
+          <Button variant="secondary" shape="round" aria-label={t("game.close")} onClick={onClose}>
             ×
           </Button>
         </>

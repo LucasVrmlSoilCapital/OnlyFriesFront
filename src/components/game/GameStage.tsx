@@ -6,6 +6,7 @@ import { UpgradeChoice } from "./UpgradeChoice";
 import { useGameLoop } from "../../hooks/useGameLoop";
 import { VIEW } from "./projection";
 import { GameArt } from "./draw/gameArt";
+import { useTranslation } from "react-i18next";
 
 interface GameStageProps {
   isStarted: boolean;
@@ -26,6 +27,7 @@ const DRAWING_RATIO = VIEW.width / VIEW.height;
 const DRAWING_BOX_STYLE = { width: `min(100cqw, 100cqh * ${DRAWING_RATIO})`, aspectRatio: DRAWING_RATIO };
 
 export const GameStage: React.FC<GameStageProps> = (props) => {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const { isPaused, resume, gameAtChoice, chooseUpgrade } = useGameLoop(canvasRef, seed, props);
@@ -34,7 +36,7 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
     <div className="absolute inset-0 flex items-center justify-center [container-type:size]">
       <canvas
         ref={canvasRef}
-        aria-label="Le terrain de jeu"
+        aria-label={t("game.canvasLabel")}
         className={`h-full w-full object-contain ${props.isStarted && !isPaused && !gameAtChoice ? "cursor-none" : ""}`}
       />
       {/* `data-choice` dit aux blocs posés sur le dessin que le choix d'une amélioration est ouvert. */}
@@ -46,10 +48,10 @@ export const GameStage: React.FC<GameStageProps> = (props) => {
       )}
       {isPaused && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-between bg-ink/60">
-          <p className="font-display text-title uppercase text-paper">Jeu en pause</p>
-          <Button onClick={resume}>Reprendre</Button>
+          <p className="font-display text-title uppercase text-paper">{t("game.pauseScreen.title")}</p>
+          <Button onClick={resume}>{t("game.pauseScreen.resume")}</Button>
           <Button variant="secondary" onClick={props.onQuit}>
-            Quitter le jeu
+            {t("game.pauseScreen.quit")}
           </Button>
         </div>
       )}

@@ -655,7 +655,8 @@ export const en = {
       play: "Play",
     },
     controls: {
-      move: "Arrows or WASD: move",
+      move: "Arrows or {{keys}}: move",
+      eitherMoveKeys: "ZQSD or WASD",
       sprint: "Hold Shift: sprint",
       aim: "Mouse: aim",
       shoot: "Click: shoot ketchup",
@@ -698,18 +699,22 @@ export const en = {
     },
     upgradeChoice: {
       title: "Boss beaten!",
-      instruction: "Choose an upgrade",
-      atHighestLevel: "Already maxed",
+      instruction: "The friterie serves you. Only one choice!",
+      weaponTag: "Weapon",
       agria: "Agria, the owner of the friterie, arms crossed",
     },
     upgradesHeld: {
       label: "Upgrades",
+      line: "{{name}}: {{summary}}",
+      idle: "no effect with the fricadelle",
     },
     upgrades: {
       multiShot: {
         name: { level1: "Double shot", level2: "Triple shot" },
-        effect_one: "{{count}} squirt of ketchup per shot, but less often",
-        effect_other: "{{count}} squirts of ketchup per shot, but less often",
+        ketchupEffect_one: "{{count}} squirt of ketchup per shot, but less often",
+        ketchupEffect_other: "{{count}} squirts of ketchup per shot, but less often",
+        fryForkEffect_one: "{{count}} fork per shot, but less often",
+        fryForkEffect_other: "{{count}} forks per shot, but less often",
       },
       blast: {
         name: { level1: "Mega burger", level2: "Mega burger ×2" },
@@ -720,6 +725,61 @@ export const en = {
         name: { level1: "Long sprint", level2: "Long sprint ×2" },
         effect_one: "A full sprint gauge lasts {{count}} second",
         effect_other: "A full sprint gauge lasts {{count}} seconds",
+      },
+      bigPot: {
+        ketchupName: "Big pot",
+        fryForkName: "Big pack",
+        ketchupEffect: "{{shots}} shots per pot instead of {{shotsBefore}}, but refilling takes {{seconds}} s instead of {{secondsBefore}} s",
+        fryForkEffect: "{{shots}} shots per pack instead of {{shotsBefore}}, but refilling takes {{seconds}} s instead of {{secondsBefore}} s",
+        summary: "{{shots}} shots, but refills in {{seconds}} s",
+      },
+      salt: {
+        name: "Salt",
+        ketchupEffect: "Each squirt does {{damage}} damage instead of {{damageBefore}}, but the pot holds {{shots}} shots instead of {{shotsBefore}}",
+        fryForkEffect: "Each fork does {{damage}} damage instead of {{damageBefore}}, but the pack holds {{shots}} shots instead of {{shotsBefore}}",
+        ketchupSummary: "{{damage}} damage per squirt, but {{shots}} shots per pot",
+        fryForkSummary: "{{damage}} damage per fork, but {{shots}} shots per pack",
+      },
+      doubleSauce: {
+        name: "Double sauce",
+        effect: "Mayo and samurai last {{seconds}} s instead of {{secondsBefore}} s",
+        summary: "{{seconds}} s mayo and samurai",
+      },
+      pickle: {
+        name: "Pickle",
+        effect: "It takes a hit for you, but needs {{seconds}} s to come back",
+        summary: "takes a hit, but needs {{seconds}} s to come back",
+        returning: "back in {{seconds}} s",
+      },
+      tartare: {
+        name: "Tartare",
+        effect: "Each beaten vegetable leaves a puddle for {{seconds}} s that slows the vegetables, but not the bosses",
+        summary: "{{seconds}} s puddles that slow the vegetables",
+      },
+      piliPili: {
+        name: "Pili-pili",
+        effect: "Sprinting leaves a fire that burns the vegetables, not you, but the gauge refills in {{seconds}} s instead of {{secondsBefore}} s",
+        summary: "sprinting burns the vegetables, but the gauge refills in {{seconds}} s",
+      },
+      picAFrites: {
+        name: "Fry fork",
+        effect: "Replaces the ketchup: the shot goes through every vegetable in its line, but fires {{factor}} times less often",
+        summary: "goes through the vegetables, but fires {{factor}} times less often",
+      },
+      fricadelle: {
+        name: "Fricadelle",
+        effect: "Replaces the ketchup: the fricadelle does {{damage}} damage on the way out and {{damage}} on the way back, but you only throw it again once it is back",
+        summary: "{{damage}} damage out and {{damage}} back, but one throw at a time",
+      },
+      fricadelleSpeciale: {
+        name: "Special fricadelle",
+        effect: "At the end of its flight, the fricadelle bursts and does {{damage}} damage all around, but comes back more slowly",
+        summary: "bursts at the end of its flight, but comes back more slowly",
+      },
+      forkPush: {
+        name: "Fork shove",
+        effect: "Each vegetable gone through is pushed back, except bosses, but forks fire less often",
+        summary: "pushes the vegetables back, but fires even less often",
       },
     },
     endScreen: {

@@ -2,6 +2,7 @@ import React, { useId } from "react";
 import { createPortal } from "react-dom";
 import { BLOCK_CLASSES } from "../design/blockClasses";
 import { wrapTabInside } from "../design/dialogFocus";
+import { useTranslation } from "react-i18next";
 
 interface GameWindowFrameProps {
   windowRef: React.RefObject<HTMLDivElement | null>;
@@ -19,6 +20,7 @@ interface GameWindowFrameProps {
 }
 
 export const GameWindowFrame: React.FC<GameWindowFrameProps> = ({ windowRef, besideTitle, actions, children, onContextMenu, isCovered = false, isOverGameWindow = false }) => {
+  const { t } = useTranslation();
   const titleId = useId();
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -45,7 +47,7 @@ export const GameWindowFrame: React.FC<GameWindowFrameProps> = ({ windowRef, bes
       >
         <div className="flex min-h-[2.5rem] flex-wrap items-center gap-section pl-tight pr-28">
           <h2 id={titleId} className="font-display text-heading">
-            Frites contre légumes
+            {t("game.title")}
           </h2>
           {besideTitle}
         </div>

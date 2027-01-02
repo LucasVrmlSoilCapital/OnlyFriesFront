@@ -4,6 +4,7 @@ import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { GameWindowFrame } from "./GameWindowFrame";
 import { nextPaint } from "./nextPaint";
 import type { GameArt } from "./draw/gameArt";
+import { useTranslation } from "react-i18next";
 
 type GameWindowModule = typeof import("./GameWindow");
 
@@ -90,6 +91,7 @@ interface LoadingGameWindowProps {
 }
 
 const LoadingGameWindow: React.FC<LoadingGameWindowProps> = ({ windowRef, warmUpCanvasRef, isOverGameWindow, onClose }) => {
+  const { t } = useTranslation();
   useEscapeKey(onClose, true);
 
   return (
@@ -97,7 +99,7 @@ const LoadingGameWindow: React.FC<LoadingGameWindowProps> = ({ windowRef, warmUp
       windowRef={windowRef}
       isOverGameWindow={isOverGameWindow}
       actions={
-        <Button variant="secondary" shape="round" aria-label="Fermer le jeu" onClick={onClose}>
+        <Button variant="secondary" shape="round" aria-label={t("game.close")} onClick={onClose}>
           ×
         </Button>
       }

@@ -4,8 +4,10 @@ import { BLOCK_CLASSES } from "../design/blockClasses";
 import { useCanPlayGame } from "../../hooks/useCanPlayGame";
 import { LazyGameWindow } from "./LazyGameWindow";
 import { SessionPodium } from "./SessionPodium";
+import { useTranslation } from "react-i18next";
 
 export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode }) => {
+  const { t } = useTranslation();
   const canPlay = useCanPlayGame();
   const [isOpen, setIsOpen] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -29,11 +31,11 @@ export const GameLauncher: React.FC<{ sessionCode: string }> = ({ sessionCode })
 
   return (
     <div className={`space-y-tight p-inside ${BLOCK_CLASSES}`}>
-      <h2 className="font-display text-heading">En attendant vos frites</h2>
-      <p>Les légumes attaquent la friterie. Bintje a besoin de vous.</p>
+      <h2 className="font-display text-heading">{t("game.launcher.title")}</h2>
+      <p>{t("game.launcher.intro")}</p>
       <SessionPodium sessionCode={sessionCode} isGameOpen={isOpen} />
       <Button onClick={open}>
-        Jouer en attendant
+        {t("game.launcher.play")}
       </Button>
       {isOpen && <LazyGameWindow sessionCode={sessionCode} onClose={() => setIsOpen(false)} />}
     </div>

@@ -657,7 +657,8 @@ export const fr: typeof en = {
       play: "Jouer",
     },
     controls: {
-      move: "Flèches ou ZQSD : se déplacer",
+      move: "Flèches ou {{keys}} : se déplacer",
+      eitherMoveKeys: "ZQSD ou WASD",
       sprint: "Maj (Shift) tenue : sprinter",
       aim: "Souris : viser",
       shoot: "Clic : tirer du ketchup",
@@ -700,18 +701,22 @@ export const fr: typeof en = {
     },
     upgradeChoice: {
       title: "Boss battu !",
-      instruction: "Choisissez une amélioration",
-      atHighestLevel: "Déjà au maximum",
+      instruction: "La friterie vous sert. Un seul choix !",
+      weaponTag: "Arme",
       agria: "Agria, la patronne de la friterie, les bras croisés",
     },
     upgradesHeld: {
       label: "Améliorations",
+      line: "{{name}} : {{summary}}",
+      idle: "sans effet avec la Fricadelle",
     },
     upgrades: {
       multiShot: {
         name: { level1: "Double tir", level2: "Triple tir" },
-        effect_one: "{{count}} giclée de ketchup à chaque tir, mais moins souvent",
-        effect_other: "{{count}} giclées de ketchup à chaque tir, mais moins souvent",
+        ketchupEffect_one: "{{count}} giclée de ketchup à chaque tir, mais moins souvent",
+        ketchupEffect_other: "{{count}} giclées de ketchup à chaque tir, mais moins souvent",
+        fryForkEffect_one: "{{count}} fourchette à chaque tir, mais moins souvent",
+        fryForkEffect_other: "{{count}} fourchettes à chaque tir, mais moins souvent",
       },
       blast: {
         name: { level1: "Méga burger", level2: "Méga burger ×2" },
@@ -722,6 +727,61 @@ export const fr: typeof en = {
         name: { level1: "Long sprint", level2: "Long sprint ×2" },
         effect_one: "La jauge tient {{count}} seconde de course",
         effect_other: "La jauge tient {{count}} secondes de course",
+      },
+      bigPot: {
+        ketchupName: "Grand pot",
+        fryForkName: "Grand paquet",
+        ketchupEffect: "{{shots}} tirs par pot au lieu de {{shotsBefore}}, mais la recharge prend {{seconds}} s au lieu de {{secondsBefore}} s",
+        fryForkEffect: "{{shots}} tirs par paquet au lieu de {{shotsBefore}}, mais la recharge prend {{seconds}} s au lieu de {{secondsBefore}} s",
+        summary: "{{shots}} tirs, mais recharge en {{seconds}} s",
+      },
+      salt: {
+        name: "Sel",
+        ketchupEffect: "Chaque giclée fait {{damage}} dégâts au lieu de {{damageBefore}}, mais le pot tient {{shots}} tirs au lieu de {{shotsBefore}}",
+        fryForkEffect: "Chaque fourchette fait {{damage}} dégâts au lieu de {{damageBefore}}, mais le paquet tient {{shots}} tirs au lieu de {{shotsBefore}}",
+        ketchupSummary: "{{damage}} dégâts par giclée, mais {{shots}} tirs par pot",
+        fryForkSummary: "{{damage}} dégâts par fourchette, mais {{shots}} tirs par paquet",
+      },
+      doubleSauce: {
+        name: "Double sauce",
+        effect: "La mayo et la samouraï durent {{seconds}} s au lieu de {{secondsBefore}} s",
+        summary: "mayo et samouraï de {{seconds}} s",
+      },
+      pickle: {
+        name: "Cornichon",
+        effect: "Il encaisse un coup à votre place, mais il met {{seconds}} s à revenir",
+        summary: "encaisse un coup, mais met {{seconds}} s à revenir",
+        returning: "de retour dans {{seconds}} s",
+      },
+      tartare: {
+        name: "Tartare",
+        effect: "Chaque légume battu laisse pendant {{seconds}} s une flaque qui ralentit les légumes, mais pas les boss",
+        summary: "flaques de {{seconds}} s qui ralentissent les légumes",
+      },
+      piliPili: {
+        name: "Pili-pili",
+        effect: "Le sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en {{seconds}} s au lieu de {{secondsBefore}} s",
+        summary: "le sprint brûle les légumes, mais la jauge se remplit en {{seconds}} s",
+      },
+      picAFrites: {
+        name: "Pic à frites",
+        effect: "Remplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part {{factor}} fois moins souvent",
+        summary: "traverse les légumes, mais tire {{factor}} fois moins souvent",
+      },
+      fricadelle: {
+        name: "Fricadelle",
+        effect: "Remplace le ketchup : la fricadelle fait {{damage}} dégâts à l'aller et {{damage}} au retour, mais vous la relancez seulement quand elle est revenue",
+        summary: "{{damage}} dégâts à l'aller et {{damage}} au retour, mais un seul lancer à la fois",
+      },
+      fricadelleSpeciale: {
+        name: "Fricadelle spéciale",
+        effect: "Au bout de son vol, la fricadelle éclate et fait {{damage}} dégâts tout autour, mais elle revient plus lentement",
+        summary: "éclate au bout de son vol, mais revient plus lentement",
+      },
+      forkPush: {
+        name: "Coup de fourchette",
+        effect: "Chaque légume traversé recule, sauf les boss, mais les fourchettes partent moins souvent",
+        summary: "repousse les légumes, mais tire encore moins souvent",
       },
     },
     endScreen: {
