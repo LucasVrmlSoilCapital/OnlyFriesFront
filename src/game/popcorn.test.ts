@@ -3,15 +3,15 @@ import { distanceBetween } from "./geometry";
 import { Point } from "./state";
 import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
 
-// La mascotte là où le maïs la vise, et le maïs à `CORN_GUN.keptDistance` d'elle, en biais.
+// The mascot where the corn aims at her, and the corn `CORN_GUN.keptDistance` away from her, at an angle.
 const aimedAt = { x: 1000, y: 1000 };
 const cornPosition = { x: 1156, y: 1208 };
 const farFromTheShot = { x: 1000, y: 600 };
 
-// Le grain avance une fois dès le tick du tir.
+// The kernel moves once on the very tick of the shot.
 const TICKS_FROM_SHOT_TO_BURST = CORN_GUN.keptDistance / CORN_KERNEL.speed - 1;
 
-// Le grain vient d'être tiré sur `aimedAt`, et la mascotte est partie en `position`.
+// The kernel has just been shot at `aimedAt`, and the mascot has gone to `position`.
 const kernelFiredThenPlayerAt = (position: Point) => {
   const game = addEnemy(gameWithPlayerAt(aimedAt), "corn", cornPosition);
 
@@ -20,7 +20,7 @@ const kernelFiredThenPlayerAt = (position: Point) => {
 
 const rounded = ({ x, y }: Point): string => `${x.toFixed(2)} ${y.toFixed(2)}`;
 
-// Les quatre morceaux d'un grain qui vient d'éclater, sans maïs ni vague pour tirer encore.
+// The four pieces of a kernel that has just popped, with no corn or wave left to shoot.
 const popcornInFlight = () => {
   const burst = play(kernelFiredThenPlayerAt(farFromTheShot), TICKS_FROM_SHOT_TO_BURST).state;
 
@@ -37,7 +37,7 @@ describe("the popcorn", () => {
     expect(justBefore.enemyShots.map((shot) => shot.kind)).toEqual(["kernel"]);
     expect(state.enemyShots.map((shot) => shot.kind)).toEqual(["popcorn", "popcorn", "popcorn", "popcorn"]);
     expect(state.enemyShots.map((shot) => shot.position)).toEqual([aimedAt, aimedAt, aimedAt, aimedAt]);
-    // Le grain allait en (-3, -4) par tick : chaque morceau part à 45 degrés de cette direction, à la même vitesse.
+    // The kernel was going (-3, -4) per tick: each piece leaves at 45 degrees from this direction, at the same speed.
     expect(state.enemyShots.map((shot) => rounded(shot.velocity)).sort()).toEqual(
       ["0.71 -4.95", "4.95 0.71", "-0.71 4.95", "-4.95 -0.71"].sort(),
     );
@@ -62,7 +62,7 @@ describe("the popcorn", () => {
   });
 
   test("a piece of popcorn that meets no prop flies until it leaves the map, without bursting again", () => {
-    // Des quatre morceaux, deux rencontrent des sacs ; les deux autres volent environ 1000 jusqu'au bord de la carte.
+    // Of the four pieces, two meet sacks; the two others fly about 1000 to the edge of the map.
     const almostOut = play(popcornInFlight(), 202).state;
     const { state } = play(almostOut, 1);
 
@@ -71,7 +71,7 @@ describe("the popcorn", () => {
   });
 
   test("a prop stops a piece of popcorn far from its burst", () => {
-    // Le morceau parti vers le nord atteint les sacs du haut de la carte après environ 680.
+    // The piece gone north reaches the sacks at the top of the map after about 680.
     const justBeforeTheProp = play(popcornInFlight(), 136).state;
 
     const { state } = play(justBeforeTheProp, 1);
@@ -134,7 +134,7 @@ describe("the popcorn", () => {
   });
 
   test("a kernel that leaves the map as it reaches the aimed point does not burst", () => {
-    // Le cinquième pas, le dernier, sort de la carte.
+    // The fifth step, the last one, leaves the map.
     const kernel = { id: 90, kind: "kernel" as const, position: { x: 20, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 }, ticksLeft: 5 };
     const game = { ...gameWithPlayerAt(farFromTheShot), enemyShots: [kernel] };
 

@@ -8,11 +8,11 @@ const east = { x: 800, y: 500 };
 const { windupTicks, dashTicks, dashSpeed } = CHILI_DASH;
 const twoSeconds = 2 * TICKS_PER_SECOND;
 
-/** Un piment à l'est de la mascotte, qui prend son élan au tick suivant, sans vague à venir avant longtemps. */
+/** A chili east of the mascot, which winds up on the next tick, with no wave coming for a long time. */
 const chiliFacingMascot = (): GameState =>
   addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "chili", inRange);
 
-/** La partie à la fin de la charge d'un piment qui a manqué la mascotte, écartée au sud. */
+/** The game at the end of the dash of a chili that missed the mascot, moved aside to the south. */
 const gameAfterMissedDash = (): GameState => {
   const windingUp = play(chiliFacingMascot(), windupTicks).state;
   const steppedAside = movePlayerTo(windingUp, { x: center.x, y: 900 });
@@ -45,7 +45,7 @@ describe("the chili's trail of fire", () => {
   test("keeps each flame 2 s", () => {
     const dashed = gameAfterMissedDash();
     const [first, second] = dashed.trailFlames;
-    // Le premier feu a été posé au premier tick de la charge.
+    // The first fire was laid on the first tick of the dash.
     const firstStillBurning = play(dashed, twoSeconds - dashTicks).state;
 
     const { state } = play(firstStillBurning, 1);
@@ -70,7 +70,7 @@ describe("the chili's trail of fire", () => {
   });
 });
 
-/** La mascotte au centre, sur un feu neuf à chacun de ces endroits. */
+/** The mascot at the centre, on a new fire at each of these places. */
 const gameWithFlamesAt = (positions: Point[]): GameState => {
   const trailFlames = positions.map((position, index) => ({ id: 100 + index, position, ticksLeft: twoSeconds }));
 
@@ -117,7 +117,7 @@ describe("Bintje in a trail of fire", () => {
 test("a trail changes nothing for the vegetables, their shots, Bintje's shots or her burgers", () => {
   const kernel = { id: 90, kind: "kernel" as const, position: { x: 900, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
   const gameWithChili = addEnemy(gameWithFlamesAt([]), "chili", { x: 900, y: 500 });
-  // Assez de vie pour rester là jusqu'à la fin du test.
+  // Enough life to stay there until the end of the test.
   const withoutFlame = { ...gameWithChili, enemies: [{ ...gameWithChili.enemies[0], health: 1000 }], enemyShots: [kernel] };
   const withFlames = { ...withoutFlame, trailFlames: gameWithFlamesAt([center, { x: 700, y: 500 }, { x: 900, y: 500 }]).trailFlames };
   const input = { ...IDLE, shootAt: { x: 700, y: 500 }, throwAt: { x: 700, y: 500 } };
@@ -125,7 +125,7 @@ test("a trail changes nothing for the vegetables, their shots, Bintje's shots or
   const playedWithoutFlame = play(withoutFlame, TICKS_PER_SECOND, input);
   const playedWithFlames = play(withFlames, TICKS_PER_SECOND, input);
 
-  // Les deux parties se comparent sans ce que la traînée change : les feux et les vitamines de la mascotte.
+  // The two games are compared without what the trail changes: the fires and the mascot's vitamins.
   const stateWithoutFlamesAndVitamins = ({ state }: StepResult) => ({ ...state, trailFlames: [], player: { ...state.player, vitamins: 0 } });
   expect(stateWithoutFlamesAndVitamins(playedWithFlames)).toEqual(stateWithoutFlamesAndVitamins(playedWithoutFlame));
   expect(playedWithFlames.events).toEqual(playedWithoutFlame.events);
@@ -133,7 +133,7 @@ test("a trail changes nothing for the vegetables, their shots, Bintje's shots or
 
 const sprintingEast = { ...IDLE, move: { x: 1 as const, y: 0 as const }, isSprintKeyHeld: true };
 
-/** La mascotte au centre avec le pili-pili, sans vague à venir avant longtemps. */
+/** The mascot at the centre with the pili-pili, with no wave coming for a long time. */
 const gameWithPiliPili = (): GameState => gameWithUpgrades({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, { piliPili: 1 });
 
 describe("the trail of fire of the pili-pili", () => {
@@ -176,14 +176,14 @@ describe("the trail of fire of the pili-pili", () => {
   });
 });
 
-/** La partie avec un feu neuf du pili-pili à l'est de la mascotte, et un légume de cette sorte dessus. */
+/** The game with a new pili-pili fire east of the mascot, and a vegetable of this kind on it. */
 const gameWithEnemyInPiliPiliFire = (kind: EnemyKind): GameState => {
   const game = addEnemy(gameWithPiliPili(), kind, east);
 
   return { ...game, piliPiliFlames: [{ id: 100, position: east, ticksLeft: UPGRADES.piliPili.burnTicks }] };
 };
 
-/** La partie après ces ticks, une flamme neuve à chaque tick sous le premier légume, où qu'il ait marché. */
+/** The game after these ticks, with a new flame on each tick under the first vegetable, wherever it walked. */
 const stayInFire = (start: GameState, ticks: number): GameState => {
   let state = start;
 
@@ -233,7 +233,7 @@ describe("a vegetable in the fire of the pili-pili", () => {
 
     expect(state.enemies).toEqual([]);
     expect(state.cholesterolScore).toBe(ENEMIES.sprout.points);
-    // Un boss lâche toujours un objet.
+    // A boss always drops an object.
     expect(state.drops).toHaveLength(1);
   });
 

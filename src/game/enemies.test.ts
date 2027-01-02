@@ -62,7 +62,7 @@ describe("enemies", () => {
     expect(state.enemyShots[0].velocity).toEqual({ x: -CORN_KERNEL.speed, y: 0 });
   });
 
-  // Le maïs est prêt à tirer. Il marche d'un pas avant de tirer : il part de `distance` plus ce pas.
+  // The corn is ready to shoot. It walks one step before shooting: it starts `distance` away plus that step.
   const eventsOfReadyCornAt = (distance: number) => {
     const game = addEnemy(gameWithPlayerAt(center), "corn", { x: center.x + distance + ENEMIES.corn.speed, y: center.y });
 
@@ -136,12 +136,12 @@ describe("the pace of the enemies", () => {
     return 900 - state.enemies[0].position.x;
   };
 
-  // Le chemin d'un tick, en vue du joueur et hors de portée d'une charge.
+  // The way covered in one tick, in the player's sight and out of reach of a dash.
   const fastestStepOf = (kind: EnemyKind, { garlicBeside = false } = {}) => {
     const start = { x: 900, y: 500 };
     const game = { ...gameWithPlayerAt(center), waveNumber: 100, ticksBeforeNextWave: 1000 };
     const gameWithEnemy = addEnemy(game, kind, start);
-    // Avec 1 point de vie, un oignon a perdu ses couches et marche le plus vite.
+    // With 1 point of life, an onion has lost its layers and walks at its fastest.
     const dyingEnemy = { ...gameWithEnemy.enemies[0], health: 1 };
 
     const gameWithEnemyAlone = { ...gameWithEnemy, enemies: [dyingEnemy] };

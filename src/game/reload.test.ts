@@ -48,7 +48,7 @@ const gameWithShotsLeft = (shotsLeft: number): GameState => {
 
 const eventTypesOf = (events: GameEvent[]) => events.map((event) => event.type);
 
-// Une partie au tick qui vide le pot : le rechargement vient de commencer.
+// A game on the tick that empties the pot: the reload has just started.
 const gameWithPotJustEmptied = (): GameState => play(gameWithShotsLeft(1), 1, shootEast).state;
 
 describe("an empty pot", () => {

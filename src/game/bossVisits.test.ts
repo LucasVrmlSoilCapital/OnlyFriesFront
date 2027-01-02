@@ -4,11 +4,11 @@ import { BossKind, EnemyShot, GameState } from "./state";
 import { addEnemy, gameWithPlayerAt, play } from "./testGames";
 
 const center = { x: 500, y: 850 };
-// Hors de portée de sa charge.
+// Out of reach of its charge.
 const farEast = { x: 1000, y: 850 };
 const leavesPerRing = 16;
 
-// Le boss cloué au sol, qui ne charge pas, face à une mascotte qui ne craint rien.
+// The boss pinned to the ground, which does not charge, facing a mascot who fears nothing.
 const gameWithBossAtWave = (kind: BossKind, waveNumber: number): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
@@ -19,7 +19,7 @@ const gameWithBossAtWave = (kind: BossKind, waveNumber: number): GameState => {
   return { ...game, enemies: [{ ...game.enemies[0], jump: null, dash }] };
 };
 
-// Les projectiles de la première salve du boss.
+// The projectiles of the boss's first salvo.
 const firstSalvo = (start: GameState): EnemyShot[] => {
   const shots = new Map<number, EnemyShot>();
   let game = start;
@@ -33,7 +33,7 @@ const firstSalvo = (start: GameState): EnemyShot[] => {
 
 const speedOf = ({ velocity }: EnemyShot): number => distanceBetween({ x: 0, y: 0 }, velocity);
 
-describe("the Roi Chou from one visit alone to the next", () => {
+describe("King Sprout from one visit alone to the next", () => {
   const salvoAtWave = (wave: number) => firstSalvo(gameWithBossAtWave("sprout", wave));
 
   test("bursts two rings at wave 10, three at wave 25 and four at wave 40", () => {
@@ -56,7 +56,7 @@ describe("the Roi Chou from one visit alone to the next", () => {
     expect(speedOf(thirdVisitLeaf)).toBeCloseTo(7.274);
   });
 
-  // Les directions de chaque anneau de la salve, quelle que soit leur vitesse.
+  // The directions of each ring of the salvo, whatever their speed.
   const ringHeadings = (wave: number): string[] => {
     const headings = salvoAtWave(wave).map(({ velocity }) => Math.atan2(velocity.y, velocity.x).toFixed(3));
 
@@ -74,7 +74,7 @@ describe("the Roi Chou from one visit alone to the next", () => {
   });
 });
 
-describe("the Baron Chicon from one visit alone to the next", () => {
+describe("Baron Chicory from one visit alone to the next", () => {
   const salvoAtWave = (wave: number) => firstSalvo(gameWithBossAtWave("endive", wave));
 
   test("throws three fans at wave 5, four at wave 20 and five at wave 35", () => {

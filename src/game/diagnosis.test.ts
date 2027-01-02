@@ -28,7 +28,7 @@ describe("getDiagnosis", () => {
     expect(getDiagnosis(4500)).toBe("Appelez un cardiologue");
   });
 
-  // Les scores médians du joueur simulé sur 200 parties, arrondis : 460 pour un débutant, 1870 pour un bon.
+  // The simulated player's median scores over 200 games, rounded: 460 for a beginner, 1870 for a good one.
   test("a good game gets a higher diagnosis than a beginner's", () => {
     const tierRank = (score: number) => DIAGNOSIS_TIERS.findIndex(({ diagnosis }) => diagnosis === getDiagnosis(score));
 

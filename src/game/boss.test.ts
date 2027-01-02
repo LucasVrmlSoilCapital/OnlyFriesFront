@@ -9,7 +9,7 @@ const playWave = (wave: number) => playWaveAt(center, wave);
 
 const sproutOf = (game: GameState) => game.enemies.find((enemy) => enemy.kind === "sprout");
 
-// Le chou seul après sa vague, et une mascotte qui ne craint rien.
+// The sprout alone after its wave, and a mascot who fears nothing.
 const gameWithBoss = (): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
@@ -62,7 +62,7 @@ describe("while the boss lives", () => {
   });
 });
 
-// Le boss cloué au sol : seuls sa marche et ses anneaux jouent.
+// The boss pinned to the ground: only its walk and its rings are in play.
 const addGroundedBoss = (game: GameState, position: Point): GameState => {
   const withBoss = addEnemy(game, "sprout", position);
 
@@ -89,7 +89,7 @@ describe("the boss's attack", () => {
   });
 
   const { volleyGapTicks } = SPROUT_RING;
-  // Les ticks, sur les `ticks` joués, où le boss crache un anneau.
+  // The ticks, among the `ticks` played, on which the boss spits a ring.
   const ringTicks = (start: GameState, ticks: number): number[] => {
     const ticksWithRing: number[] = [];
     let game = start;
@@ -123,8 +123,7 @@ describe("the boss's attack", () => {
     expect(leafDirections(second.state)).not.toEqual(leafDirections(first.state));
   });
 
-  // Les deux anneaux partent d'un boss au nord d'une mascotte que rien ne protège, qui marche `walkTicks` ticks
-  // vers l'est puis s'arrête.
+  // Both rings leave from a boss north of a mascot nothing protects, who walks `walkTicks` ticks east then stops.
   const vitaminsAfterTheRings = (walkTicks: number): number => {
     const game = addGroundedBoss(atFirstVisit, sproutPosition);
     const readyToFire = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
@@ -136,7 +135,7 @@ describe("the boss's attack", () => {
   };
 
   test("a mascot that stands in the line of a leaf is hit", () => {
-    // Les dégâts d'une feuille augmentent à chaque vague : 33 à la vague 10.
+    // The damage of a leaf grows at each wave: 33 at wave 10.
     const leafDamageAtWave10 = 33;
 
     expect(vitaminsAfterTheRings(0)).toBe(leafDamageAtWave10);

@@ -6,11 +6,11 @@ import { addEnemy, gameWithPlayerAt, movePlayerTo, play } from "./testGames";
 const bintjeAt = { x: 900, y: 900 };
 const THREE_SECONDS = 180;
 
-// Un brocoli à l'est de la mascotte, sans vague à venir avant longtemps.
+// A broccoli east of the mascot, with no wave coming for a long time.
 const gameWithBroccoliAt = (distance: number) =>
   addEnemy({ ...gameWithPlayerAt(bintjeAt), ticksBeforeNextWave: 10_000 }, "broccoli", { x: bintjeAt.x + distance, y: bintjeAt.y });
 
-// La mascotte se tient à `distance` du brocoli, du côté ouest, et le suit ou recule pour y rester.
+// The mascot stays at `distance` from the broccoli, on its west side, and follows it or backs away to stay there.
 const playAtDistance = (start: GameState, ticks: number, distance: number) => {
   let state = start;
   const events: GameEvent[] = [];
@@ -25,7 +25,7 @@ const playAtDistance = (start: GameState, ticks: number, distance: number) => {
   return { state, events };
 };
 
-// À portée, sans jamais le toucher.
+// In range, without ever touching it.
 const playKeepingAway = (start: GameState, ticks: number) => playAtDistance(start, ticks, 300);
 
 const throwsOf = (events: GameEvent[]) => events.filter(({ type }) => type === "floretThrown");
@@ -37,10 +37,11 @@ const figuresOf = ({ enemies: [{ kind }] }: GameState) => {
 };
 
 const farFromTheShot = { x: 900, y: 500 };
-// Un tir qui vise à 300 couvre ces 300 par pas de 5, soit 60 pas. Il fait le premier dès le tick du tir.
+// A shot aimed 300 away covers those 300 in steps of 5, which is 60 steps. It takes the first one on the tick of the
+// shot.
 const TICKS_FROM_THROW_TO_BURST = 59;
 
-// Le brocoli marche d'un pas avant de tirer : son tir part à 300 de la mascotte, qui s'en va ensuite en `playerPosition`.
+// The broccoli walks one step before shooting: its shot leaves 300 from the mascot, who then goes to `playerPosition`.
 const thrownThenPlayerAt = (kind: "broccoli" | "broccoliTwoFlorets" | "broccoliCrownOnly", playerPosition: Point) => {
   const game = addEnemy(gameWithPlayerAt(bintjeAt), kind, { x: bintjeAt.x + 300 + ENEMIES[kind].speed, y: bintjeAt.y });
   const ready = { ...game, enemies: [{ ...game.enemies[0], gunCooldownTicks: 1 }] };
@@ -50,8 +51,8 @@ const thrownThenPlayerAt = (kind: "broccoli" | "broccoliTwoFlorets" | "broccoliC
 
 const rounded = ({ x, y }: Point) => `${Math.round(x)} ${Math.round(y)}`;
 
-// Les petits fleurons d'un fleuron ou d'une couronne qui vient d'éclater, la mascotte hors de leur route, sans brocoli ni
-// vague pour tirer encore.
+// The small florets of a floret or a crown that has just burst, with the mascot out of their way, and no broccoli or
+// wave left to shoot.
 const smallFloretsInFlight = (kind: "broccoli" | "broccoliCrownOnly") => {
   const burst = play(thrownThenPlayerAt(kind, farFromTheShot), TICKS_FROM_THROW_TO_BURST).state;
 
@@ -136,7 +137,7 @@ describe("the florets of a broccoli", () => {
 });
 
 describe("a bare stalk at wave 20", () => {
-  // La marche d'un tick d'un trognon à 300 de la mascotte, seul ou avec un ail à côté de lui.
+  // The one tick walk of a bare stalk 300 from the mascot, alone or with a garlic next to it.
   const stepOfStalk = ({ hasGarlic }: { hasGarlic: boolean }) => {
     const lateGame = { ...gameWithPlayerAt(bintjeAt), ticksBeforeNextWave: 10_000, waveNumber: 20 };
     const game = addEnemy(lateGame, "broccoliStalk", { x: 1200, y: 900 });
@@ -199,13 +200,13 @@ describe("the burst of a floret", () => {
     expect(justBefore.enemyShots.map((shot) => shot.kind)).toEqual(["floret"]);
     expect(state.enemyShots.map((shot) => shot.kind)).toEqual(new Array(4).fill("smallFloret"));
     expect(state.enemyShots.map((shot) => rounded(shot.position))).toEqual(new Array(4).fill("900 900"));
-    // Quatre directions à 90 degrés l'une de l'autre, à 45 degrés du vol du fleuron, à sa vitesse.
+    // Four directions 90 degrees apart, at 45 degrees from the floret's flight, at its speed.
     expect(state.enemyShots.map((shot) => rounded(shot.velocity)).sort()).toEqual(["4 4", "-4 4", "4 -4", "-4 -4"].sort());
     expect(events).toContainEqual({ type: "shotBurst", position: state.enemyShots[0].position });
   });
 
   test("a small floret of a burst floret is still in flight 1000 from its burst", () => {
-    // Le morceau parti vers le nord-est ne rencontre aucun décor avant 1000.
+    // The piece gone north-east meets no prop before 1000.
     const { state } = play(smallFloretsInFlight("broccoli"), 200);
 
     const distancesFromBurst = state.enemyShots.map(({ position }) => Math.round(distanceBetween(position, bintjeAt)));
@@ -249,7 +250,7 @@ describe("the crown of a broccoli", () => {
     expect(justBefore.enemyShots.map((shot) => shot.kind)).toEqual(["crown"]);
     expect(state.enemyShots.map((shot) => shot.kind)).toEqual(new Array(8).fill("smallFloret"));
     expect(state.enemyShots.map((shot) => rounded(shot.position))).toEqual(new Array(8).fill("900 900"));
-    // Huit directions à 45 degrés l'une de l'autre, à la vitesse de la couronne.
+    // Eight directions 45 degrees apart, at the speed of the crown.
     expect(state.enemyShots.map((shot) => rounded(shot.velocity)).sort()).toEqual(
       ["5 0", "-5 0", "0 5", "0 -5", "4 4", "-4 4", "4 -4", "-4 -4"].sort(),
     );
@@ -257,7 +258,7 @@ describe("the crown of a broccoli", () => {
   });
 
   test("a small floret that meets no prop flies until it leaves the map", () => {
-    // Le morceau parti vers le sud vole 1100 jusqu'au bord de la carte.
+    // The piece gone south flies 1100 to the edge of the map.
     const almostOut = play(smallFloretsInFlight("broccoliCrownOnly"), 219).state;
     const { state } = play(almostOut, 2);
 

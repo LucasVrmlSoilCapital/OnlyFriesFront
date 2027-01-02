@@ -25,7 +25,10 @@ describe("the mushroom in the waves", () => {
 
 const gameWithMushroomAt = (distance: number): GameState => gameWithEnemyAtDistance("mushroom", { playerAt: center, distance });
 
-/** La mascotte en `playerAt` et un champignon, à sa distance gardée sauf autre `distance`, qui sème au tick suivant. */
+/**
+ * The mascot at `playerAt` and a mushroom, at its kept distance unless another `distance` is given, which sows on the
+ * next tick.
+ */
 const gameWithReadyMushroom = (playerAt: Point, distance = MUSHROOM_GUN.keptDistance): GameState => {
   const game = gameWithEnemyAtDistance("mushroom", { playerAt, distance });
 
@@ -51,7 +54,7 @@ describe("the mushroom's kept distance", () => {
 
 const WALKING_SOUTH: TickInput = { ...IDLE, move: { x: 0, y: 1 } };
 
-/** La mascotte au centre, avec une plaque neuve à chacun de ces endroits. */
+/** The mascot at the centre, with a new patch at each of these places. */
 const gameWithPatchesAt = (positions: Point[]): GameState => {
   const game = gameWithPlayerAt(center);
   const ticksLeft = SPORE_PATCH.warningTicks + SPORE_PATCH.bloomTicks;
@@ -163,10 +166,10 @@ describe("the mushroom's spore patches", () => {
   });
 });
 
-/** La partie jouée jusqu'au tick où les plaques neuves éclosent. */
+/** The game played up to the tick where the new patches hatch. */
 const justBloomed = (game: GameState): GameState => play(game, SPORE_PATCH.warningTicks - 1).state;
 
-/** Les vitamines prises à chacune de ces secondes, la jauge vidée avant chaque seconde pour ne jamais être pleine. */
+/** The vitamins taken in each of these seconds, with the gauge emptied before each second so that it is never full. */
 const vitaminsGainedEachSecond = (start: GameState, seconds: number): { gains: number[]; state: GameState } => {
   let state = start;
   const gains: number[] = [];
@@ -181,7 +184,7 @@ const vitaminsGainedEachSecond = (start: GameState, seconds: number): { gains: n
 
 describe("Bintje in a spore patch", () => {
   const { warningTicks, bloomTicks } = SPORE_PATCH;
-  // 8 la première seconde, 20 la deuxième.
+  // 8 the first second, 20 the second.
   const vitaminsOfTwoSeconds = 28;
   const farFromThePatch = { x: center.x + 300, y: center.y };
 
@@ -294,7 +297,7 @@ describe("Bintje in a spore patch", () => {
     const gameWithFreshPatch = gameWithPatchesAt([center]);
     const sporePatches = [{ ...gameWithFreshPatch.sporePatches[0], ticksLeft: bloomTicks }];
     const almostFull = { ...gameWithFreshPatch.player, vitamins: VITAMINS.full - 1 };
-    // Le tick 8 est un de ceux où les spores donnent leur vitamine.
+    // Tick 8 is one of those where the spores give their vitamin.
     const game = addEnemy({ ...gameWithFreshPatch, tick: 7, sporePatches, player: almostFull }, "carrot", center);
 
     const { state } = play(game, 1);
@@ -316,7 +319,7 @@ test("a patch lives on when its mushroom dies", () => {
 test("a patch changes nothing for the vegetables, their shots, Bintje's shots or her burgers", () => {
   const kernel = { id: 90, kind: "kernel" as const, position: { x: 900, y: 500 }, velocity: { x: -CORN_KERNEL.speed, y: 0 } };
   const gameWithBroccoli = addEnemy(gameWithPatchesAt([]), "broccoli", { x: 700, y: 500 });
-  // Assez de vie pour rester là jusqu'à la fin du test.
+  // Enough life to stay there until the end of the test.
   const withoutPatch = { ...gameWithBroccoli, enemies: [{ ...gameWithBroccoli.enemies[0], health: 1000 }], enemyShots: [kernel] };
   const withPatch = { ...withoutPatch, sporePatches: gameWithPatchesAt([center, { x: 700, y: 500 }]).sporePatches };
   const input = { ...IDLE, shootAt: { x: 700, y: 500 }, throwAt: { x: 700, y: 500 } };

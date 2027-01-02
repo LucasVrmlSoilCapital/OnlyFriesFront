@@ -5,7 +5,7 @@ import { EnemyKind, GameState, Point } from "./state";
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
 
-/** La mascotte avec le tartare et un légume à terre en `position`, sans vague à venir avant longtemps. */
+/** The mascot with the tartare and a vegetable down at `position`, with no wave coming for a long time. */
 const gameWithBeatenEnemy = (kind: EnemyKind, position: Point): GameState => {
   const start = gameWithUpgrades({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, { tartare: 1 });
   const game = addEnemy(start, kind, position);
@@ -13,7 +13,7 @@ const gameWithBeatenEnemy = (kind: EnemyKind, position: Point): GameState => {
   return { ...game, enemies: [{ ...game.enemies[0], health: 0 }] };
 };
 
-/** La partie avec un légume au milieu d'une flaque, à l'est de la mascotte, sans vague à venir avant longtemps. */
+/** The game with a vegetable in the middle of a puddle, east of the mascot, with no wave coming for a long time. */
 const gameWithEnemyInPuddle = (kind: EnemyKind): GameState => {
   const game = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, kind, east);
 
@@ -98,7 +98,7 @@ describe("the tartare", () => {
     expect(state.tartarePuddles).toEqual([]);
   });
 
-  // Les pépins de la tomate battue s'éteignent en vol.
+  // The seeds of the beaten tomato die out in flight.
   test("leaves no puddle where a piece thrown by a vegetable ends", () => {
     const gameAfterTomatoBurst = play(gameWithBeatenEnemy("tomato", east), 1).state;
 

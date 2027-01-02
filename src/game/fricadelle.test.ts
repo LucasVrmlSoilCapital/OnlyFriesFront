@@ -8,7 +8,7 @@ const east = { x: 800, y: 500 };
 const gameWithFricadelle = gameWithWeapon({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, "fricadelle");
 const OUTWARD_TICKS = Math.ceil(UPGRADES.fricadelle.reach / UPGRADES.fricadelle.speed);
 
-// Le tir du premier tick vers l'est, puis la gâchette lâchée.
+// The first tick's shot to the east, then the trigger released.
 const throwEast = (game: GameState): GameState => play(game, 1, { ...IDLE, shootAt: east }).state;
 
 describe("the Fricadelle thrown", () => {
@@ -48,7 +48,7 @@ describe("the Fricadelle thrown", () => {
     expect(distanceBetween(fricadelle.position, newPlace)).toBeCloseTo(distanceBefore - 20 * UPGRADES.fricadelle.speed);
   });
 
-  test("does not burst at the far end of its flight without the Fricadelle spéciale", () => {
+  test("does not burst at the far end of its flight without the special Fricadelle", () => {
     const game = addEnemy(gameWithFricadelle, "onion", { x: center.x + UPGRADES.fricadelle.reach, y: center.y + 60 });
 
     const { state } = play(throwEast(game), 3 * OUTWARD_TICKS);
@@ -59,7 +59,7 @@ describe("the Fricadelle thrown", () => {
 
 describe("the vegetables the Fricadelle goes through", () => {
   const gameWithTwoOnions = addEnemy(addEnemy(gameWithFricadelle, "onion", { x: 650, y: 500 }), "onion", { x: 750, y: 500 });
-  // Le temps de l'aller et du retour.
+  // The time of the way out and back.
   const wholeFlightTicks = 2 * OUTWARD_TICKS;
 
   test("are each hurt on the way out", () => {
@@ -105,8 +105,8 @@ describe("the mascot that holds the Fricadelle", () => {
     play(game, ticks, holdingTheTrigger).events.filter((event) => event.type === "shotFired").length;
 
   test("throws again only once the fricadelle is back in her hand", () => {
-    // Le retour est plus court que l'aller : la mascotte attrape la fricadelle dès qu'elle la touche, avant que la
-    // fricadelle revienne à son point de départ.
+    // The way back is shorter than the way out: the mascot catches the fricadelle as soon as she touches it, before it
+    // returns to its starting point.
     const shotsBeforeItIsBack = shotsFiredIn(2 * OUTWARD_TICKS - 6, gameWithFricadelle);
     const shotsOnceItIsBack = shotsFiredIn(2 * OUTWARD_TICKS, gameWithFricadelle);
 
@@ -158,10 +158,10 @@ describe("the Fricadelle under the samurai sauce", () => {
   });
 });
 
-describe("the Fricadelle spéciale", () => {
+describe("the special Fricadelle", () => {
   const gameWithFricadelleSpeciale = gameWithUpgrades(gameWithFricadelle, { fricadelleSpeciale: 1 });
   const farEnd = { x: center.x + UPGRADES.fricadelle.reach, y: center.y };
-  // À côté du bout du vol : la fricadelle n'y touche pas, son éclat oui.
+  // Beside the end of the flight: the fricadelle does not touch it there, its blast does.
   const besideFarEnd = { x: farEnd.x, y: farEnd.y + 60 };
   const beyondTheBurst = { x: farEnd.x, y: farEnd.y + 150 };
 

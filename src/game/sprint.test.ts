@@ -9,7 +9,7 @@ const sprinting: TickInput = { ...walking, isSprintKeyHeld: true };
 const distanceCovered = (game: GameState, ticks: number, input: TickInput): number =>
   play(game, ticks, input).state.player.position.x - game.player.position.x;
 
-// La mascotte a couru jusqu'à vider la jauge, puis revient à son point de départ.
+// The mascot has run until the gauge was empty, then comes back to her starting point.
 const exhaustedGame = (): GameState => {
   const { state } = play(gameWithPlayerAt(start), 2 * TICKS_PER_SECOND, sprinting);
 

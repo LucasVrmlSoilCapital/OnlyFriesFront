@@ -27,7 +27,7 @@ describe("the garlic in the waves", () => {
 });
 
 describe("the order the vegetables walk in", () => {
-  /** Les sortes d'ennemis en place à l'arrivée de la vague, sans celles qui attendent une place. */
+  /** The kinds of enemies in place when the wave arrives, without those waiting for a place. */
   const kindsInPlaceAt = (wave: number) => playWaveAt(createGame(1).player.position, wave).state.enemies.map((enemy) => enemy.kind);
 
   test("the mushroom walks in first from its wave, although the wave does not all fit", () => {
@@ -64,7 +64,9 @@ describe("the garlic that stays behind", () => {
   });
 });
 
-/** Le premier ennemi de la partie est le légume observé, à 300 de la mascotte, avec des ails à ces distances de lui. */
+/**
+ * The first enemy of the game is the observed vegetable, 300 from the mascot, with garlics at these distances from it.
+ */
 const gameWithVegetableByGarlics = (kind: EnemyKind, garlicDistances: number[], change: Partial<Enemy> = {}): GameState => {
   const position = { x: center.x + 300, y: center.y };
   const game = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 10_000 }, kind, position);
@@ -73,7 +75,7 @@ const gameWithVegetableByGarlics = (kind: EnemyKind, garlicDistances: number[], 
   return garlicDistances.reduce((withGarlics, distance) => addEnemy(withGarlics, "garlic", { x: position.x, y: position.y + distance }), gameWithChangedVegetable);
 };
 
-/** Le chemin du premier ennemi de la partie pendant un tick. */
+/** The way the first enemy of the game covers in one tick. */
 const stepOfFirstEnemy = (game: GameState): number => {
   const positionBefore: Point = game.enemies[0].position;
 

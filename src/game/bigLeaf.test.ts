@@ -4,10 +4,10 @@ import { GameState, Point } from "./state";
 import { addEnemy, gameWithPlayerAt, IDLE, movePlayerTo, play } from "./testGames";
 
 const center = { x: 500, y: 850 };
-// À portée de ses feuilles, hors de portée de sa charge.
+// Within reach of his leaves, out of reach of his charge.
 const east = { x: 1000, y: 850 };
 
-// Le Baron sur le point de lancer sa deuxième salve, face à une mascotte qui ne craint rien.
+// The Baron about to throw his second salvo, facing a mascot who fears nothing.
 const baronAboutToThrow = (position: Point = east): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
@@ -16,7 +16,7 @@ const baronAboutToThrow = (position: Point = east): GameState => {
   return { ...game, enemies: [{ ...game.enemies[0], salvosFired: 1, gunCooldownTicks: 1 }] };
 };
 
-// La feuille vient de partir ; le Baron ne tire plus et ne charge plus.
+// The leaf has just left; the Baron no longer shoots or charges.
 const leafJustThrown = (game: GameState = baronAboutToThrow()): GameState => {
   const { state } = play(game, 1);
   const [baron] = state.enemies;
@@ -27,11 +27,11 @@ const leafJustThrown = (game: GameState = baronAboutToThrow()): GameState => {
 
 const { legTicks } = BIG_LEAF;
 
-// Au tick de son départ, la feuille a déjà volé un tick.
+// On the tick it leaves, the leaf has already flown one tick.
 const ticksToTurn = legTicks - 1;
 const ticksToReturn = 2 * legTicks - 1;
 
-describe("the big leaf of the Baron Chicon", () => {
+describe("the big leaf of Baron Chicory", () => {
   test("is thrown toward the mascot in place of his second fan", () => {
     const { state } = play(baronAboutToThrow(), 1);
 
@@ -125,7 +125,7 @@ describe("the big leaf of the Baron Chicon", () => {
   });
 
   test("flies over the props", () => {
-    // Un tonneau est en (300, 300), sur son aller.
+    // A barrel is at (300, 300), on the leaf's way out.
     const start = gameWithPlayerAt({ x: 400, y: 300 });
     const game = addEnemy({ ...start, player: { ...start.player, protectedTicks: 100_000 }, waveNumber: 1 }, "endive", {
       x: 900,
@@ -133,14 +133,14 @@ describe("the big leaf of the Baron Chicon", () => {
     });
     const thrown = leafJustThrown({ ...game, enemies: [{ ...game.enemies[0], salvosFired: 1, gunCooldownTicks: 1 }] });
 
-    // La mascotte passe derrière le tonneau : la feuille la suit en volant au-dessus du tonneau.
+    // The mascot goes behind the barrel: the leaf follows her, flying over the barrel.
     const { state } = play(movePlayerTo(thrown, { x: 150, y: 300 }), ticksToTurn);
 
     const [leaf] = state.bigLeaves;
     expect(leaf.position.x).toBeLessThan(200);
   });
 
-  // La mascotte, que rien ne protège, se tient là pendant que la feuille vole.
+  // The mascot, whom nothing protects, stands there while the leaf flies.
   const unprotectedAt = (game: GameState, position: Point): GameState => ({
     ...game,
     player: { ...game.player, position, protectedTicks: 0 },
@@ -181,7 +181,7 @@ describe("the big leaf of the Baron Chicon", () => {
     expect(state.bigLeaves).toEqual([]);
   });
 
-  // Les sortes de salves du légume sur ses six premières : la grande feuille ou l'éventail.
+  // The kinds of the vegetable's first six salvos: the big leaf or the fan.
   const firstSalvoKinds = (kind: "endive" | "endiveHeart"): string[] =>
     [0, 1, 2, 3, 4, 5].map((salvosFired) => {
       const game = baronAboutToThrow();

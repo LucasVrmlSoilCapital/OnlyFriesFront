@@ -21,8 +21,8 @@ const dropsOverSeeds = (seedCount: number): Drop[] => {
   return seeds.flatMap((seed) => shootLastHit({ ...start, randomState: seed }, position).state.drops);
 };
 
-// La partie au tick où ce légume, déjà sans vie, tombe et lâche des frites loin de la mascotte, sans vague à venir
-// avant longtemps.
+// The game on the tick where this vegetable, already without life, falls and drops fries far from the mascot, with no
+// wave coming for a long time.
 const gameWithFriesDroppedBy = (kind: EnemyKind): GameState => {
   const start = addEnemy({ ...gameWithPlayerAt(center), ticksBeforeNextWave: 100_000 }, kind, { x: 800, y: 500 });
   const gameWithDefeatedEnemy = { ...start, enemies: [{ ...start.enemies[0], health: 0 }] };

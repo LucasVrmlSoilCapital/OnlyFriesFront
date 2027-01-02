@@ -6,7 +6,7 @@ import { isAwaitingUpgrade, isWeapon } from "./upgrades";
 const center = { x: 500, y: 500 };
 const east = { x: 800, y: 500 };
 
-// Le boss à un tir de sa fin, et une carotte loin qui retient la vague suivante.
+// The boss one shot from its end, and a carrot far away that holds back the next wave.
 const bossAboutToFall = (): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
@@ -163,7 +163,7 @@ describe("the weapon cards", () => {
     expect([...offeredWeapons].sort()).toEqual(["fricadelle", "picAFrites"]);
   });
 
-  test("no other weapon is drawn once the Pic à frites is held", () => {
+  test("no other weapon is drawn once the fry fork is held", () => {
     const game = gameWithWeapon(laterBossAboutToFall(), "picAFrites");
 
     const offers = SEEDS.map((seed) => offerAfterBoss(game, seed));
@@ -192,20 +192,20 @@ describe("the weapon cards", () => {
 describe("the card of a weapon's own upgrade", () => {
   const offeredCards = (game: GameState) => SEEDS.flatMap((seed) => offerAfterBoss(game, seed));
 
-  test("the Fricadelle spéciale is drawn while she holds the Fricadelle", () => {
+  test("the special Fricadelle is drawn while she holds the Fricadelle", () => {
     const cards = offeredCards(gameWithWeapon(bossAboutToFall(), "fricadelle"));
 
     expect(cards).toContain("fricadelleSpeciale");
   });
 
-  test("the Fricadelle spéciale is never drawn while she holds the ketchup or the Pic à frites", () => {
+  test("the special Fricadelle is never drawn while she holds the ketchup or the fry fork", () => {
     const cardsWithKetchup = offeredCards(bossAboutToFall());
     const cardsWithPicAFrites = offeredCards(gameWithWeapon(bossAboutToFall(), "picAFrites"));
 
     expect([...cardsWithKetchup, ...cardsWithPicAFrites]).not.toContain("fricadelleSpeciale");
   });
 
-  test("the Fricadelle spéciale is not drawn again once she has it", () => {
+  test("the special Fricadelle is not drawn again once she has it", () => {
     const game = gameWithUpgrades(bossAboutToFall(), { fricadelle: 1, fricadelleSpeciale: 1 });
 
     const cards = offeredCards(game);
@@ -213,13 +213,13 @@ describe("the card of a weapon's own upgrade", () => {
     expect(cards).not.toContain("fricadelleSpeciale");
   });
 
-  test("the Coup de fourchette is drawn while she holds the Pic à frites", () => {
+  test("the fork push is drawn while she holds the fry fork", () => {
     const cards = offeredCards(gameWithWeapon(bossAboutToFall(), "picAFrites"));
 
     expect(cards).toContain("forkPush");
   });
 
-  test("the Coup de fourchette is never drawn while she holds the ketchup or the Fricadelle", () => {
+  test("the fork push is never drawn while she holds the ketchup or the Fricadelle", () => {
     const cardsWithKetchup = offeredCards(bossAboutToFall());
     const cardsWithFricadelle = offeredCards(gameWithWeapon(bossAboutToFall(), "fricadelle"));
 
@@ -255,7 +255,7 @@ describe("the double shot", () => {
 });
 
 describe("the bigger burger blast", () => {
-  // À 180 du point de chute : hors du souffle de départ (120 et le rayon du brocoli), dans celui d'un cran.
+  // 180 from the landing point: outside the starting blast (120 and the broccoli's radius), inside that of one step up.
   const beside = { x: east.x, y: east.y + 180 };
 
   const throwAtEast = (game: GameState) => {
@@ -290,7 +290,7 @@ describe("the bigger burger blast", () => {
 describe("the longer sprint", () => {
   const sprinting = { ...IDLE, move: { x: 1 as const, y: 0 as const }, isSprintKeyHeld: true };
 
-  // Les ticks de course d'une jauge pleine : la mascotte revient à sa place à chaque tick, loin des bords.
+  // The sprint ticks of a full gauge: the mascot returns to her place on each tick, far from the edges.
   const runningTicks = (level: number) => {
     let game = gameWithUpgrades(gameWithPlayerAt(center), { sprint: level });
     let ticks = 0;

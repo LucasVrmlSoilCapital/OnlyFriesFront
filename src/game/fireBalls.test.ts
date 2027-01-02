@@ -6,7 +6,7 @@ import { gameWithEnemyAtDistance, gameWithPlayerAt, movePlayerTo, play } from ".
 const center = { x: 500, y: 500 };
 const dashEnd = { x: center.x + CHILI_DASH.range - 20 - CHILI_DASH.dashTicks * CHILI_DASH.dashSpeed, y: center.y };
 
-/** Un piment à un tick de la fin de sa charge vers l'ouest, qui a manqué la mascotte, écartée au sud. */
+/** A chili one tick from the end of its dash to the west, which missed the mascot, moved aside to the south. */
 const gameBeforeDashEnd = (): GameState => {
   const facingChili = gameWithEnemyAtDistance("chili", { playerAt: center, distance: CHILI_DASH.range - 20 });
   const windingUp = play(facingChili, CHILI_DASH.windupTicks).state;
@@ -15,7 +15,7 @@ const gameBeforeDashEnd = (): GameState => {
   return play(steppedAside, CHILI_DASH.dashTicks - 1).state;
 };
 
-// Le cap de `from` vers `to`, en degrés de 0 à 360.
+// The heading from `from` to `to`, in degrees from 0 to 360.
 const bearingOf = (from: Point, to: Point): number => ((Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI + 360) % 360;
 
 describe("the fire balls at the end of the chili's dash", () => {
@@ -53,7 +53,7 @@ test("a chili beaten during its dash throws no fire ball", () => {
   const facingChili = gameWithEnemyAtDistance("chili", { playerAt: center, distance: CHILI_DASH.range - 20 });
   const dashing = play(facingChili, CHILI_DASH.windupTicks + 1).state;
   const [chili] = dashing.enemies;
-  // Une giclée posée devant lui : il charge dessus.
+  // A squirt placed in front of it: it dashes into it.
   const shotOnItsWay = { kind: "ketchup" as const, id: 90, position: { x: chili.position.x - CHILI_DASH.dashSpeed, y: chili.position.y }, velocity: { x: 0, y: 0 } };
   const aboutToBeBeaten = { ...dashing, enemies: [{ ...chili, health: KETCHUP.damage }], shots: [shotOnItsWay] };
 
@@ -72,7 +72,7 @@ test("the Baron's charge throws no fire ball", () => {
   expect(events.filter((event) => event.type === "fireBallsThrown")).toEqual([]);
 });
 
-// Une boule de feu seule en `position`, qui file vers l'ouest, la mascotte au centre.
+// A single fire ball at `position`, flying west, with the mascot at the centre.
 const gameWithFireBallAt = (position: Point): GameState => {
   const fireBall = { id: 90, kind: "fireBall" as const, position, velocity: { x: -5, y: 0 } };
 
@@ -81,7 +81,7 @@ const gameWithFireBallAt = (position: Point): GameState => {
 
 describe("a fire ball in flight", () => {
   test("flies until it leaves the map", () => {
-    // Sur cette ligne du haut de la carte, aucun décor.
+    // No prop on this line at the top of the map.
     const almostOut = play(gameWithFireBallAt({ x: 1900, y: 100 }), 380).state;
 
     const { state } = play(almostOut, 1);
@@ -118,7 +118,7 @@ describe("a fire ball in flight", () => {
   });
 });
 
-// Les places de chaque boule, tick après tick, depuis le tick du lancer.
+// The positions of each ball, tick after tick, from the tick of the throw.
 const pathsOfFireBalls = (ticks: number): Point[][] => {
   const thrown = play(gameBeforeDashEnd(), 1).state;
   const states = [thrown];
@@ -136,7 +136,7 @@ describe("the path of a fire ball", () => {
   test("turns to its right at every step, all five alike", () => {
     const paths = pathsOfFireBalls(100);
 
-    // Le produit vectoriel de deux pas qui se suivent est positif quand le second tourne à droite, `y` vers le bas.
+    // The cross product of two successive steps is positive when the second turns right, with `y` pointing down.
     const turnsOfPaths = paths.map((path) => {
       const steps = stepsOf(path);
 
@@ -171,7 +171,7 @@ describe("the path of a fire ball", () => {
 
     const { state } = play(game, 1);
 
-    // La boule est à l'est de son départ : elle s'en éloigne vers l'est et se déporte à sa droite, au sud.
+    // The ball is east of its start: it moves away eastward and drifts to its right, to the south.
     const [{ position }] = state.enemyShots;
     const away = position.x - fireBall.position.x;
     const sideways = position.y - fireBall.position.y;

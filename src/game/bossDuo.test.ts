@@ -9,7 +9,7 @@ const duoWave = 15;
 
 const bossesOf = (game: GameState) => game.enemies.filter((enemy) => ENEMIES[enemy.kind].isBoss);
 
-// La vague 15 à son arrivée, avec une mascotte qui ne craint rien.
+// Wave 15 as it arrives, with a mascot who fears nothing.
 const gameWithDuo = (): GameState => {
   const { state } = playWaveAt(center, duoWave);
 
@@ -20,8 +20,8 @@ const { duoAttackGapTicks } = WAVES.boss;
 
 const bossOf = (game: GameState, kind: BossKind): Enemy => game.enemies.filter((enemy) => enemy.kind === kind)[0];
 
-// Les deux boss sans escorte, à 500 de la mascotte, hors de portée de la charge du Baron et sans saut ni charge en
-// vue. `changes` décide de l'attaque que chacun a de prête.
+// The two bosses without escort, 500 from the mascot, out of reach of the Baron's charge, with no jump or charge
+// coming. `changes` decides which attack each one has ready.
 const duoApart = (changes: { sprout: Partial<Enemy>; endive: Partial<Enemy> }): GameState => {
   const game = keepOnlyEnemiesOf(gameWithDuo(), ["sprout", "endive"]);
   const resting = { phase: "resting" as const, ticksLeft: 100_000, direction: { x: 1, y: 0 } };
@@ -31,7 +31,7 @@ const duoApart = (changes: { sprout: Partial<Enemy>; endive: Partial<Enemy> }): 
   return { ...game, enemies: [sprout, endive] };
 };
 
-// Les ticks, à partir de 1, où chaque sorte de projectile ou d'élan apparaît.
+// The ticks, starting at 1, where each kind of projectile or rush appears.
 const firstTickByAttackIn = (start: GameState, ticks: number): Record<string, number> => {
   const firstTickByAttack: Record<string, number> = {};
   let game = start;
@@ -95,7 +95,7 @@ describe("the attacks of the duo", () => {
 
   test("go to the boss that waited when both are ready again", () => {
     const fanSalvoTicks = (ENDIVE_FAN.volleys - 1) * ENDIVE_FAN.volleyGapTicks;
-    // Le chou a son saut prêt au tick même où l'éventail du Baron peut partir.
+    // The sprout has its jump ready on the very tick the Baron's fan can go.
     const jumpAsTheFanMayStart = { jump: { phase: "resting" as const, ticksLeft: 1 + ringSalvoTicks + duoAttackGapTicks } };
     const game = duoApart({ sprout: { ...readyToFire, ...jumpAsTheFanMayStart }, endive: readyToFire });
 
@@ -126,13 +126,13 @@ describe("the attacks of the duo", () => {
   });
 });
 
-// La partie avec les seuls boss de ces sortes, sans leur escorte.
+// The game with only the bosses of these kinds, without their escort.
 const keepOnlyEnemiesOf = (game: GameState, kinds: EnemyKind[]): GameState => ({
   ...game,
   enemies: game.enemies.filter((enemy) => kinds.includes(enemy.kind)),
 });
 
-// Les attaques des boss visibles après un tick.
+// The bosses' attacks visible after one tick.
 const attacksOf = ({ state, events }: StepResult): string[] => [
   ...state.enemyShots.map((shot) => shot.kind),
   ...state.bigLeaves.map(() => "big leaf"),
@@ -170,7 +170,7 @@ describe("the two bosses at wave 15", () => {
     const { state } = playWaveAt(center, duoWave);
 
     const [sprout, endive] = bossesOf(state);
-    // Seuls à la vague 15, ils auraient trois fois leur vie de départ : 180 et 240. Dans le duo, 60 % de cela.
+    // Alone at wave 15, they would have three times their starting life: 180 and 240. In the duo, 60% of that.
     expect([sprout.health, sprout.maxHealth]).toEqual([108, 108]);
     expect([endive.health, endive.maxHealth]).toEqual([144, 144]);
   });
@@ -193,7 +193,7 @@ describe("the two bosses at wave 15", () => {
 
   test("let the next wave come once both are beaten", () => {
     const duo = keepOnlyEnemiesOf(gameWithDuo(), ["sprout", "endive"]);
-    // Toutes les améliorations prises : aucun choix n'arrête la partie.
+    // All upgrades taken: no choice stops the game.
     const upgrades = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 0, fricadelleSpeciale: 0, forkPush: 1 };
     const game = { ...duo, upgrades, enemies: duo.enemies.map((boss) => ({ ...boss, health: 0 })) };
 
@@ -204,7 +204,7 @@ describe("the two bosses at wave 15", () => {
   });
 });
 
-// Le duo sans escorte, les boss de ces sortes à un tir de leur fin, à côté de la mascotte.
+// The duo without escort, the bosses of these kinds one shot from their end, next to the mascot.
 const duoWithBossesAboutToFall = (fallingKinds: EnemyKind[]): GameState => {
   const game = keepOnlyEnemiesOf(gameWithDuo(), ["sprout", "endive"]);
   const enemies = game.enemies.map((boss) =>

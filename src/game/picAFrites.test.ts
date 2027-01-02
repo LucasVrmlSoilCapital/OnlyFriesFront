@@ -9,7 +9,7 @@ const gameWithPicAFrites = gameWithWeapon(gameWithPlayerAt(center), "picAFrites"
 const withLineOfBroccolis = (game: GameState): GameState =>
   addEnemy(addEnemy(addEnemy(game, "broccoli", { x: 600, y: 500 }), "broccoli", { x: 690, y: 500 }), "broccoli", { x: 780, y: 500 });
 
-// Un seul tir vers l'est, puis le temps qu'il traverse la file.
+// A single shot to the east, then the time for it to cross the line.
 const healthsAfterOneShot = (game: GameState): number[] => {
   const fired = play(game, 1, { ...IDLE, shootAt: east });
   const { state } = play(fired.state, 40);
@@ -17,7 +17,7 @@ const healthsAfterOneShot = (game: GameState): number[] => {
   return state.enemies.map((enemy) => enemy.health);
 };
 
-describe("the Pic à frites", () => {
+describe("the fry fork", () => {
   test("goes through every vegetable in its line and hurts each once", () => {
     const healths = healthsAfterOneShot(withLineOfBroccolis(gameWithPicAFrites));
 
@@ -84,12 +84,12 @@ describe("the Pic à frites", () => {
   });
 });
 
-describe("the Coup de fourchette", () => {
+describe("the fork push", () => {
   const gameWithForkPush = gameWithUpgrades(gameWithPicAFrites, { forkPush: 1 });
-  // Des oignons, qui ne tirent pas, assez loin les uns des autres pour ne pas se bousculer.
+  // Onions, which do not shoot, far enough apart not to push each other.
   const withLineOfOnions = (game: GameState): GameState =>
     addEnemy(addEnemy(addEnemy(game, "onion", { x: 600, y: 500 }), "onion", { x: 750, y: 500 }), "onion", { x: 900, y: 500 });
-  // La position x de chaque légume, une fois que la fourchette d'un seul tir a traversé la file.
+  // The x position of each vegetable, once the fork of a single shot has crossed the line.
   const placesAfterOneShot = (game: GameState): number[] => {
     const fired = play(game, 1, { ...IDLE, shootAt: east });
     const { state } = play(fired.state, 40);
@@ -121,7 +121,7 @@ describe("the Coup de fourchette", () => {
     let { state } = play(game, 1, { ...IDLE, shootAt: { x: MAP.width, y: 500 } });
     const places: number[] = [];
 
-    // Tick par tick : un légume qui marche est remis dans la carte au tick suivant, ce qui cacherait la sortie.
+    // Tick by tick: a walking vegetable is put back inside the map on the next tick, which would hide the exit.
     for (let tick = 0; tick < 30; tick++) {
       state = play(state, 1).state;
       places.push(state.enemies[0].position.x);
@@ -131,7 +131,7 @@ describe("the Coup de fourchette", () => {
     expect(Math.max(...places)).toBeLessThanOrEqual(eastEdge);
   });
 
-  test("fires less often than the Pic à frites alone", () => {
+  test("fires less often than the fry fork alone", () => {
     const shotsFired = (game: GameState) =>
       play(game, 30 * KETCHUP.cooldownTicks, { ...IDLE, shootAt: east }).events.filter((event) => event.type === "shotFired").length;
 

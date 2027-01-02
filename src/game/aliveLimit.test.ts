@@ -3,7 +3,7 @@ import { createGame } from "./createGame";
 import { play } from "./testGames";
 import { WaitingEnemy } from "./state";
 
-// La vague 31, toutes sortes d'ennemis comprises, dépasse deux fois la limite.
+// Wave 31, with every kind of enemy, is more than twice the limit.
 const crowdedWave = () => play({ ...createGame(1), waveNumber: 30 }, WAVES.pauseTicks);
 
 describe("the limit of enemies alive at once", () => {

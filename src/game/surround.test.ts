@@ -4,19 +4,19 @@ import { Enemy, GameState, Point } from "./state";
 import { addEnemy, gameAtWave3, play } from "./testGames";
 
 const bintjeAt = { x: 900, y: 900 };
-// À 480 à l'est de la mascotte : un légume dont le côté est le sud n'est pas encore sur son côté.
+// 480 east of the mascot: a vegetable whose side is south is not on its side yet.
 const eastOfHer = { x: 1380, y: 900 };
-// Plus près, pour les grands légumes : la fontaine gêne un boss à 480.
+// Closer, for the big vegetables: the fountain is in the way of a boss at 480.
 const nearerEastOfHer = { x: 1200, y: 900 };
-// Le côté d'un légume vient de son numéro : le numéro 5 donne le sud.
+// A vegetable's side comes from its number: number 5 gives south.
 const SOUTH_ID = 5;
 const NORTH_ID = 13;
 const SOUTH_EAST_ID = 3;
 const WEST_ID = 9;
-// Le numéro d'un coureur qui coupe la route, et dont le côté serait le sud.
+// The number of a runner that cuts off the path, and whose side would be south.
 const SOUTH_CUTTER_ID = 4;
 
-// En colonnes de quatre, la première à 500 à l'est.
+// In columns of four, the first one 500 to the east.
 const carrotsEastOf = (playerAt: Point, count: number): GameState => {
   const positions = Array.from({ length: count }, (_, index) => ({
     x: playerAt.x + 500 + (index % 4) * 50,
@@ -26,7 +26,7 @@ const carrotsEastOf = (playerAt: Point, count: number): GameState => {
   return positions.reduce((game, position) => addEnemy(game, "carrot", position), gameAtWave3(playerAt));
 };
 
-// Chaque légume qui arrive sur la mascotte est retiré : ceux qui la touchent ne bloquent pas les suivants.
+// Each vegetable that reaches the mascot is removed: those touching her do not block the next ones.
 const sidesOfArrival = (start: GameState, ticks: number): Set<number> => {
   const sides = new Set<number>();
   const contactDistance = ENEMIES.carrot.radius + PLAYER.radius;
@@ -43,7 +43,7 @@ const sidesOfArrival = (start: GameState, ticks: number): Set<number> => {
   return sides;
 };
 
-// Huit parts égales autour de la mascotte, la première centrée à l'est.
+// Eight equal parts around the mascot, the first centred east.
 const sidesOf = (enemies: Enemy[], playerAt: Point): number[] =>
   enemies.map(({ position }) => {
     const turns = Math.atan2(position.y - playerAt.y, position.x - playerAt.x) / (2 * Math.PI);
@@ -57,7 +57,7 @@ describe("the crowd that spreads around the mascot", () => {
 
     const { state } = play(game, 1);
 
-    // La carotte va d'un pas de 3 vers la place au sud-est, à 220 de la mascotte, (1055.563, 1055.563).
+    // The carrot takes a step of 3 toward the south-east position, 220 from the mascot, (1055.563, 1055.563).
     expect(distanceBetween(state.enemies[0].position, { x: 1377.295, y: 901.297 })).toBeCloseTo(0);
   });
 
@@ -111,7 +111,7 @@ describe("the crowd that spreads around the mascot", () => {
   });
 
   test("a runner that cuts her path never takes a side", () => {
-    // Numéro pair : un coureur qui coupe la route. À 100, il est trop près pour la couper.
+    // Even number: a runner that cuts off the path. At 100, it is too close to cut it off.
     const game = addEnemy({ ...gameAtWave3(bintjeAt), nextId: SOUTH_CUTTER_ID }, "carrot", { x: 1000, y: 900 });
 
     const { state } = play(game, 1);
@@ -120,7 +120,7 @@ describe("the crowd that spreads around the mascot", () => {
   });
 
   test("a vegetable goes round her the short way", () => {
-    // D'est au nord, le plus court passe par le nord-est.
+    // From east to north, the shortest way is through the north-east.
     const game = addEnemy({ ...gameAtWave3(bintjeAt), nextId: NORTH_ID }, "carrot", eastOfHer);
 
     const { state } = play(game, 1);
@@ -137,7 +137,7 @@ describe("the crowd that spreads around the mascot", () => {
   });
 
   test("a vegetable whose side is off the map walks straight at her", () => {
-    // La mascotte est contre le bord sud : la place au sud est hors de la carte, donc les deux chemins sont fermés.
+    // The mascot is against the south edge: the south position is off the map, so both ways are closed.
     const atSouthEdge = { x: 900, y: 1960 };
     const game = addEnemy({ ...gameAtWave3(atSouthEdge), nextId: SOUTH_ID }, "carrot", { x: 1380, y: 1960 });
 
@@ -147,7 +147,7 @@ describe("the crowd that spreads around the mascot", () => {
   });
 
   test("a vegetable whose side is inside a prop walks straight at her", () => {
-    // La place au sud-est, (1500, 950), est au milieu d'une fontaine.
+    // The south-east position, (1500, 950), is in the middle of a fountain.
     const nearFountain = { x: 1344.437, y: 794.437 };
     const game = addEnemy({ ...gameAtWave3(nearFountain), nextId: SOUTH_EAST_ID }, "carrot", { x: 1700, y: 794.437 });
 
@@ -157,7 +157,7 @@ describe("the crowd that spreads around the mascot", () => {
   });
 
   test("a vegetable takes the way round that stays on the map", () => {
-    // Contre le bord sud, le chemin par le sud-est sort de la carte : il reste le nord-est.
+    // Against the south edge, the way through the south-east leaves the map: the north-east one remains.
     const atSouthEdge = { x: 900, y: 1960 };
     const game = addEnemy({ ...gameAtWave3(atSouthEdge), nextId: WEST_ID }, "carrot", { x: 1380, y: 1960 });
 

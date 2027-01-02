@@ -5,7 +5,7 @@ import { Prop } from "./state";
 
 const COVER_REACH = 400;
 const SAMPLE_STEP = 100;
-// Le boss est le plus gros : il passe partout où il reste deux fois son rayon.
+// The boss is the biggest: it gets through anywhere there is twice its radius.
 const BOSS_WIDTH = 2 * ENEMIES.sprout.radius;
 
 const columnOfPlaces = (x: number) =>

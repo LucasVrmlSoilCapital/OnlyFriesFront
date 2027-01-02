@@ -15,7 +15,8 @@ const CORNERS = [
   { x: 0, y: 1000 },
 ];
 
-// Une minute de jeu : la mascotte tourne en carré, tire vers un coin puis l'autre et lance parfois un burger.
+// One minute of play: the mascot runs in a square, shoots toward one corner then the other and sometimes throws a
+// burger.
 const INPUTS: TickInput[] = Array.from({ length: 3600 }, (_, tick) => ({
   move: SQUARE_WALK[Math.floor(tick / 45) % SQUARE_WALK.length],
   shootAt: CORNERS[Math.floor(tick / 20) % CORNERS.length],

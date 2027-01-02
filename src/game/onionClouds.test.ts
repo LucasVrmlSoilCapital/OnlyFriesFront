@@ -61,9 +61,9 @@ describe("an onion that dies", () => {
 
     expect(state.enemies).toEqual([]);
     expect(state.onionClouds).toEqual([expect.objectContaining({ phase: "flying" })]);
-    // Un nuage en vol, comme vérifié à la ligne du dessus, a une place.
+    // A cloud in flight, as checked on the line above, has a position.
     const [cloud] = state.onionClouds as FlyingOnionCloud[];
-    // Le légume fait encore son dernier pas pendant le tick de sa mort.
+    // The vegetable still takes its last step during the tick of its death.
     expect(distanceBetween(cloud.position, dyingOnion.position)).toBeLessThan(5);
   });
 });
@@ -110,7 +110,7 @@ describe("a flying cloud", () => {
   });
 
   test("flies through a vegetable", () => {
-    // La carotte est là où le pas du nuage le mène.
+    // The carrot is where the cloud's step takes it.
     const game = addEnemy(gameWithFlyingCloud(east), "carrot", { x: east.x - 8.5, y: east.y });
 
     const { state } = play(game, 1);
@@ -120,7 +120,7 @@ describe("a flying cloud", () => {
 
   test("flies through a jet and a burger", () => {
     const withFlyingCloud = gameWithFlyingCloud(east);
-    // Après son pas, la giclée est là d'où part le nuage.
+    // After its step, the squirt is where the cloud starts from.
     const jet = { kind: "ketchup" as const, id: 200, position: { x: east.x + KETCHUP.speed, y: east.y }, velocity: { x: -KETCHUP.speed, y: 0 } };
     const burger = { id: 201, thrownFrom: center, target: east, ticksLeft: 1, blastRadius: BURGER.blastRadius };
     const game = { ...withFlyingCloud, shots: [jet], thrownBurgers: [burger] };
@@ -179,10 +179,10 @@ const gameWithCloudsOnHer = (ticksLeftByCloud: number[]): GameState => {
 
 const fullStuckTicks = 3 * TICKS_PER_SECOND;
 
-// L'écart d'un tir à la visée plein est, en part de la distance parcourue.
+// The full offset of a shot from the aim, as a share of the distance covered.
 const deviationOf = ({ velocity }: Shot) => velocity.y / velocity.x;
 
-/** L'écart de chaque tir de `count` tirs vers l'est. */
+/** The offset of each shot of `count` shots to the east. */
 const deviationsOfShotsEast = (start: GameState, count: number, { isAutoShot }: { isAutoShot: boolean }): number[] => {
   let game = start;
 
@@ -270,7 +270,7 @@ test("a cloud hurts nobody and slows nobody, flying or on her", () => {
   const clear = play(withoutCloud, 60, input);
   const clouded = play(withClouds, 60, input);
 
-  // Seuls les nuages diffèrent.
+  // Only the clouds differ.
   expect({ ...clouded.state, onionClouds: [] }).toEqual(clear.state);
   expect(clouded.events.filter((event) => event.type !== "onionCloudCaughtPlayer")).toEqual(clear.events);
 });

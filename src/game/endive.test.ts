@@ -10,7 +10,7 @@ const playWave = (wave: number) => playWaveAt(center, wave);
 
 const bossKindsAtWave = (wave: number) => kindsAtWave(wave).filter((kind) => ENEMIES[kind].isBoss);
 
-// Le Baron face à une mascotte qui ne craint rien.
+// The Baron facing a mascot who fears nothing.
 const gameWithBaron = (position: Point = east): GameState => {
   const start = gameWithPlayerAt(center);
   const player = { ...start.player, protectedTicks: 100_000 };
@@ -24,17 +24,17 @@ const baronWithLife = (health: number): GameState => {
   return { ...game, enemies: [{ ...game.enemies[0], health }] };
 };
 
-// Hors de portée de sa charge : seuls sa marche et ses éventails jouent.
+// Out of reach of his charge: only his walk and his fans are in play.
 const farEast = { x: center.x + ENDIVE_CHARGE.range + 200, y: center.y };
 
 describe("the two bosses", () => {
-  test("take turns: the Baron Chicon at wave 5, the Brussels sprout at wave 10, both at wave 15, then again", () => {
+  test("take turns: Baron Chicory at wave 5, the Brussels sprout at wave 10, both at wave 15, then again", () => {
     const bosses = [5, 10, 15, 20, 25, 30].map(bossKindsAtWave);
 
     expect(bosses).toEqual([["endive"], ["sprout"], ["sprout", "endive"], ["endive"], ["sprout"], ["sprout", "endive"]]);
   });
 
-  test("the Baron Chicon comes with carrots, and tougher at his second visit", () => {
+  test("Baron Chicory comes with carrots, and tougher at his second visit", () => {
     const first = playWave(5).state.enemies;
     const second = playWave(20).state.enemies;
 
@@ -44,7 +44,7 @@ describe("the two bosses", () => {
   });
 });
 
-describe("the Baron Chicon's attacks", () => {
+describe("Baron Chicory's attacks", () => {
   test("throws a fan of seven bitter leaves toward the mascot", () => {
     const { state } = play(gameWithBaron(farEast), ENDIVE_FAN.cooldownTicks);
 
@@ -77,7 +77,7 @@ describe("the Baron Chicon's attacks", () => {
   const { volleyGapTicks } = ENDIVE_FAN;
   const southEast = { x: farEast.x, y: center.y + 500 };
 
-  // Le premier éventail vient de partir vers la mascotte, à l'ouest du Baron.
+  // The first fan has just left toward the mascot, west of the Baron.
   const firstFanJustThrown = (): GameState => {
     const { state } = play(gameWithBaron(farEast), ENDIVE_FAN.cooldownTicks);
 
@@ -117,8 +117,7 @@ describe("the Baron Chicon's attacks", () => {
     expect(east.x - charged.enemies[0].position.x).toBeGreaterThan(300);
   });
 
-  // Un Baron qui ne charge pas lance ses trois éventails vers une mascotte que rien ne protège. Aucun décor n'arrête
-  // les feuilles.
+  // A Baron who does not charge throws his three fans at a mascot nothing protects. No prop stops the leaves.
   const vitaminsAfterTheFans = (move: MoveDirection): number => {
     const inTheOpen = { x: 850, y: 950 };
     const game = addEnemy(gameWithPlayerAt(inTheOpen), "endive", { x: inTheOpen.x + 500, y: inTheOpen.y });
@@ -158,7 +157,7 @@ describe("the Baron Chicon's attacks", () => {
   });
 });
 
-describe("the Baron Chicon at half its life", () => {
+describe("Baron Chicory at half its life", () => {
   test("sheds its leaves: smaller and faster, with the life it has left", () => {
     const before = play(baronWithLife(ENEMIES.endive.health / 2 + 1), 1).state;
 

@@ -13,7 +13,7 @@ const withJump = (game: GameState, jump: Jump): GameState => ({
   enemies: [{ ...game.enemies[0], jump }],
 });
 
-// Le boss au dernier tick de son vol, sur le point de retomber en `target`.
+// The boss on the last tick of its flight, about to land on `target`.
 const bossAboutToLandAt = (target: Point): GameState =>
   withJump(bossFacingMascot(), { phase: "airborne", ticksLeft: 1, from: east, target });
 
@@ -68,7 +68,7 @@ describe("the jump of the boss", () => {
 
     const { state } = play(game, 1);
 
-    // 45, plus 13 % par vague après la première : 74,25.
+    // 45, plus 13% per wave after the first: 74.25.
     expect(state.player.vitamins).toBe(74);
   });
 

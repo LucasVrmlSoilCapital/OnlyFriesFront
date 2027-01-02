@@ -30,16 +30,16 @@ export const addDrop = (game: GameState, kind: DropKind, position: Point): GameS
   return { ...game, nextId: game.nextId + 1, drops: [...game.drops, drop] };
 };
 
-/** La partie avec ces améliorations aux niveaux dits. */
+/** The game with these upgrades at the given levels. */
 export const gameWithUpgrades = (game: GameState, upgrades: Partial<GameState["upgrades"]>): GameState => ({
   ...game,
   upgrades: { ...game.upgrades, ...upgrades },
 });
 
-/** La partie avec cette arme en main. */
+/** The game with this weapon in hand. */
 export const gameWithWeapon = (game: GameState, weapon: WeaponKind): GameState => gameWithUpgrades(game, { [weapon]: 1 });
 
-/** La partie qui attend que le joueur choisisse l'une de ces cartes. */
+/** The game waiting for the player to choose one of these cards. */
 export const gameAwaitingOffer = (game: GameState, offer: UpgradeKind[]): GameState => ({
   ...game,
   upgradeOfferTicks: 0,
@@ -59,14 +59,16 @@ export const play = (start: GameState, ticks: number, input: TickInput = IDLE): 
   return { state, events };
 };
 
-/** La mascotte en `position` à la vague 3, sans vague à venir avant longtemps. */
+/** The mascot at `position` at wave 3, with no wave coming for a long time. */
 export const gameAtWave3 = (position: Point): GameState => ({ ...gameWithPlayerAt(position), waveNumber: 3, ticksBeforeNextWave: 10_000 });
 
-/** La mascotte en `playerAt` et un ennemi à cette distance d'elle, à l'est, sans vague à venir avant longtemps. */
+/**
+ * The mascot at `playerAt` and an enemy at this distance from her, to the east, with no wave coming for a long time.
+ */
 export const gameWithEnemyAtDistance = (kind: EnemyKind, { playerAt, distance }: { playerAt: Point; distance: number }): GameState =>
   addEnemy({ ...gameWithPlayerAt(playerAt), ticksBeforeNextWave: 10_000 }, kind, { x: playerAt.x + distance, y: playerAt.y });
 
-/** Le chemin de cet ennemi vers la mascotte pendant ces ticks : négatif quand il recule. */
+/** The way this enemy covers toward the mascot during these ticks: negative when it moves back. */
 export const distanceWalkedTowardsPlayer = (kind: EnemyKind, { playerAt, distance, ticks }: { playerAt: Point; distance: number; ticks: number }): number => {
   const start = gameWithEnemyAtDistance(kind, { playerAt, distance });
 
@@ -75,18 +77,18 @@ export const distanceWalkedTowardsPlayer = (kind: EnemyKind, { playerAt, distanc
   return start.enemies[0].position.x - state.enemies[0].position.x;
 };
 
-/** La partie à l'arrivée de cette vague, avec la mascotte en `position`. */
+/** The game at the arrival of this wave, with the mascot at `position`. */
 export const playWaveAt = (position: Point, wave: number): StepResult =>
   play({ ...gameWithPlayerAt(position), waveNumber: wave - 1 }, WAVES.pauseTicks);
 
-/** Le nombre d'ennemis d'une sorte que la vague amène, ceux qui attendent une place compris. */
+/** The number of enemies of a kind the wave brings, those waiting for a place included. */
 export const countInWave = (wave: number, kind: EnemyKind): number => {
   const { state } = playWaveAt(createGame(1).player.position, wave);
 
   return [...state.enemies, ...state.waitingEnemies].filter((enemy) => enemy.kind === kind).length;
 };
 
-/** Les sortes d'ennemis qui arrivent à cette vague, sur une place vide. */
+/** The kinds of enemies that arrive at this wave, on an empty square. */
 export const kindsAtWave = (wave: number): EnemyKind[] => {
   const game = { ...createGame(1), waveNumber: wave - 1 };
 

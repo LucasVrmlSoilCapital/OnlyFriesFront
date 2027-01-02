@@ -3,7 +3,6 @@ import { createGame } from "./createGame";
 import { EnemyKind } from "./state";
 import { addEnemy, gameWithPlayerAt, play } from "./testGames";
 
-// La vie de chaque ennemi de cette sorte à cette vague.
 const livesAtWave = (wave: number, kind: EnemyKind) => {
   const game = { ...createGame(1), waveNumber: wave - 1 };
 

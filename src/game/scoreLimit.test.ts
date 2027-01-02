@@ -14,16 +14,17 @@ const SQUARE_WALK: MoveDirection[] = [
   { x: 0, y: -1 },
 ];
 const TICKS_PER_SIDE = 45;
-// Les cartes qui donnent le rythme le plus haut, une par boss battu, comme si chaque offre les proposait.
+// The cards that give the highest pace, one per beaten boss, as if every offer held them.
 const STRONGEST_CARDS: UpgradeKind[] = ["salt", "multiShot", "blast"];
 
-// Si le bot dépasse cette part de la limite, le test échoue : une partie honnête risquerait alors d'être marquée comme trichée.
+// If the bot goes over this share of the limit, the test fails: an honest game could then be marked as cheated.
 const SAFE_SHARE_OF_LIMIT = 0.9;
-// La moitié de ce que fait le bot aujourd'hui : sous ce rythme, il ne joue plus et le test ne prouve rien.
+// Half of what the bot does today: below this pace, it no longer plays and the test proves nothing.
 const LOWEST_BOT_POINTS_PER_SECOND = 10;
-// La durée d'une longue partie réelle, assez courte pour que le test reste rapide.
+// The length of a long real game, short enough for the test to stay fast.
 const BOT_GAME_SECONDS = 10 * 60;
-// Calculer la partie du bot prend plus que les 5 secondes que Vitest laisse par défaut à un test, surtout sur une machine chargée.
+// Computing the bot's game takes more than the 5 seconds Vitest gives a test by default, especially on a loaded
+// machine.
 const BOT_TEST_TIMEOUT_MS = 60_000;
 
 const nearestEnemyPosition = ({ enemies, player }: GameState): Point | null => {
@@ -41,14 +42,17 @@ const nearestEnemyPosition = ({ enemies, player }: GameState): Point | null => {
   return nearest;
 };
 
-/** La partie dont l'offre ne contient que la prochaine des cartes les plus fortes, tant qu'il en reste à prendre. */
+/** The game whose offer only holds the next of the strongest cards, while there are some left to take. */
 const withStrongestOffer = (game: GameState): GameState => {
   const nextCard = STRONGEST_CARDS.find((kind) => game.upgrades[kind] === 0);
 
   return isAwaitingUpgrade(game) && nextCard ? gameAwaitingOffer(game, [nextCard]) : game;
 };
 
-/** Tourne en carré, tire et lance sur l'ennemi le plus proche, prend, parmi les cartes de l'offre, la première dans l'ordre de `UPGRADE_KINDS`. */
+/**
+ * Runs in a square, shoots and throws at the closest enemy, takes, among the cards of the offer, the first in the order
+ * of `UPGRADE_KINDS`.
+ */
 const botInput = (game: GameState): TickInput => {
   const target = nearestEnemyPosition(game);
   const move = SQUARE_WALK[Math.floor(game.tick / TICKS_PER_SIDE) % SQUARE_WALK.length];
