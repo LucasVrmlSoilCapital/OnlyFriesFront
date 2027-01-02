@@ -40,11 +40,11 @@ describe("the end of a game", () => {
     expect(refusalOf({ ...runningGame, isEnded: true }, endOfGame)).toBe("already_ended");
   });
 
-  test("a score above 25 points per second of the game is cheated, a score at 25 is honest", () => {
+  test("a score above 34 points per second of the game is cheated, a score at 34 is honest", () => {
     const tenSeconds = { ...endOfGame, nowMs: secondsAfterStart(10) };
 
-    expect(storedScoreOf(runningGame, { ...tenSeconds, score: 250 })).toEqual({ score: 250, isCheated: false });
-    expect(storedScoreOf(runningGame, { ...tenSeconds, score: 255 })).toEqual({ score: 255, isCheated: true });
+    expect(storedScoreOf(runningGame, { ...tenSeconds, score: 340 })).toEqual({ score: 340, isCheated: false });
+    expect(storedScoreOf(runningGame, { ...tenSeconds, score: 345 })).toEqual({ score: 345, isCheated: true });
   });
 
   test("an honest game of one hour at 16 points per second is not cheated", () => {
@@ -56,8 +56,8 @@ describe("the end of a game", () => {
   test("a game left open for more than one hour counts for one hour", () => {
     const tenHoursLater = { ...endOfGame, nowMs: secondsAfterStart(36_000) };
 
-    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 90_000 })).toEqual({ score: 90_000, isCheated: false });
-    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 90_005 })).toEqual({ score: 90_005, isCheated: true });
+    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 122_400 })).toEqual({ score: 122_400, isCheated: false });
+    expect(storedScoreOf(runningGame, { ...tenHoursLater, score: 122_405 })).toEqual({ score: 122_405, isCheated: true });
   });
 
   test("a score that is not a multiple of 5 is cheated", () => {
