@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { GameState, isAwaitingUpgrade, UpgradeKind } from "../game";
 import { createClock } from "../components/game/clock";
 import { Controls, createControls, gameKeyOf } from "../components/game/controls";
-import { createBackdrop, drawScene, FrameView } from "../components/game/draw/drawScene";
+import { drawScene, FrameView } from "../components/game/draw/drawScene";
+import { createGameArt, fitsPixelRatio, GameArt } from "../components/game/draw/gameArt";
 import { GameStats, statsOf } from "../components/game/stats";
 import { VIEW } from "../components/game/projection";
-import { createSpriteCache, SpriteCache } from "../components/game/draw/spriteCache";
 import { advanceIdleScene, advanceSceneWithControls, createScene, Scene, SceneEvent } from "../components/game/scene";
 
 // Le temps de voir la mascotte tomber avant l'écran de fin.
@@ -21,6 +21,8 @@ interface GameLoopOptions {
   onPauseChange: (isPaused: boolean) => void;
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
+  /** Le décor et les dessins gardés d'une partie à l'autre. Sans elle, la scène a les siens. */
+  artRef?: React.RefObject<GameArt | null>;
 }
 
 /** Fait tourner la partie et la dessine dans le canvas, au rythme de l'écran. */
@@ -33,6 +35,8 @@ export const useGameLoop = (
   const [controls] = useState(createControls);
   // La partie tant qu'elle attend le choix d'une amélioration, `null` sinon.
   const [gameAtChoice, setGameAtChoice] = useState<GameState | null>(null);
+  const ownArtRef = useRef<GameArt | null>(null);
+  const artRef = options.artRef ?? ownArtRef;
   // La boucle lit ces valeurs à chaque image sans redémarrer quand elles changent.
   const latest = useRef({ ...options, isPaused });
   latest.current = { ...options, isPaused };
@@ -75,7 +79,7 @@ export const useGameLoop = (
       return;
     }
 
-    const view = prepareView(canvas, ctx);
+    const view = prepareView(canvas, ctx, artRef);
     const clock = createClock();
     const report = createReporter();
     let scene = createScene(seed);
@@ -104,7 +108,7 @@ export const useGameLoop = (
     frameRequest = requestAnimationFrame(playFrame);
 
     return () => cancelAnimationFrame(frameRequest);
-  }, [canvasRef, seed, controls]);
+  }, [canvasRef, seed, controls, artRef]);
 
   useEffect(() => latest.current.onPauseChange(isPaused), [isPaused]);
 
@@ -121,36 +125,36 @@ const focusGameWindow = (canvasRef: React.RefObject<HTMLCanvasElement | null>) =
   canvasRef.current?.closest<HTMLElement>("[role=dialog]")?.focus();
 
 /** Renvoie de quoi dessiner une image dans le canvas, à la taille qu'il a à l'écran. */
-const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
-  let pixelRatio: number;
-  let backdrop: HTMLCanvasElement;
-  let spriteCache: SpriteCache;
+const prepareView = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, artRef: React.RefObject<GameArt | null>) => {
+  /** Le dessin d'avance qui convient à la densité demandée, avec un canvas à la même densité. */
+  const artFor = (neededPixelRatio: number): GameArt => {
+    const kept = artRef.current;
+    const art = kept && fitsPixelRatio(kept, neededPixelRatio) ? kept : createGameArt(neededPixelRatio);
+    artRef.current = art;
+    const width = Math.round(VIEW.width * art.pixelRatio);
+    const height = Math.round(VIEW.height * art.pixelRatio);
+    // Donner sa taille à un canvas le vide, même quand elle ne change pas.
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
 
-  const recreateBackdropAndSprites = (newPixelRatio: number) => {
-    backdrop = createBackdrop(newPixelRatio);
-    spriteCache = createSpriteCache(newPixelRatio);
+    return art;
   };
 
-  const resizeTo = (newPixelRatio: number) => {
-    pixelRatio = newPixelRatio;
-    canvas.width = Math.round(VIEW.width * newPixelRatio);
-    canvas.height = Math.round(VIEW.height * newPixelRatio);
-    recreateBackdropAndSprites(newPixelRatio);
-  };
-
-  resizeTo(pixelRatioOf(canvas));
+  artFor(pixelRatioOf(canvas));
   // Les textes du décor attendent la police du projet. Quand elle est déjà là, le décor n'est pas refait.
   if (!document.fonts.check(SCENERY_FONT)) {
-    document.fonts.load(SCENERY_FONT).then(() => recreateBackdropAndSprites(pixelRatio));
+    document.fonts.load(SCENERY_FONT).then(() => {
+      artRef.current = null;
+      artFor(pixelRatioOf(canvas));
+    });
   }
 
   return {
     draw: (scene: Scene, aim: Omit<FrameView, "backdrop" | "spriteCache">) => {
       // La fenêtre peut avoir changé de taille depuis l'image précédente.
-      const currentPixelRatio = pixelRatioOf(canvas);
-      if (currentPixelRatio !== pixelRatio) {
-        resizeTo(currentPixelRatio);
-      }
+      const { pixelRatio, backdrop, spriteCache } = artFor(pixelRatioOf(canvas));
 
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       drawScene(ctx, scene, { backdrop, spriteCache, ...aim });

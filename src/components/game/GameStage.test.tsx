@@ -225,6 +225,58 @@ describe("a GameStage that appears", () => {
   });
 });
 
+describe("a GameStage that keeps what it drew for the next game", () => {
+  let nextFrame: () => void;
+  const artRef = { current: null };
+  const stage = <GameStage isStarted={false} isEndScreenShown={false} {...callbacks} artRef={artRef} />;
+
+  beforeEach(() => {
+    nextFrame = installFrameDriver();
+    artRef.current = null;
+    vi.spyOn(document.fonts, "check").mockReturnValue(true);
+  });
+
+  // La taille est connue avant la première image, comme dans un navigateur.
+  const showStage = (size: { width: number; height: number }) => {
+    const measure = vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, ...size } as DOMRect);
+    const { unmount } = render(stage);
+    measure.mockRestore();
+    const canvas = screen.getByLabelText<HTMLCanvasElement>("Le terrain de jeu");
+    giveCanvasScreenSize(canvas, size);
+    nextFrame();
+
+    return { canvas, unmount };
+  };
+
+  test("a new game does not draw the map again", () => {
+    const createBackdrop = vi.spyOn(drawing, "createBackdrop");
+
+    showStage({ width: 1600, height: 978 }).unmount();
+    showStage({ width: 1600, height: 978 });
+
+    expect(createBackdrop).toHaveBeenCalledTimes(1);
+  });
+
+  // Ce qui s'affiche en haut de la fenêtre pendant la partie rapetisse un peu le dessin.
+  test("a canvas that gets a little smaller keeps its pixels, so nothing is drawn again", () => {
+    const { canvas } = showStage({ width: 1600, height: 978 });
+
+    giveCanvasScreenSize(canvas, { width: 1600, height: 900 });
+    nextFrame();
+
+    expect([canvas.width, canvas.height]).toEqual([1600, 931]);
+  });
+
+  test("a canvas that gets much smaller has fewer pixels", () => {
+    const { canvas } = showStage({ width: 1600, height: 978 });
+
+    giveCanvasScreenSize(canvas, { width: 800, height: 489 });
+    nextFrame();
+
+    expect([canvas.width, canvas.height]).toEqual([800, 466]);
+  });
+});
+
 describe("Bintje and her pickle on a running GameStage", () => {
   let nextFrame: () => void;
   let canvases: ReturnType<typeof installFakeCanvas>;

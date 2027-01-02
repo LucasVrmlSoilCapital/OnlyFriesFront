@@ -5,6 +5,7 @@ import { GameStats } from "./stats";
 import { UpgradeChoice } from "./UpgradeChoice";
 import { useGameLoop } from "../../hooks/useGameLoop";
 import { VIEW } from "./projection";
+import { GameArt } from "./draw/gameArt";
 
 interface GameStageProps {
   isStarted: boolean;
@@ -14,6 +15,8 @@ interface GameStageProps {
   onStats: (stats: GameStats) => void;
   onGameOver: (score: number) => void;
   onQuit: () => void;
+  /** Le décor et les dessins gardés d'une partie à l'autre. */
+  artRef?: React.RefObject<GameArt | null>;
   /** Les blocs posés sur le dessin, sous les écrans de pause et d'amélioration. */
   children?: React.ReactNode;
 }
