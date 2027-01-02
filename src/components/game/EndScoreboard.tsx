@@ -33,7 +33,7 @@ export const EndScoreboard: React.FC<EndScoreboardProps> = ({ scoreboard, bestSc
   const { session, allTime } = scoreboard.scoreboards;
 
   return (
-    <div className={`grid items-start gap-tight text-left ${session ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+    <div className={`grid items-start gap-tight text-left ${session ? "grid-cols-2" : "grid-cols-1"}`}>
       {session && <ScoreTable title={t("game.scoreboard.sessionTitle")} lines={session} location="endScreen" />}
       <ScoreTable title={t("game.scoreboard.allTimeTitle")} lines={allTime} location="endScreen" />
     </div>

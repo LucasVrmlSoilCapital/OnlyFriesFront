@@ -909,15 +909,6 @@ describe("GameWindow", () => {
     expect(screen.getByTestId("on-drawing")).toContainElement(screen.getByRole("list", { name: "Upgrades" }));
   });
 
-  test("while a boss fights, the upgrades held stay above its life bar", () => {
-    render(<GameWindow onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-
-    fireEvent.click(screen.getByRole("button", { name: "affronter le boss avec le cornichon" }));
-
-    expect(screen.getByRole("list", { name: "Upgrades" })).toHaveClass("bottom-20");
-  });
-
   test("the bosses' life bars are laid on the drawing", () => {
     render(<GameWindow onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Play" }));

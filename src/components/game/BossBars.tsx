@@ -10,10 +10,10 @@ export const BossBars: React.FC<{ bosses: BossLife[] }> = ({ bosses }) => {
   // Narrower with two: the player's upgrades keep their corner. On a small drawing, the two bars
   // therefore leave 10rem free on the left and on the right. In the calculation,
   // 10.5rem stands for these 10rem plus half of the 1rem gap between the bars.
-  const widthClassName = bosses.length > 1 ? "w-2/5 sm:w-[min(25%,50%-10.5rem)]" : "w-2/5";
+  const widthClassName = bosses.length > 1 ? "w-[min(25%,50%-10.5rem)]" : "w-2/5";
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-between flex justify-center gap-between font-display max-sm:flex-col max-sm:items-start max-sm:gap-tight max-sm:pl-tight">
+    <div className="pointer-events-none absolute inset-x-0 bottom-between flex justify-center gap-between font-display">
       {bosses.map(({ kind, health, maxHealth }) => {
         const { nameKey } = BOSS_TEXT_KEYS[kind];
         const name = t(nameKey);

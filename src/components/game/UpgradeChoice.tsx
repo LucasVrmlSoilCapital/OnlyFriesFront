@@ -38,7 +38,7 @@ export const UpgradeChoice: React.FC<UpgradeChoiceProps> = ({ offer, upgrades, o
             <p className="font-display text-body text-paper sm:text-heading">{t("game.upgradeChoice.instruction")}</p>
           </div>
           {/* The counter goes in front of Agria's foot. */}
-          <Agria className="order-first h-[min(8rem,22cqh)] shrink-0 sm:order-none sm:h-[min(11rem,22cqh)]" />
+          <Agria className="order-first h-[min(8rem,22cqh)] shrink-0 sm:order-none sm:h-[min(11rem,28cqh)]" />
         </div>
         <ul className="relative flex w-full flex-col items-stretch justify-center gap-tight rounded-block border-line border-ink bg-fry p-tight shadow-hard sm:w-auto sm:flex-row sm:gap-between sm:p-inside">
           {offer.map((kind, index) => (

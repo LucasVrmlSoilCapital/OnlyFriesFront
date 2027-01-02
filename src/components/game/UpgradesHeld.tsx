@@ -5,7 +5,7 @@ import { heldUpgradeSummary, upgradeName } from "./upgradeTexts";
 import { useTranslation } from "react-i18next";
 
 /** The upgrades of the game, on the square: the header keeps its height. */
-export const UpgradesHeld: React.FC<Pick<GameStats, "upgrades" | "pickleReturnSeconds"> & { isAboveBossBars: boolean }> = ({ upgrades, pickleReturnSeconds, isAboveBossBars }) => {
+export const UpgradesHeld: React.FC<Pick<GameStats, "upgrades" | "pickleReturnSeconds">> = ({ upgrades, pickleReturnSeconds }) => {
   const { t } = useTranslation();
   const heldKinds = UPGRADE_KINDS.filter((kind) => upgrades[kind] > 0);
   if (heldKinds.length === 0) {
@@ -13,7 +13,7 @@ export const UpgradesHeld: React.FC<Pick<GameStats, "upgrades" | "pickleReturnSe
   }
 
   return (
-    <ul aria-label={t("game.upgradesHeld.label")} className={`pointer-events-none absolute left-between flex flex-col items-start gap-tight font-display max-sm:hidden ${isAboveBossBars ? "bottom-20" : "bottom-between"}`}>
+    <ul aria-label={t("game.upgradesHeld.label")} className="pointer-events-none absolute bottom-between left-between flex flex-col items-start gap-tight font-display">
       {heldKinds.map((kind) => {
         const name = upgradeName(kind, upgrades[kind], upgrades);
         const summary = heldUpgradeSummary(kind, { upgrades, pickleReturnSeconds });
