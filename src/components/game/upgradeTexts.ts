@@ -1,101 +1,121 @@
+import type { ParseKeys } from "i18next";
 import { BOOSTS, GameState, heldWeapon, isIdleUpgrade, KETCHUP, ketchupPotSize, SPRINT, sprintRunTicks, TICKS_PER_SECOND, UpgradeKind, UPGRADES } from "../../game";
 import { GameStats } from "./stats";
+import { FORMAT_LOCALES, getLanguage, i18n } from "../../i18n";
 
-const UPGRADE_NAMES: Record<UpgradeKind, string[]> = {
-  multiShot: ["Double tir", "Triple tir"],
-  blast: ["Méga burger", "Méga burger ×2"],
-  sprint: ["Long sprint", "Long sprint ×2"],
-  bigPot: ["Grand pot"],
-  salt: ["Sel"],
-  doubleSauce: ["Double sauce"],
-  pickle: ["Cornichon"],
-  tartare: ["Tartare"],
-  piliPili: ["Pili-pili"],
-  picAFrites: ["Pic à frites"],
-  fricadelle: ["Fricadelle"],
-  fricadelleSpeciale: ["Fricadelle spéciale"],
-  forkPush: ["Coup de fourchette"],
+// Of each level.
+const UPGRADE_NAME_KEYS = {
+  multiShot: ["game.upgrades.multiShot.name.level1", "game.upgrades.multiShot.name.level2"],
+  blast: ["game.upgrades.blast.name.level1", "game.upgrades.blast.name.level2"],
+  sprint: ["game.upgrades.sprint.name.level1", "game.upgrades.sprint.name.level2"],
+  bigPot: ["game.upgrades.bigPot.ketchupName"],
+  salt: ["game.upgrades.salt.name"],
+  doubleSauce: ["game.upgrades.doubleSauce.name"],
+  pickle: ["game.upgrades.pickle.name"],
+  tartare: ["game.upgrades.tartare.name"],
+  piliPili: ["game.upgrades.piliPili.name"],
+  picAFrites: ["game.upgrades.picAFrites.name"],
+  fricadelle: ["game.upgrades.fricadelle.name"],
+  fricadelleSpeciale: ["game.upgrades.fricadelleSpeciale.name"],
+  forkPush: ["game.upgrades.forkPush.name"],
+} as const satisfies Record<UpgradeKind, readonly ParseKeys[]>;
+
+/** The name of an upgrade at level `level`, from 1. With the fry fork in hand, the big pot is a pack. */
+export const upgradeName = (kind: UpgradeKind, level: number, upgrades?: GameState["upgrades"]): string => {
+  if (kind === "bigPot" && upgrades && firesForks(upgrades)) {
+    return i18n.t("game.upgrades.bigPot.fryForkName");
+  }
+
+  return i18n.t(UPGRADE_NAME_KEYS[kind][level - 1]);
 };
 
-// Ce que la mascotte tire et ce qui tient ses tirs, au ketchup puis au pic à frites.
-const KETCHUP_WORDS = { shot: "giclée", shots: "giclées de ketchup", magazine: "pot", bigPotName: "Grand pot" };
-const FRY_FORK_WORDS = { shot: "fourchette", shots: "fourchettes", magazine: "paquet", bigPotName: "Grand paquet" };
-
-/** Le nom d'une amélioration au niveau `level`, à partir de 1. Avec le pic à frites en main, le grand pot est un paquet. */
-export const upgradeName = (kind: UpgradeKind, level: number, upgrades?: GameState["upgrades"]): string =>
-  kind === "bigPot" && upgrades ? wordsFor(upgrades).bigPotName : UPGRADE_NAMES[kind][level - 1];
-
-/** Ce qu'apporte le niveau suivant d'une amélioration, compte tenu de celles que la mascotte a déjà. */
+/** What the next level of an upgrade brings, given those the mascot already has. */
 export const upgradeEffect = (kind: UpgradeKind, upgrades: GameState["upgrades"]): string => {
   const level = upgrades[kind] + 1;
-  const words = wordsFor(upgrades);
+  const weapon = firesForks(upgrades) ? "fryFork" : "ketchup";
 
   switch (kind) {
     case "multiShot":
-      return `${level + 1} ${words.shots} à chaque tir, mais moins souvent`;
+      return i18n.t(`game.upgrades.multiShot.${weapon}Effect`, { count: level + 1 });
     case "blast":
-      return `Explosion plus large, et ${UPGRADES.blast.offeredBurgers} burgers offerts`;
-    case "sprint": {
-      const seconds = sprintRunTicks(level) / TICKS_PER_SECOND;
-
-      return `La jauge tient ${seconds} secondes de course`;
-    }
+      return i18n.t("game.upgrades.blast.effect", { count: UPGRADES.blast.offeredBurgers });
+    case "sprint":
+      return i18n.t("game.upgrades.sprint.effect", { count: sprintRunTicks(level) / TICKS_PER_SECOND });
     case "bigPot":
-      return `${ketchupPotSize({ ...upgrades, bigPot: level })} tirs par ${words.magazine} au lieu de ${ketchupPotSize(upgrades)}, mais la recharge prend ${secondsText(UPGRADES.bigPot.reloadTicks)} s au lieu de ${secondsText(KETCHUP.reloadTicks)} s`;
+      return i18n.t(`game.upgrades.bigPot.${weapon}Effect`, {
+        shots: ketchupPotSize({ ...upgrades, bigPot: level }),
+        shotsBefore: ketchupPotSize(upgrades),
+        seconds: secondsText(UPGRADES.bigPot.reloadTicks),
+        secondsBefore: secondsText(KETCHUP.reloadTicks),
+      });
     case "salt":
-      return `Chaque ${words.shot} fait ${UPGRADES.salt.shotDamage} dégâts au lieu de ${KETCHUP.damage}, mais le ${words.magazine} tient ${ketchupPotSize({ ...upgrades, salt: level })} tirs au lieu de ${ketchupPotSize(upgrades)}`;
+      return i18n.t(`game.upgrades.salt.${weapon}Effect`, {
+        damage: UPGRADES.salt.shotDamage,
+        damageBefore: KETCHUP.damage,
+        shots: ketchupPotSize({ ...upgrades, salt: level }),
+        shotsBefore: ketchupPotSize(upgrades),
+      });
     case "doubleSauce":
-      // Les deux sauces durent aussi longtemps l'une que l'autre.
-      return `La mayo et la samouraï durent ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s au lieu de ${secondsText(BOOSTS.mayo.ticks)} s`;
+      // Both sauces last as long as each other.
+      return i18n.t("game.upgrades.doubleSauce.effect", {
+        seconds: secondsText(UPGRADES.doubleSauce.sauceTicks),
+        secondsBefore: secondsText(BOOSTS.mayo.ticks),
+      });
     case "pickle":
-      return `Il encaisse un coup à votre place, mais il met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
+      return i18n.t("game.upgrades.pickle.effect", { seconds: secondsText(UPGRADES.pickle.returnTicks) });
     case "tartare":
-      return `Chaque légume battu laisse pendant ${secondsText(UPGRADES.tartare.puddleTicks)} s une flaque qui ralentit les légumes, mais pas les boss`;
+      return i18n.t("game.upgrades.tartare.effect", { seconds: secondsText(UPGRADES.tartare.puddleTicks) });
     case "piliPili":
-      return `Le sprint laisse un feu qui brûle les légumes, pas vous, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s au lieu de ${secondsText(SPRINT.refillTicks)} s`;
+      return i18n.t("game.upgrades.piliPili.effect", {
+        seconds: secondsText(UPGRADES.piliPili.sprintRefillTicks),
+        secondsBefore: secondsText(SPRINT.refillTicks),
+      });
     case "picAFrites":
-      return `Remplace le ketchup : le tir traverse tous les légumes de sa ligne, mais part ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
+      return i18n.t("game.upgrades.picAFrites.effect", { factor: numberText(UPGRADES.picAFrites.cooldownFactor) });
     case "fricadelle":
-      return `Remplace le ketchup : la fricadelle fait ${UPGRADES.fricadelle.damage} dégâts à l'aller et ${UPGRADES.fricadelle.damage} au retour, mais vous la relancez seulement quand elle est revenue`;
+      return i18n.t("game.upgrades.fricadelle.effect", { damage: UPGRADES.fricadelle.damage });
     case "fricadelleSpeciale":
-      return `Au bout de son vol, la fricadelle éclate et fait ${UPGRADES.fricadelleSpeciale.burstDamage} dégâts tout autour, mais elle revient plus lentement`;
+      return i18n.t("game.upgrades.fricadelleSpeciale.effect", { damage: UPGRADES.fricadelleSpeciale.burstDamage });
     case "forkPush":
-      return "Chaque légume traversé recule, sauf les boss, mais les fourchettes partent moins souvent";
+      return i18n.t("game.upgrades.forkPush.effect");
   }
 };
 
-/** Ce qu'une amélioration tenue donne et coûte, en peu de mots. */
+/** What a held upgrade gives and costs, in a few words. */
 export const heldUpgradeSummary = (
   kind: UpgradeKind,
   { upgrades, pickleReturnSeconds }: Pick<GameStats, "upgrades" | "pickleReturnSeconds">,
 ): string | null => {
   if (isIdleUpgrade(kind, upgrades)) {
-    return "sans effet avec la Fricadelle";
+    return i18n.t("game.upgradesHeld.idle");
   }
 
   switch (kind) {
     case "bigPot":
-      return `${ketchupPotSize(upgrades)} tirs, mais recharge en ${secondsText(UPGRADES.bigPot.reloadTicks)} s`;
+      return i18n.t("game.upgrades.bigPot.summary", { shots: ketchupPotSize(upgrades), seconds: secondsText(UPGRADES.bigPot.reloadTicks) });
     case "salt":
-      return `${UPGRADES.salt.shotDamage} dégâts par ${wordsFor(upgrades).shot}, mais ${ketchupPotSize(upgrades)} tirs par ${wordsFor(upgrades).magazine}`;
+      return i18n.t(firesForks(upgrades) ? "game.upgrades.salt.fryForkSummary" : "game.upgrades.salt.ketchupSummary", {
+        damage: UPGRADES.salt.shotDamage,
+        shots: ketchupPotSize(upgrades),
+      });
     case "doubleSauce":
-      return `mayo et samouraï de ${secondsText(UPGRADES.doubleSauce.sauceTicks)} s`;
+      return i18n.t("game.upgrades.doubleSauce.summary", { seconds: secondsText(UPGRADES.doubleSauce.sauceTicks) });
     case "pickle":
       return pickleReturnSeconds > 0
-        ? `de retour dans ${pickleReturnSeconds} s`
-        : `encaisse un coup, mais met ${secondsText(UPGRADES.pickle.returnTicks)} s à revenir`;
+        ? i18n.t("game.upgrades.pickle.returning", { seconds: pickleReturnSeconds })
+        : i18n.t("game.upgrades.pickle.summary", { seconds: secondsText(UPGRADES.pickle.returnTicks) });
     case "tartare":
-      return `flaques de ${secondsText(UPGRADES.tartare.puddleTicks)} s qui ralentissent les légumes`;
+      return i18n.t("game.upgrades.tartare.summary", { seconds: secondsText(UPGRADES.tartare.puddleTicks) });
     case "piliPili":
-      return `le sprint brûle les légumes, mais la jauge se remplit en ${secondsText(UPGRADES.piliPili.sprintRefillTicks)} s`;
+      return i18n.t("game.upgrades.piliPili.summary", { seconds: secondsText(UPGRADES.piliPili.sprintRefillTicks) });
     case "picAFrites":
-      return `traverse les légumes, mais tire ${frenchNumber(UPGRADES.picAFrites.cooldownFactor)} fois moins souvent`;
+      return i18n.t("game.upgrades.picAFrites.summary", { factor: numberText(UPGRADES.picAFrites.cooldownFactor) });
     case "fricadelle":
-      return `${UPGRADES.fricadelle.damage} dégâts à l'aller et ${UPGRADES.fricadelle.damage} au retour, mais un seul lancer à la fois`;
+      return i18n.t("game.upgrades.fricadelle.summary", { damage: UPGRADES.fricadelle.damage });
     case "fricadelleSpeciale":
-      return "éclate au bout de son vol, mais revient plus lentement";
+      return i18n.t("game.upgrades.fricadelleSpeciale.summary");
     case "forkPush":
-      return "repousse les légumes, mais tire encore moins souvent";
+      return i18n.t("game.upgrades.forkPush.summary");
     case "multiShot":
     case "blast":
     case "sprint":
@@ -103,9 +123,9 @@ export const heldUpgradeSummary = (
   }
 };
 
-const wordsFor = (upgrades: GameState["upgrades"]) => (heldWeapon(upgrades) === "picAFrites" ? FRY_FORK_WORDS : KETCHUP_WORDS);
+const firesForks = (upgrades: GameState["upgrades"]): boolean => heldWeapon(upgrades) === "picAFrites";
 
-const secondsText = (ticks: number): string => frenchNumber(ticks / TICKS_PER_SECOND);
+const secondsText = (ticks: number): string => numberText(ticks / TICKS_PER_SECOND);
 
-// Avec la virgule des décimales françaises.
-const frenchNumber = (value: number): string => value.toLocaleString("fr-FR");
+// With the decimal mark of the language shown.
+const numberText = (value: number): string => value.toLocaleString(FORMAT_LOCALES[getLanguage()]);
