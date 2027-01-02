@@ -1,9 +1,8 @@
 import { AimedGun, Ammunition, AmmunitionKind, BossKind, BurstPower, DashPower, DropKind, EnemyKind, FanGun, FloretGun, JumpPower, LayersPower, EnemySpec, Prop, RingGun, SpeedUpPower, SplitPower, SporeGun, Point, UpgradeKind } from "./state";
 
-// Les distances sont en unités de la carte, les durées en ticks et les vitesses en unités par tick.
+// Distances are in map units, durations in ticks and speeds in units per tick.
 export const TICKS_PER_SECOND = 60;
 
-// Chaque sorte de décor a sa taille.
 const PROP_RADIUS: Record<Prop["kind"], number> = { barrel: 40, table: 60, sacks: 50, crates: 45, fountain: 85 };
 
 const prop = (kind: Prop["kind"], x: number, y: number): Prop => ({ kind, position: { x, y }, radius: PROP_RADIUS[kind] });
@@ -34,52 +33,52 @@ const PROPS: Prop[] = [
 
 export const MAP = { width: 2000, height: 2000, props: PROPS };
 
-// Des directions données par leurs coordonnées, sans angle : sinus et cosinus peuvent varier d'un moteur à l'autre. Elles
-// se suivent en tournant.
+// Directions given by their coordinates, with no angle: sine and cosine can differ from one engine to another. They
+// follow each other going round.
 export const EIGHT_DIRECTIONS: Point[] = [
   { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 },
   { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
 ];
 
-// Cinq directions à 72 degrés l'une de l'autre, données par leurs coordonnées comme les huit.
+// Five directions 72 degrees apart, given by their coordinates like the eight.
 const FIVE_DIRECTIONS: Point[] = [
   { x: 1, y: 0 }, { x: 0.309017, y: 0.951057 }, { x: -0.809017, y: 0.587785 },
   { x: -0.809017, y: -0.587785 }, { x: 0.309017, y: -0.951057 },
 ];
 
-// La part de la carte à l'écran. Son centre reste à `edgeMargin` des bords. Les trois autres nombres vont du
-// centre aux bords de l'écran, avec la taille d'un personnage en plus : `reachAcross` sur la largeur (`x - y`),
-// `reachUp` et `reachDown` sur la hauteur (`x + y`).
+// The part of the map on screen. Its centre stays at `edgeMargin` from the edges. The three other numbers go from the
+// centre to the edges of the screen, with the size of a character added: `reachAcross` across the width (`x - y`),
+// `reachUp` and `reachDown` along the height (`x + y`).
 export const SIGHT = { edgeMargin: 300, reachAcross: 1240, reachUp: 1400, reachDown: 1720 };
 
 export const PLAYER = { radius: 20, speed: 4, startingBurgers: 2, protectionTicks: 60 };
 
-// La course dure `runTicks` avec une jauge pleine, qui se remplit en `refillTicks` une fois la touche relâchée.
+// The sprint lasts `runTicks` with a full gauge, which refills in `refillTicks` once the key is released.
 export const SPRINT = { speedFactor: 1.8, runTicks: 2 * TICKS_PER_SECOND, refillTicks: 6 * TICKS_PER_SECOND };
 
-// La barre de vitamines se remplit à chaque coup. Quand elle est pleine, la mascotte est en bonne santé et la partie est perdue.
+// The vitamin bar fills with each hit. When it is full, the mascot is healthy and the game is lost.
 export const VITAMINS = { full: 100 };
 
-// Le pot contient `potSize` tirs, un par salve. Vide, il se recharge en `reloadTicks`.
+// The pot holds `potSize` shots, one per salvo. Once empty, it refills in `reloadTicks`.
 export const KETCHUP = { speed: 12, radius: 6, damage: 1, cooldownTicks: 12, potSize: 24, reloadTicks: TICKS_PER_SECOND };
 
-// Le tir automatique ne demande pas de viser : il garde la part `paceShare` de la cadence de la souris, et ne vise
-// qu'un légume à `reach` de la mascotte au plus, de centre à centre.
+// Automatic shooting needs no aiming: it keeps a `paceShare` share of the mouse's pace, and only aims at a vegetable at
+// most `reach` from the mascot, centre to centre.
 export const AUTO_SHOOTING = { paceShare: 2 / 3, reach: 600 };
 
 export const BURGER = { flightTicks: 40, blastRadius: 120, damage: 4, cooldownTicks: 30 };
 
 export const BOOSTS = {
-  // Une flaque de mayonnaise sous les pieds des légumes : ils pataugent.
+  // A puddle of mayonnaise under the vegetables' feet: they wade.
   mayo: { ticks: 8 * TICKS_PER_SECOND, enemySpeedFactor: 0.4 },
-  // La sauce samouraï met le feu au pot : il tire en rafale.
+  // The samurai sauce sets the pot on fire: it shoots in rapid fire.
   samurai: { ticks: 8 * TICKS_PER_SECOND, cooldownTicks: 5 },
 };
 
 export const CORN_GUN: AimedGun = { type: "aimed", keptDistance: 260, tolerance: 20, range: 400, cooldownTicks: 120 };
 
-// Le brocoli lance les fleurons de sa tête à une mascotte à `range` de lui au plus. Chaque tir le laisse plus mince
-// et plus vif : `into` dit ce qu'il devient, jusqu'au trognon nu, qui ne lance plus rien.
+// The broccoli throws the florets of its head at a mascot at most `range` from it. Each throw leaves it thinner and
+// faster: `into` says what it becomes, down to the bare stalk, which throws nothing more.
 export const FLORET_GUN: FloretGun = {
   type: "floret",
   ammunition: "floret",
@@ -93,33 +92,32 @@ export const SECOND_FLORET_GUN: FloretGun = { ...FLORET_GUN, into: "broccoliCrow
 
 export const CROWN_GUN: FloretGun = { ...FLORET_GUN, ammunition: "crown", into: "broccoliStalk" };
 
-// Ce que le brocoli garde à chaque stade : sa vie, ses points et ses coups ne changent pas.
+// What the broccoli keeps at every stage: its life, its points and its hits do not change.
 const BROCCOLI_SHARED_FIGURES = { health: 6, contactDamage: 25, points: 30, isBoss: false, power: null };
 
-// Le champignon sème de toute distance, même hors de l'écran : ses premières plaques peuvent apparaître avant lui.
+// The mushroom sows from any distance, even off screen: its first patches can appear before it does.
 export const MUSHROOM_GUN: SporeGun = { type: "spores", keptDistance: 260, tolerance: 20, cooldownTicks: 4 * TICKS_PER_SECOND };
 
-// La plaque que le champignon sème : un cercle d'alerte, puis des spores qui font monter les vitamines, d'autant plus
-// vite que la mascotte y reste longtemps.
+// The patch the mushroom sows: a warning circle, then spores that raise the vitamins, faster the longer the mascot
+// stays in them.
 export const SPORE_PATCH = {
   radius: 130,
   warningTicks: TICKS_PER_SECOND,
   bloomTicks: 10 * TICKS_PER_SECOND,
   vitaminsPerSecondOnEntering: 8,
   vitaminsPerSecondAddedEachSecond: 12,
-  // Le temps hors de toute plaque éclose après lequel les dégâts repartent de ceux de l'entrée.
+  // The time outside any hatched patch after which the damage starts again from the entry damage.
   ticksOutBeforeReset: TICKS_PER_SECOND,
 };
 
-// Le Roi Chou crache des anneaux de seize feuilles à la suite, un sur deux tourné : le joueur se glisse par les trous.
+// King Sprout spits rings of sixteen leaves in a row, every other one turned: the player slips through the gaps.
 export const SPROUT_RING: RingGun = {
   type: "ring",
   cooldownTicks: 2.5 * TICKS_PER_SECOND,
   nearDeathCooldownTicks: 1.2 * TICKS_PER_SECOND,
   volleys: 3,
   volleyGapTicks: 11,
-  // À la première venue du Roi Chou, moins d'anneaux et des feuilles plus lentes. Ses venues seul suivantes partent
-  // de là.
+  // On King Sprout's first visit, fewer rings and slower leaves. His next visits alone start from there.
   firstVisit: { volleys: 2, leafSpeed: 5.5 },
 };
 
@@ -129,24 +127,24 @@ export const PEAPOD_SPLIT: SplitPower = { type: "split", into: "pea" };
 
 export const CHILI_DASH: DashPower = { type: "dash", range: 320, windupTicks: 36, dashTicks: 28, dashSpeed: 11, restTicks: 90, leavesFire: true };
 
-// La traînée est une file de feux ronds, un tous les `ticksBetweenFlames` de la charge.
+// The trail is a line of round fires, one every `ticksBetweenFlames` of the dash.
 export const FIRE_TRAIL = { radius: 22, ticksBetweenFlames: 3, burnTicks: 2 * TICKS_PER_SECOND, vitaminsPerSecond: 10 };
 
 export const ONION_LAYERS: LayersPower = { type: "layers", count: 3, addedSpeed: 0.6 };
 
-// Le seul nuage qu'un oignon lâche, à sa première couche perdue. Il vole vers la mascotte à `speed`, plus vite que sa
-// course, puis reste `stuckTicks` collé à elle. Tant qu'elle en porte un, elle pleure et chaque giclée de ketchup part à
-// côté de la visée : `scatter` est le plus grand écart, en part de la distance parcourue, soit 25 degrés.
+// The only cloud an onion lets go, when it loses its first layer. It flies toward the mascot at `speed`, faster than
+// her run, then stays stuck to her for `stuckTicks`. While she carries one, she cries and each squirt of ketchup goes
+// off beside the aim: `scatter` is the largest offset, as a share of the distance covered, which is 25 degrees.
 export const ONION_CLOUD = {
   speed: 8.5,
   stuckTicks: 3 * TICKS_PER_SECOND,
   scatter: 0.466,
 };
 
-// Les légumes à `reach` d'un ail, de centre à centre, marchent `speedFactor` fois plus vite.
+// Vegetables within `reach` of a garlic, centre to centre, walk `speedFactor` times faster.
 export const GARLIC_SPEED_UP: SpeedUpPower = { type: "speedUp", reach: 220, speedFactor: 1.4 };
 
-// Le joueur voit le cercle pendant l'accroupissement et le vol : le temps d'en sortir en marchant.
+// The player sees the circle during the crouch and the flight: time enough to walk out of it.
 export const SPROUT_JUMP: JumpPower = {
   type: "jump",
   restTicks: 4 * TICKS_PER_SECOND,
@@ -156,9 +154,9 @@ export const SPROUT_JUMP: JumpPower = {
   blastDamage: 45,
 };
 
-// Le Baron Chicon lance trois éventails de feuilles amères, chacun vers la mascotte là où elle est alors, et charge
-// en ligne droite. Il lance ses éventails de toute distance tant qu'il est à l'écran : s'éloigner de lui ne protège pas. Le
-// joueur sort de l'éventail et ne s'arrête pas.
+// Baron Chicory throws three fans of bitter leaves, each toward where the mascot is then, and charges in a straight
+// line. He throws his fans from any distance as long as he is on screen: moving away from him does not protect. The
+// player steps out of the fan and keeps moving.
 export const ENDIVE_FAN: FanGun = { type: "fan", cooldownTicks: 2 * TICKS_PER_SECOND, count: 7, spread: 0.16, volleys: 3, volleyGapTicks: 24 };
 
 export const ENDIVE_CHARGE: DashPower = {
@@ -170,16 +168,16 @@ export const ENDIVE_CHARGE: DashPower = {
   restTicks: 3 * TICKS_PER_SECOND,
 };
 
-// Ses feuilles perdues, il charge plus souvent, lance moins de feuilles amères et plus souvent la grande feuille.
+// Once his leaves are lost, he charges more often, throws fewer bitter leaves and the big leaf more often.
 export const ENDIVE_HEART_FAN: FanGun = { ...ENDIVE_FAN, count: 5 };
 
 export const ENDIVE_HEART_CHARGE: DashPower = { ...ENDIVE_CHARGE, windupTicks: 36, restTicks: 1.5 * TICKS_PER_SECOND };
 
-// La grande feuille du Baron part vers la mascotte, puis revient à lui. Il ne la lance que vers une mascotte à `reach`
-// de lui au plus : plus loin, une salve d'éventails prend sa place. L'aller dure `legTicks`, le retour aussi. À
-// l'aller, son demi-tour glisse vers la mascotte de `turnPointSpeed` par tick au plus, moins vite que la mascotte ne
-// marche, et reste à `reach` au plus du point de départ. Au retour, la feuille s'écarte de la ligne droite de `curve`
-// au plus fort de sa courbe.
+// The Baron's big leaf goes toward the mascot, then comes back to him. He only throws it at a mascot at most `reach`
+// from him: farther away, a salvo of fans takes its place. The way out lasts `legTicks`, and so does the way back. On
+// the way out, its turning point slides toward the mascot by at most `turnPointSpeed` per tick, slower than the mascot
+// walks, and stays at most `reach` from the starting point. On the way back, the leaf strays from the straight line by
+// `curve` at the widest point of its curve.
 export const BIG_LEAF = { radius: 28, damage: 20, reach: 750, turnPointSpeed: 3, legTicks: 90, curve: 180 };
 
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
@@ -203,13 +201,13 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
 
 export const CORN_KERNEL = { speed: 5, radius: 7, damage: 12 };
 
-// Les morceaux d'un grain qui éclate. Ils filent jusqu'à la mascotte, un décor ou le bord de la carte.
+// The pieces of a kernel that pops. They fly until they hit the mascot, a prop or the edge of the map.
 export const POPCORN = { speed: CORN_KERNEL.speed, radius: 8, damage: CORN_KERNEL.damage / 2 };
 
 export const FLORET = { speed: 5, radius: 14, damage: CORN_KERNEL.damage };
 
-// Les deux premiers fleurons éclatent chacun en quatre petits fleurons. La couronne, le dernier fleuron, éclate en un
-// anneau de huit. Les petits fleurons filent jusqu'à la mascotte, un décor ou le bord de la carte.
+// The first two florets each burst into four small florets. The crown, the last floret, bursts into a ring of eight.
+// The small florets fly until they hit the mascot, a prop or the edge of the map.
 export const CROWN = { speed: FLORET.speed, radius: 22, damage: FLORET.damage };
 
 export const SMALL_FLORET = { speed: FLORET.speed, radius: 9, damage: FLORET.damage / 2 };
@@ -220,9 +218,9 @@ export const ENDIVE_LEAF = { speed: 7, radius: 11, damage: 12 };
 
 export const TOMATO_SEED = { speed: 5, radius: 9, damage: 10, reachTicks: 36 };
 
-// Les boules de feu que le piment lance à la fin de sa charge, une dans chacune des `directions`. Elles filent jusqu'à
-// la mascotte, un décor ou le bord de la carte, en courbant leur route vers leur droite : quand une boule s'éloigne de 1
-// de son point de départ, elle se déporte de `bend` vers sa droite.
+// The fire balls the chili throws at the end of its dash, one in each of the `directions`. They fly until they hit the
+// mascot, a prop or the edge of the map, bending their path to their right: when a ball moves 1 away from its starting
+// point, it drifts `bend` to its right.
 export const FIRE_BALL = { directions: FIVE_DIRECTIONS, speed: 5, radius: 10, damage: 10, bend: 0.6 };
 
 export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
@@ -239,44 +237,44 @@ export const AMMUNITION: Record<AmmunitionKind, Ammunition> = {
 
 const RUNNER_KINDS: EnemyKind[] = ["carrot", "pea", "broccoliStalk"];
 
-// Un coureur sur `oneRunnerIn` coupe la route de la mascotte, toute sa vie, à partir de la vague `firstWave`. Il marche
-// vers la place où elle sera quand il y arrivera, si elle continue comme au dernier tick. Il vise au plus loin la place
-// où elle sera dans `longestLeadTicks`. Quand il est à `straightWalkRange` d'elle au plus, il marche droit sur elle.
+// One runner in `oneRunnerIn` cuts off the mascot's path, all its life, from wave `firstWave` on. It walks toward where
+// she will be when it gets there, if she carries on as in the last tick. It aims at most at where she will be in
+// `longestLeadTicks`. When it is at most `straightWalkRange` from her, it walks straight at her.
 export const PATH_CUTTING = { runnerKinds: RUNNER_KINDS, oneRunnerIn: 2, firstWave: 3, straightWalkRange: 120, longestLeadTicks: 1.5 * TICKS_PER_SECOND };
 
 const SURROUNDING_KINDS: EnemyKind[] = ["carrot", "tomato", "peapod", "pea", "chili", "onion", "broccoliStalk"];
 
-// À partir de la vague `firstWave`, chaque légume d'une de ces sortes, sauf les coureurs qui coupent la route, garde
-// toute sa vie un des huit côtés de la mascotte. Tant qu'il n'est pas sur ce côté, il la contourne, à `ringRadius`
-// d'elle, par le plus court des deux chemins qui reste dans la carte et hors des décors. Il marche droit sur elle quand
-// les deux sont fermés, et quand il est à `straightWalkRange` d'elle au plus.
+// From wave `firstWave` on, each vegetable of one of these kinds, except the runners that cut off her path, keeps one
+// of the mascot's eight sides all its life. While it is not on that side, it goes around her, at `ringRadius` from her,
+// by the shorter of the two ways that stays inside the map and clear of the props. It walks straight at her when both
+// are closed, and when it is at most `straightWalkRange` from her.
 export const SURROUND = { kinds: SURROUNDING_KINDS, firstWave: 3, ringRadius: 220, straightWalkRange: 60 };
 
-// Les boss de chaque vague de boss, dans l'ordre. Après le dernier tour, la liste reprend au début.
+// The bosses of each boss wave, in order. After the last turn, the list starts over.
 const BOSS_TURNS: BossKind[][] = [["endive"], ["sprout"], ["sprout", "endive"]];
 
-// Arrivés derrière la foule, ces légumes viendraient trop tard : le champignon sèmerait à la fin, et l'ail n'aurait
-// plus personne à accélérer.
+// If they arrived behind the crowd, these vegetables would come too late: the mushroom would sow at the end, and the
+// garlic would have nobody left to speed up.
 const FIRST_TO_ENTER: EnemyKind[] = ["mushroom", "garlic"];
 
 export const WAVES = {
-  // La vague suivante arrive après cette pause, une fois tous les ennemis battus.
+  // The next wave arrives after this pause, once all enemies are beaten.
   pauseTicks: 3 * TICKS_PER_SECOND,
-  // Le nombre maximum d'ennemis en vie à la fois, pour que le jeu reste fluide et la place lisible. Une cosse compte
-  // pour trois : elle libère trois petits pois.
+  // The highest number of enemies alive at once, so that the game stays smooth and the square readable. A pod counts
+  // for three: it releases three peas.
   aliveLimit: 40,
-  // À chaque vague tous les ennemis marchent un peu plus vite, jusqu'à un plafond : en vue du joueur, aucun ne marche
-  // aussi vite que la mascotte. Hors de sa vue, ils se pressent et peuvent la dépasser : la traversée de la carte ne
-  // fait pas attendre. En vue du joueur, un légume accéléré par un
-  // ail ne dépasse pas `highestSpeedNearGarlic`, juste sous la vitesse de la mascotte.
+  // At each wave all enemies walk a little faster, up to a ceiling: in the player's sight, none walks as fast as the
+  // mascot. Out of her sight, they hurry and can go faster than she does: crossing the map does not keep the player
+  // waiting. In the player's sight, a vegetable sped up by a garlic does not go over `highestSpeedNearGarlic`, just
+  // under the mascot's speed.
   speed: { addedPerWave: 0.1, highestFactor: 1.5, hurryFactor: 2, highestSpeedNearGarlic: 3.9 },
-  // Ce que la vie d'un ennemi gagne à chaque vague, en part de sa vie de départ. Le boss a sa propre règle.
+  // What an enemy's life gains at each wave, as a share of its starting life. The boss has its own rule.
   healthAddedPerWave: 0.02,
-  // Ce que les coups des ennemis gagnent à chaque vague, en part de leurs dégâts de départ, boss compris.
+  // What the enemies' hits gain at each wave, as a share of their starting damage, boss included.
   damageAddedPerWave: 0.13,
-  // Les sortes qui entrent en tête de leur vague, devant toutes les autres.
+  // The kinds that enter at the head of their wave, ahead of all the others.
   firstToEnter: FIRST_TO_ENTER,
-  // Nombre d'ennemis d'un type à sa première vague, puis ce que chaque vague suivante ajoute.
+  // Number of enemies of a type at its first wave, then what each following wave adds.
   enemies: {
     carrot: { firstWave: 1, count: 4, addedPerWave: 1 },
     broccoli: { firstWave: 2, count: 1, addedPerWave: 0.5 },
@@ -288,69 +286,67 @@ export const WAVES = {
     mushroom: { firstWave: 11, count: 1, addedPerWave: 0.5 },
     garlic: { firstWave: 13, count: 1, addedPerWave: 0.5 },
   },
-  // Toutes les `everyWaves` vagues, les boss d'un tour de `turns` remplacent la vague, avec quelques carottes. Leur
-  // vie est multipliée par le numéro de la venue d'un boss. Quand ils viennent à plusieurs, chacun n'en garde que
-  // `duoHealthShare`.
+  // Every `everyWaves` waves, the bosses of one turn of `turns` replace the wave, with a few carrots. Their life is
+  // multiplied by the number of the boss visit. When several come together, each one keeps only `duoHealthShare` of it.
   boss: {
     everyWaves: 5,
     escortCarrots: 4,
     turns: BOSS_TURNS,
     duoHealthShare: 0.6,
-    // Dans le duo, les boss attaquent à tour de rôle : une attaque finie, la suivante attend encore ce temps.
+    // In the duo, the bosses attack in turns: once an attack is over, the next one still waits this long.
     duoAttackGapTicks: 0.25 * TICKS_PER_SECOND,
-    // Ce que chaque nouvelle venue ajoute à la précédente : sans limite pour un boss seul, au plus
-    // `duoHighestHardenings` fois pour le duo.
+    // What each new visit adds to the one before: with no limit for a boss alone, at most `duoHighestHardenings` times
+    // for the duo.
     eachLaterVisit: { addedVolleys: 1, shotSpeedFactor: 1.15 },
     duoHighestHardenings: 1,
   },
 };
 
-// Le niveau le plus haut de chaque amélioration. Celles qui en ont plusieurs deviennent plus fortes quand le joueur les
-// reprend.
+// The highest level of each upgrade. Those with several get stronger when the player takes them again.
 const HIGHEST_UPGRADE_LEVELS: Record<UpgradeKind, number> = { multiShot: 2, blast: 2, sprint: 2, bigPot: 1, salt: 1, doubleSauce: 1, pickle: 1, tartare: 1, piliPili: 1, picAFrites: 1, fricadelle: 1, fricadelleSpeciale: 1, forkPush: 1 };
 
-// Après un boss battu, le joueur choisit une amélioration ou une arme, gardée jusqu'à la fin de la partie.
+// After a beaten boss, the player chooses an upgrade or a weapon, kept until the end of the game.
 export const UPGRADES = {
-  // Le temps de voir le boss tomber avant que la partie s'arrête pour le choix.
+  // Time to watch the boss fall before the game stops for the choice.
   offerDelayTicks: 1.5 * TICKS_PER_SECOND,
   highestLevels: HIGHEST_UPGRADE_LEVELS,
-  // Le nombre de cartes entre lesquelles le joueur choisit.
+  // The number of cards the player chooses between.
   cardsPerOffer: 3,
-  // Chaque niveau ajoute une giclée de ketchup à chaque tir, à côté des autres, et allonge l'attente entre deux
-  // tirs de `addedCooldownShare` : sans cela, les parties d'un bon joueur s'éternisent.
+  // Each level adds a squirt of ketchup to every shot, beside the others, and lengthens the wait between two shots by
+  // `addedCooldownShare`: without this, a good player's games drag on forever.
   multiShot: { spacing: 26, addedCooldownShare: 0.7 },
-  // Chaque niveau élargit le souffle des burgers. Les burgers offerts les font servir tout de suite.
+  // Each level widens the blast of the burgers. The free burgers make it useful right away.
   blast: { addedRadius: 60, offeredBurgers: 2 },
-  // Chaque niveau ajoute ce temps de course à une jauge pleine.
+  // Each level adds this much sprint time to a full gauge.
   sprint: { addedRunTicks: TICKS_PER_SECOND },
-  // Le grand pot contient plus de tirs et se recharge plus lentement.
+  // The big pot holds more shots and refills more slowly.
   bigPot: { potSize: 36, reloadTicks: 1.5 * TICKS_PER_SECOND },
-  // Le sel fait plus mal à chaque giclée et prend de la place dans le pot, ordinaire ou grand.
+  // The salt makes each squirt hurt more and takes up room in the pot, ordinary or big.
   salt: { shotDamage: 2, lostPotShare: 1 / 3 },
-  // Les sauces ramassées durent plus longtemps.
+  // The sauces picked up last longer.
   doubleSauce: { sauceTicks: 12 * TICKS_PER_SECOND },
-  // Le cornichon encaisse un coup à la place de la mascotte, puis revient après ce temps.
+  // The pickle takes one hit instead of the mascot, then comes back after this time.
   pickle: { returnTicks: 20 * TICKS_PER_SECOND },
-  // Un légume battu laisse une flaque de tartare là où il tombe. Les légumes y pataugent comme dans la mayonnaise.
-  // Un boss n'en laisse pas et n'y ralentit pas.
+  // A beaten vegetable leaves a puddle of tartare where it falls. The vegetables wade in it as in the mayonnaise. A
+  // boss leaves none and is not slowed by them.
   tartare: { radius: 45, puddleTicks: 3 * TICKS_PER_SECOND, enemySpeedFactor: BOOSTS.mayo.enemySpeedFactor },
-  // Le sprint laisse une traînée de feux ronds, un tous les `ticksBetweenFlames`. Un légume qui en touche un perd
-  // `burnDamage` de vie, puis rien de plus pendant `ticksBetweenBurns`. Avec cette amélioration, la jauge de sprint vide
-  // se remplit en `sprintRefillTicks`.
+  // The sprint leaves a trail of round fires, one every `ticksBetweenFlames`. A vegetable that touches one loses
+  // `burnDamage` of life, then nothing more for `ticksBetweenBurns`. With this upgrade, the empty sprint gauge refills
+  // in `sprintRefillTicks`.
   piliPili: { radius: 22, ticksBetweenFlames: 4, burnTicks: 1.5 * TICKS_PER_SECOND, burnDamage: 1, ticksBetweenBurns: 0.5 * TICKS_PER_SECOND, sprintRefillTicks: 9 * TICKS_PER_SECOND },
-  // Le pic à frites multiplie par `cooldownFactor` l'attente entre deux tirs du ketchup.
+  // The fry fork multiplies the wait between two ketchup shots by `cooldownFactor`.
   picAFrites: { cooldownFactor: 2 },
-  // La fricadelle fait ces dégâts à chaque légume qu'elle traverse, à l'aller puis au retour.
+  // The fricadelle does this damage to each vegetable it goes through, on the way out and then on the way back.
   fricadelle: { damage: 4, reach: 400, speed: 7, samuraiSpeed: 11, radius: 12 },
-  // La fricadelle spéciale éclate au bout de son vol : les légumes que touche son éclat, de rayon `burstRadius`, perdent
-  // `burstDamage` de vie. Elle revient `returnSpeedFactor` fois aussi vite.
+  // The special fricadelle bursts at the end of its flight: the vegetables its blast touches, of radius `burstRadius`,
+  // lose `burstDamage` of life. It comes back `returnSpeedFactor` times as fast.
   fricadelleSpeciale: { burstRadius: 70, burstDamage: 2, returnSpeedFactor: 0.75 },
-  // Le coup de fourchette fait reculer de `distance` chaque légume traversé par une fourchette, sauf un boss. Il allonge
-  // l'attente entre deux tirs de `addedCooldownShare`.
+  // The fork push knocks back by `distance` each vegetable a fork goes through, except a boss. It lengthens the wait
+  // between two shots by `addedCooldownShare`.
   forkPush: { distance: 40, addedCooldownShare: 0.2 },
 };
 
-// Les chances sont entre 0 et 1 pour un ennemi battu, qui ne lâche qu'un objet à la fois.
+// The chances are between 0 and 1 for a beaten enemy, which drops only one object at a time.
 export const DROPS = {
   radius: 14,
   friesChance: 0.15,
@@ -358,21 +354,21 @@ export const DROPS = {
   mayoChance: 0.03,
   samuraiChance: 0.03,
   friesVitamins: 20,
-  // Le temps que chaque objet reste sur la place avant de disparaître.
+  // The time each object stays on the square before it disappears.
   lastingTicks: {
     fries: 30 * TICKS_PER_SECOND,
     burger: 30 * TICKS_PER_SECOND,
     mayo: 30 * TICKS_PER_SECOND,
     samurai: 30 * TICKS_PER_SECOND,
   } satisfies Record<DropKind, number>,
-  // Les dernières secondes d'un objet, pendant lesquelles il clignote.
+  // The last seconds of an object, during which it blinks.
   blinkingTicks: 5 * TICKS_PER_SECOND,
 };
 
-// Une partie qui dépasse ce rythme depuis son début est marquée comme trichée. Des bots qui ne peuvent pas mourir l'atteignent à peine.
+// A game that goes beyond this pace since its start is marked as cheated. Bots that cannot die barely reach it.
 export const SCORE_LIMIT = { highestPointsPerSecond: 34 };
 
-// Triés par score : le diagnostic d'une partie est le dernier dont la limite est atteinte.
+// Sorted by score: a game's diagnosis is the last one whose limit is reached.
 export const DIAGNOSIS_TIERS = [
   { minimumScore: 0, diagnosis: "Artères impeccables" },
   { minimumScore: 500, diagnosis: "Petit gras sous surveillance" },
